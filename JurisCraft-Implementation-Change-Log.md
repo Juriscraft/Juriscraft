@@ -26,3 +26,12 @@ These documents are generated from current HTML, JavaScript, CSS, `vercel.json`,
 The next implementation checkpoint should address structure and navigation presentation only after the matrix is reviewed: public navigation and breadcrumbs, app-shell grouping and mobile drawer, contextual links for source-confirmed relationships, then surface batches for public pages, workspace/drafting, library/research, learning/teaching, and administration.
 
 Every batch must create a new rollback checkpoint, list exact files, define acceptance criteria, run tests, inspect screenshots at 1440px, 768px, and 390px, and record blocked items. Authenticated panels require a browser session with valid access before they can be marked visually verified.
+
+
+## Priority implementation checkpoint — 2026-12-10
+
+The controlled branch `priority/student-credentials-auth-nav-20261210` adds an explicit same-origin `emailRedirectTo` for email signup confirmation and adds Pricing and FAQs to the existing public navigation templates. It rebuilds the checked-in `scripts/app-bundle.js` and preserves the existing Supabase auth calls, verification RPCs, RLS, storage, role, course, payment, certificate, and Student ID contracts.
+
+The connected backend audit confirmed existing uniqueness for Student ID numbers, Student ID verification tokens, certificate numbers, and certificate verification tokens. No migration or production data change was made. The public `#verify/<token>` route remains RPC-only and minimum-field by design.
+
+Evidence: `npm ci`, `npm run build`, `npm test` with 4 passing tests, `node --check scripts/app-main.js`, and focused static assertions passed. Vercel Preview deployment `dpl_C2h7BoqoxJmEgjQ6xX5Mpo3v8Gxm` was created from commit `7cd8a743117a1279bd06a4e68b7b4789bae69e3b`. Authenticated workflow evidence remains blocked without real sessions.
