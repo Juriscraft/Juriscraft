@@ -1,4 +1,4 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+import { createClient } from "@supabase/supabase-js";
 // Moot Court Memorial lives in its own module now — imported here because the
 // central router (route()) and the central click-dispatcher below still call
 // these 7 functions by name. moot-court.js imports $/esc/supabase/etc. back
@@ -79,15 +79,15 @@ export const $ = (s) => document.querySelector(s);
 // imports (no build step / no React). Used for Admin's manual course/unit notes
 // and to render the same content read-only in the Student notes viewer.
 // ---------------------------------------------------------------------------
-import { Editor } from "https://cdn.jsdelivr.net/npm/@tiptap/core@2.9.1/+esm";
-import StarterKit from "https://cdn.jsdelivr.net/npm/@tiptap/starter-kit@2.9.1/+esm";
-import Underline from "https://cdn.jsdelivr.net/npm/@tiptap/extension-underline@2.9.1/+esm";
-import Highlight from "https://cdn.jsdelivr.net/npm/@tiptap/extension-highlight@2.9.1/+esm";
-import TextAlign from "https://cdn.jsdelivr.net/npm/@tiptap/extension-text-align@2.9.1/+esm";
-import TextStyle from "https://cdn.jsdelivr.net/npm/@tiptap/extension-text-style@2.9.1/+esm";
-import Link from "https://cdn.jsdelivr.net/npm/@tiptap/extension-link@2.9.1/+esm";
-import Placeholder from "https://cdn.jsdelivr.net/npm/@tiptap/extension-placeholder@2.9.1/+esm";
-import { Extension } from "https://cdn.jsdelivr.net/npm/@tiptap/core@2.9.1/+esm";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+import Underline from "@tiptap/extension-underline";
+import Highlight from "@tiptap/extension-highlight";
+import TextAlign from "@tiptap/extension-text-align";
+import TextStyle from "@tiptap/extension-text-style";
+import Link from "@tiptap/extension-link";
+import Placeholder from "@tiptap/extension-placeholder";
+import { Extension } from "@tiptap/core";
 
 // Small custom mark-attribute extension for font size (Tiptap's starter kit has
 // no font-size control out of the box) — adds a `fontSize` attribute to textStyle
