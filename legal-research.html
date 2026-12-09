@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal Research Library | JurisCraft</title>
+  <meta name="description" content="Search JurisCraft's verified Pakistan legal references, judgments, statute versions, and glossary records with source links.">
+  <meta name="keywords" content="Pakistan legal research, Pakistan statutes, case law, legal glossary, JurisCraft">
+  <link rel="canonical" href="https://juriscraft.vercel.app/legal-research.html">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JurisCraft">
+  <meta property="og:title" content="Pakistan Legal Research Library | JurisCraft">
+  <meta property="og:description" content="Search verified Pakistan legal references and follow source links to check current law.">
+  <meta property="og:url" content="https://juriscraft.vercel.app/legal-research.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Pakistan Legal Research Library | JurisCraft">
+  <meta name="twitter:description" content="Search verified Pakistan legal references and follow source links to check current law.">
+  <link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/nav.css">
+  <style>
+    :root{--lr-ink:#17233b;--lr-muted:#64748b;--lr-line:#dbe3ee;--lr-card:#fff;--lr-soft:#f4f7fb;--lr-accent:#1c5e53}
+    body{color:var(--lr-ink)}
+    .lr-wrap{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+    .lr-hero{padding:30px;border-radius:18px;background:linear-gradient(135deg,#eef6f3,#f4f6fb);border:1px solid var(--lr-line)}
+    .lr-hero h1{margin:0 0 10px;font-size:clamp(2rem,5vw,3rem)}
+    .lr-hero p{max-width:740px;color:var(--lr-muted);line-height:1.65}
+    .lr-controls{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:10px;margin:22px 0 16px}
+    .lr-controls input,.lr-controls select,.lr-controls button{min-height:46px;border:1px solid var(--lr-line);border-radius:10px;padding:10px 13px;background:white;font:inherit}
+    .lr-controls button{background:var(--lr-accent);color:white;border:0;font-weight:650;cursor:pointer}
+    .lr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+    .lr-tabs button{border:1px solid var(--lr-line);border-radius:999px;padding:9px 14px;background:white;color:var(--lr-ink);font:inherit;cursor:pointer}
+    .lr-tabs button[aria-pressed="true"]{background:var(--lr-ink);color:white;border-color:var(--lr-ink)}
+    .lr-status{min-height:24px;color:var(--lr-muted);font-size:.95rem}
+    .lr-results{display:grid;gap:12px;margin-top:16px}
+    .lr-card{background:var(--lr-card);border:1px solid var(--lr-line);border-radius:14px;padding:18px;box-shadow:0 3px 12px #15253a08}
+    .lr-card h2{font-size:1.14rem;margin:0 0 7px}
+    .lr-meta{color:var(--lr-muted);font-size:.9rem;margin:0 0 10px}
+    .lr-card p{line-height:1.55}
+    .lr-card a{color:var(--lr-accent);font-weight:600;overflow-wrap:anywhere}
+    .lr-empty{padding:22px;border:1px dashed var(--lr-line);border-radius:14px;background:var(--lr-soft);color:var(--lr-muted)}
+    .lr-disclaimer{font-size:.9rem;color:var(--lr-muted);border-top:1px solid var(--lr-line);margin-top:26px;padding-top:16px;line-height:1.6}
+    @media(max-width:700px){.lr-controls{grid-template-columns:1fr}.lr-hero{padding:22px}}
+    .lr-alpha{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
+    .lr-alpha button{min-width:34px;height:34px;border:1px solid var(--lr-line);border-radius:8px;background:white;color:var(--lr-ink);font:inherit;font-weight:650;cursor:pointer;padding:0 8px}
+    .lr-alpha button[aria-pressed="true"]{background:var(--lr-accent);color:white;border-color:var(--lr-accent)}
+    .lr-alpha button:disabled{opacity:.35;cursor:not-allowed}
+    .lr-glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+    .lr-glossary-grid .lr-card{margin:0}
+    .lr-count{font-weight:650;color:var(--lr-ink)}
+  </style>
+</head>
+<body>
+<header>
+  <nav class="mainnav" aria-label="Main navigation">
+    <a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a>
+    <a href="/library">Library</a><a href="/legal-research.html" aria-current="page">Research</a><a href="/quick-references.html">References</a><a href="/legal-tools-hub.html">Legal tools</a><a href="/contact">Contact</a>
+  </nav>
+</header>
+<main class="lr-wrap">
+  <section class="lr-hero">
+    <h1>Pakistan Legal Research</h1>
+    <p>Search the JurisCraft legal records already in Supabase. Results are limited to records marked verified and published where applicable. Open the linked source to check the controlling text and its current status.</p>
+  </section>
+  <div class="lr-tabs" role="group" aria-label="Research category">
+    <button type="button" data-kind="statutes" aria-pressed="true">Statutes</button>
+    <button type="button" data-kind="versions" aria-pressed="false">Version history</button>
+    <button type="button" data-kind="judgments" aria-pressed="false">Judgments</button>
+    <button type="button" data-kind="glossary" aria-pressed="false">Glossary</button>
+  </div>
+  <form class="lr-controls" id="search-form">
+    <input id="search-input" type="search" placeholder="Search by title, citation, or term" aria-label="Search legal records" maxlength="120">
+    <select id="language-select" aria-label="Glossary definition language">
+      <option value="en">English definition</option>
+      <option value="ur">Urdu definition</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  <div id="glossary-alpha" class="lr-alpha" role="group" aria-label="Browse glossary by letter" hidden></div>
+  <p id="status" class="lr-status" role="status" aria-live="polite">Loading verified legal records…</p>
+  <p id="glossary-count" class="lr-status" hidden></p>
+  <section id="results" class="lr-results" aria-label="Search results"></section>
+  <p class="lr-disclaimer">This research interface is informational, not legal advice. A database label does not guarantee that a law remains in force or that a judgment applies to a particular matter. Verify the source and effective date before relying on any result.</p>
+</main>
+<footer>© JurisCraft AI. Personal legal workspace.</footer>
+<script type="module" src="/scripts/jc-supabase.js"></script>
+<script type="module">
+  const statusEl = document.getElementById('status');
+  const resultsEl = document.getElementById('results');
+  const searchInput = document.getElementById('search-input');
+  const languageSelect = document.getElementById('language-select');
+  const tabButtons = [...document.querySelectorAll('[data-kind]')];
+  const alphaEl = document.getElementById('glossary-alpha');
+  const glossaryCountEl = document.getElementById('glossary-count');
+  let kind = 'statutes';
+  let glossaryLetter = null; // null = "All"
+  const supabase = window.jcSupabase;
+  const ALPHABET = ['All','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+  ALPHABET.forEach(letter => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = letter;
+    btn.setAttribute('aria-pressed', String(letter === 'All'));
+    btn.addEventListener('click', () => {
+      glossaryLetter = letter === 'All' ? null : letter;
+      searchInput.value = '';
+      [...alphaEl.children].forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      load();
+    });
+    alphaEl.append(btn);
+  });
+
+  function safeUrl(raw) {
+    try { const url = new URL(raw); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; }
+    catch { return null; }
+  }
+  function addText(parent, tag, text, className) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = text || '';
+    parent.append(el);
+    return el;
+  }
+  function renderCard({title, meta, summary, sourceUrl}) {
+    const card = document.createElement('article'); card.className = 'lr-card';
+    addText(card, 'h2', title || 'Untitled legal record');
+    if (meta) addText(card, 'p', meta, 'lr-meta');
+    if (summary) addText(card, 'p', summary);
+    const href = safeUrl(sourceUrl);
+    if (href) { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open source'; card.append(a); }
+    resultsEl.append(card);
+    return card;
+  }
+  function showEmpty(text) {
+    const empty = document.createElement('div'); empty.className = 'lr-empty'; empty.textContent = text; resultsEl.append(empty);
+  }
+  function cleanTerm() { return searchInput.value.trim().replace(/[\u0000-\u001f]/g, '').slice(0, 120); }
+  async function load() {
+    if (!supabase) { statusEl.textContent = 'The JurisCraft database client did not initialize. Please reload or contact support.'; return; }
+    const term = cleanTerm(); resultsEl.replaceChildren(); resultsEl.className = 'lr-results'; statusEl.textContent = 'Searching verified records…';
+    alphaEl.hidden = kind !== 'glossary';
+    glossaryCountEl.hidden = true;
+    try {
+      if (kind === 'statutes') {
+        let query = supabase.from('statutes').select('id,name,short_name,year,jurisdiction,source_url,verification_status').eq('verification_status','verified').order('display_order').limit(100);
+        if (term) query = query.or(`name.ilike.%${term.replace(/[%,()"\\,]/g, ' ')}%,short_name.ilike.%${term.replace(/[%,()"\\,]/g, ' ')}%`);
+        const {data,error} = await query; if (error) throw error;
+        (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url}));
+        statusEl.textContent = `${(data || []).length} verified statute record${(data || []).length === 1 ? '' : 's'} found.`;
+        if (!data?.length) showEmpty('No matching verified statute record is currently available. Existing unverified entries are intentionally not shown.');
+      } else if (kind === 'versions') {
+        const {data,error}=await supabase.from('statute_versions').select('id,version_label,status,effective_from,effective_to,change_summary,source_url,statute:statutes(name,short_name)').eq('is_published',true).eq('verification_status','verified').order('effective_from',{ascending:false}).limit(100);
+        if(error)throw error;
+        const rows=(data||[]).filter(r=>!term||`${r.statute?.name||''} ${r.statute?.short_name||''} ${r.version_label} ${r.change_summary||''}`.toLowerCase().includes(term.toLowerCase()));
+        rows.forEach(r=>{const card=renderCard({title:`${r.statute?.short_name||r.statute?.name||'Statute'} · ${r.version_label}`,meta:[r.status,r.effective_from?`from ${r.effective_from}`:'effective date not entered',r.effective_to?`through ${r.effective_to}`:''].filter(Boolean).join(' · '),summary:r.change_summary,sourceUrl:r.source_url});const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='View section snapshots';details.append(summary);const loadButton=document.createElement('button');loadButton.type='button';loadButton.textContent='Load published sections';const content=document.createElement('div');loadButton.addEventListener('click',async()=>{loadButton.disabled=true;loadButton.textContent='Loading…';try{const result=await supabase.from('statute_section_versions').select('section_number,heading,full_text,source_citation').eq('statute_version_id',r.id).order('section_number').limit(1000);if(result.error)throw result.error;content.replaceChildren();if(!result.data?.length){const p=document.createElement('p');p.textContent='No section snapshots are available for this version.';content.append(p)}else result.data.forEach(section=>{const article=document.createElement('article');article.className='lr-card';addText(article,'h3',`Section ${section.section_number}${section.heading?`: ${section.heading}`:''}`);if(section.source_citation)addText(article,'p',section.source_citation,'lr-meta');if(section.full_text)addText(article,'p',section.full_text);content.append(article)});loadButton.textContent='Sections loaded'}catch(e){loadButton.textContent='Could not load sections';console.error(e)}finally{loadButton.disabled=false}});details.append(loadButton,content);card.append(details)});
+        statusEl.textContent=`${rows.length} verified statute version(s) found.`;
+        if(!rows.length)showEmpty('No published, verified version history is available yet. Existing statute records were not rewritten.');
+      } else if (kind === 'judgments') {
+        const legacy = supabase.from('case_law_references').select('citation_text,case_title,court,year,source_url,verification_status').eq('verification_status','verified').limit(100);
+        const modern = supabase.from('case_law_judgments').select('citation_text,case_title,court_label,decision_date,summary,source_url,verification_status,is_published').eq('verification_status','verified').eq('is_published',true).order('decision_date',{ascending:false}).limit(100);
+        const [oldResult,newResult] = await Promise.all([legacy,modern]);
+        if (oldResult.error) throw oldResult.error;
+        const rows = [...(oldResult.data || []).map(r => ({...r, source:'existing'})), ...(newResult.error ? [] : (newResult.data || []).map(r => ({...r, source:'new'})))];
+        const matches = term ? rows.filter(r => `${r.citation_text || ''} ${r.case_title || ''} ${r.court || r.court_label || ''}`.toLowerCase().includes(term.toLowerCase())) : rows;
+        matches.forEach(r => renderCard({title:r.case_title || r.citation_text, meta:[r.citation_text,r.court || r.court_label,r.year || (r.decision_date || '').slice(0,4)].filter(Boolean).join(' · '), summary:r.summary, sourceUrl:r.source_url}));
+        statusEl.textContent = `${matches.length} verified judgment reference${matches.length === 1 ? '' : 's'} found.`;
+        if (!matches.length) showEmpty(newResult.error ? 'No verified judgment reference is currently available. The expanded judgment table will appear after its proposed Phase 1 migration is approved and applied.' : 'No matching verified judgment record is currently available.');
+      } else {
+        let query = supabase.from('legal_glossary_terms').select('id,term,normalized_term,topic,jurisdiction,source_url').eq('status','published').eq('is_published',true).eq('verification_status','verified').order('normalized_term').limit(1000);
+        if (term) query = query.ilike('normalized_term', `%${term.replace(/[%_]/g, ' ')}%`);
+        else if (glossaryLetter) query = query.ilike('normalized_term', `${glossaryLetter.toLowerCase()}%`);
+        const {data,error} = await query;
+        if (error && (error.code === '42P01' || error.code === 'PGRST205')) { statusEl.textContent = 'Glossary search is staged for the Phase 1 schema and is not active until the migration is approved and applied.'; showEmpty('No glossary table is active yet. Existing data remains untouched.'); return; }
+        if (error) throw error;
+        const ids = (data || []).map(r => r.id); let defs = [];
+        if (ids.length) {
+          const chunks = []; for (let i = 0; i < ids.length; i += 200) chunks.push(ids.slice(i, i + 200));
+          const chunkResults = await Promise.all(chunks.map(chunk => supabase.from('legal_glossary_definitions').select('term_id,language_code,definition,source_url,verification_status').in('term_id',chunk).eq('language_code',languageSelect.value).eq('verification_status','verified')));
+          for (const r of chunkResults) { if (r.error) throw r.error; defs.push(...(r.data || [])); }
+        }
+        resultsEl.className = 'lr-glossary-grid';
+        (data || []).forEach(row => { const def = defs.find(d => d.term_id === row.id); renderCard({title:row.term,meta:[row.topic,row.jurisdiction].filter(Boolean).join(' · '),summary:def?.definition || 'No verified definition is currently available in the selected language.',sourceUrl:def?.source_url || row.source_url}); });
+        const count = (data || []).length;
+        statusEl.textContent = '';
+        glossaryCountEl.hidden = false;
+        glossaryCountEl.innerHTML = `<span class="lr-count">${count}</span> verified glossary term${count === 1 ? '' : 's'}${glossaryLetter ? ` starting with "${glossaryLetter}"` : ''}${term ? ` matching "${term}"` : ''}.`;
+        if (!count) showEmpty('No matching published, verified glossary terms are currently available.');
+      }
+    } catch (error) {
+      console.error('Legal research query failed', error);
+      statusEl.textContent = 'The search could not load. The new Phase 1 tables are not active until the proposed migration is approved and applied.';
+      showEmpty('Database query unavailable. No existing records were modified.');
+    }
+  }
+  tabButtons.forEach(button => button.addEventListener('click', () => {
+    kind = button.dataset.kind;
+    tabButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    if (kind === 'glossary') { glossaryLetter = null; [...alphaEl.children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === 'All'))); }
+    load();
+  }));
+  document.getElementById('search-form').addEventListener('submit', event => { event.preventDefault(); load(); });
+  languageSelect.addEventListener('change', () => { if (kind === 'glossary') load(); });
+  // Nav dropdown links (e.g. /legal-research.html#judgments) select the matching tab on load.
+  (function applyHashTab() {
+    const want = (location.hash || '').replace('#', '').toLowerCase();
+    const match = Array.from(tabButtons).find(b => b.dataset.kind === want);
+    if (match) {
+      kind = match.dataset.kind;
+      tabButtons.forEach(b => b.setAttribute('aria-pressed', String(b === match)));
+    }
+  })();
+  load();
+</script>
+</body>
+</html>

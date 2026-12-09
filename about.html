@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>About JurisCraft AI — A Disciplined Legal Workspace</title>
+<meta name="description" content="JurisCraft AI brings case management, Pakistan legal research, AI-assisted drafting, and teaching tools together in one place. Used today for live casework, succession calculations, course delivery and student certification.">
+<link rel="canonical" href="https://juriscraft.vercel.app/about">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="About | JurisCraft AI">
+<meta property="og:description" content="A disciplined workspace for the practice, research and teaching of law.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://juriscraft.vercel.app/about">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"About JurisCraft AI","url":"https://juriscraft.vercel.app/about","description":"JurisCraft AI brings case management, Pakistan legal research, AI-assisted drafting, and teaching tools together in one place.","isPartOf":{"@type":"WebSite","name":"JurisCraft AI","url":"https://juriscraft.vercel.app/"}}</script>
+<style>
+  ul{padding-left:20px}
+</style>
+<script src="/scripts/nav-dropdown.js" defer></script>
+<script type="module" src="/scripts/jc-nav-areas.js"></script>
+<script type="module" src="/scripts/public-tools-visibility.js"></script>
+</head>
+<body>
+<header>
+<link rel="stylesheet" href="/styles/nav.css">
+<nav class="mainnav">
+  <a href="/">Home</a>
+  <a href="/about">About</a>
+  <div class="dropdown">
+    <a href="/services">Services in Practice ▾</a>
+    <div class="dropdown-menu">
+      <a href="/case-management">Case Management &amp; Litigation Support</a>
+      <a href="/drafting">Drafting &amp; Applications</a>
+      <a href="/legal-research.html">Legal Research</a>
+      <a href="/succession">Succession &amp; Inheritance</a>
+      <div class="submenu">
+        <span>Practice Areas ▸</span>
+        <div class="dropdown-menu submenu-menu" id="nav-area-menu"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dropdown">
+    <a href="#">Teaching &amp; Training ▾</a>
+    <div class="dropdown-menu">
+      <a href="/courses">Courses</a>
+      <a href="/training">Training</a>
+      <a href="/syllabus-overview">Syllabus</a>
+    </div>
+  </div>
+  <div class="dropdown">
+    <a href="/library">Legal Library ▾</a>
+    <div class="dropdown-menu">
+      <a href="/succession">Succession Calculation</a>
+      <a href="/desk.html">Matter Desk</a>
+      <a href="/ict-tools.html">ICT Court Reference</a>
+      <a href="/community.html">Community Digest</a>
+      <a href="/workflows.html">Research &amp; Drafting Workflow</a>
+      <a href="/quick-references.html">Quick References</a>
+      <a href="/legal-research.html#statutes">Statutes</a>
+      <a href="/legal-research.html#judgments">Judgments &amp; Citations</a>
+      <a href="/legal-research.html#glossary">Glossary</a>
+      <a href="/quick-references.html">References</a>
+    </div>
+  </div>
+<a href="/contact">Contact</a>
+</nav>
+</header>
+<main>
+<div class="pl-hero">
+<p class="jc-eyebrow">About JurisCraft</p>
+<h1>A disciplined workspace for the practice, research and teaching of law.</h1>
+<p>JurisCraft AI brings case management, Pakistan legal research, AI-assisted drafting, and teaching tools together in one place — built so that every citation is checked against the library, and every number a client-facing calculator produces is guarded rather than assumed correct.</p>
+</div>
+<p>It is used today for live casework, succession calculations, course delivery and student certification — not a demo. Access is role-based: lawyers, teachers, students, staff and clients each see only the workspace relevant to them, enforced at the database layer, not just in the interface.</p>
+<h2>What guides the build</h2>
+<ul>
+  <li>Nothing is marked "Saved" unless the database confirms a row actually changed.</li>
+  <li>Automated calculators (e.g. succession/inheritance) state plainly what they do and do not cover, and refuse to produce a number when the underlying data is ambiguous.</li>
+  <li>Access control is enforced server-side (Row Level Security), with the interface mirroring — never replacing — that enforcement.</li>
+</ul>
+<p>See the full range of what the workspace covers on the <a href="/services">Legal Services</a> page, browse the <a href="/library">Pakistan Legal Library</a>, or explore <a href="/courses">courses for law students and trainees</a>.</p>
+</main>
+<footer>© JurisCraft AI. Personal legal workspace.</footer>
+</body>
+</html>

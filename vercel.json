@@ -1,0 +1,31 @@
+{
+  "rewrites": [
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/services", "destination": "/services.html" },
+    { "source": "/library", "destination": "/library.html" },
+    { "source": "/courses", "destination": "/courses.html" },
+    { "source": "/contact", "destination": "/contact.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/training", "destination": "/training.html" },
+    { "source": "/pricing", "destination": "/pricing.html" },
+    { "source": "/faqs", "destination": "/faqs.html" },
+    { "source": "/case-management", "destination": "/case-management.html" },
+    { "source": "/drafting", "destination": "/drafting.html" },
+    { "source": "/succession", "destination": "/succession.html" },
+    { "source": "/practice-area", "destination": "/practice-area.html" },
+    { "source": "/course-track", "destination": "/course-track.html" },
+    { "source": "/syllabus-overview", "destination": "/syllabus-overview.html" },
+    { "source": "/syllabus-lat", "destination": "/syllabus-lat.html" },
+    { "source": "/syllabus-gat", "destination": "/syllabus-gat.html" },
+    { "source": "/syllabus-llb", "destination": "/syllabus-llb.html" },
+    { "source": "/syllabus-llm", "destination": "/syllabus-llm.html" },
+    { "source": "/syllabus-adsj", "destination": "/syllabus-adsj.html" },
+    { "source": "/syllabus-civil-judge", "destination": "/syllabus-civil-judge.html" },
+    { "source": "/publications/:slug", "destination": "/publication.html?slug=:slug" },
+    { "source": "/blog", "destination": "/blog.html" },
+    { "source": "/articles", "destination": "/articles.html" },
+    { "source": "/events", "destination": "/events.html" },
+    { "source": "/notices", "destination": "/notices.html" }
+  ]
+}

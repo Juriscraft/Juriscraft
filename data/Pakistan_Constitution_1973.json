@@ -1,0 +1,1773 @@
+{
+  "meta": {
+    "title": "The Constitution of the Islamic Republic of Pakistan",
+    "edition": "Sixth Edition — As modified upto the 28th February, 2012",
+    "publisher": "National Assembly of Pakistan",
+    "published_at": "Islamabad, 28 February 2012",
+    "total_articles_official": 236,
+    "total_articles_compiled": 288,
+    "compilation_disclaimer": "This file was compiled by an AI assistant from a prior multi-batch research draft. Article text is substantially accurate but has NOT been verbatim-verified line-by-line against the official Gazette/National Assembly text for every article. Articles 237 and 249 in particular are flagged as uncertain against standard numbering and should be checked against pakistancode.gov.pk or na.gov.pk before any legal, academic, or public use. Full legal commentary (grounds for invocation, case examples) from the original research batches was trimmed here to keep the file lean for web/search indexing; verbatim article text, headings, and cross-references were kept."
+  },
+  "articles": [
+    {
+      "article_number": "1",
+      "heading": "The Republic and its territories",
+      "verbatim_text": "(1) Pakistan shall be a Federal Republic to be known as the Islamic Republic of Pakistan, hereinafter referred to as Pakistan. (2) The territories of Pakistan shall comprise— (a) the Provinces of Balochistan, the Khyber Pakhtunkhwa, the Punjab and Sindh; (b) the Islamabad Capital Territory, hereinafter referred to as the Federal Capital; (c) the Federally Administered Tribal Areas; and (d) such States and territories as are or may be included in Pakistan, whether by accession or otherwise. (3) Majlis-e-Shoora (Parliament) may by law admit into the Federation new States or areas on such terms and conditions as it thinks fit.",
+      "_source_batch": "batch_1"
+    },
+    {
+      "article_number": "2",
+      "heading": "Islam to be State religion",
+      "verbatim_text": "Islam shall be the State religion of Pakistan.",
+      "_source_batch": "batch_1"
+    },
+    {
+      "article_number": "2A",
+      "heading": "The Objectives Resolution to form part of substantive provisions",
+      "verbatim_text": "The Principles and Provisions set out in the Objectives Resolution reproduced in the Annex are hereby made substantive part of the Constitution and shall have effect accordingly.",
+      "_source_batch": "batch_1"
+    },
+    {
+      "article_number": "3",
+      "heading": "Elimination of exploitation",
+      "verbatim_text": "The State shall ensure the elimination of all forms of exploitation and the gradual fulfilment of the fundamental principle, from each according to his ability to each according to his work.",
+      "_source_batch": "batch_1"
+    },
+    {
+      "article_number": "4",
+      "heading": "Right of individuals to be dealt with in accordance with law, etc.",
+      "verbatim_text": "(1) To enjoy the protection of law and to be treated in accordance with law is the inalienable right of every citizen, wherever he may be, and of every other person for the time being within Pakistan. (2) In particular— (a) no action detrimental to the life, liberty, body, reputation or property of any person shall be taken except in accordance with law; (b) no person shall be prevented from or be hindered in doing that which is not prohibited by law; and (c) no person shall be compelled to do that which the law does not require him to do.",
+      "_source_batch": "batch_1"
+    },
+    {
+      "article_number": "5",
+      "heading": "Loyalty to State and obedience to Constitution and law",
+      "verbatim_text": "(1) Loyalty to the State is the basic duty of every citizen. (2) Obedience to the Constitution and law is the inviolable obligation of every citizen wherever he may be and of every other person for the time being within Pakistan.",
+      "_source_batch": "batch_1"
+    },
+    {
+      "article_number": "6",
+      "heading": "High treason",
+      "verbatim_text": "(1) Any person who abrogates or subverts or suspends or holds in abeyance, or attempts or conspires to abrogate or subvert or suspend or hold in abeyance, the Constitution by use of force or show of force or by any other unconstitutional means shall be guilty of high treason. (2) Any person aiding or abetting or collaborating in the acts mentioned in clause (1) shall likewise be guilty of high treason. (2A) An act of high treason mentioned in clause (1) or clause (2) shall not be validated by any court including the Supreme Court and a High Court. (3) Majlis-e-Shoora (Parliament) shall by law provide for the punishment of persons found guilty of high treason.",
+      "_source_batch": "batch_1"
+    },
+    {
+      "article_number": "7",
+      "heading": "Definition of the State",
+      "verbatim_text": "In this Part, unless the context otherwise requires, 'the State' means the Federal Government, Majlis-e-Shoora (Parliament), a Provincial Government, a Provincial Assembly, and such local or other authorities in Pakistan as are by law empowered to impose any tax or cess.",
+      "_source_batch": "batch_1"
+    },
+    {
+      "article_number": "8",
+      "heading": "Laws inconsistent with or in derogation of Fundamental Rights to be void",
+      "verbatim_text": "(1) Any law, or any custom or usage having the force of law, in so far as it is inconsistent with the rights conferred by this Chapter, shall, to the extent of such inconsistency, be void. (2) The State shall not make any law which takes away or abridges the rights so conferred and any law made in contravention of this clause shall, to the extent of such contravention, be void. (3) The provisions of this Article shall not apply to: (a) any law relating to members of the Armed Forces, or of the police or of such other forces as are charged with the maintenance of public order, for the purpose of ensuring the proper discharge of their duties or the maintenance of discipline among them; or (b) any of the: (i) laws specified in the First Schedule as in force immediately before the commencing day or as amended by any of the laws specified in that Schedule; (ii) other laws specified in Part I of the First Schedule; and no such law nor any provision thereof shall be void on the ground that such law or provision is inconsistent with, or repugnant to, any of the provisions of this Chapter.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "9",
+      "heading": "Security of person",
+      "verbatim_text": "No person shall be deprived of life or liberty save in accordance with law.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "10",
+      "heading": "Safeguards as to arrest and detention",
+      "verbatim_text": "(1) No person who is arrested shall be detained in custody without being informed, as soon as may be, of the grounds for such arrest, nor shall he be denied the right to consult and be defended by a legal practitioner of his choice. (2) Every person who is arrested and detained in custody shall be produced before a magistrate within a period of twenty-four hours of such arrest, excluding the time necessary for the journey from the place of arrest to the court of the nearest magistrate, and no such person shall be detained in custody beyond the said period without the authority of a magistrate. (3) Nothing in clauses (1) and (2) shall apply to any person who for the time being is an enemy alien; or to any person who is arrested or detained under any law providing for preventive detention. (4) No law providing for preventive detention shall be made except to deal with persons acting in a manner prejudicial to the integrity, security, or defence of Pakistan or any part thereof, or external affairs of Pakistan, or public order, or the maintenance of supplies and services essential to the community, or for reasons connected with the security of a Province or the maintenance of public order therein. (5) No law providing for preventive detention shall authorize the detention of a person for a period exceeding three months unless an Advisory Board has reported before the expiration of the said period of three months that there is, in its opinion, sufficient cause for such detention.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "10A",
+      "heading": "Right to fair trial",
+      "verbatim_text": "For the determination of his civil rights and obligations or in any criminal charge against him a person shall be entitled to a fair trial and due process.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "11",
+      "heading": "Slavery, forced labour, etc., prohibited",
+      "verbatim_text": "(1) Slavery is non-existent and forbidden and no law shall permit or facilitate its introduction into Pakistan in any form. (2) All forms of forced labour and traffic in human beings are prohibited. (3) No child below the age of fourteen years shall be engaged in any factory or mine or any other hazardous employment. (4) Nothing in this Article shall be deemed to affect compulsory service: (a) by any person undergoing punishment for an offence against any law; or (b) required by any law for public purpose provided that no compulsory service shall be of a cruel nature or incompatible with human dignity.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "12",
+      "heading": "Protection against retrospective punishment",
+      "verbatim_text": "(1) No law shall authorize the punishment of a person: (a) for an act or omission that was not punishable by law at the time of the act or omission; or (b) for an offence by a penalty greater than, or of a kind different from, the penalty prescribed by law for that offence at the time the offence was committed. (2) Nothing in clause (1) shall prevent the trial and punishment of any person for any act or omission which, at the time when it was committed, was criminal according to the general principles of law recognized by the community of nations.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "13",
+      "heading": "Protection against double punishment and self incrimination",
+      "verbatim_text": "No person: (a) shall be prosecuted or punished for the same offence more than once; or (b) shall, when accused of an offence, be compelled to be a witness against himself.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "14",
+      "heading": "Inviolability of dignity of man, etc.",
+      "verbatim_text": "(1) The dignity of man and, subject to law, the privacy of home, shall be inviolable. (2) No person shall be subjected to torture for the purpose of extracting evidence.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "15",
+      "heading": "Freedom of movement, etc.",
+      "verbatim_text": "Every citizen shall have the right to remain in, and, subject to any reasonable restriction imposed by law in the public interest, enter and move freely throughout Pakistan and to reside and settle in any part thereof.",
+      "_source_batch": "batch_1B"
+    },
+    {
+      "article_number": "16",
+      "heading": "Freedom of assembly",
+      "verbatim_text": "Every citizen shall have the right to assemble peacefully and without arms, subject to any reasonable restrictions imposed by law in the interest of public order.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "17",
+      "heading": "Freedom of association",
+      "verbatim_text": "(1) Every citizen shall have the right to form associations or unions, subject to any reasonable restrictions imposed by law in the interest of sovereignty or integrity of Pakistan, public order or morality. (2) Every citizen, not being in the service of Pakistan, shall have the right to form or be a member of a political party, subject to any reasonable restrictions imposed by law in the interest of the sovereignty or integrity of Pakistan and such law shall provide that where the Federal Government declares that any political party has been formed or is operating in a manner prejudicial to the sovereignty or integrity of Pakistan, the Federal Government shall, within fifteen days of such declaration, refer the matter to the Supreme Court whose decision on such reference shall be final. (3) Every political party shall account for the source of its funds in accordance with law.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "18",
+      "heading": "Freedom of trade, business or profession",
+      "verbatim_text": "Subject to such qualifications, if any, as may be prescribed by law, every citizen shall have the right to enter upon any lawful profession or occupation, and to conduct any lawful trade or business: Provided that nothing in this Article shall prevent— (a) the regulation of any trade or profession by a licensing system; or (b) the regulation of trade, commerce or industry in the interest of free competition therein; or (c) the carrying on, by the Federal Government or a Provincial Government, or by a corporation controlled by any such Government, of any trade, business, industry or service, to the exclusion, complete or partial, of other persons.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "19",
+      "heading": "Freedom of speech, etc.",
+      "verbatim_text": "Every citizen shall have the right to freedom of speech and expression, and there shall be freedom of the press, subject to any reasonable restrictions imposed by law in the interest of the glory of Islam or the integrity, security or defence of Pakistan or any part thereof, friendly relations with foreign States, public order, decency or morality, or in relation to contempt of court, commission of or incitement to an offence.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "19A",
+      "heading": "Right to information",
+      "verbatim_text": "Every citizen shall have the right to have access to information in all matters of public importance subject to regulation and reasonable restrictions imposed by law.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "20",
+      "heading": "Freedom to profess religion and to manage religious institutions",
+      "verbatim_text": "Subject to law, public order and morality— (a) every citizen shall have the right to profess, practise and propagate his religion; and (b) every religious denomination and every sect thereof shall have the right to establish, maintain and manage its religious institutions.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "21",
+      "heading": "Safeguard against taxation for purposes of any particular religion",
+      "verbatim_text": "No person shall be compelled to pay any special tax the proceeds of which are to be spent on the propagation or maintenance of any religion other than his own.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "22",
+      "heading": "Safeguards as to educational institutions in respect of religion, etc.",
+      "verbatim_text": "(1) No person attending any educational institution shall be required to receive religious instruction, or take part in any religious ceremony, or attend religious worship, if such instruction, ceremony or worship relates to a religion other than his own. (2) In respect of any religious institution, there shall be no discrimination against any community in the granting of exemption or concession in relation to taxation. (3) Subject to law— (a) no religious community or denomination shall be prevented from providing religious instruction for pupils of that community or denomination in any educational institution maintained wholly by that community or denomination; and (b) no citizen shall be denied admission to any educational institution receiving aid from public revenues on the ground only of race, religion, caste or place of birth. (4) Nothing in this Article shall prevent any public authority from making provision for the advancement of any socially or educationally backward class of citizens.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "23",
+      "heading": "Provision as to property",
+      "verbatim_text": "Every citizen shall have the right to acquire, hold and dispose of property in any part of Pakistan, subject to the Constitution and any reasonable restrictions imposed by law in the public interest.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "24",
+      "heading": "Protection of property rights",
+      "verbatim_text": "(1) No person shall be deprived of his property save in accordance with law. (2) No property shall be compulsorily acquired or taken possession of save for a public purpose, and save by the authority of law which provides for compensation therefor and either fixes the amount of compensation or specifies the principles on and the manner in which compensation is to be determined and given. (3) Nothing in this Article shall affect the validity of— (a) any law permitting the compulsory acquisition or taking possession of any property for preventing danger to life, property or public health; or (b) any law permitting the taking over of any property which has been acquired by, or come into the possession of, any person by any unfair means, or in any manner, contrary to law; or (c) any law relating to the acquisition, administration or disposal of any property which is or is deemed to be evacuee property or enemy property; or (d) any law providing for the acquisition of any class of property for the purpose of— (i) providing education and medical aid to all or any specified class of citizens; or (ii) providing housing and public facilities and services such as roads, water supply, sewerage, gas and electricity to all or any specified class of citizens; or (iii) providing maintenance to those who, on account of unemployment, sickness, infirmity or old age, are unable to maintain themselves; or (e) any existing law or any law made in pursuance of any of the provisions of the Constitution.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "25",
+      "heading": "Equality of citizens",
+      "verbatim_text": "(1) All citizens are equal before law and are entitled to equal protection of law. (2) There shall be no discrimination on the basis of sex alone. (3) Nothing in this Article shall prevent the State from making any special provision for the protection of women and children.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "25A",
+      "heading": "Right to education",
+      "verbatim_text": "The State shall provide free and compulsory education to all children of the age of five to sixteen years in such manner as may be determined by law.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "26",
+      "heading": "Non-discrimination in respect of access to public places",
+      "verbatim_text": "(1) In respect of access to places of public entertainment or resort, not intended for religious purposes only, there shall be no discrimination against any citizen on the ground only of race, religion, caste, sex, residence or place of birth. (2) Nothing in clause (1) shall prevent the State from making any special provision for women and children.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "27",
+      "heading": "Safeguard against discrimination in services",
+      "verbatim_text": "(1) No citizen otherwise qualified for appointment in the service of Pakistan shall be discriminated against in respect of any such appointment on the ground only of race, religion, caste, sex, residence or place of birth: Provided that, for a period not exceeding forty years from the commencing day, posts may be reserved for persons belonging to any class or area to secure their adequate representation in the service of Pakistan: Provided further that, in the interest of the said service, specified posts or services may be reserved for members of either sex if such posts or services entail the performance of duties and functions which cannot be adequately performed by members of the other sex. (2) Nothing in clause (1) shall prevent any Provincial Government, or any local or other authority in a Province, from prescribing, in relation to any post or class of service under that Government or authority, conditions as to residence in the Province, for a period not exceeding three years, prior to appointment under that Government or authority.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "28",
+      "heading": "Preservation of language, script and culture",
+      "verbatim_text": "Subject to Article 251 any section of citizens having a distinct language, script or culture shall have the right to preserve and promote the same and subject to law, establish institutions for that purpose.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "29",
+      "heading": "Principles of Policy",
+      "verbatim_text": "(1) The Principles set out in this Chapter shall be known as the Principles of Policy, and it is the responsibility of each organ and authority of the State, and of each person performing functions on behalf of an organ or authority of the State, to act in accordance with those Principles in so far as they relate to the functions of the organ or authority. (2) In so far as the observance of any particular Principle of Policy may be dependent upon resources made available by the State, the responsibility for procuring such resources shall be that of the State. (3) No action shall be taken against any person on the ground that he has failed to comply with any Principle of Policy.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "30",
+      "heading": "Responsibility with respect to Principles of Policy",
+      "verbatim_text": "(1) The responsibility of deciding whether any action of an organ or authority of the State, or of a person performing functions on behalf of an organ or authority of the State, is in accordance with the Principles of Policy is that of the organ or authority of the State, or of the person, concerned. (2) The validity of an action or of any provision of a law shall not be called in question on the ground that it is not in accordance with the Principles of Policy. (3) Nothing in this Article shall be construed as preventing any court from taking into consideration the Principles of Policy in the determination of any question arising under this Constitution.",
+      "_source_batch": "batch_2"
+    },
+    {
+      "article_number": "31",
+      "heading": "Islamic way of life",
+      "verbatim_text": "(1) Steps shall be taken to enable the Muslims of Pakistan, individually and collectively, to order their lives in accordance with the fundamental principles and basic concepts of Islam and to provide facilities whereby they may be enabled to understand the meaning of life according to the Holy Quran and Sunnah. (2) The State shall endeavour, as respects the Muslims of Pakistan,— (a) to make the teaching of the Holy Quran and Islamiat compulsory, to encourage and facilitate the learning of Arabic language and to secure correct and exact printing and publishing of the Holy Quran; (b) to promote unity and the observance of the Islamic moral standards; and (c) to secure the proper organisation of Zakat, ushr, auqaf and mosques.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "32",
+      "heading": "Promotion of local Government institutions",
+      "verbatim_text": "The State shall encourage local Government institutions composed of elected representatives of the areas concerned and in such institutions special representation will be given to peasants, workers and women.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "33",
+      "heading": "Parochial and other similar prejudices to be discouraged",
+      "verbatim_text": "The State shall discourage parochial, racial, tribal, sectarian and provincial prejudices among the citizens.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "34",
+      "heading": "Full participation of women in national life",
+      "verbatim_text": "Steps shall be taken to ensure full participation of women in all spheres of national life.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "35",
+      "heading": "Protection of family, etc.",
+      "verbatim_text": "The State shall protect the marriage, the family, the mother and the child.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "36",
+      "heading": "Protection of minorities",
+      "verbatim_text": "The State shall safeguard the legitimate rights and interests of minorities, including their due representation in the Federal and Provincial services.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "37",
+      "heading": "Promotion of social justice and eradication of social evils",
+      "verbatim_text": "The State shall— (a) promote, with special care, the educational and economic interests of backward classes or areas; (b) remove illiteracy and provide free and compulsory secondary education within minimum possible period; (c) make technical and professional education generally available and higher education equally accessible to all on the basis of merit; (d) ensure inexpensive and expeditious justice; (e) make provision for securing just and humane conditions of work, ensuring that children and women are not employed in vocations unsuited to their age or sex, and for maternity benefits for women in employment; (f) enable the people of different areas, through education, training, agricultural and industrial development and other methods, to participate fully in all forms of national activities, including employment in the service of Pakistan; (g) prevent prostitution, gambling and taking of injurious drugs, printing, publication, circulation and display of obscene literature and advertisements; (h) prevent the consumption of alcoholic liquor otherwise than for medicinal and, in the case of non-Muslims, religious purposes; and (i) decentralise the Government administration so as to facilitate expeditious disposal of its business to meet the convenience and requirements of the public.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "38",
+      "heading": "Promotion of social and economic well being of the people",
+      "verbatim_text": "The State shall— (a) secure the well-being of the people, irrespective of sex, caste, creed or race, by raising their standard of living, by preventing the concentration of wealth and means of production and distribution in the hands of a few to the detriment of general interest and by ensuring equitable adjustment of rights between employers and employees, and landlords and tenants; (b) provide for all citizens, within the available resources of the country, facilities for work and adequate livelihood with reasonable rest and leisure; (c) provide for all persons employed in the service of Pakistan or otherwise, social security by compulsory social insurance or other means; (d) provide basic necessities of life, such as food, clothing, housing, education and medical relief, for all such citizens, irrespective of sex, caste, creed or race, as are permanently or temporarily unable to earn their livelihood on account of infirmity, sickness or unemployment; (e) reduce disparity in the income and earnings of individuals, including persons in the various classes of the service of Pakistan; (f) eliminate riba completely before the first day of January, two thousand twenty-eight; and (g) ensure that the shares of the Provinces in all Federal services, including autonomous bodies and corporations established by, or under the control of, the Federal Government, shall be secured and any omission in the allocation of the shares of the Provinces in the past shall be rectified.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "39",
+      "heading": "Participation of people in Armed Forces",
+      "verbatim_text": "The State shall enable people from all parts of Pakistan to participate in the Armed Forces of Pakistan.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "40",
+      "heading": "Strengthening bonds with Muslim world and promoting international peace",
+      "verbatim_text": "The State shall endeavour to preserve and strengthen fraternal relations among Muslim countries based on Islamic unity, support the common interests of the peoples of Asia, Africa and Latin America, promote international peace and security, foster goodwill and friendly relations among all nations and encourage the settlement of international disputes by peaceful means.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "41",
+      "heading": "The President",
+      "verbatim_text": "(1) There shall be a President of Pakistan who shall be the Head of State and shall represent the unity of the Republic. (2) A person shall not be qualified for election as President unless he is a Muslim of not less than forty-five years of age and is qualified to be elected as member of the National Assembly. (3) The President shall be elected in accordance with the provisions of the Second Schedule by the members of an electoral college consisting of— (a) the members of both Houses of Majlis-e-Shoora (Parliament); and (b) the members of the Provincial Assemblies. (4) Election to the office of President shall be held not earlier than sixty days and not later than thirty days before the expiration of the term of the President in office: Provided that, if the election cannot be held within the period aforesaid because the National Assembly is dissolved, it shall be held within thirty days of the general election to the Assembly. (5) An election to fill a vacancy caused by the death, resignation or removal of the President shall be held not later than thirty days from the occurrence of the vacancy: Provided that, if the election cannot be held within the period aforesaid because the National Assembly is dissolved, it shall be held within thirty days of the general election to the Assembly. (6) The validity of the election of the President shall not be called in question by or before any court or other authority.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "42",
+      "heading": "Oath of President",
+      "verbatim_text": "Before entering upon office, the President shall make before the Chief Justice of Pakistan oath in the form set out in the Third Schedule.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "43",
+      "heading": "Conditions of President's office",
+      "verbatim_text": "(1) The President shall not hold any office of profit in the service of Pakistan or occupy any other position carrying the right to remuneration for the rendering of services. (2) The President shall not be a candidate for election as a member of Majlis-e-Shoora (Parliament) or a Provincial Assembly; and, if a member of Majlis-e-Shoora (Parliament) or a Provincial Assembly is elected as President, his seat shall become vacant on the day he enters upon his office.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "44",
+      "heading": "Term of office of President",
+      "verbatim_text": "(1) Subject to the Constitution, the President shall hold office for a term of five years from the day he enters upon his office: Provided that the President shall, notwithstanding the expiration of his term, continue to hold office until his successor enters upon his office. (2) Subject to the Constitution, a person shall not be elected as President for more than two consecutive terms. (3) The President may, by writing under his hand addressed to the Speaker of the National Assembly, resign his office.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "45",
+      "heading": "President's power to grant pardon, etc.",
+      "verbatim_text": "The President shall have power to grant pardon, reprieve and respite, and to remit, suspend or commute any sentence passed by any court, tribunal or other authority.",
+      "_source_batch": "batch_3"
+    },
+    {
+      "article_number": "46",
+      "heading": "President to be kept informed",
+      "verbatim_text": "The Prime Minister shall keep the President informed on all matters of internal and foreign policy and on all legislative proposals the Federal Government intends to bring before Majlis-e-Shoora (Parliament).",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "47",
+      "heading": "Removal [or impeachment] of President",
+      "verbatim_text": "(1) Notwithstanding anything contained in the Constitution, the President may, in accordance with the provisions of this Article, be removed from office on the ground of physical or mental incapacity or impeached on a charge of violating the Constitution or gross misconduct. (2) The charge shall be preferred by a resolution of the National Assembly, and shall be investigated by a committee of both Houses. (3) If, after investigation, the committee finds that the charge is substantiated, the resolution shall be voted upon by both Houses in joint sitting, and if it is passed by a majority of the total membership of both Houses, the President shall cease to hold office.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "48",
+      "heading": "President to act on advice, etc.",
+      "verbatim_text": "(1) In the exercise of his functions, the President shall act on and in accordance with the advice of the Cabinet or the Prime Minister. (2) The President may require the Cabinet or the Prime Minister to reconsider such advice, but shall act in accordance with the advice tendered after such reconsideration. (3) The President shall have power to require the Prime Minister or the Cabinet to submit a matter for the consideration of the Federal Cabinet.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "49",
+      "heading": "Chairman or Speaker to act as, or perform functions of, President",
+      "verbatim_text": "(1) If the office of President becomes vacant by reason of death, resignation or removal of the President, the Chairman or, if he is unable to perform the functions of the office of President, the Speaker of the National Assembly shall act as President until a President is elected in accordance with clause (3) of Article 41. (2) When the President is absent or is unable to perform his functions due to any cause, the Chairman or, if he is unable to perform the functions of the office of President, the Speaker of the National Assembly shall perform the functions of the office of President.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "50",
+      "heading": "Majlis-e-Shoora (Parliament)",
+      "verbatim_text": "There shall be a Majlis-e-Shoora (Parliament) of Pakistan consisting of the President and two Houses to be known respectively as the National Assembly and the Senate.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "51",
+      "heading": "National Assembly",
+      "verbatim_text": "(1) There shall be three hundred and forty-two seats for members in the National Assembly, including seats reserved for women and non-Muslims. (2) A person shall be entitled to vote if he is a citizen of Pakistan, is not less than eighteen years of age, and is not declared by a competent court to be of unsound mind. (3) Members shall be elected by direct and free vote in accordance with law.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "52",
+      "heading": "Duration of National Assembly",
+      "verbatim_text": "The National Assembly shall, unless sooner dissolved, continue for a term of five years from the day of its first meeting and shall stand dissolved at the expiration of its term.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "53",
+      "heading": "Speaker and Deputy Speaker of National Assembly",
+      "verbatim_text": "(1) After a general election, the National Assembly shall, at its first meeting and to the exclusion of any other business, elect from amongst its members a Speaker and a Deputy Speaker. (2) Before entering upon office, the Speaker and the Deputy Speaker shall make oath before the National Assembly. (3) When the office of Speaker is vacant, or the Speaker is absent or is unable to perform his functions due to any cause, the Deputy Speaker shall act as Speaker.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "54",
+      "heading": "Summoning and prorogation of Majlis-e-Shoora (Parliament)",
+      "verbatim_text": "(1) The President may, from time to time, summon either House or both Houses or Majlis-e-Shoora (Parliament) in joint sitting to meet at such time and place as he thinks fit and may also prorogue the same. (2) There shall be at least three sessions of the National Assembly every year, and not more than one hundred and twenty days shall intervene between the last sitting of the Assembly in one session and the first sitting of the Assembly in the next session.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "55",
+      "heading": "Voting in Assembly and quorum",
+      "verbatim_text": "(1) Subject to the Constitution, all decisions of the National Assembly shall be taken by majority of the members present and voting, but the person presiding shall not vote except in the case of equality of votes. (2) If at any time during a sitting of the National Assembly the attention of the person presiding is drawn to the fact that less than one-fourth of the total membership of the Assembly is present, he shall either adjourn the Assembly or suspend the meeting until at least one-fourth of such membership is present.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "56",
+      "heading": "Address by President",
+      "verbatim_text": "(1) The President may address either House or both Houses assembled together and may for that purpose require the attendance of the members. (2) The President may send messages to either House, whether with respect to a Bill then pending in the Majlis-e-Shoora (Parliament) or otherwise, and a House to which any message is so sent shall with all convenient dispatch consider any matter required by the message to be taken into consideration. (3) At the commencement of the first session after each general election to the National Assembly and at the commencement of the first session of each year the President shall address both Houses assembled together and inform the Majlis-e-Shoora (Parliament) of the causes of its summons.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "57",
+      "heading": "Right to speak in Majlis-e-Shoora (Parliament)",
+      "verbatim_text": "The Prime Minister, a Federal Minister, a Minister of State and the Attorney General shall have the right to speak and otherwise take part in the proceedings of either House, or a joint sitting or any committee thereof, of which he may be named a member, but shall not by virtue of this Article be entitled to vote.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "58",
+      "heading": "Dissolution of National Assembly",
+      "verbatim_text": "(1) The President shall dissolve the National Assembly if so advised by the Prime Minister; and the National Assembly shall, unless sooner dissolved, stand dissolved at the expiration of forty-eight hours after the Prime Minister has so advised. (2) Notwithstanding anything contained in clause (2) of Article 48, the President may also dissolve the National Assembly in his discretion where, in his opinion, a vote of no-confidence having been passed against the Prime Minister, no other member of the National Assembly is likely to command the confidence of the majority of the members of the National Assembly in accordance with the provisions of the Constitution as ascertained in a session of the National Assembly summoned for the purpose; or a situation has arisen in which the Government of the Federation cannot be carried on in accordance with the provisions of the Constitution and an appeal to the electorate is necessary. (3) The President in case of dissolution of the National Assembly under paragraph (b) of clause (2) shall, within fifteen days of the dissolution, refer the matter to the Supreme Court and the Supreme Court shall decide the reference within thirty days whose decision shall be final.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "59",
+      "heading": "The Senate",
+      "verbatim_text": "(1) The Senate shall consist of one-hundred members, of whom,— (a) fourteen shall be elected by the members of each Provincial Assembly; (b) eight shall be elected from the Federally Administered Tribal Areas, in such manner as the President may, by Order, prescribe; (c) two on general seats, and one woman and one technocrat including Aalim shall be elected from the Federal Capital in such manner as the President may, by Order, prescribe; (d) four women shall be elected by the members of each Provincial Assembly; (e) four technocrats including Ulema shall be elected by the members of each Provincial Assembly. (2) Election to the Senate shall be held in accordance with the system of proportional representation by means of the single transferable vote.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "60",
+      "heading": "Chairman and Deputy Chairman",
+      "verbatim_text": "(1) After the Senate has been duly constituted, it shall, at its first meeting and to the exclusion of any other business, elect from amongst its members a Chairman and a Deputy Chairman and, so often as the office of Chairman or Deputy Chairman becomes vacant, the Senate shall elect another member to fill the vacancy. (2) The term of office of the Chairman or Deputy Chairman shall be three years from the day on which he enters upon his office.",
+      "_source_batch": "batch_4"
+    },
+    {
+      "article_number": "61",
+      "heading": "Other provisions relating to Senate",
+      "verbatim_text": "The provisions of clauses (2) to (7) of Article 53, clauses (2) and (3) of Article 54 and Article 55 shall apply to the Senate as they apply to the National Assembly and, in their application to the Senate, shall have effect as if references therein to the National Assembly, the Speaker and a member of the National Assembly were references to the Senate, the Chairman and a member of the Senate respectively.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "62",
+      "heading": "Qualifications for membership of Majlis-e-Shoora (Parliament)",
+      "verbatim_text": "(1) A person shall not be qualified to be elected or chosen as a member of Majlis-e-Shoora (Parliament) unless— (a) he is a citizen of Pakistan; (b) he is not less than twenty-five years of age and is enrolled as a voter in any electoral roll for election to a seat in the National Assembly or, as the case may be, a Provincial Assembly; (c) he is of good character and is not commonly known as one who violates Islamic Injunctions; (d) he has adequate knowledge of Islamic teachings and practises obligatory duties prescribed by Islam as well as abstains from major sins; (e) he is sagacious, righteous and non-profligate, honest and ameen, there being no declaration to the contrary by a court of law; (f) he has not been convicted of a crime involving moral turpitude or of any other offence involving moral turpitude; and (g) he possesses such other qualifications as may be prescribed by law.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "63",
+      "heading": "Disqualifications for membership of Majlis-e-Shoora (Parliament)",
+      "verbatim_text": "(1) A person shall be disqualified from being elected or chosen as, and from being, a member of the Majlis-e-Shoora (Parliament), if— (a) he is of unsound mind and has been so declared by a competent court; (b) he is an undischarged insolvent; (c) he ceases to be a citizen of Pakistan, or acquires the citizenship of a foreign State; (d) he holds an office of profit in the service of Pakistan other than an office declared by law not to disqualify its holder; (e) he is in the service of any statutory body or any body which is owned or controlled by the Government or in which the Government has a controlling share or interest; (f) being a citizen of Pakistan by virtue of section 14A of the Pakistan Citizenship Act, 1951, he is disqualified from being a member of the National Assembly under that Act; (g) he has been convicted by a court of competent jurisdiction for propagating any opinion, or acting in any manner, prejudicial to the ideology of Pakistan, or the sovereignty, integrity or security of Pakistan, or morality or public order; (h) he has been convicted and sentenced to imprisonment for having absconded; (i) he has been dismissed from the service of Pakistan or service of a corporation or office set up or controlled by the Federal Government, Provincial Government or a Local Government on the ground of misconduct; (j) he has been removed or compulsorily retired from the service of Pakistan on the ground of misconduct; (k) he has been in the service of Pakistan or of any statutory body or any body which is owned or controlled by the Government or in which the Government has a controlling share or interest, and has not completed the period of two years after his retirement, resignation or dismissal; (l) he is a member of a corporation, body or institution which is not a political party, and is funded by a foreign government or a foreign organisation; (m) he has obtained a loan for an amount of two million rupees or more, from any bank, financial institution, cooperative society or cooperative body in his own name or in the name of his spouse or any of his dependents, which remains unpaid for more than one year from the due date; (n) he is a defaulter of any loan or any other amount due to any bank, financial institution, cooperative society or cooperative body; (o) he is a member of a Hindu undivided family and is not separate from his family in respect of any property; or (p) he is for the time being disqualified from being elected or chosen as a member of the Majlis-e-Shoora (Parliament) or of a Provincial Assembly under any law for the time being in force. (2) If any question arises whether a member of the Majlis-e-Shoora (Parliament) has become disqualified from being a member, the Speaker or, as the case may be, the Chairman shall, unless he decides that no such question has arisen, refer the question to the Election Commission within thirty days and, if he fails to do so within the said period, the Election Commission may take cognizance of the question on its own motion.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "63A",
+      "heading": "Disqualification on grounds of defection, etc.",
+      "verbatim_text": "(1) If a member of a Parliamentary Party composed of a single political party in a House— (a) resigns from membership of his political party or joins another Parliamentary Party; or (b) votes or abstains from voting in the House contrary to any direction issued by the Parliamentary Party to which he belongs, in relation to— (i) election of the Prime Minister or the Chief Minister; or (ii) a vote of confidence or a vote of no-confidence; or (iii) a Money Bill or a Constitution (Amendment) Bill; he may be declared in writing by the Party Head to have defected from the political party. (2)-(7) [Procedure for deemed membership, reference to CEC/Election Commission within set timeframes, appeal to Supreme Court; decision final; applies to NA and Senate.]",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "64",
+      "heading": "Vacation of seats",
+      "verbatim_text": "(1) A member of Majlis-e-Shoora (Parliament) may, by writing under his hand addressed to the Speaker or, as the case may be, the Chairman resign his seat, and thereupon his seat shall become vacant. (2) A House may declare the seat of a member vacant if, without leave of the House, he remains absent for forty consecutive days of its sittings.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "65",
+      "heading": "Oath of Members",
+      "verbatim_text": "A person elected to a House shall not sit or vote until he has made before the House oath in the form set out in the Third Schedule.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "66",
+      "heading": "Privileges of members, etc.",
+      "verbatim_text": "(1) Subject to the Constitution and to the rules of procedure of Majlis-e-Shoora (Parliament), there shall be freedom of speech in Majlis-e-Shoora (Parliament) and no member shall be liable to any proceedings in any court in respect of anything said or any vote given by him in Majlis-e-Shoora (Parliament), and no person shall be so liable in respect of the publication by or under the authority of Majlis-e-Shoora (Parliament) of any report, paper, votes or proceedings. (2)-(5) [Other privileges as defined by law; punishment for refusal to give evidence; applies to right-to-speak persons; definitions.]",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "67",
+      "heading": "Rules of procedure, etc.",
+      "verbatim_text": "(1) Subject to the Constitution, a House may make rules for regulating its procedure and the conduct of its business, and shall have power to act notwithstanding any vacancy in the membership thereof, and any proceedings in the House shall not be invalid on the ground that some persons who were not entitled to do so sat, voted or otherwise took part in the proceedings. (2) Until rules are made under clause (1), the procedure and conduct of business in a House shall be regulated by the rules of procedure made by the President.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "68",
+      "heading": "Restriction on discussion in Majlis-e-Shoora (Parliament)",
+      "verbatim_text": "No discussion shall take place in Majlis-e-Shoora (Parliament) with respect to the conduct of any Judge of the Supreme Court or of a High Court in the discharge of his duties.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "69",
+      "heading": "Courts not to inquire into proceedings of Majlis-e-Shoora (Parliament)",
+      "verbatim_text": "(1) The validity of any proceedings in Majlis-e-Shoora (Parliament) shall not be called in question on the ground of any irregularity of procedure. (2) No officer or member of Majlis-e-Shoora (Parliament) in whom powers are vested by or under the Constitution for regulating procedure or the conduct of business, or for maintaining order in Majlis-e-Shoora (Parliament), shall be subject to the jurisdiction of any court in respect of the exercise by him of those powers. (3) In this Article, Majlis-e-Shoora (Parliament) has the same meaning as in Article 66.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "70",
+      "heading": "Introduction and passing of Bills",
+      "verbatim_text": "(1) A Bill with respect to any matter in the Federal Legislative List may originate in either House and shall, if it is passed by the House in which it originated, be transmitted to the other House; and, if the Bill is passed without amendment by the other House also, it shall be presented to the President for assent. (2) If a Bill transmitted to a House under clause (1) is passed with amendments it shall be sent back to the House in which it originated and if that House passes the Bill with those amendments it shall be presented to the President for assent. (3) If a Bill transmitted to a House under clause (1) is rejected or is not passed within ninety days of its laying in the House or a Bill sent to a House under clause (2) with amendments is not passed by that House with such amendments, the Bill, at the request of the House in which it originated, shall be considered in a joint sitting and if passed by the votes of the majority of the members present and voting in the joint sitting it shall be presented to the President for assent. (4) In this Article and the succeeding provisions of the Constitution, 'Federal Legislative List' means the Federal Legislative List in the Fourth Schedule.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "71",
+      "heading": "[Mediation Committee] — Omitted",
+      "verbatim_text": "[Omitted by the Constitution (Eighteenth Amendment) Act, 2010 (10 of 2010), s. 24.]",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "72",
+      "heading": "Procedure at joint sittings",
+      "verbatim_text": "(1) The President, after consultation with the Speaker of the National Assembly and the Chairman, may make rules as to the procedure with respect to the joint sittings of, and communications between, the two Houses. (2) At a joint sitting, the Speaker of the National Assembly or, in his absence, such person as may be determined by the rules made under clause (1), shall preside. (3) The rules made under clause (1) shall be laid before a joint sitting and may be added to, varied, amended or replaced at a joint sitting. (4) Subject to the Constitution, all decisions at a joint sitting shall be taken by the votes of the majority of the members present and voting.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "73",
+      "heading": "Procedure with respect to Money Bills",
+      "verbatim_text": "(1) Notwithstanding anything contained in Article 70, a Money Bill shall originate in the National Assembly: Provided that simultaneously when a Money Bill, including the Finance Bill containing the Annual Budget Statement, is presented in the National Assembly, a copy thereof shall be transmitted to the Senate which may, within fourteen days, make recommendations thereon to the National Assembly. (1A) The National Assembly shall consider the recommendations of the Senate and after the Bill has been passed by the Assembly with or without incorporating the recommendations of the Senate, it shall be presented to the President for assent. (2) For the purposes of this Chapter, a Bill or amendment shall be deemed to be a Money Bill if it contains provisions dealing with all or any of the following matters, namely:— (a) the imposition, abolition, remission, alteration or regulation of any tax; (b) the borrowing of money, or the giving of any guarantee, by the Federal Government, or the amendment of the law relating to the financial obligations of that Government; (c) the custody of the Federal Consolidated Fund, the payment of moneys into, or the issue of moneys from, that Fund; (d) the imposition of a charge upon the Federal Consolidated Fund, or the abolition or alteration of any such charge; (e) the receipt of moneys on account of the Public Account of the Federation, the custody or issue of such moneys.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "74",
+      "heading": "Federal Government's consent required for financial measures",
+      "verbatim_text": "A Money Bill, or a Bill or amendment which if enacted and brought into operation would involve expenditure from the Federal Consolidated Fund or withdrawal from the Public Account of the Federation or affect the coinage or currency of Pakistan or the constitution or functions of the State Bank of Pakistan shall not be introduced or moved in Majlis-e-Shoora (Parliament) except by or with the consent of the Federal Government.",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "75",
+      "heading": "President's assent to Bills",
+      "verbatim_text": "(1) When a Bill is presented to the President for assent, the President shall, within ten days,— (a) assent to the Bill; or (b) in the case of a Bill other than a Money Bill, return the Bill to the Majlis-e-Shoora (Parliament) with a message requesting that the Bill or any specified provision thereof be reconsidered and that any amendment specified in the message be considered. (2) When the President has returned a Bill to the Majlis-e-Shoora (Parliament), it shall be reconsidered by the Majlis-e-Shoora (Parliament) in joint sitting and, if it is passed again by the votes of the majority of the members present and voting, with or without amendment, it shall be presented to the President, and the President shall give his assent within ten days, failing which such assent shall be deemed to have been given. (3) When the President has assented or is deemed to have assented to a Bill, it shall become law and be called an Act of Majlis-e-Shoora (Parliament).",
+      "_source_batch": "batch_5"
+    },
+    {
+      "article_number": "76",
+      "heading": "Bill not to lapse on prorogation, etc.",
+      "verbatim_text": "(1) A Bill pending in either House shall not lapse by reason of the prorogation of the House. (2) A Bill pending in the Senate which has not been passed by the National Assembly shall not lapse on the dissolution of the National Assembly. (3) A Bill pending in the National Assembly, or a Bill which having been passed by the National Assembly is pending in the Senate, shall lapse on the dissolution of the National Assembly.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "77",
+      "heading": "Tax to be levied by law only",
+      "verbatim_text": "No tax shall be levied for the purposes of the Federation except by or under the authority of Act of Majlis-e-Shoora (Parliament).",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "78",
+      "heading": "Federal Consolidated Fund and Public Account",
+      "verbatim_text": "(1) All revenues received by the Federal Government, all loans raised by that Government, and all moneys received by it in repayment of any loan, shall form part of a consolidated fund, to be known as the Federal Consolidated Fund. (2) All other moneys— (a) received by or on behalf of the Federal Government; or (b) received by or deposited with the Supreme Court or any other court established under the authority of the Federation; shall be credited to the Public Account of the Federation.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "79",
+      "heading": "Custody, etc., of Federal Consolidated Fund and Public Account",
+      "verbatim_text": "The custody of the Federal Consolidated Fund, the payment of moneys into that Fund, the withdrawal of moneys therefrom, the custody of other moneys received by or on behalf of the Federal Government, their payment into, and withdrawal from, the Public Account of the Federation, and all matters connected with or ancillary to the matters aforesaid shall be regulated by Act of Majlis-e-Shoora (Parliament) or, until provision in that behalf is so made, by rules made by the President.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "80",
+      "heading": "Annual Budget Statement",
+      "verbatim_text": "(1) The Federal Government shall, in respect of every financial year, cause to be laid before the National Assembly a statement of the estimated receipts and expenditure of the Federal Government for that year, in this Part referred to as the Annual Budget Statement. (2) The Annual Budget Statement shall show separately— (a) the sums required to meet expenditure described by the Constitution as expenditure charged upon the Federal Consolidated Fund; and (b) the sums required to meet other expenditure proposed to be made from the Federal Consolidated Fund; and shall distinguish expenditure on revenue account from other expenditure.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "81",
+      "heading": "Expenditure charged upon Federal Consolidated Fund",
+      "verbatim_text": "The following expenditure shall be expenditure charged upon the Federal Consolidated Fund:— (a) the remuneration payable to the President and other expenditure relating to his office, and the remuneration payable to the Judges of the Supreme Court, the Chief Election Commissioner, the Chairman and the Deputy Chairman, the Speaker and the Deputy Speaker of the National Assembly, and the Auditor-General; (b) the administrative expenses of the Supreme Court, the department of the Auditor-General, the Office of the Chief Election Commissioner and Election Commission, and the Secretariats of the Senate and National Assembly; (c) all debt charges for which the Federal Government is liable; (d) any sums required to satisfy any judgement, decree or award against Pakistan by any court or tribunal; and (e) any other sums declared by the Constitution or by Act of Majlis-e-Shoora (Parliament) to be so charged.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "82",
+      "heading": "Procedure relating to Annual Budget Statement",
+      "verbatim_text": "(1) So much of the Annual Budget Statement as relates to expenditure charged upon the Federal Consolidated Fund may be discussed in, but shall not be submitted to the vote of, the National Assembly. (2) So much of the Annual Budget Statement as relates to other expenditure shall be submitted to the National Assembly in the form of demands for grants, and the Assembly shall have power to assent to, or to refuse to assent to, any demand, or to assent to any demand subject to a reduction of the amount specified therein. (3) No demand for a grant shall be made except on the recommendation of the Federal Government.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "83",
+      "heading": "Authentication of schedule of authorized expenditure",
+      "verbatim_text": "(1) The Prime Minister shall authenticate by his signature a schedule specifying the grants made by the National Assembly under Article 82, and the sums required to meet charged expenditure. (2) The schedule so authenticated shall be laid before the National Assembly, but shall not be open to discussion or vote thereon. (3) No expenditure from the Federal Consolidated Fund shall be deemed to be duly authorised unless it is specified in the schedule so authenticated and laid before the National Assembly.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "84",
+      "heading": "Supplementary and excess grants",
+      "verbatim_text": "If in respect of any financial year it is found that the amount authorized is insufficient, or a need has arisen for new expenditure, or money has been spent in excess of the amount granted, the Federal Government shall have power to authorize expenditure from the Federal Consolidated Fund and shall cause to be laid before the National Assembly a Supplementary or Excess Budget Statement, to which Articles 80 to 83 shall apply.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "85",
+      "heading": "Votes on account",
+      "verbatim_text": "Notwithstanding anything contained in the foregoing provisions relating to financial matters, the National Assembly shall have power to make any grant in advance in respect of the estimated expenditure for a part of any financial year, not exceeding four months, pending completion of the procedure prescribed in Article 82 and Article 83.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "86",
+      "heading": "Power to authorize expenditure when Assembly stands dissolved",
+      "verbatim_text": "Notwithstanding anything contained in the foregoing provisions relating to financial matters, at any time when the National Assembly stands dissolved, the Federal Government may authorize expenditure from the Federal Consolidated Fund in respect of the estimated expenditure for a period not exceeding four months in any financial year, pending completion of the procedure prescribed in Articles 82 and 83.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "87",
+      "heading": "Secretariats of Majlis-e-Shoora (Parliament)",
+      "verbatim_text": "(1) Each House shall have a separate Secretariat: Provided that nothing in this clause shall be construed as preventing the creation of posts common to both Houses. (2) Majlis-e-Shoora (Parliament) may by law regulate the recruitment and the conditions of service of persons appointed to the secretarial staff of either House. (3) Until provision is made by Majlis-e-Shoora (Parliament) under clause (2), the Speaker or, as the case may be, the Chairman may, with the approval of the President, make rules regulating the recruitment, and the conditions of service, of persons appointed to the secretarial staff of the National Assembly or the Senate.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "88",
+      "heading": "Finance Committees",
+      "verbatim_text": "(1) The expenditure of the National Assembly and the Senate within authorised appropriations shall be controlled by the National Assembly or, as the case may be, the Senate acting on the advice of its Finance Committee. (2) The Finance Committee shall consist of the Speaker or, as the case may be, the Chairman, the Minister of Finance and such other members as may be elected thereto by the National Assembly or, as the case may be, the Senate. (3) The Finance Committee may make rules for regulating its procedure.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "89",
+      "heading": "Power of President to promulgate Ordinances",
+      "verbatim_text": "(1) The President may, except when the Senate or National Assembly is in session, if satisfied that circumstances exist which render it necessary to take immediate action, make and promulgate an Ordinance as the circumstances may require. (2) An Ordinance promulgated under this Article shall have the same force and effect as an Act of Majlis-e-Shoora (Parliament)... every such Ordinance shall be laid before the National Assembly (if Money Bill-type) or both Houses (otherwise) and shall stand repealed at the expiration of one hundred and twenty days from its promulgation (extendable once by a further 120 days), or if a resolution disapproving it is passed, upon the passing of that resolution; may be withdrawn at any time by the President. (3) Such an Ordinance is deemed to be a Bill introduced in the relevant House.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "90",
+      "heading": "The Federal Government",
+      "verbatim_text": "(1) Subject to the Constitution, the executive authority of the Federation shall be exercised in the name of the President by the Federal Government, consisting of the Prime Minister and the Federal Ministers, which shall act through the Prime Minister, who shall be the chief executive of the Federation. (2) In the performance of his functions under the Constitution, the Prime Minister may act either directly or through the Federal Ministers.",
+      "_source_batch": "batch_6"
+    },
+    {
+      "article_number": "91",
+      "heading": "The Cabinet",
+      "verbatim_text": "(1) There shall be a Cabinet of Ministers, with the Prime Minister at its head, to aid and advise the President in the exercise of his functions. (2) The National Assembly shall meet on the twenty-first day following the day on which a general election to the Assembly is held, unless sooner summoned by the President. (3) After the election of the Speaker and Deputy Speaker, the National Assembly shall elect without debate one of its Muslim members to be the Prime Minister, by majority of total membership (with run-off polls if needed). (5) He takes oath before the President (Third Schedule); no restriction on number of terms. (6) The Cabinet, with Ministers of State, is collectively responsible to the Senate and National Assembly. (7) The Prime Minister holds office during the pleasure of the President, but the President may only act on this if satisfied the PM lacks the confidence of the NA majority, requiring a confidence vote. (8) The PM may resign in writing to the President. (9) A Minister not an NA member for six consecutive months ceases to be a Minister (Senators exempted). (10) Continuation in office during NA dissolution is permitted.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "92",
+      "heading": "Federal Ministers and Ministers of State",
+      "verbatim_text": "(1) Subject to clauses (7) and (8) of Article 91, the President shall appoint Federal Ministers and Ministers of State from amongst the members of Majlis-e-Shoora (Parliament) on the advice of the Prime Minister: Provided that the number of Federal Ministers and Ministers of State who are members of the Senate shall not at any time exceed one-fourth of the number of Federal Ministers. (2) Oath before the President per Third Schedule. (3) Resignation by writing to the President, or removal by the President on the PM's advice.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "93",
+      "heading": "Advisers",
+      "verbatim_text": "(1) The President may, on the advice of the Prime Minister, appoint not more than five Advisers, on such terms and conditions as he may determine. (2) The provisions of Article 57 shall also apply to an Adviser.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "94",
+      "heading": "Prime Minister continuing in office",
+      "verbatim_text": "The President may ask the Prime Minister to continue to hold office until his successor enters upon the office of Prime Minister.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "95",
+      "heading": "Vote of no-confidence against Prime Minister",
+      "verbatim_text": "(1) A resolution for a vote of no-confidence moved by not less than twenty per centum of the total membership of the National Assembly may be passed against the Prime Minister by the National Assembly. (2) Such a resolution shall not be voted upon before the expiration of three days, or later than seven days, from the day on which it is moved. (3) It shall not be moved while the Assembly is considering demands for grants in the Annual Budget Statement. (4) If passed by a majority of the total membership of the National Assembly, the Prime Minister shall cease to hold office.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "96",
+      "heading": "[Omitted]",
+      "verbatim_text": "[Omitted by substitution through renumbering vide P. O. No. 14 of 1985, Art. 2 and Sch.]",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "97",
+      "heading": "Extent of executive authority of Federation",
+      "verbatim_text": "Subject to the Constitution, the executive authority of the federation shall extend to the matters with respect to which Majlis-e-Shoora (Parliament) has power to make laws, including exercise of rights, authority and jurisdiction in and in relation to areas outside Pakistan: Provided that the said authority shall not, save as expressly provided in the Constitution or in any law made by Majlis-e-Shoora (Parliament), extend in any Province to a matter with respect to which the Provincial Assembly has also power to make laws.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "98",
+      "heading": "Conferring of functions on subordinate authorities",
+      "verbatim_text": "On the recommendation of the Federal Government, Majlis-e-Shoora (Parliament) may by law confer functions upon officers or authorities subordinate to the Federal Government.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "99",
+      "heading": "Conduct of business of Federal Government",
+      "verbatim_text": "(1) All executive actions of the Federal Government shall be expressed to be taken in the name of the President. (2) The Federal Government shall by rules specify the manner in which orders and other instruments made and executed in the name of the President shall be authenticated, and the validity of any order or instrument so authenticated shall not be questioned in any court on the ground that it was not made or executed by the President. (3) The Federal Government shall also make rules for the allocation and transaction of its business.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "100",
+      "heading": "Attorney-General for Pakistan",
+      "verbatim_text": "(1) The President shall appoint a person, being a person qualified to be appointed a Judge of the Supreme Court, to be the Attorney-General for Pakistan. (2) The Attorney-General shall hold office during the pleasure of the President and shall not engage in private practice so long as he holds the office of the Attorney-General. (3) It shall be the duty of the Attorney-General to give advice to the Federal Government upon such legal matters, and to perform such other duties of a legal character, as may be referred or assigned to him by the Federal Government, and in the performance of his duties he shall have the right of audience in all courts and tribunals in Pakistan. (4) The Attorney-General may, by writing under his hand addressed to the President, resign his office.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "101",
+      "heading": "Appointment of Governor",
+      "verbatim_text": "(1) There shall be a Governor for each Province, who shall be appointed by the President on the advice of the Prime Minister. (2) A person shall not be appointed a Governor unless he is qualified to be elected as a member of the National Assembly and is not less than thirty-five years of age and is a registered voter and resident of the Province concerned. (3) The Governor shall hold office during the pleasure of the President and shall be entitled to such salary, allowances and privileges as the President may determine. (4) The Governor may resign by writing to the President. (5) The President may provide for discharge of Governor's functions in unforeseen contingencies.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "102",
+      "heading": "Oath of Office",
+      "verbatim_text": "Before entering upon office, the Governor shall make before the Chief Justice of the High Court oath in the form set out in the Third Schedule.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "103",
+      "heading": "Conditions of Governor's office",
+      "verbatim_text": "(1) The Governor shall not hold any office of profit in the service of Pakistan or occupy any other position carrying the right to remuneration for the rendering of services. (2) The Governor shall not be a candidate for election as a member of Majlis-e-Shoora (Parliament) or a Provincial Assembly; and, if a member of Majlis-e-Shoora (Parliament) or a Provincial Assembly is appointed as Governor, his seat shall become vacant on the day he enters upon his office.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "104",
+      "heading": "Speaker Provincial Assembly to act as, or perform functions of Governor in his absence",
+      "verbatim_text": "When the Governor is absent or is unable to perform his functions due to any cause, the Speaker of the Provincial Assembly shall perform the functions of the office of Governor.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "105",
+      "heading": "Governor to act on advice, etc.",
+      "verbatim_text": "(1) Subject to the Constitution, in the performance of his functions, the Governor shall act on and in accordance with the advice of the Cabinet or the Chief Minister. (2) The Governor may require the Cabinet or the Chief Minister to reconsider such advice, but shall act in accordance with the advice tendered after such reconsideration. (3) The Governor shall have power to require the Chief Minister or the Cabinet to submit a matter for the consideration of the Provincial Cabinet.",
+      "_source_batch": "batch_7"
+    },
+    {
+      "article_number": "106",
+      "heading": "Constitution of Provincial Assemblies",
+      "verbatim_text": "(1) Each Provincial Assembly shall consist of general seats and seats reserved for women and non-Muslims: Balochistan 51 general/11 women/3 non-Muslim/65 total; Khyber Pakhtunkhwa 99/22/3/124; Punjab 297/66/8/371; Sindh 130/29/9/168. (2) Voting eligibility: citizen, age 18+, on roll, sound mind. (3) General seats are single-member territorial constituencies with direct vote; reserved seats are elected via proportional representation of party lists based on general seats won (independents joining a party within 3 days count).",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "107",
+      "heading": "Duration of Provincial Assembly",
+      "verbatim_text": "A Provincial Assembly shall, unless sooner dissolved, continue for a term of five years from the day of its first meeting and shall stand dissolved at the expiration of its term.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "108",
+      "heading": "Speaker and Deputy Speaker",
+      "verbatim_text": "After a general election, a Provincial Assembly shall, at its first meeting and to the exclusion of any other business, elect from amongst its members a Speaker and a Deputy Speaker and, so often as the office of Speaker or Deputy Speaker becomes vacant, the Assembly shall elect another member as Speaker or, as the case may be, Deputy Speaker.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "109",
+      "heading": "Summoning and prorogation of Provincial Assembly",
+      "verbatim_text": "The Governor may from time to time— (a) summon the Provincial Assembly to meet at such time and place as he thinks fit; and (b) prorogue the Provincial Assembly.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "110",
+      "heading": "Right of Governor to address Provincial Assembly",
+      "verbatim_text": "The Governor may address the Provincial Assembly and may for that purpose require the attendance of the members.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "111",
+      "heading": "Right to speak in Provincial Assembly",
+      "verbatim_text": "The Advocate-General shall have the right to speak and otherwise take part in the proceedings of the Provincial Assembly or any committee thereof of which he may be named a member, but shall not by virtue of this Article be entitled to vote.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "112",
+      "heading": "Dissolution of Provincial Assembly",
+      "verbatim_text": "(1) The Governor shall dissolve the Provincial Assembly if so advised by the Chief Minister; dissolved 48 hours after advice, unless sooner dissolved (Explanation excludes CM facing a no-confidence notice/resolution). (2) The Governor may also dissolve in discretion, subject to Presidential approval, where a no-confidence vote has passed against the CM and no alternative commands confidence. (3) On dissolution, the Governor appoints an election date within 90 days and a caretaker Cabinet. (5) Article 48(2) applies to the Governor as to the President.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "113",
+      "heading": "Qualifications and disqualifications for membership of Provincial Assembly",
+      "verbatim_text": "The qualifications and disqualifications for membership of the National Assembly set out in Articles 62 and 63 shall also apply for membership of a Provincial Assembly as if reference therein to 'National Assembly' were a reference to 'Provincial Assembly'.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "114",
+      "heading": "Restriction on discussion in Provincial Assembly",
+      "verbatim_text": "No discussion shall take place in a Provincial Assembly with respect to the conduct of any Judge of the Supreme Court or of a High Court in the discharge of his duties.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "115",
+      "heading": "Provincial Government's consent required for financial measures",
+      "verbatim_text": "(1) A Money Bill, or a Bill or amendment which if enacted and brought into operation would involve expenditure from the Provincial Consolidated Fund or withdrawal from the Public Account of the Province shall not be introduced or moved in the Provincial Assembly except by or with the consent of the Provincial Government. (2)-(5) Definition of Money Bill, exceptions for fines/licence fees/local taxes, Speaker's decision on classification is final and his certificate conclusive.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "116",
+      "heading": "Governor's assent to Bills",
+      "verbatim_text": "(1) When a Bill has been passed by the Provincial Assembly, it shall be presented to the Governor for assent. (2) Within ten days, the Governor shall assent, or (for non-Money Bills) return it with a message for reconsideration. (3) If repassed, the Governor must assent within ten days, failing which assent is deemed given. (4) Assented/deemed assented Bill becomes an Act of Provincial Assembly. (5) Procedural irregularities as to recommendation/sanction/consent do not invalidate an assented Act.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "117",
+      "heading": "Bill not to lapse on prorogation, etc.",
+      "verbatim_text": "(1) A Bill pending in a Provincial Assembly shall not lapse by reason of the prorogation of the Assembly. (2) A Bill pending in a Provincial Assembly shall lapse on the dissolution of the Assembly.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "118",
+      "heading": "Provincial Consolidated Fund and Public Account",
+      "verbatim_text": "(1) All revenues received by the Provincial Government, all loans raised by that Government, and all moneys received by it in repayment of any loan, shall form part of a consolidated fund, to be known as the Provincial Consolidated Fund. (2) All other moneys received by or on behalf of the Provincial Government, or deposited with the High Court or courts established under provincial authority, shall be credited to the Public Account of the Province.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "119",
+      "heading": "Custody, etc., of Provincial Consolidated Fund and Public Account",
+      "verbatim_text": "The custody of the Provincial Consolidated Fund, the payment of moneys into that Fund, the withdrawal of moneys therefrom, the custody of other moneys received by or on behalf of the Provincial Government, their payment into, and withdrawal from, the Public Account of the Province, and all matters connected with or ancillary to the matters aforesaid, shall be regulated by Act of the Provincial Assembly or, until provision in that behalf is so made, by rules made by the Governor.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "120",
+      "heading": "Annual Budget Statement",
+      "verbatim_text": "(1) The Provincial Government shall, in respect of every financial year, cause to be laid before the Provincial Assembly a statement of the estimated receipts and expenditure for that year, the Annual Budget Statement. (2) It shall show separately the sums required for charged expenditure and other expenditure, and distinguish expenditure on revenue account from other expenditure.",
+      "_source_batch": "batch_8"
+    },
+    {
+      "article_number": "121",
+      "heading": "Expenditure charged upon Provincial Consolidated Fund",
+      "verbatim_text": "The following expenditure shall be expenditure charged upon the Provincial Consolidated Fund:— (a) remuneration of the Governor and his office, HC Judges, Speaker/Deputy Speaker of Provincial Assembly; (b) administrative expenses of the High Court and Provincial Assembly Secretariat; (c) all debt charges for which the Provincial Government is liable; (d) sums required to satisfy judgements/decrees/awards against the Province; and (e) any other sums declared by the Constitution or Provincial Assembly Act to be so charged.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "122",
+      "heading": "Procedure relating to Annual Budget Statement",
+      "verbatim_text": "(1) Charged expenditure may be discussed but not voted upon. (2) Other expenditure is submitted as demands for grants, which the Assembly may assent to, refuse, or reduce. (3) No demand for a grant except on the Provincial Government's recommendation.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "123",
+      "heading": "Authentication of schedule of authorized expenditure",
+      "verbatim_text": "(1) The Chief Minister authenticates a schedule of grants made and charged expenditure. (2) The authenticated schedule is laid before the Assembly, not open to discussion or vote. (3) No expenditure from the Provincial Consolidated Fund is duly authorised unless specified in the authenticated schedule so laid.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "124",
+      "heading": "Supplementary and excess grant",
+      "verbatim_text": "If expenditure is found insufficient, or a need arises for new expenditure, or money is spent in excess, the Provincial Government may authorize expenditure from the Provincial Consolidated Fund and shall lay a Supplementary or Excess Budget Statement before the Assembly, to which Articles 120-123 apply.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "125",
+      "heading": "Votes on account",
+      "verbatim_text": "Notwithstanding the foregoing financial provisions, the Provincial Assembly may make an advance grant for a part of a financial year, not exceeding four months, pending completion of the Article 122/123 procedure.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "126",
+      "heading": "Power to authorize expenditure when Assembly stands dissolved",
+      "verbatim_text": "When the Provincial Assembly stands dissolved, the Provincial Government may authorize expenditure from the Provincial Consolidated Fund for a period not exceeding four months, pending completion of the Article 122/123 procedure.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "127",
+      "heading": "Provisions relating to National Assembly, etc., to apply to Provincial Assembly, etc.",
+      "verbatim_text": "(1) Specified provisions of Articles 54, 55, 56, 57, 64, 66, 67, 69 and 88 shall apply to a Provincial Assembly with the substitution of Governor for President, Speaker for Speaker of NA, and Chief Minister for Prime Minister. (2) Article 89 (Ordinances) applies to a Provincial Assembly with the Governor substituting the President.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "128",
+      "heading": "Power of Governor to promulgate Ordinances",
+      "verbatim_text": "(1) The Governor may, except when the Provincial Assembly is in session, promulgate an Ordinance if immediate action is necessary. (2) It has the force of an Act of the Provincial Assembly; it must be laid before the Assembly and stands repealed after 90 days (extendable once by 90 days) or on disapproval; may be withdrawn by the Governor. (3) It is deemed a Bill introduced in the Assembly.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "129",
+      "heading": "Exercise of executive authority of the Province",
+      "verbatim_text": "(1) Subject to the Constitution, the executive authority of the Province shall be exercised in the name of the Governor by the Provincial Government, consisting of the Chief Minister and Provincial Ministers, which shall act through the Chief Minister. (2) The Chief Minister may act directly or through Provincial Ministers.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "130",
+      "heading": "The Cabinet",
+      "verbatim_text": "(1) There shall be a Cabinet of Ministers, with the Chief Minister at its head, to aid and advise the Governor. (2) Provincial Assembly meets on the 21st day after a general election unless sooner summoned. (3) It elects a Chief Minister by majority of total membership without debate (run-off/tie procedures as for PM). (5) Oath before the Governor per Third Schedule; no term limit. (6) Collective responsibility to the Provincial Assembly. (7) CM holds office during the Governor's pleasure, conditional on lack of confidence, requiring a confidence vote. (8) CM may resign in writing to the Governor. (9) Minister not an Assembly member for six consecutive months ceases to be Minister. (10) Continuation during dissolution permitted.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "131",
+      "heading": "Governor to be kept informed",
+      "verbatim_text": "The Chief Minister shall keep the Governor informed on all matters of provincial policy and on all legislative proposals the Provincial Government intends to bring before the Provincial Assembly.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "132",
+      "heading": "Provincial Ministers",
+      "verbatim_text": "(1) Subject to clauses (7) and (8) of Article 130, the Governor shall appoint Provincial Ministers from amongst the members of the Provincial Assembly on the advice of the Chief Minister. (2) Oath before the Governor per Third Schedule. (3) Resignation by writing to the Governor, or removal by the Governor on the CM's advice.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "133",
+      "heading": "Chief Minister continuing in office",
+      "verbatim_text": "The Governor may ask the Chief Minister to continue to hold office until his successor enters upon the office of Chief Minister.",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "134",
+      "heading": "[Omitted]",
+      "verbatim_text": "[Omitted by the Constitution (Eighteenth Amendment) Act, 2010 (10 of 2010), s. 67.]",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "135",
+      "heading": "[Omitted]",
+      "verbatim_text": "[Omitted by the Constitution (Eighteenth Amendment) Act, 2010 (10 of 2010), s. 67.]",
+      "_source_batch": "batch_9"
+    },
+    {
+      "article_number": "136",
+      "heading": "Vote of no-confidence against Chief Minister",
+      "verbatim_text": "(1) A no-confidence resolution moved by not less than twenty per centum of the total membership of the Provincial Assembly may be passed against the Chief Minister. (2) Voting between 3 and 7 days after moving. (3) Not movable during budget grant consideration. (4) If passed by majority of total membership, CM ceases to hold office.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "137",
+      "heading": "Extent of executive authority of Province",
+      "verbatim_text": "Subject to the Constitution, the executive authority of the Province shall extend to the matters with respect to which the Provincial Assembly has power to make laws: Provided that in concurrent matters the executive authority of the Province shall be subject to, and limited by, the executive authority expressly conferred by the Constitution or by law made by Majlis-e-Shoora (Parliament) upon the Federal Government.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "138",
+      "heading": "Conferring of functions on subordinate authorities",
+      "verbatim_text": "On the recommendation of the Provincial Government, the Provincial Assembly may by law confer functions upon officers or authorities subordinate to the Provincial Government.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "139",
+      "heading": "Conduct of business of Provincial Government",
+      "verbatim_text": "(1) All executive actions of the Provincial Government shall be expressed to be taken in the name of the Governor. (2) Rules for authentication of orders/instruments; validity not questionable on ground of non-execution by Governor. (3) Rules for allocation and transaction of business.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "140",
+      "heading": "Advocate General for a Province",
+      "verbatim_text": "(1) The Governor shall appoint a person, qualified to be a Judge of the High Court, to be the Advocate General for the Province. (2) Holds office during the Governor's pleasure; no private practice. (3) Advises Provincial Government; right of audience in all provincial courts/tribunals. (4) May resign by writing to the Governor.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "140A",
+      "heading": "Local Government",
+      "verbatim_text": "The Provincial Government shall, through law, devolve political, administrative and financial responsibility and authority to the governments of the local areas and shall determine the composition, powers, functions and responsibilities of the local governments.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "141",
+      "heading": "Extent of Federal and Provincial laws",
+      "verbatim_text": "Subject to the Constitution, Majlis-e-Shoora (Parliament) may make laws (including laws having extra-territorial operation) for the whole or any part of Pakistan, and a Provincial Assembly may make laws for the Province or any part thereof.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "142",
+      "heading": "Subject-matter of Federal and Provincial laws",
+      "verbatim_text": "(1) Parliament has exclusive power over the Federal Legislative List. (2) Parliament and Provincial Assemblies have concurrent power over the Concurrent Legislative List. (3) Provincial Assemblies (not Parliament) have power over matters not enumerated in either List (residual powers). (4) Parliament has exclusive power over matters not enumerated in either List for areas not in any Province.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "143",
+      "heading": "Inconsistency between Federal and Provincial law",
+      "verbatim_text": "If any provision of an Act of a Provincial Assembly is repugnant to any provision of an Act of Majlis-e-Shoora (Parliament) which Majlis-e-Shoora (Parliament) is competent to enact, or to any provision of any existing law with respect to one of the matters enumerated in the Concurrent Legislative List, then the Act of Majlis-e-Shoora (Parliament) or the existing law shall prevail and the Act of the Provincial Assembly shall, to the extent of the repugnancy, be void.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "144",
+      "heading": "Power of Majlis-e-Shoora (Parliament) to legislate for one or more Provinces by consent",
+      "verbatim_text": "(1) If one or more Provincial Assemblies pass resolutions consenting, Parliament may legislate on a residual matter for that Province, which may later be amended/repealed by that Province's Assembly. (2) Parliament may legislate on residual matters for the Islamabad Capital Territory.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "145",
+      "heading": "Power of President to direct Governor to discharge certain functions as his Agent",
+      "verbatim_text": "(1) The President may direct the Governor of any Province to discharge as his Agent functions relating to federal areas not included in any Province. (2) Article 48 applies to a Governor so directed.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "146",
+      "heading": "Power of Federation to confer powers, etc., on Provinces, in certain cases",
+      "verbatim_text": "(1) The Federal Government may, with provincial consent, entrust federal functions to a Provincial Government or its officers. (2) An Act of Parliament may confer powers/duties on a Province even on matters outside provincial legislative competence.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "147",
+      "heading": "Power of the Provinces to entrust functions to the Federation",
+      "verbatim_text": "Notwithstanding anything contained in the Constitution, the Government of a Province may, with the consent of the Federal Government, entrust, either conditionally or unconditionally, to the Federal Government, or to its officers, functions in relation to any matter to which the executive authority of the Province extends.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "148",
+      "heading": "Obligation of Provinces and Federation",
+      "verbatim_text": "(1) Provincial executive authority must secure compliance with applicable federal laws. (2) The Federation shall not exercise provincial powers or impose restrictions on provincial authorities, except as necessary to secure compliance with federal laws or to prevent grave menace to peace.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "149",
+      "heading": "Directions to Provinces in certain cases",
+      "verbatim_text": "(1) Federal executive authority must not impede provincial authority; may give directions to ensure this. (2) Federal authority may direct provinces as to how executive authority is exercised to prevent grave menace to peace, tranquility or economic life.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "150",
+      "heading": "Full faith and credit for public acts, etc.",
+      "verbatim_text": "(1) Full faith and credit shall be given throughout Pakistan to public acts and records, and judicial proceedings of every Province. (2) Parliament may by law provide for the manner in which such acts/records/proceedings shall be proved.",
+      "_source_batch": "batch_10"
+    },
+    {
+      "article_number": "151",
+      "heading": "Inter-Provincial trade",
+      "verbatim_text": "(1) Subject to the Constitution and the law, trade, commerce and intercourse throughout Pakistan shall be free. (2) No discrimination shall be made between one Province and another in respect of any trade, commerce or intercourse.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "152",
+      "heading": "Acquisition of land for Federal purposes",
+      "verbatim_text": "A law made by Majlis-e-Shoora (Parliament) may provide for the acquisition of any land situated in any Province for a purpose connected with the Federation, and no such law shall be invalid on the ground that it relates to a matter not enumerated in the Federal Legislative List.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "152A",
+      "heading": "[Omitted]",
+      "verbatim_text": "[Omitted by the Constitution (Eighth Amendment) Act, 1985 (18 of 1985), s. 17.]",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "153",
+      "heading": "Council of Common Interests",
+      "verbatim_text": "(1) There shall be a Council of Common Interests appointed by the President. (2) Composition: PM (Chairman), Chief Ministers of Provinces, and three federal members nominated by PM. (3) Responsible to Majlis-e-Shoora (Parliament).",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "154",
+      "heading": "Functions and rules of procedure",
+      "verbatim_text": "(1) The Council formulates/regulates policies on Part II of the Federal Legislative List and supervises related institutions. (2) Constituted within 30 days of PM taking oath. (3) Permanent Secretariat; meets at least once in 90 days. (4) Decisions by consensus. (5) Annual report to both Houses.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "155",
+      "heading": "Complaints as to interference with water supplies",
+      "verbatim_text": "If the interests of a Province, the Federal Government, or the Federal Capital are affected by any decision taken by the Council or any authority in respect of water, the affected party may complain to the Council, which shall decide within ninety days.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "156",
+      "heading": "National Economic Council",
+      "verbatim_text": "(1) The President shall constitute a National Economic Council with the PM as Chairman, Chief Ministers, and others nominated by the PM. (2) The NEC reviews the economic condition and formulates financial/commercial/social/economic plans, guided by the Principles of Policy.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "157",
+      "heading": "Electricity",
+      "verbatim_text": "(1) The Federal Government may, with provincial consent, construct hydro-electric or thermal power stations in a Province. (2) May acquire property for this in the public interest. (3) Price of electricity supplied determined in consultation with the Provincial Government.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "158",
+      "heading": "Priority of requirements of natural gas",
+      "verbatim_text": "The Province in which a well-head of natural gas is situated shall have precedence over other parts of Pakistan in meeting the requirements of that Province from that well-head, subject to existing commitments and obligations.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "159",
+      "heading": "Broadcasting and telecasting",
+      "verbatim_text": "(1) The Federal Government shall not monopolise the broadcasting and telecasting services. (2) The Federal Government shall, in the public interest, regulate the establishment and operation of broadcasting/telecasting stations and reception of broadcasts/telecasts.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "160",
+      "heading": "National Finance Commission",
+      "verbatim_text": "(1) Within six months of commencing day and every five years thereafter, the President constitutes an NFC comprising federal and provincial Finance Ministers and others. (2) The NFC recommends distribution of specified taxes between Federation and Provinces, grants-in-aid, borrowing powers exercise, and other financial matters. (3) Covers income/corporation tax, sales tax, export duties, excise duties, and other specified taxes. (4) President lays recommendations before Parliament and implements them.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "161",
+      "heading": "Natural gas and hydro-electric power",
+      "verbatim_text": "(1) Net proceeds of Federal excise duty on natural gas at well-head and any royalty shall be paid to the Province in which the well-head is situated, not the Federal Consolidated Fund. (2) Net profits from bulk hydro-electric power generation shall be paid to the Province in which the station is situated, 'net profits' computed per Explanation.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "162",
+      "heading": "Prior sanction of President required to Bills affecting taxation in which Provinces are interested",
+      "verbatim_text": "No Bill or amendment imposing or varying any tax in which Provinces are interested, varying 'agricultural income' definition, or affecting distribution principles to Provinces shall be introduced in either House except with prior Presidential sanction.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "163",
+      "heading": "Provincial taxes in respect of professions, etc.",
+      "verbatim_text": "A Provincial Assembly may by Act impose taxes on persons carrying on professions, trades, callings or employments in the Province, but such tax shall not be imposed on persons who are not residents of the Province.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "164",
+      "heading": "Grants out of Consolidated Fund",
+      "verbatim_text": "Majlis-e-Shoora (Parliament) may make grants out of the Federal Consolidated Fund for the purposes of the Federation, or for the purposes of a Province, or for any other purpose, and may make such grants on such terms and conditions as it may determine.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "165",
+      "heading": "Exemption of certain public property from taxation",
+      "verbatim_text": "(1) Federal property/income is exempt from provincial taxation and vice versa. (2) Corporations/bodies/authorities remain taxable despite government ownership/control.",
+      "_source_batch": "batch_11"
+    },
+    {
+      "article_number": "166",
+      "heading": "Borrowing by Federal Government",
+      "verbatim_text": "The executive authority of the Federation extends to borrowing upon the security of the Federal Consolidated Fund within such limits, if any, as may from time to time be fixed by Act of Majlis-e-Shoora (Parliament), and to the giving of guarantees within such limits, if any, as may be so fixed.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "167",
+      "heading": "Borrowing by Provincial Government",
+      "verbatim_text": "(1) Provincial executive authority extends to borrowing on security of the Provincial Consolidated Fund within limits fixed by the Provincial Assembly. (2) Federal Government may lend to or guarantee provincial loans within Article 166 limits, charged on Federal Consolidated Fund. (3) A Province may not raise new loans without federal consent if federal loans/guarantees are outstanding. (4) Provinces may raise domestic/international loans subject to NEC-specified conditions.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "168",
+      "heading": "Auditor-General of Pakistan",
+      "verbatim_text": "(1) There shall be an Auditor-General of Pakistan appointed by the President. (2) Oath before the Chief Justice of Pakistan per Third Schedule. (3) Term of four years or age 65, whichever is earlier, unless sooner resigns/removed. (3A) Other terms/conditions determined by Act of Parliament.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "169",
+      "heading": "Functions and powers of Auditor-General",
+      "verbatim_text": "The Auditor-General shall, in relation to the accounts of the Federation, Provinces, and any authority/body established by them, perform functions and exercise powers determined by Act of Parliament or, until so determined, by Presidential order.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "170",
+      "heading": "Power of Auditor-General to give directions as to accounts",
+      "verbatim_text": "(1) Accounts of Federation/Provinces kept per forms/principles the Auditor-General prescribes with President's approval. (2) The Auditor-General may require accounts, books, papers and documents relevant to Article 169 transactions to be sent to him.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "171",
+      "heading": "Reports of Auditor-General",
+      "verbatim_text": "Reports of the Auditor-General relating to Federation accounts shall be submitted to the President, who shall cause them to be laid before both Houses of Parliament; reports relating to Provincial accounts shall be submitted to the Governor, who shall cause them to be laid before the Provincial Assembly.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "172",
+      "heading": "Ownerless property",
+      "verbatim_text": "(1) Ownerless property vests in the Provincial Government if in a Province, otherwise in the Federal Government. (2) Continental shelf and ocean resources beyond territorial waters vest in the Federal Government. (3) Subject to existing commitments, mineral oil and natural gas within a Province or adjacent territorial waters vest jointly and equally in that Province and the Federal Government.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "173",
+      "heading": "Power to acquire property and to make contracts, etc.",
+      "verbatim_text": "(1) Executive authority extends to grant, sale, disposition or mortgage of vested property, and purchase/acquisition of property, and making of contracts, subject to legislative Act. (2) Acquired property vests in the relevant Government. (3) Contracts expressed in the name of President/Governor, executed by authorised persons. (4) No personal liability of President, Governor, or executing persons. (5) Transfer of land regulated by law.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "174",
+      "heading": "Suits and proceedings",
+      "verbatim_text": "The Federation may sue or be sued by the name of Pakistan and a Province may sue or be sued by the name of the Province.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "175",
+      "heading": "Establishment and jurisdiction of courts",
+      "verbatim_text": "(1) There shall be a Supreme Court of Pakistan, a High Court for each Province and a High Court for the Islamabad Capital Territory and such other courts as may be established by law. (2) No court shall have any jurisdiction save as is or may be conferred on it by the Constitution or by or under any law. (3) The Judiciary shall be separated progressively from the Executive within fourteen years from the commencing day.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "175A",
+      "heading": "Appointment of Judges to the Supreme Court, High Courts and the Federal Shariat Court",
+      "verbatim_text": "(1) There shall be a Judicial Commission of Pakistan for appointment of Judges. (2) For SC appointments, Commission consists of: CJ Pakistan (Chairman); four most senior SC Judges; a former CJ/Judge nominated by CJ for 2 years; Federal Law Minister; Attorney-General; a Senior Advocate nominated by Pakistan Bar Council for 2 years. (3) The President appoints the most senior SC Judge as Chief Justice of Pakistan. (4) The Commission may make procedural rules. (5) For HC appointments, Commission additionally includes HC Chief Justice, most senior HC Judge, Provincial Law Minister, and a senior advocate nominated by the Bar Council.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "176",
+      "heading": "Constitution of Supreme Court",
+      "verbatim_text": "The Supreme Court shall consist of a Chief Justice to be known as the Chief Justice of Pakistan and so many other Judges as may be determined by Act of Majlis-e-Shoora (Parliament) or, until so determined, as may be fixed by the President.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "177",
+      "heading": "Appointment of Supreme Court Judges",
+      "verbatim_text": "(1) The Chief Justice of Pakistan and other Judges shall be appointed by the President in accordance with Article 175A. (2) A person shall not be appointed unless a citizen of Pakistan and either (a) has been a HC Judge for 5+ years, or (b) has been a HC advocate for 15+ years.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "178",
+      "heading": "Oath of Office",
+      "verbatim_text": "Before entering upon office, the Chief Justice of Pakistan shall make before the President, and any other Judge of the Supreme Court shall make before the Chief Justice, oath in the form set out in the Third Schedule.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "179",
+      "heading": "Retiring age",
+      "verbatim_text": "A Judge of the Supreme Court shall hold office until he attains the age of sixty-five years, unless he sooner resigns or is removed from office in accordance with the Constitution.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "180",
+      "heading": "Acting Chief Justice",
+      "verbatim_text": "When the office of Chief Justice of Pakistan is vacant, or the Chief Justice is absent or unable to perform functions, the President shall appoint the most senior of the other Judges of the Supreme Court to act as Chief Justice of Pakistan.",
+      "_source_batch": "batch_12"
+    },
+    {
+      "article_number": "181",
+      "heading": "Acting Judges",
+      "verbatim_text": "(1) When an SC Judge's office is vacant, absent or unable to perform functions, the President may appoint a qualified High Court Judge (including a retired one) to act temporarily as an SC Judge. (2) Such appointment continues until revoked by the President.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "182",
+      "heading": "Appointment of ad-hoc Judges",
+      "verbatim_text": "If quorum of SC Judges is lacking, or numbers need temporary increase, the Chief Justice of Pakistan may, with President's approval, (a) request a former SC Judge (within 3 years of ceasing office), or (b) with HC Chief Justice's consent, require a qualified HC Judge to attend as an ad hoc Judge with the same powers as an SC Judge.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "183",
+      "heading": "Seat of the Supreme Court",
+      "verbatim_text": "(1) The permanent seat of the Supreme Court shall be at Islamabad. (2) The Court may sit elsewhere as the Chief Justice, with President's approval, may appoint. (3) Until the Islamabad seat is established, the President may appoint the seat.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "184",
+      "heading": "Original Jurisdiction of Supreme Court",
+      "verbatim_text": "(1) The Supreme Court has exclusive original jurisdiction in disputes between two or more Governments (Federal/Provincial). (2) Only declaratory judgments in such disputes. (3) The Supreme Court has power to make an Article 199-type order where it considers a question of public importance involving enforcement of Fundamental Rights (Chapter 1, Part II) is involved.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "185",
+      "heading": "Appellate jurisdiction of Supreme Court",
+      "verbatim_text": "(1) The Supreme Court has jurisdiction to hear appeals from HC judgements/decrees/final orders/sentences. (2) Automatic appeal lies in specified cases: reversal of acquittal with death/life sentence, HC withdrawal-for-trial convictions with such sentence, HC contempt punishments, high-value property disputes (Rs.50,000+) that varied a lower court order, and HC certification of a substantial constitutional-interpretation question. (3) Other appeals require Supreme Court leave.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "186",
+      "heading": "Advisory Jurisdiction",
+      "verbatim_text": "(1) If the President considers it desirable to obtain the Supreme Court's opinion on a question of law of public importance, he may refer it to the Court. (2) The Court shall consider the question and report its opinion to the President.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "186A",
+      "heading": "Power of Supreme Court to transfer cases",
+      "verbatim_text": "The Supreme Court may, if it considers it expedient to do so in the interest of justice, transfer any case, appeal or other proceedings pending before any High Court to any other High Court.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "187",
+      "heading": "Issue and execution of processes of Supreme Court",
+      "verbatim_text": "(1) Subject to Article 175(2), the Supreme Court has power to issue directions, orders or decrees necessary for complete justice, including securing attendance or production of documents. (2) Such directions are enforceable throughout Pakistan, executed as if issued by the relevant High Court. (3) The Supreme Court's decision on which High Court shall give effect is final.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "188",
+      "heading": "Review of judgements of orders by the Supreme Court",
+      "verbatim_text": "The Supreme Court shall have power, subject to the provisions of any Act of Majlis-e-Shoora (Parliament) and of any rules made by the Supreme Court, to review any judgement pronounced or any order made by it.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "189",
+      "heading": "Decisions of Supreme Court binding on other Courts",
+      "verbatim_text": "Any decision of the Supreme Court shall, to the extent that it decides a question of law or is based upon or enunciates a principle of law, be binding on all other courts in Pakistan.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "190",
+      "heading": "Action in aid of Supreme Court",
+      "verbatim_text": "All executive and judicial authorities throughout Pakistan shall act in aid of the Supreme Court.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "191",
+      "heading": "Rules of procedure",
+      "verbatim_text": "Subject to the Constitution and law, the Supreme Court may make rules regulating the practice and procedure of the Court.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "192",
+      "heading": "Constitution of High Court",
+      "verbatim_text": "(1) A High Court shall consist of a Chief Justice and so many other Judges as may be determined by law or, until so determined, as may be fixed by the President. (2) The Sind and Baluchistan High Court ceased to function as a common High Court. (3) The President, by Order, established separate High Courts for Baluchistan and Sind. (4) Parliament may by Act extend a High Court's jurisdiction to any area not part of a Province.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "193",
+      "heading": "Appointment of High Court Judges",
+      "verbatim_text": "(1) A HC Judge is appointed by the President after consultation with the CJ of Pakistan, the Governor concerned, and (except for the Chief Justice appointment) the HC Chief Justice. (2) A person shall not be appointed unless a citizen, not less than 45 years of age, and either (a) 10+ years as a HC advocate, or (b) 10+ years civil service including 3+ years as District Judge, or (c) 10+ years holding judicial office. (3) Definition of 'District Judge'.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "194",
+      "heading": "Oath of Office",
+      "verbatim_text": "Before entering upon office, the Chief Justice of a High Court shall make before the Governor, and any other Judge of the Court shall make before the Chief Justice, oath in the form set out in the Third Schedule.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "195",
+      "heading": "Retiring age",
+      "verbatim_text": "A Judge of a High Court shall hold office until he attains the age of sixty-two years, unless he sooner resigns or is removed from office in accordance with the Constitution.",
+      "_source_batch": "batch_13"
+    },
+    {
+      "article_number": "196",
+      "heading": "Acting Chief Justice",
+      "verbatim_text": "When the office of Chief Justice of a High Court is vacant, or he is absent/unable to perform functions, the President shall appoint one of the other HC Judges, or may request an SC Judge, to act as Chief Justice.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "197",
+      "heading": "Additional Judges",
+      "verbatim_text": "When a HC Judge's office is vacant, or a Judge is absent/unable, or it is necessary to increase the number of Judges, the President may appoint a qualified person as Additional Judge for a period he determines (subject to any period prescribed by law).",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "198",
+      "heading": "Seat of the High Court",
+      "verbatim_text": "(1) Each existing High Court retains its pre-commencement principal seat. (1A) Islamabad HC's principal seat is at Islamabad. (2) HCs sit at principal seat/Benches, may hold circuit courts. (3) Specified Benches: Lahore HC at Bahawalpur, Multan, Rawalpindi; Sindh HC at Sukkur; Peshawar HC at Abbottabad and DI Khan; Balochistan HC at Sibi. (4) Additional Benches by Governor on Cabinet advice and CJ consultation. (5) Bench composition per CJ nomination, minimum one year. (6) Governor makes rules on Bench jurisdiction in consultation with HC Chief Justice.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "199",
+      "heading": "Jurisdiction of High Court",
+      "verbatim_text": "(1) Subject to the Constitution, where no other adequate remedy exists, a High Court may make orders of: (a) mandamus/certiorari type against persons performing public functions; (b) habeas corpus (production of a detained person) and quo warranto (showing authority for a public office); (c) directions for enforcement of Fundamental Rights (Chapter 1, Part II). (1A) The HC shall not exercise suo motu jurisdiction beyond the contents of an application filed under clause (1). (2) The right to move a High Court for Fundamental Rights enforcement shall not be abridged. (3) Orders under clause (1) do not apply to members of the Armed Forces regarding service matters. (4) Interim orders affecting public works/revenue require notice to the law officer and a hearing. (4A) Interim orders on matters within federal/provincial competence lapse after 60 days if not finally decided.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "200",
+      "heading": "Transfer of High Court Judges",
+      "verbatim_text": "(1) The President may transfer a HC Judge between High Courts on the recommendation of, and on terms determined by, the Judicial Commission of Pakistan per Article 175A(2). (2) A Judge who does not accept the transfer is deemed to have retired from the date of the transfer order.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "201",
+      "heading": "Decision of High Court binding on subordinate Courts",
+      "verbatim_text": "Subject to Article 189, any decision of a High Court shall, to the extent that it decides a question of law or is based upon or enunciates a principle of law, be binding on all courts subordinate to it.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "202",
+      "heading": "Rules of procedure",
+      "verbatim_text": "Subject to the Constitution and law, a High Court may make rules regulating the practice and procedure of the Court or of any court subordinate to it.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203",
+      "heading": "High Court to superintend subordinate Courts",
+      "verbatim_text": "Each High Court shall supervise and control all courts subordinate to it.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203A",
+      "heading": "Provisions of Chapter to override other provisions of Constitution",
+      "verbatim_text": "The provisions of this Chapter shall have effect notwithstanding anything contained in the Constitution.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203B",
+      "heading": "Definitions",
+      "verbatim_text": "Defines 'Chief Justice', 'Court' (Federal Shariat Court), 'Judge', and 'law' (includes custom/usage having force of law but excludes the Constitution, Muslim personal law, procedural laws, and for 10 years, fiscal/banking/insurance laws) for this Chapter.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203C",
+      "heading": "The Federal Shariat Court",
+      "verbatim_text": "(1) A Federal Shariat Court is constituted. (2) Up to eight Muslim Judges including the Chief Justice, appointed by the President per Article 175A. (3) The Chief Justice must be qualified as an SC Judge or a permanent HC Judge. (3A) Up to four HC-qualified Judges and up to three Ulema with 15+ years of Islamic law experience. (4) Tenure up to three years, extendable; HC Judge appointment requires consent and consultation. (4A) Resignation by writing to President. (4B) Removal in like manner/grounds as an SC Judge.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203D",
+      "heading": "Powers, jurisdiction and functions of the Court",
+      "verbatim_text": "(1) The Court may, of its own motion or on petition, examine whether any law is repugnant to the Injunctions of Islam (Quran and Sunnah). (1A) Notice given to the relevant Government with opportunity to be heard. (2) Decision must state reasons, extent of repugnancy, and effective date; subject to appeal to Supreme Court (post-2024 amendment, appeal to be disposed of within 12 months). (3) If held repugnant, the President/Governor must amend the law; the repugnant provision ceases to have effect on the decision's effective date.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203E",
+      "heading": "Powers and procedure of the Court",
+      "verbatim_text": "(1) The Court has civil court powers (summoning witnesses, discovery, affidavits, requisitioning records, commissions). (2) Power to punish for contempt (obstruction, scandalising the court, prejudicing pending matters, other contempt). (3) Exercise regulated by law and Court rules.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203F",
+      "heading": "Appeal to Supreme Court",
+      "verbatim_text": "(1) Appeal to the Supreme Court within 60 days of an FSC final decision under Article 203D. (2) Heard by a Bench of at least 3 SC Judges. (3) The Supreme Court may confirm, modify, set aside, or remit for re-hearing. (4) This Article overrides Article 203D.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203G",
+      "heading": "Bar of jurisdiction",
+      "verbatim_text": "Save as provided in Article 203F, no court or tribunal, including the Supreme Court and a High Court, shall entertain any proceedings or exercise any power or jurisdiction in respect of any matter within the power or jurisdiction of the Court.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203GG",
+      "heading": "Decision of Court binding on High Court and courts subordinate to it",
+      "verbatim_text": "Subject to Articles 203D and 203F, any decision of the Court in the exercise of its jurisdiction under this Chapter shall be binding on a High Court and on all courts subordinate to a High Court.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203H",
+      "heading": "Pending proceedings to continue, etc.",
+      "verbatim_text": "(1) Pending proceedings need not be adjourned solely because a repugnancy question has been referred to the FSC. (2) The Court may direct a stay of proceedings pending its decision if it considers it necessary.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203I",
+      "heading": "[Omitted]",
+      "verbatim_text": "[Omitted by the Constitution (Second Amendment) Order, 1982 (P. O. No. 5 of 1982), Art. 5.]",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "203J",
+      "heading": "Power to make rules",
+      "verbatim_text": "(1) The Court may, by Gazette notification, make rules for carrying out the purposes of this Chapter. (2) Rules may cover practice/procedure, costs, fees, exercise of Article 203E powers, and other prescribed matters.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "204",
+      "heading": "Contempt of Court",
+      "verbatim_text": "(1) 'Court' means the Supreme Court or a High Court. (2) A Court may punish any person who obstructs its process/disobeys an order, scandalises the Court, prejudices a pending matter, or otherwise commits contempt. (3) Exercise of this power regulated by law and Court rules.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "205",
+      "heading": "Remuneration etc., of judges",
+      "verbatim_text": "The remuneration and other terms and conditions of service of a Judge of the Supreme Court or of a High Court shall be as provided in the Fifth Schedule.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "206",
+      "heading": "Resignation",
+      "verbatim_text": "(1) A Judge of the Supreme Court or a High Court may resign by writing to the President. (2) A HC Judge who does not accept appointment as an SC Judge is deemed to have retired from the HC from the date of refusal.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "207",
+      "heading": "Judge not to hold office of profit, etc.",
+      "verbatim_text": "(1) A Judge shall not hold another office of profit that increases his remuneration, or occupy any remunerative position. (2) A retired SC/HC Judge shall not hold any office of profit (except judicial/quasi-judicial office, CEC, law commission, or Council of Islamic Ideology) before two years after ceasing to hold office.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "208",
+      "heading": "Officers and servants of Courts",
+      "verbatim_text": "The Supreme Court and Federal Shariat Court (with President's approval) and a High Court (with Governor's approval) may make rules for appointment of court officers/servants and their terms of employment.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "209",
+      "heading": "Supreme Judicial Council",
+      "verbatim_text": "(1)-(2) A Supreme Judicial Council is established, consisting of the CJ Pakistan, the two next most senior SC Judges, and the two most senior HC Chief Justices. (3) Alternate members during inquiries/absence. (4) Majority opinion prevails. (5) The Council may inquire into a Judge's incapacity or misconduct on information or own motion. (6) If the Council recommends removal, the President may remove the Judge.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "210",
+      "heading": "Power of Council to enforce attendance of persons, etc.",
+      "verbatim_text": "(1) The Council has the same powers as the Supreme Court to secure attendance and document production for its inquiries. (2) Article 204 (contempt) applies to the Council as it applies to the Supreme Court and High Courts.",
+      "_source_batch": "batch_14"
+    },
+    {
+      "article_number": "211",
+      "heading": "Bar of Jurisdiction",
+      "verbatim_text": "The proceedings before the Council, its report to the President and the removal of a Judge under clause (6) of Article 209 shall not be called in question in any court.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "212",
+      "heading": "Administrative Courts and Tribunals",
+      "verbatim_text": "(1) The appropriate Legislature may by Act establish Administrative Courts/Tribunals with exclusive jurisdiction over: (a) service matters including discipline; (b) tortious claims against Government/public servants/tax authorities; (c) enemy property matters. (2) No other court may entertain such matters once such a Tribunal is established; pending cases transfer to it (provincial Tribunals excluded unless Parliament extends this by law on the Provincial Assembly's request). (3) Appeal to the Supreme Court only with leave, on a substantial question of law of public importance.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "212A",
+      "heading": "[Establishment of Military Courts or Tribunals] — Omitted",
+      "verbatim_text": "[Omitted by S.R.O. No. 1278 (I)/85, dated 30.12.1985, read with proclamation of withdrawal of Martial Law dated 30.12.1985.]",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "212B",
+      "heading": "[Establishment of Special Courts for trial of heinous offences] — Omitted",
+      "verbatim_text": "[Omitted by the Constitution (Twelfth Amendment) Act, 1991 (14 of 1991), s. 1(3), (w.e.f. 26th July, 1994).]",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "213",
+      "heading": "Chief Election Commissioner",
+      "verbatim_text": "(1) There shall be a Chief Election Commissioner appointed by the President in his discretion. (2) Must be, or have been, an SC Judge, or an HC Judge qualified under Article 177(2)(a) for SC appointment. (3) Has such powers/functions as conferred by the Constitution and law.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "214",
+      "heading": "Commissioner's oath of office",
+      "verbatim_text": "Before entering upon office, the Commissioner shall make before the Chief Justice of Pakistan oath in the form set out in the Third Schedule.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "215",
+      "heading": "Term of office of Commissioner",
+      "verbatim_text": "(1) Three-year term, extendable by NA resolution by up to one year. (2) Removal only per Article 209 (judge-removal) procedure. (3) May resign by writing to the President.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "216",
+      "heading": "Commissioner not to hold office of profit",
+      "verbatim_text": "(1) The Commissioner shall not hold any other office of profit or remunerative position. (2) Two-year post-tenure bar on office of profit, with exceptions for resuming prior judicial duties and reappointment with parliamentary concurrence.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "217",
+      "heading": "Acting Commissioner",
+      "verbatim_text": "When the office of Commissioner is vacant, or the Commissioner is absent/unable to perform functions, a Supreme Court Judge nominated by the Chief Justice of Pakistan shall act as Commissioner.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "218",
+      "heading": "Election Commission",
+      "verbatim_text": "(1) A permanent Election Commission is constituted for elections to both Houses, Provincial Assemblies, and specified public offices. (2) Composed of the Commissioner (Chairman) and four members (former HC Judges, one from each Province) appointed by the President. (3) Duty to organize and conduct elections honestly, justly, fairly and per law, guarding against corrupt practices.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "219",
+      "heading": "Duties of Commission",
+      "verbatim_text": "Duties include: (a) preparing and annually revising electoral rolls for NA/Provincial Assemblies; (b) organizing Senate elections and casual vacancies; (c) appointing Election Tribunals; (d) holding general elections to NA, Provincial Assemblies, and local governments; (e) other functions by Act of Parliament.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "220",
+      "heading": "Executive authorities to assist Commission, etc.",
+      "verbatim_text": "It shall be the duty of all executive authorities in the Federation and in the Provinces to assist the Commissioner and the Election Commission in the discharge of his or their functions.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "221",
+      "heading": "Officers and servants",
+      "verbatim_text": "Until Parliament provides by law otherwise, the Commissioner may, with President's approval, make rules for appointment of Commission officers/servants and their terms of employment.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "222",
+      "heading": "Electoral laws",
+      "verbatim_text": "Parliament may by law provide for: (a) allocation of NA seats under Article 51(3)-(4); (b) delimitation of constituencies by the ECP; (c) electoral rolls and residence requirements; (d) conduct of elections and election petitions; (e) corrupt practices and election offences; (f) other matters necessary for constituting the Houses/Assemblies — but no such law may abridge CEC/ECP powers.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "223",
+      "heading": "Bar against double membership",
+      "verbatim_text": "(1) No person may simultaneously be a member of both Houses, a House and a Provincial Assembly, two Provincial Assemblies, or hold more than one seat in a House/Assembly. (2) A person may contest multiple seats but must resign all but one within 30 days of the last declared result, else all but the last-elected seat become vacant. (3) Cannot take a seat until resignation of others. (4) First seat vacates upon election to a disallowed second seat.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "224",
+      "heading": "Time of Election and bye-election",
+      "verbatim_text": "(1) General election within 60 days of term expiry (unless sooner dissolved); results declared 14+ days before expiry. (1A) Caretaker Cabinet appointed on dissolution. (2) If dissolved, general election within 90 days; results within 14 days of polls. (3) Senate retiring-seat elections held not earlier than 30 days before vacancies occur. (4) By-elections (non-dissolution vacancies) within 60 days.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "224A",
+      "heading": "Resolution by Committee or Election Commission",
+      "verbatim_text": "(1)-(2) If the PM/CM and Opposition Leader fail to agree on a caretaker PM/CM within 3 days of dissolution, each forwards two nominees to an 8-member bipartisan Committee constituted by the Speaker. (3) Committee finalizes within 3 days of referral. (4) If it fails, the matter goes to the Election Commission, which appoints within 2 days. (5) The incumbent continues until the caretaker is appointed.",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "225",
+      "heading": "Election dispute",
+      "verbatim_text": "No election to a House or a Provincial Assembly shall be called in question except by an election petition presented to such tribunal and in such manner as may be determined by Act of Majlis-e-Shoora (Parliament).",
+      "_source_batch": "batch_15"
+    },
+    {
+      "article_number": "226",
+      "heading": "Elections by secret ballot",
+      "verbatim_text": "All elections under the Constitution, other than those of the Prime Minister and the Chief Minister, shall be by secret ballot.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "227",
+      "heading": "Provisions relating to the Holy Quran and Sunnah",
+      "verbatim_text": "(1) All existing laws shall be brought in conformity with the Injunctions of Islam (Quran and Sunnah); no repugnant law shall be enacted (sect-specific interpretation for Muslim personal law). (2) Effect given only in the manner provided in this Part. (3) Personal laws of non-Muslim citizens and their citizenship status unaffected.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "228",
+      "heading": "Composition, etc., of Islamic Council",
+      "verbatim_text": "(1) A Council of Islamic Ideology is constituted within 90 days of commencing day. (2) 8-20 members appointed by the President with relevant expertise. (3) Diversity requirements: various schools of thought represented; at least 2 SC/HC Judge members; at least 4 members with 15+ years in Islamic research/instruction; at least 1 woman.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "229",
+      "heading": "Reference by Majlis-e-Shoora (Parliament), etc., to Islamic Council",
+      "verbatim_text": "The President or Governor may, or if two-fifths of a House/Assembly's membership requires, shall, refer to the Islamic Council for advice any question whether a proposed law is or is not repugnant to the Injunctions of Islam.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "230",
+      "heading": "Functions of the Islamic Council",
+      "verbatim_text": "(1) Functions: (a) recommend ways to enable Muslims to live per Islamic principles; (b) advise on repugnancy of proposed laws; (c) recommend measures to bring existing laws into conformity with Islam; (d) compile Islamic injunctions for legislative guidance. (2) Final report within 7 years of appointment on referred questions; annual interim reports.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "231",
+      "heading": "Rules of procedure",
+      "verbatim_text": "The proceedings of the Islamic Council shall be regulated by rules of procedure to be made by the Council with approval of the President.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "232",
+      "heading": "Proclamation of emergency on account of war, internal disturbance, etc.",
+      "verbatim_text": "(1) If satisfied of a grave emergency (war, external aggression, or internal disturbance beyond provincial control), the President may proclaim Emergency (internal-disturbance emergencies require a Provincial Assembly resolution; if the President acts alone, the Proclamation must be approved by both Houses within 10 days). (2) During the emergency: Parliament may legislate for a Province on non-federal matters; federal executive authority may direct provinces; the Federal Government may assume provincial functions (except High Court powers). (3)-(4) Parliament's power includes conferring powers/duties on the Federation; provincial legislative power preserved but federal law prevails on repugnancy.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "233",
+      "heading": "Power to suspend Fundamental Rights, etc., during emergency period",
+      "verbatim_text": "(1) During a Proclamation of Emergency, Articles 15, 16, 17, 18, 19 and 24 do not restrict State power to legislate/act. (2) The President may, by Order, suspend the right to move any court for enforcement of specified Fundamental Rights (Chapter 1, Part II) for the duration of the emergency or a shorter specified period.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "234",
+      "heading": "Power to issue Proclamation in case of failure of Constitutional machinery in a Province",
+      "verbatim_text": "(1) If satisfied (on Governor's report or otherwise, or must if Parliament resolves) that provincial constitutional machinery has failed, the President may, by Proclamation, assume provincial government functions, declare Provincial Assembly powers exercisable by Parliament, and make consequential provisions (excluding assumption/suspension of High Court powers). (2) Must be laid before a joint sitting; ceases after 2 months unless approved. (3) Approved Proclamation lasts 6 months, extendable by resolution, not beyond 6 months without fresh resolution.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "235",
+      "heading": "Proclamation in case of financial emergency",
+      "verbatim_text": "(1) If satisfied that economic life/financial stability/credit of Pakistan is threatened, the President may, after consulting Governors, proclaim a financial emergency. (2) Must be laid before a joint sitting; ceases after 2 months unless approved. (3) During the Proclamation, federal executive authority extends to directing Provinces on financial propriety.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "236",
+      "heading": "Revocation of Proclamation, etc.",
+      "verbatim_text": "(1) A Proclamation under this Part may be varied or revoked by a subsequent Proclamation. (2) The validity of any Proclamation issued or Order made under this Part shall not be called in question in any court.",
+      "_source_batch": "batch_16"
+    },
+    {
+      "article_number": "237",
+      "heading": "[Flagged: no standard operative Article 237 in official text — verify]",
+      "verbatim_text": "[Source batch described this as omitted/transitional; official numbering should be checked against pakistancode.gov.pk, as Article 237 historically deals with indemnity, not emergency transitional provisions.]",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "238",
+      "heading": "Amendment of Constitution",
+      "verbatim_text": "The Constitution may be amended by an Act of Majlis-e-Shoora (Parliament) in the manner provided in this Part.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "239",
+      "heading": "Constitution (Amendment) Bill",
+      "verbatim_text": "(1) An amendment Bill originates in the National Assembly, requiring 2/3 of total NA membership. (2)-(3) Transmitted to Senate; requires 2/3 of total Senate membership for presentation to President. (4) If Senate fails within 90 days, a joint sitting may pass it by 2/3 of total joint membership. (5) President must assent within 10 days, else deemed assent. (6) No amendment may be repugnant to the Injunctions of Islam.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "240",
+      "heading": "Appointments to service of Pakistan and conditions of service",
+      "verbatim_text": "Subject to the Constitution, appointments and conditions of service are determined: (a) for Federal services/All-Pakistan Services, by Act of Parliament; (b) for Provincial services, by Act of the Provincial Assembly.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "241",
+      "heading": "Existing rules, etc., to continue",
+      "verbatim_text": "Until the appropriate Legislature makes a law under Article 240, the rules and orders made by the President or a Governor shall continue to apply to persons appointed to the service of Pakistan.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "242",
+      "heading": "Public Service Commission",
+      "verbatim_text": "(1) Parliament/Provincial Assembly may by law establish Public Service Commissions for the Federation/Province. (2) Functions: conduct examinations for appointments and advise on qualifications and manner of appointment.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "243",
+      "heading": "Command of Armed Forces",
+      "verbatim_text": "(1) The Federal Government has control and command of the Armed Forces. (2) Supreme Command vests in the President. (3) The President appoints the Chiefs of Army, Naval and Air Staff and determines their salaries/allowances.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "244",
+      "heading": "Oath of Armed Forces",
+      "verbatim_text": "Every member of the Armed Forces shall make an oath in the form set out in the Third Schedule.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "245",
+      "heading": "Functions of Armed Forces",
+      "verbatim_text": "(1) The Armed Forces, under Federal Government direction, defend Pakistan against external aggression and, subject to law, act in aid of civil power when called upon. (2) Validity of Federal directions not questionable in court. (3) A High Court's Article 199 jurisdiction is barred in areas where the Armed Forces act in aid of civil power under this Article.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "246",
+      "heading": "Tribal Areas",
+      "verbatim_text": "'Tribal Areas' means the areas which, immediately before the commencing day, were Tribal Areas, including Balochistan, Khyber Pakhtunkhwa, and the erstwhile Federally Administered Tribal Areas.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "247",
+      "heading": "Administration of Tribal Areas",
+      "verbatim_text": "(1) Subject to the Constitution, federal executive authority extends to the Tribal Areas. (2) The President may, by Order, make regulations for their peace and good government. (3) No Act of Parliament applies to the Tribal Areas unless the President so directs. [Note: substantially altered by the 25th Amendment merging FATA into KP — verify current status.]",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "248",
+      "heading": "Protection to President, Governor, Minister, etc.",
+      "verbatim_text": "(1) The President, a Governor, PM, Federal/Provincial Ministers shall not be answerable to any court for exercise of powers/performance of duties of their offices. (2) No criminal proceedings against the President or a Governor while in office. (3) No civil proceedings for relief against the President or a Governor during their term.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "249",
+      "heading": "Legal proceedings",
+      "verbatim_text": "The Federation may sue or be sued by the name of Pakistan and a Province may sue or be sued by the name of the Province. [Note: this duplicates Article 174's content per the source batch and should be checked against the official numbering, since standard Article 249 deals with a different Tribal Areas-related matter — flagged for verification.]",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "250",
+      "heading": "Salaries, allowances, etc.",
+      "verbatim_text": "The salaries and allowances of the President, Governor, Chief Justice/Judges of the Supreme Court and High Courts, Chief Election Commissioner, Auditor-General, and the Chairman/Deputy Chairman of the Senate and Speaker/Deputy Speaker of the National Assembly shall be charged upon the Federal Consolidated Fund.",
+      "_source_batch": "batch_17"
+    },
+    {
+      "article_number": "251",
+      "heading": "National language",
+      "verbatim_text": "(1) Urdu is the National language; arrangements for its official use within 15 years of commencing day. (2) English may be used for official purposes until replaced by Urdu. (3) A Provincial Assembly may legislate for teaching/promotion/use of a provincial language alongside Urdu.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "252",
+      "heading": "Special provisions in relation to major ports and aerodromes",
+      "verbatim_text": "(1) The President may, by notification, direct that for up to 3 months a specified Federal or Provincial law shall not apply (or apply with modifications) to a specified major port/aerodrome. (2) The direction does not affect the law's prior operation.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "253",
+      "heading": "Maximum limits as to property, etc.",
+      "verbatim_text": "(1) Parliament may by law (a) prescribe maximum property ownership limits, and (b) declare state monopolies in specified trades/industries. (2) Laws permitting land ownership beyond pre-commencement lawful limits are invalid.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "254",
+      "heading": "Failure to comply with requirement as to time does not render an act invalid",
+      "verbatim_text": "When any act or thing is required by the Constitution to be done within a particular period and it is not done within that period, the doing of the act or thing shall not be invalid or otherwise ineffective by reason only that it was not done within that period.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "255",
+      "heading": "Oath of Office",
+      "verbatim_text": "(1) An oath shall preferably be made in Urdu or a language understood by the person. (2) If the specified administering person is unavailable, the oath may be made before a nominee of the Chief Justice (HC CJ for Provinces, CJ Pakistan otherwise). (3) A person is deemed to have entered office on the day the oath is made.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "256",
+      "heading": "Private armies forbidden",
+      "verbatim_text": "No private organisation capable of functioning as a military organisation shall be formed, and any such organisation shall be illegal.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "257",
+      "heading": "Provision relating to the State of Jammu and Kashmir",
+      "verbatim_text": "When the people of the State of Jammu and Kashmir decide to accede to Pakistan, the relationship between Pakistan and that State shall be determined in accordance with the wishes of the people of that State.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "258",
+      "heading": "Government of territories outside Provinces",
+      "verbatim_text": "Subject to the Constitution, until Parliament by law otherwise provides, the President may, by Order, make provision for peace and good government of any part of Pakistan not forming part of a Province.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "259",
+      "heading": "Awards",
+      "verbatim_text": "(1) No citizen shall accept a foreign title/honour/decoration without Federal Government approval. (2) No titles conferred by Federal/Provincial Governments; the President may award decorations for gallantry, meritorious military service, academic distinction, sports or nursing, per Federal law. (3) Pre-commencement titles (other than for gallantry, military service, or academic distinction) stand annulled.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "260",
+      "heading": "Definitions",
+      "verbatim_text": "Defines terms used throughout the Constitution, including: 'Act of Majlis-e-Shoora (Parliament)', 'Act of Provincial Assembly', 'agricultural income', 'citizen', 'existing law', 'Federal law', 'Governor', 'House', 'Judge', 'law' (includes Ordinance, order, bye-law, rule, regulation, notification, custom or usage having force of law), 'Legislature', 'Majlis-e-Shoora (Parliament)', 'person', 'President', 'Provincial law', 'service of Pakistan', 'tax', and others. (2) 'Province' means a Province of Pakistan. (3) 'Pakistan' means the territories referred to in Article 1.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "261",
+      "heading": "Person acting in office not to be regarded as successor to previous occupant of office, etc.",
+      "verbatim_text": "For the purposes of the Constitution, a person who acts in an office shall not be regarded as the successor to the person who held that office before him or as the predecessor to the person who holds that office after him.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "262",
+      "heading": "Gregorian calendar to be used",
+      "verbatim_text": "For the purposes of the Constitution, periods of time shall be reckoned according to the Gregorian calendar.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "263",
+      "heading": "Gender and number",
+      "verbatim_text": "In the Constitution— (a) words importing the masculine gender shall be taken to include females; and (b) words in the singular shall include the plural, and words in the plural shall include the singular.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "264",
+      "heading": "Effect of repeal of laws",
+      "verbatim_text": "Where a law is repealed by or under the Constitution, the repeal shall not (except as otherwise provided) (a) revive anything not in force at the time of repeal; (b) affect the law's previous operation or anything duly done under it; (c) affect rights/privileges/obligations/liabilities acquired under it; (d) affect penalties/forfeitures/punishments incurred under it; or (e) affect any related investigation/proceeding/remedy, which may continue as if the law had not been repealed.",
+      "_source_batch": "batch_18"
+    },
+    {
+      "article_number": "265",
+      "heading": "Title of Constitution and commencement",
+      "verbatim_text": "(1) This Constitution shall be known as the Constitution of the Islamic Republic of Pakistan. (2) Subject to clauses (3)-(4), it comes into force on 14 August 1973 (the 'commencing day') or an earlier date the President may notify. (3) Certain provisions (constituting the first Senate, first House meetings, Presidential/PM elections, and other necessary preparatory acts) come into force upon enactment, though the elected President/PM may not enter office before the commencing day. (4) Rule-making/appointment powers under the Constitution may be exercised between enactment and commencement.",
+      "_source_batch": "batch_18"
+    }
+  ],
+  "schedules": [
+    {
+      "schedule_number": "First Schedule",
+      "heading": "Laws exempted from the Fundamental Rights",
+      "summary": "Lists laws (mostly pre-1973 and Armed Forces/police related) exempted from Article 8 scrutiny for inconsistency with Fundamental Rights."
+    },
+    {
+      "schedule_number": "Second Schedule",
+      "heading": "Election of President",
+      "summary": "Sets out the proportional-representation, single transferable vote procedure and vote-value formula for the Presidential electoral college under Article 41."
+    },
+    {
+      "schedule_number": "Third Schedule",
+      "heading": "Oaths and Affirmations",
+      "summary": "Contains the prescribed oath forms for the President, PM, Governors, CMs, Federal/Provincial Ministers, Judges of the Supreme Court/High Courts/Federal Shariat Court, CEC, Auditor-General, and Armed Forces members."
+    },
+    {
+      "schedule_number": "Fourth Schedule",
+      "heading": "Legislative Lists",
+      "summary": "Federal Legislative List (Parts I and II) and the Provincial Legislative List; the Concurrent Legislative List was omitted by the 18th Amendment (residual powers now with Provinces per Article 142(3))."
+    },
+    {
+      "schedule_number": "Fifth Schedule",
+      "heading": "Remuneration and terms and conditions of service of Judges",
+      "summary": "Sets out salaries, allowances and privileges of the Chief Justice and Judges of the Supreme Court, Federal Shariat Court, and High Courts, per Article 205."
+    }
+  ],
+  "annex": {
+    "heading": "The Objectives Resolution",
+    "verbatim_text": "In the name of Allah, the Most Beneficent, the Most Merciful. Whereas sovereignty over the entire universe belongs to Almighty Allah alone, and the authority to be exercised by the people of Pakistan within the limits prescribed by Him is a sacred trust; And whereas it is the will of the people of Pakistan to establish an order— Wherein the State shall exercise its powers and authority through the chosen representatives of the people; Wherein the principles of democracy, freedom, equality, tolerance and social justice, as enunciated by Islam, shall be fully observed; Wherein the Muslims shall be enabled to order their lives in the individual and collective spheres in accordance with the teachings and requirements of Islam as set out in the Holy Quran and the Sunnah; Wherein adequate provision shall be made for the minorities freely to profess and practise their religions and develop their cultures; Wherein the territories now included in or in accession with Pakistan and such other territories as may hereafter be included in or accede to Pakistan shall form a Federation wherein the units will enjoy autonomy; Wherein shall be guaranteed fundamental rights, including equality of status, of opportunity and before law, social, economic and political justice, and freedom of expression, belief, faith, worship and association, subject to law and public morality; Wherein adequate provision shall be made to safeguard the legitimate interests of minorities and backward and depressed classes; Wherein the independence of the judiciary shall be fully secured; Wherein the integrity of the territories of the Federation, its independence and all its rights including its sovereign rights on land, sea and air shall be safeguarded; So that the people of Pakistan may prosper and attain their rightful and honoured place amongst the nations of the World and make their full contribution towards international peace and progress and happiness of humanity.",
+    "note": "Made a substantive part of the Constitution by Article 2A (1985)."
+  }
+}

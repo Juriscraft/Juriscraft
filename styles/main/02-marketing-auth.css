@@ -1,0 +1,164 @@
+/* ======================= MARKETING HOME ======================= */
+/* Nav look adapted from the "Modern Navbar" (floating glass pill) and
+   "Toggle Navigation" (rounded accent toggle button, icon-rotate) reference
+   templates — restyled onto the existing .jc-nav / .jc-navlinks / .dd-* markup
+   and JS (toggleMobileNav(), toggleServicesNavMenu(), etc. are all untouched),
+   so every link, dropdown and submenu keeps working exactly as before. */
+.jc-nav{position:sticky;top:0;z-index:30;background:transparent;border-bottom:none;padding:14px 0}
+.jc-nav-inner{display:flex;align-items:center;justify-content:space-between;height:58px;
+  padding:0 22px;border-radius:999px;background:var(--surface);
+  background:color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--border);box-shadow:var(--shadow-2);transition:box-shadow .2s ease}
+.jc-nav-inner:hover{box-shadow:0 10px 30px rgba(76,140,114,.18)}
+.jc-wordmark{font-family:var(--font-head);font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+.jc-wordmark em{font-style:normal;color:var(--accent)}
+.jc-navlinks{display:flex;align-items:center;gap:4px;font-size:13.5px;color:var(--ink-soft)}
+.jc-navlinks a{text-decoration:none;padding:8px 14px;border-radius:999px;transition:background .18s ease,color .18s ease}
+.jc-navlinks a:hover{color:var(--ink);background:var(--accent-soft)}
+.jc-navlinks .dd-wrap>a{display:inline-flex;align-items:center}
+.jc-hero{padding:88px 0 64px;border-bottom:1px solid var(--border);position:relative}
+.jc-eyebrow{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:10px}
+.jc-hero h1{font-family:var(--font-head);font-size:clamp(30px,4vw,44px);line-height:1.15;font-weight:600;margin:0 0 16px;max-width:17ch;color:var(--ink)}
+.jc-hero p{color:var(--ink-soft);max-width:46ch;font-size:16px;line-height:1.6;margin:0 0 26px}
+.jc-hero-actions{display:flex;gap:10px}
+.jc-hero .container{position:relative;z-index:1}
+/* Step 3: Hero Section Readability — only active once a background photo is set
+   (class toggled by applyPublicSiteSettings() when background_url is present).
+   Gradient darkens the photo so the heading, subtext and eyebrow stay WCAG-AA
+   readable regardless of what's in the photo; text switches to white + a soft
+   shadow for the same reason. */
+.jc-hero.has-bg-image::before{content:"";position:absolute;inset:0;z-index:0;
+  background:linear-gradient(180deg,rgba(10,14,12,.55) 0%,rgba(10,14,12,.68) 100%);}
+.jc-hero.has-bg-image .jc-eyebrow{color:#9FE6C2}
+.jc-hero.has-bg-image h1,.jc-hero.has-bg-image p{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.jc-grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center}
+.jc-search-demo{padding:22px}
+.jc-search-demo .input{margin-bottom:14px}
+/* Step 3: card stands out clearly against a hero photo */
+.jc-hero.has-bg-image .jc-search-demo{background:rgba(255,255,255,.95);box-shadow:0 12px 32px rgba(0,0,0,.28);border-color:transparent}
+.jc-section{padding:60px 0;border-bottom:1px solid var(--border)}
+.jc-section h2{font-family:var(--font-head);font-size:25px;font-weight:600;margin:0 0 28px;color:var(--ink)}
+.jc-cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.jc-cap-card{border:1px solid var(--border);border-radius:var(--radius);padding:22px;display:block;text-decoration:none;color:inherit;cursor:pointer;transition:border-color .15s ease,transform .15s ease}
+.jc-cap-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.jc-cap-card .ic{color:var(--accent);margin-bottom:14px;width:20px;height:20px}
+.jc-cap-card .t{font-weight:600;font-size:14px;margin-bottom:5px}
+.jc-cap-card .d{color:var(--muted);font-size:13px;line-height:1.55}
+.jc-lib-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.jc-lib-pill{border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;font-size:13px;font-weight:500}
+.jc-foot{padding:32px 0;color:var(--faint);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.jc-mobile-toggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;border:none;background:var(--accent);cursor:pointer;flex-shrink:0;transition:transform .25s ease,border-radius .25s ease;box-shadow:0 6px 16px rgba(76,140,114,.35)}
+.jc-mobile-toggle:hover{transform:scale(1.06) rotate(6deg)}
+.jc-mobile-toggle span{display:block;width:16px;height:2px;background:var(--accent-ink);position:relative;transition:background .2s ease .1s}
+.jc-mobile-toggle span::before,.jc-mobile-toggle span::after{content:"";display:block;width:16px;height:2px;background:var(--accent-ink);position:absolute;left:0;transition:transform .25s ease,top .25s ease}
+.jc-mobile-toggle span::before{top:-5px}
+.jc-mobile-toggle span::after{top:5px}
+/* Icon morphs bars → X once #site-navlinks picks up .show, purely via CSS (no JS change):
+   .jc-mobile-toggle sits in a sibling wrapper div right after #site-navlinks in the DOM. */
+.jc-navlinks.show ~ div .jc-mobile-toggle{transform:rotate(90deg)}
+.jc-navlinks.show ~ div .jc-mobile-toggle span{background:transparent}
+.jc-navlinks.show ~ div .jc-mobile-toggle span::before{top:0;transform:rotate(45deg)}
+.jc-navlinks.show ~ div .jc-mobile-toggle span::after{top:0;transform:rotate(-45deg)}
+@media (max-width: 900px){
+  .jc-grid2{grid-template-columns:1fr}
+  .jc-cap-grid{grid-template-columns:repeat(2,1fr)}
+  .jc-lib-grid{grid-template-columns:repeat(2,1fr)}
+  .jc-navlinks{display:none;position:absolute;top:86px;left:14px;right:14px;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:6px 20px 18px;box-shadow:var(--shadow-2);z-index:40}
+  .jc-navlinks.show{display:flex}
+  .jc-navlinks a{padding:12px 0;border-bottom:1px solid var(--border);border-radius:0}
+  .jc-navlinks a:hover{background:transparent}
+  .jc-navlinks .dd-wrap{border-bottom:1px solid var(--border)}
+  .jc-navlinks .dd-wrap a{border-bottom:none}
+  .jc-navlinks .dd-menu{position:static;box-shadow:none;border:none;background:transparent;padding:0 0 10px 12px;display:none}
+  .jc-navlinks .dd-menu.show{display:block}
+  .jc-mobile-toggle{display:inline-flex}
+}
+/* Step 4: General Polish — responsive hero/search-card on small screens */
+@media (max-width: 640px){
+  .jc-hero{padding:48px 0 40px}
+  .container{padding:0 18px}
+  .jc-hero-actions{flex-direction:column;align-items:stretch}
+  .jc-hero-actions .btn{width:100%;justify-content:center}
+  .jc-search-demo{padding:16px}
+}
+/* Logo sizing — consistent, legible at every breakpoint (Step 2: Header Consistency) */
+#site-logo-img{height:28px}
+#app-logo-img{height:26px}
+@media (max-width: 640px){#site-logo-img{height:26px;max-width:120px}}
+@media (max-width: 420px){#site-logo-img{height:22px;max-width:100px}}
+
+/* ======================= AUTH ======================= */
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;position:relative}
+.auth-card{width:100%;max-width:378px;position:relative}
+.auth-theme-btn{position:absolute;top:-48px;right:0}
+.auth-logo{display:flex;align-items:center;gap:9px;justify-content:center;margin-bottom:30px}
+.auth-logo .logo-mark{width:30px;height:30px;border-radius:7px;font-family:var(--font-head);font-size:14px}
+.auth-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px 28px;box-shadow:var(--shadow-2)}
+.auth-panel h1{font-family:var(--font-head);font-size:21px;font-weight:600;margin:0 0 5px}
+.auth-panel .sub{color:var(--muted);font-size:13.5px;margin:0 0 24px}
+.auth-foot{text-align:center;font-size:13px;color:var(--muted);margin-top:20px}
+.auth-foot a{color:var(--accent);text-decoration:none;font-weight:500}
+.auth-legal{text-align:center;font-size:11.5px;color:var(--faint);margin-top:14px}
+
+/* ======================= APP SHELL ======================= */
+#app{display:flex;min-height:100vh}
+#app-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:39}
+#app-overlay.show{display:block}
+
+#app-nav{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-ink);
+  display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:40;border-right:1px solid var(--sidebar-border);transition:transform .2s ease}
+.app-logo{height:var(--header-h);display:flex;align-items:center;gap:9px;padding:0 20px;border-bottom:1px solid var(--sidebar-border);flex:0 0 auto}
+.app-logo .logo-mark{width:26px;height:26px;border-radius:6px;font-family:var(--font-head);font-size:12.5px}
+.app-logo .juriscraft-wordmark{color:var(--sidebar-ink);font-size:15.5px}
+.app-navigation{flex:1 1 auto;overflow-y:auto;padding:14px 12px}
+.nav-section{margin-bottom:2px}
+.nav-group-label{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--sidebar-muted);padding:14px 10px 6px;cursor:pointer;border-radius:var(--radius)}
+.nav-group-label:hover{color:var(--sidebar-ink)}
+.nav-section:first-child .nav-group-label{padding-top:4px}
+.nav-group-chevron{width:14px;height:14px;flex:0 0 auto;transition:transform .15s ease;opacity:.75}
+.nav-section.collapsed .nav-group-chevron{transform:rotate(-90deg)}
+.nav-group-items{display:flex;flex-direction:column;overflow:hidden}
+.nav-section.collapsed .nav-group-items{display:none}
+.side-link{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius);color:var(--sidebar-muted);text-decoration:none;font-size:13.5px;font-weight:500;margin-bottom:1px;cursor:pointer}
+.side-link .ic{width:16px;height:16px}
+.side-link:hover{background:var(--sidebar-active);color:var(--sidebar-ink)}
+.side-link.active{background:var(--sidebar-active);color:var(--sidebar-ink)}
+.side-link.active .ic{color:var(--accent)}
+.side-link[data-locked]{opacity:.45;cursor:default}
+.side-link[data-locked]:hover{background:transparent;color:var(--sidebar-muted)}
+.side-link .lock-badge{margin-left:auto;font-size:9.5px;background:var(--sidebar-active);padding:1px 6px;border-radius:8px;color:var(--sidebar-muted)}
+.app-user{border-top:1px solid var(--sidebar-border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+.plan-tag{font-size:11.5px;color:var(--sidebar-muted);display:flex;align-items:center;gap:6px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.status-dot.on{background:var(--ok)}
+
+#main{flex:1 1 auto;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-height:100vh}
+#toolbar{height:var(--header-h);border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;gap:12px;padding:0 18px;position:sticky;top:0;z-index:20;box-shadow:var(--shadow-1)}
+.app-nav-toggle{display:none}
+.tb-sep{width:1px;height:22px;background:var(--border)}
+.breadcrumb-wrap{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.breadcrumb-wrap .active{color:var(--ink);font-weight:500}
+.search-wrap{position:relative;flex:0 0 auto;width:260px}
+.search-wrap .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.search-input{width:100%;height:34px;padding:0 10px 0 32px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);color:var(--ink);font-size:13px}
+.search-input::placeholder{color:var(--faint)}
+.search-input:disabled{cursor:not-allowed}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.avatar-btn{display:flex;align-items:center;gap:9px;cursor:pointer;padding:4px 6px;border-radius:var(--radius)}
+.avatar-btn:hover{background:var(--surface-2)}
+.avatar-circle{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700}
+.who .n{font-size:13px;font-weight:600;line-height:1.2}
+.who .r{font-size:11px;color:var(--muted);text-transform:capitalize}
+
+#content{flex:1;padding:26px 24px 60px;max-width:1180px;width:100%;margin:0 auto}
+
+/* dropdown */
+.dd-wrap{position:relative}
+.dd-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:190px;background:var(--surface);background:color-mix(in srgb, var(--surface) 92%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-2);padding:6px;display:none;z-index:50}
+.dd-menu.show{display:block}
+.dd-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-sm);font-size:13px;color:var(--ink-soft);text-decoration:none;cursor:pointer}
+.dd-item:hover{background:var(--surface-2)}
+.dd-item.danger{color:var(--danger)}
+.dd-div{height:1px;background:var(--border);margin:5px 2px}
+

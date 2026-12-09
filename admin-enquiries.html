@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enquiries — Admin | JurisCraft AI</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  [lang="ur"],[dir="rtl"]{font-family:'Noto Nastaliq Urdu',serif}
+  :root{--bg:#F7F6F2;--ink:#1B1E22;--muted:#6B7280;--accent:#4C8C72;--border:#E7E4DC}
+  body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5}
+  header,main,footer{max-width:960px;margin:0 auto;padding:24px}
+  h1{font-size:1.6rem}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:.9rem}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  th{background:var(--bg);font-size:.8rem;text-transform:uppercase;color:var(--muted)}
+  select{padding:5px 8px;border-radius:6px;border:1px solid var(--border)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem}
+  .pill.new{background:#FEF3C7;color:#92400E}
+  .pill.contacted{background:#DBEAFE;color:#1E40AF}
+  .pill.closed{background:#DCFCE7;color:#166534}
+  #gate{padding:40px 0}
+  input{padding:9px 10px;border:1px solid var(--border);border-radius:8px;margin-top:4px;width:220px}
+  button{padding:9px 16px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><nav><a href="/">Home</a> <a href="/services">Services</a></nav></header>
+<main>
+<h1>Practice Area Enquiries</h1>
+
+<div id="gate">
+  <p>Sign in with your admin account to view enquiries.</p>
+  <label>Email<br><input id="g-email" type="email"></label><br>
+  <label>Password<br><input id="g-pass" type="password"></label><br><br>
+  <button id="g-signin">Sign in</button>
+  <p id="g-msg" style="color:#b42318"></p>
+</div>
+
+<div id="panel" style="display:none">
+  <p id="who" style="color:var(--muted)"></p>
+  <table>
+    <thead><tr><th>Date</th><th>Practice Area</th><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Status</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody>
+  </table>
+</div>
+</main>
+<footer>© JurisCraft AI. Admin only.</footer>
+
+<script type="module">
+  import "/scripts/jc-supabase.js";
+  const sb = window.jcSupabase;
+
+  async function checkSessionAndLoad(){
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return;
+    const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
+    if (!profile || profile.role !== 'admin') {
+      document.getElementById('g-msg').textContent = 'This account does not have admin access.';
+      await sb.auth.signOut();
+      return;
+    }
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    document.getElementById('who').textContent = 'Signed in as ' + user.email;
+    await loadRows();
+  }
+
+  async function loadRows(){
+    const tbody = document.getElementById('rows');
+    const { data, error } = await sb.from('practice_area_enquiries')
+      .select('id,created_at,full_name,phone,email,address,status,practice_areas(name)')
+      .order('created_at', { ascending: false });
+    if (error) { tbody.innerHTML = '<tr><td colspan="7">Could not load enquiries: ' + error.message + '</td></tr>'; return; }
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="7">No enquiries yet.</td></tr>'; return; }
+    tbody.innerHTML = '';
+    data.forEach(function(row){
+      const tr = document.createElement('tr');
+      const d = new Date(row.created_at);
+      tr.innerHTML =
+        '<td>' + d.toLocaleDateString() + '</td>' +
+        '<td>' + ((row.practice_areas && row.practice_areas.name) || '—') + '</td>' +
+        '<td>' + row.full_name + '</td>' +
+        '<td>' + row.phone + '</td>' +
+        '<td>' + row.email + '</td>' +
+        '<td>' + row.address + '</td>' +
+        '<td></td>';
+      const sel = document.createElement('select');
+      ['new','contacted','closed'].forEach(function(s){
+        var o = document.createElement('option'); o.value = s; o.textContent = s;
+        if (s === row.status) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.onchange = async function(){
+        await sb.from('practice_area_enquiries').update({ status: sel.value }).eq('id', row.id);
+      };
+      tr.lastElementChild.appendChild(sel);
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('g-signin').onclick = async function(){
+    document.getElementById('g-msg').textContent = '';
+    const { error } = await sb.auth.signInWithPassword({
+      email: document.getElementById('g-email').value.trim(),
+      password: document.getElementById('g-pass').value
+    });
+    if (error) { document.getElementById('g-msg').textContent = error.message; return; }
+    await checkSessionAndLoad();
+  };
+
+  checkSessionAndLoad();
+</script>
+</body>
+</html>

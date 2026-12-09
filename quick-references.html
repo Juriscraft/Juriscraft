@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Legal References &amp; Glossary | JurisCraft</title>
+  <meta name="description" content="Browse verified statutory quick references and published, verified legal glossary entries in JurisCraft.">
+  <link rel="canonical" href="https://juriscraft.vercel.app/quick-references.html">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website"><meta property="og:site_name" content="JurisCraft">
+  <meta property="og:title" content="Quick Legal References &amp; Glossary | JurisCraft">
+  <meta property="og:description" content="Search verified statutory sections and published legal glossary entries.">
+  <meta property="og:url" content="https://juriscraft.vercel.app/quick-references.html">
+  <meta name="twitter:card" content="summary"><meta name="twitter:title" content="Quick Legal References &amp; Glossary | JurisCraft">
+  <meta name="twitter:description" content="Search verified statutory sections and published legal glossary entries.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/phase2.css">
+  <style>[lang="ur"],[dir="rtl"]{font-family:'Noto Nastaliq Urdu',serif}</style>
+<script type="module" src="/scripts/public-tools-visibility.js"></script>
+</head>
+<body>
+<header class="site-head"><a class="brand" href="/">JurisCraft</a><nav aria-label="Main navigation"><a href="/legal-research.html">Legal research</a><a href="/legal-tools-hub.html">Legal tools</a></nav></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title"><p class="eyebrow">LEGAL RESEARCH · PHASE 2</p><h1 id="page-title">Quick references, clearly sourced</h1><p>Find verified sections from existing statute records, or look up a legal term in the published glossary. Entries not marked verified are deliberately excluded.</p></section>
+  <section class="panel" aria-label="Reference search">
+    <div class="tabs" role="group" aria-label="Choose reference type"><button type="button" data-view="sections" aria-pressed="true">Statute sections</button><button type="button" data-view="glossary" aria-pressed="false">Glossary</button></div>
+    <form id="search-form"><label for="query">Search</label><div class="search-row"><input id="query" type="search" maxlength="100" autocomplete="off" placeholder="Section number, statute, or term"><select id="language" aria-label="Glossary language"><option value="en">English</option><option value="ur">Urdu</option></select><button type="submit">Search</button></div></form>
+    <p id="status" class="status" role="status" aria-live="polite">Ready to search verified references.</p><div id="results" class="results" aria-label="Search results"></div>
+  </section>
+  <aside class="note"><strong>Use with care.</strong> This is an informational index, not legal advice. Confirm the current law, amendments, jurisdiction, and applicability with the official source and a qualified professional.</aside>
+</main>
+<footer>© JurisCraft · Research support</footer>
+<script type="module" src="scripts/jc-supabase.js"></script>
+<script type="module" src="scripts/phase2.js"></script>
+</body></html>

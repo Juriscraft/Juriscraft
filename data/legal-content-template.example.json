@@ -1,0 +1,23 @@
+{
+  "practice_areas": [
+    { "temp_id": "pa1", "name": "Cyber Crime Law" }
+  ],
+  "statutes": [
+    { "temp_id": "st1", "name": "Prevention of Electronic Crimes Act, 2016", "short_name": "PECA 2016", "jurisdiction": "Federal", "year": 2016 }
+  ],
+  "statute_sections": [
+    { "statute_ref": "st1", "section_number": "20", "heading": "Offences against dignity of a person", "bailable": "Bailable" }
+  ],
+  "bail_categories": [
+    { "temp_id": "bc1", "name": "Cyber offences bail", "statutory_basis": "PECA 2016" }
+  ],
+  "grounds_library": [
+    { "bail_category_ref": "bc1", "ground_text": "No prior criminal record of the accused." }
+  ],
+  "case_law_references": [
+    { "citation_text": "PLD 2020 SC 100", "case_title": "State v. Example", "court": "Supreme Court", "year": 2020, "bail_category_ref": "bc1" }
+  ],
+  "court_checklists": [
+    { "document_type_id": "<paste a real UUID from the lookup tool in the admin panel>", "court_id": "<paste a real UUID from the lookup tool>", "item_text": "Attach CNIC copy of the accused" }
+  ]
+}

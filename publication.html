@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title id="pub-meta-title">Publication | JurisCraft AI</title>
+<meta id="pub-meta-description" name="description" content="Articles, blog posts, events, notices and announcements from JurisCraft AI.">
+<link id="pub-meta-canonical" rel="canonical" href="https://juriscraft.vercel.app/publications">
+<meta name="robots" content="index, follow">
+<meta id="pub-og-title" property="og:title" content="Publication | JurisCraft AI">
+<meta id="pub-og-description" property="og:description" content="Articles, blog posts, events, notices and announcements from JurisCraft AI.">
+<meta id="pub-og-type" property="og:type" content="article">
+<meta id="pub-og-url" property="og:url" content="https://juriscraft.vercel.app/publications">
+<meta id="pub-og-image" property="og:image" content="https://juriscraft.vercel.app/icons/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script id="pub-jsonld" type="application/ld+json">{}</script>
+<style>
+  .pub-cover{width:100%;max-height:420px;object-fit:cover;border-radius:10px;margin:18px 0}
+  .pub-kicker{color:var(--muted,#6b7280);font-size:13px;margin-bottom:6px}
+  .pub-body{white-space:pre-wrap;line-height:1.7;font-size:16px}
+  .pub-back{display:inline-block;margin-top:28px;font-size:13px}
+  .pub-state{padding:40px 0;color:var(--muted,#6b7280)}
+</style>
+<script src="/scripts/nav-dropdown.js" defer></script>
+<script type="module" src="/scripts/jc-nav-areas.js"></script>
+<script type="module" src="/scripts/public-tools-visibility.js"></script>
+</head>
+<body>
+<header>
+<link rel="stylesheet" href="/styles/nav.css">
+<nav class="mainnav">
+  <a href="/">Home</a>
+  <a href="/about">About</a>
+  <div class="dropdown">
+    <a href="/services">Services in Practice ▾</a>
+    <div class="dropdown-menu">
+      <a href="/case-management">Case Management &amp; Litigation Support</a>
+      <a href="/drafting">Drafting &amp; Applications</a>
+      <a href="/legal-research.html">Legal Research</a>
+      <a href="/succession">Succession &amp; Inheritance</a>
+      <div class="submenu">
+        <span>Practice Areas ▸</span>
+        <div class="dropdown-menu submenu-menu" id="nav-area-menu"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dropdown">
+    <a href="#">Teaching &amp; Training ▾</a>
+    <div class="dropdown-menu">
+      <a href="/courses">Courses</a>
+      <a href="/training">Training</a>
+      <a href="/syllabus-overview">Syllabus</a>
+    </div>
+  </div>
+  <div class="dropdown">
+    <a href="/library">Legal Library ▾</a>
+    <div class="dropdown-menu">
+      <a href="/succession">Succession Calculation</a>
+      <a href="/desk.html">Matter Desk</a>
+      <a href="/ict-tools.html">ICT Court Reference</a>
+      <a href="/community.html">Community Digest</a>
+      <a href="/workflows.html">Research &amp; Drafting Workflow</a>
+      <a href="/quick-references.html">Quick References</a>
+      <a href="/legal-research.html#statutes">Statutes</a>
+      <a href="/legal-research.html#judgments">Judgments &amp; Citations</a>
+      <a href="/legal-research.html#glossary">Glossary</a>
+      <a href="/quick-references.html">References</a>
+    </div>
+  </div>
+<a href="/contact">Contact</a>
+</nav>
+</header>
+<main>
+  <article id="pub-article">
+    <div class="pub-state">Loading…</div>
+  </article>
+  <a class="pub-back" href="/#publications">&larr; Back to Publications</a>
+</main>
+<footer>© JurisCraft AI. Personal legal workspace.</footer>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+  const SUPABASE_URL = "https://uvldpkeomlzzhivfvkef.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2bGRwa2VvbWx6emhpdmZ2a2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NTc2MDEsImV4cCI6MjExMDMzMzYwMX0.917JdhC6TDdYaHcKH5GBSkPhDu7Txe6F3sfiV233Qno";
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  // The slug comes from a Vercel rewrite (/publications/:slug -> /publication.html?slug=:slug)
+  // or directly as ?slug=... if someone links the .html file itself.
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("slug");
+  const box = document.getElementById("pub-article");
+
+  function setMeta(a) {
+    const title = `${a.title} | JurisCraft AI Publications`;
+    const desc = (a.excerpt || (a.content || "").slice(0, 160)).trim();
+    const url = `https://juriscraft.vercel.app/publications/${a.slug}`;
+    document.title = title;
+    document.getElementById("pub-meta-title").textContent = title;
+    document.getElementById("pub-meta-description").setAttribute("content", desc);
+    document.getElementById("pub-meta-canonical").setAttribute("href", url);
+    document.getElementById("pub-og-title").setAttribute("content", title);
+    document.getElementById("pub-og-description").setAttribute("content", desc);
+    document.getElementById("pub-og-type").setAttribute("content", a.content_type === "event" ? "event" : "article");
+    document.getElementById("pub-og-url").setAttribute("content", url);
+    if (a.cover_image) document.getElementById("pub-og-image").setAttribute("content", a.cover_image);
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": a.content_type === "event" ? "Event" : "Article",
+      "headline": a.title,
+      "description": desc,
+      "datePublished": a.published_at || undefined,
+      "image": a.cover_image || undefined,
+      "url": url,
+      "isPartOf": { "@type": "WebSite", "name": "JurisCraft AI", "url": "https://juriscraft.vercel.app/" },
+    };
+    if (a.content_type === "event" && a.event_date) {
+      jsonLd.startDate = a.event_date;
+      if (a.event_location) jsonLd.location = { "@type": "Place", "name": a.event_location };
+    }
+    document.getElementById("pub-jsonld").textContent = JSON.stringify(jsonLd);
+  }
+
+  function render(a) {
+    setMeta(a);
+    const kicker = a.content_type === "event" && a.event_date
+      ? `${new Date(a.event_date).toLocaleString()}${a.event_location ? " · " + esc(a.event_location) : ""}`
+      : (a.published_at ? new Date(a.published_at).toLocaleDateString() : "");
+    box.innerHTML = `
+      ${a.cover_image ? `<img class="pub-cover" src="${esc(a.cover_image)}" alt="${esc(a.title)}">` : ""}
+      <div class="pub-kicker">${kicker}</div>
+      <h1>${esc(a.title)}</h1>
+      <div class="pub-body">${esc(a.content || "")}</div>`;
+  }
+
+  (async () => {
+    if (!slug) { box.innerHTML = `<div class="pub-state">No publication specified.</div>`; return; }
+    // RLS (news_articles_select_published_or_owner) already restricts this anonymous
+    // query to published_at IS NOT NULL rows — a draft or unpublished slug simply
+    // returns no row, same "not found" state as a bad slug.
+    const { data, error } = await supabase.from("news_articles")
+      .select("title,slug,excerpt,content,cover_image,content_type,published_at,event_date,event_location")
+      .eq("slug", slug).not("published_at", "is", null).maybeSingle();
+    if (error) { box.innerHTML = `<div class="pub-state" style="color:#b91c1c">Could not load this publication: ${esc(error.message)}</div>`; return; }
+    if (!data) { box.innerHTML = `<div class="pub-state">This publication was not found — it may be unpublished or the link may be wrong.</div>`; return; }
+    render(data);
+  })();
+</script>
+</body>
+</html>

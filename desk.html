@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Matter Desk | JurisCraft</title><meta name="description" content="Private JurisCraft case and drafting workspace."><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+/* Palette now inherited from styles/info-page.css's shared tokens (loaded
+   above) instead of a standalone copy, so Matter Desk matches the rest of
+   the platform (app shell + public pages) instead of being a third system. */
+body{background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:18px}
+header a{color:var(--accent);font-weight:700}
+.wrap{max-width:1080px;margin:auto;padding:24px 18px 60px}
+.hero,.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;margin:14px 0;box-shadow:var(--shadow-1)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:650;margin:10px 0 5px;font-size:var(--fs-label)}
+select{font:inherit;padding:10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);width:100%;background:var(--surface);color:var(--ink)}
+button{font:inherit;padding:9px 13px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.list{display:grid;gap:8px}
+.item{border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted,.status{color:var(--muted)}
+.small{font-size:.9rem}
+.error{color:var(--danger)}
+.empty{padding:14px;background:var(--surface-2);border-radius:var(--radius-sm);color:var(--muted)}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}}
+</style><script type="module" src="/scripts/public-tools-visibility.js"></script>
+</head><body><header><a href="legal-tools-hub.html">JurisCraft features</a><a href="index.html">Main app</a></header><main class="wrap"><section class="hero"><p>PRIVATE WORKSPACE · PHASE 4</p><h1>My Matter Desk</h1><p>View your existing case records and connect your own drafting sessions or saved drafts to a case. Linking/unlinking changes only the new Desk link; it does not delete drafts, hearings, documents, tasks, or cases. Sharing with other accounts is not enabled.</p><p class="small">Sign in to JurisCraft in this browser. Existing owner RLS policies apply to every source table.</p></section>
+<section class="panel"><label for="case-select">Choose your case</label><select id="case-select"><option value="">Loading cases…</option></select><p id="status" class="status" role="status" aria-live="polite"></p></section>
+<section class="grid"><article class="panel"><h2>Case activity</h2><div id="activity" class="list"></div></article><article class="panel"><h2>Linked work</h2><div id="linked" class="list"></div></article></section>
+<section class="panel"><h2>Connect a saved draft or session</h2><form id="link-form"><label for="artifact-select">Your unlinked draft/session</label><select id="artifact-select"><option value="">Choose an artifact</option></select><button class="primary" type="submit">Link to selected case</button></form><p class="small muted">An artifact must belong to your signed-in account and the case must be yours. The database policies re-check both.</p></section></main>
+<script type="module" src="scripts/jc-supabase.js"></script><script type="module">
+const db=window.jcSupabase,$=id=>document.getElementById(id);let user=null;const text=(el,s)=>{el.textContent=s||''};
+function addItem(box,label,detail,action){const div=document.createElement('div');div.className='item';const span=document.createElement('span');span.textContent=label+(detail?` · ${detail}`:'');div.append(span);if(action){const b=document.createElement('button');b.type='button';b.textContent=action.label;b.addEventListener('click',action.run);div.append(b);}box.append(div);}
+function empty(box,msg){const e=document.createElement('p');e.className='empty';e.textContent=msg;box.append(e);}
+async function loadCases(){const {data,error}=await db.from('cases').select('id,title,ref_number,status,updated_at').order('updated_at',{ascending:false}).limit(100);const select=$('case-select');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Select one of your cases';select.append(first);if(error){text($('status'),'Could not read your cases. Check sign-in and existing case policies.');return;}for(const row of data||[]){const o=document.createElement('option');o.value=row.id;o.textContent=`${row.title}${row.ref_number?` (${row.ref_number})`:''}`;select.append(o);}if(!data?.length)text($('status'),'No cases are visible for this account. You can still use the existing JurisCraft case workflow to create a matter.');}
+async function safeList(table,columns,caseId){const r=await db.from(table).select(columns).eq('case_id',caseId).order('created_at',{ascending:false}).limit(50);if(r.error)throw r.error;return r.data||[];}
+async function loadDesk(){const id=$('case-select').value;const activity=$('activity'),linked=$('linked'),options=$('artifact-select');activity.replaceChildren();linked.replaceChildren();options.replaceChildren();const initial=document.createElement('option');initial.value='';initial.textContent='Choose an artifact';options.append(initial);if(!id){empty(activity,'Choose a case to view activity.');empty(linked,'No case selected.');return;}text($('status'),'Loading your case workspace…');try{
+const [tasks,hearings,notes,docs,linkDrafts,linkSessions,allDrafts,allSessions]=await Promise.all([
+safeList('tasks','id,title,status,due_date,created_at',id),safeList('case_hearings','id,hearing_date,purpose,next_hearing_date,created_at',id),safeList('case_notes','id,body,created_at',id),safeList('case_documents','id,file_name,file_size,created_at',id),db.from('case_desk_user_drafts').select('id,user_draft_id,created_at').eq('case_id',id).limit(100),db.from('case_desk_drafting_sessions').select('id,drafting_session_id,created_at').eq('case_id',id).limit(100),db.from('user_drafts').select('id,status,created_at').order('created_at',{ascending:false}).limit(100),db.from('drafting_sessions').select('id,status,created_at,linked_user_draft_id').order('created_at',{ascending:false}).limit(100)]);
+for(const r of [linkDrafts,linkSessions,allDrafts,allSessions])if(r.error)throw r.error;
+for(const x of tasks)addItem(activity,`Task: ${x.title}`,`${x.status}${x.due_date?` · due ${x.due_date}`:''}`);
+for(const x of hearings)addItem(activity,`Hearing: ${x.hearing_date}`,x.purpose||'');
+for(const x of notes)addItem(activity,'Case note',`${(x.body||'').slice(0,120)} · ${new Date(x.created_at).toLocaleDateString()}`);
+for(const x of docs)addItem(activity,`Document: ${x.file_name}`,x.file_size?`${Math.round(x.file_size/1024)} KB`:new Date(x.created_at).toLocaleDateString());
+if(!activity.children.length)empty(activity,'No linked tasks, hearings, notes, or documents are visible for this case.');
+for(const x of linkDrafts.data||[])addItem(linked,'Saved draft',`linked ${new Date(x.created_at).toLocaleDateString()}`,{label:'Unlink',run:async()=>{const r=await db.from('case_desk_user_drafts').delete().eq('id',x.id);if(r.error)text($('status'),r.error.message);else loadDesk();}});
+for(const x of linkSessions.data||[])addItem(linked,'Drafting session',`linked ${new Date(x.created_at).toLocaleDateString()}`,{label:'Unlink',run:async()=>{const r=await db.from('case_desk_drafting_sessions').delete().eq('id',x.id);if(r.error)text($('status'),r.error.message);else loadDesk();}});
+if(!linked.children.length)empty(linked,'No drafting artifacts linked yet.');
+const linkedDraftIds=new Set((linkDrafts.data||[]).map(x=>x.user_draft_id));const linkedSessionIds=new Set((linkSessions.data||[]).map(x=>x.drafting_session_id));
+for(const x of allDrafts.data||[])if(!linkedDraftIds.has(x.id)){const o=document.createElement('option');o.value=`draft:${x.id}`;o.textContent=`Saved draft · ${x.status} · ${new Date(x.created_at).toLocaleDateString()}`;options.append(o);}
+for(const x of allSessions.data||[])if(!linkedSessionIds.has(x.id)){const o=document.createElement('option');o.value=`session:${x.id}`;o.textContent=`Drafting session · ${x.status} · ${new Date(x.created_at).toLocaleDateString()}`;options.append(o);}
+text($('status'),'Workspace loaded. All rows were requested through your signed-in session.');
+}catch(error){console.error(error);text($('status'),'Desk query failed. Confirm the Phase 4 migration is installed and existing owner policies allow these records.');empty(activity,'Database unavailable.');empty(linked,'Database unavailable.');}}
+$('case-select').addEventListener('change',loadDesk);$('link-form').addEventListener('submit',async e=>{e.preventDefault();const caseId=$('case-select').value,v=$('artifact-select').value;if(!user||!caseId||!v){text($('status'),'Choose a case and one artifact.');return;}const [type,id]=v.split(':');const table=type==='draft'?'case_desk_user_drafts':'case_desk_drafting_sessions';const row=type==='draft'?{owner_id:user.id,case_id:caseId,user_draft_id:id}:{owner_id:user.id,case_id:caseId,drafting_session_id:id};const {error}=await db.from(table).insert(row);if(error){text($('status'),error.message);return;}text($('status'),'Artifact linked. The original artifact remains unchanged.');await loadDesk();});
+if(db){const {data}=await db.auth.getUser();user=data?.user||null;if(!user){$('case-select').innerHTML='<option value="">Sign in to load cases</option>';text($('status'),'Sign in through the JurisCraft app in this browser first.');empty($('activity'),'Authentication required.');empty($('linked'),'Authentication required.');}else await loadCases();}
+</script></body></html>

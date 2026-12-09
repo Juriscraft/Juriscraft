@@ -1,0 +1,56 @@
+/* Shared public-site nav (about / services / library / practice-area / contact /
+   courses / course-track / training). Works two ways on purpose:
+   - Pointer devices with real hover (mouse/trackpad): opens on :hover, same as before.
+   - Touch / keyboard: opens via the small ▾ toggle button injected by
+     scripts/nav-dropdown.js, using an explicit ".open" class — :hover alone is
+     unreliable on touch (first tap can "stick" the menu open, or just navigate
+     straight through the link with no way to see the submenu first).
+   See scripts/nav-dropdown.js for the JS half of this. */
+
+nav.mainnav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;position:relative}
+nav.mainnav>a{color:var(--accent);text-decoration:none;padding:8px 10px;border-radius:6px}
+nav.mainnav>a:hover{background:var(--border)}
+nav.mainnav>a:focus-visible,
+.dropdown>a:focus-visible,
+.submenu>span:focus-visible,
+.dd-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.dropdown{position:relative;display:flex;align-items:center}
+.dropdown>a,.dropdown>span{color:var(--accent);text-decoration:none;padding:8px 10px;border-radius:6px;cursor:pointer;display:inline-block}
+.dropdown:hover>a,.dropdown:hover>span{background:var(--border)}
+
+/* The ▾/▸ toggle button scripts/nav-dropdown.js inserts next to each dropdown
+   trigger. Hidden by default; only shown once JS confirms it's needed (see
+   .jc-has-dd-js below), so a no-JS visitor never sees a dead-looking button. */
+.dd-toggle{display:none;align-items:center;justify-content:center;width:28px;height:28px;margin-left:-4px;border:none;background:transparent;color:var(--accent);border-radius:6px;cursor:pointer;font-size:13px;line-height:1}
+.dd-toggle:hover{background:var(--border)}
+.jc-has-dd-js .dd-toggle{display:inline-flex}
+
+.dropdown-menu{display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid var(--border);border-radius:10px;min-width:260px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.08);z-index:50;max-height:70vh;overflow:auto}
+.dropdown-menu a{display:block;color:var(--ink);text-decoration:none;padding:7px 10px;border-radius:6px;font-size:.92rem;white-space:nowrap}
+.dropdown-menu a:hover{background:var(--bg)}
+
+.submenu{position:relative}
+.submenu>span{display:block;padding:7px 10px;border-radius:6px;font-size:.92rem;color:var(--accent);font-weight:600}
+.submenu:hover>span{background:var(--bg)}
+.submenu-menu{display:none;position:absolute;top:0;left:100%;background:#fff;border:1px solid var(--border);border-radius:10px;min-width:220px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.08);columns:2;column-gap:4px}
+
+/* Hover-to-open is scoped to devices that actually have a mouse. On touch,
+   "hover" fires on first tap and can leave a menu stuck open with no visible
+   way to close it, or swallow the tap entirely — so touch relies only on the
+   explicit .open class from nav-dropdown.js, never on :hover. */
+@media (hover:hover) and (pointer:fine){
+  .dropdown:hover>.dropdown-menu{display:block}
+  .submenu:hover>.submenu-menu{display:block}
+}
+.dropdown.open>.dropdown-menu{display:block}
+.submenu.open>.submenu-menu{display:block}
+
+@media (max-width:760px){
+  nav.mainnav{gap:2px}
+  .dropdown{flex-wrap:wrap}
+  /* Stacked/full-width submenu instead of an absolutely-positioned flyout —
+     an absolute flyout on a narrow screen tends to run off the viewport edge. */
+  .dropdown-menu{position:static;width:100%;box-shadow:none;margin-top:4px;max-height:none}
+  .submenu-menu{position:static;columns:1;border:none;box-shadow:none;padding-left:10px;margin-top:4px}
+}

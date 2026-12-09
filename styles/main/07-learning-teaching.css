@@ -1,0 +1,36 @@
+/* ======================= LEARNING & TEACHING — PHASE 6.1 BATCH 5 ======================= */
+.jc-assignment-panel{display:grid;gap:8px}
+.jc-assignment-item{min-width:0}
+.jc-assignment-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.jc-assignment-state.is-error{color:var(--danger)}
+.jc-assignment-status{display:inline-flex;align-items:center;width:max-content;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:700;line-height:1.4;white-space:nowrap}
+.jc-assignment-status.is-open{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.jc-assignment-status.is-overdue,.jc-assignment-submit-wrap.is-overdue .panel-sub{color:var(--warn)}
+.jc-assignment-submit-wrap{padding-top:2px}
+.jc-assignment-submit-wrap .input,.jc-assignment-create .input{min-width:0}
+.jc-grading-table input{max-width:100%}
+@media (max-width: 640px){
+  .jc-assignment-create{display:grid!important;grid-template-columns:1fr}
+  .jc-assignment-create .input,.jc-assignment-create .btn{width:100%;min-height:34px}
+  .jc-assignment-submit-wrap>div:first-child{flex-wrap:wrap}
+  .jc-assignment-submit-wrap>div:first-child .btn{flex:1;min-width:130px}
+  .jc-grading-table{min-width:760px}
+}
+
+
+/* ======================= LEARNING & TEACHING — PHASE 6.1 BATCHES 6–7 ======================= */
+.jc-admin-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.jc-admin-state.is-error,.jc-notif-state.is-error{color:var(--danger)}
+.jc-admin-card{min-width:0}
+.jc-notif-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#notif-list .list-row{transition:background .15s ease,opacity .15s ease}
+#notif-list .list-row:hover{background:var(--surface-2)}
+@media (max-width: 640px){
+  #pn-coursebatchmgmt .field-row{grid-template-columns:1fr!important}
+  #pn-coursebatchmgmt .toolbar-row{align-items:stretch}
+  #pn-coursebatchmgmt .toolbar-row .input,#pn-coursebatchmgmt .toolbar-row .btn{width:100%;max-width:none}
+  #pn-coursebatchmgmt .data-table{min-width:720px}
+  #pn-studentids .field-row,#pn-certmgr .field-row{grid-template-columns:1fr!important}
+  #pn-studentids .form-actions,#pn-certmgr .form-actions{align-items:stretch;flex-direction:column}
+  #pn-studentids .form-actions .btn,#pn-certmgr .form-actions .btn{width:100%}
+}

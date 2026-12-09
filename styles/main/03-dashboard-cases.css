@@ -1,0 +1,88 @@
+/* ======================= DASHBOARD ======================= */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat-card{padding:18px}
+.stat-card .lbl{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.stat-card .lbl .ic{width:14px;height:14px;color:var(--faint)}
+.stat-card .val{font-family:var(--font-head);font-size:28px;font-weight:600}
+.dash-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+.section-card{padding:18px 20px}
+.section-card .sc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-card .sc-head h3{font-size:14px;font-weight:600;margin:0}
+.hearing-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px}
+.hearing-row:last-child{border-bottom:none}
+.hearing-row .d{font-size:12.5px;color:var(--muted)}
+.hearing-row .t{font-size:13px;font-weight:500}
+.hearing-row a{font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.hearing-row a:hover{color:var(--accent)}
+@media (max-width: 980px){.stat-grid{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}}
+
+/* ======================= CASES ======================= */
+.toolbar-row{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.toolbar-row .search-wrap{width:100%;max-width:280px}
+/* table.dtable is the canonical data-table skin. .data-table / .jc-grading-table / .table
+   previously had NO base rules at all (confirmed by audit — they rendered as unstyled plain
+   HTML tables with no header color, no row dividers, no zebra striping, no hover state).
+   They now share the exact same column/row treatment as dtable instead of a second system. */
+table.dtable, .data-table, .jc-grading-table, .table{width:100%;border-collapse:collapse;font-size:13px}
+table.dtable th, .data-table th, .jc-grading-table th, .table th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:8px 12px;border-bottom:1.5px solid var(--border-strong);z-index:1}
+table.dtable td, .data-table td, .jc-grading-table td, .table td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;line-height:1.4}
+table.dtable tbody tr:nth-child(even), .data-table tbody tr:nth-child(even), .jc-grading-table tbody tr:nth-child(even), .table tbody tr:nth-child(even){background:color-mix(in srgb, var(--surface-2) 45%, transparent)}
+table.dtable tbody tr:hover, .data-table tbody tr:hover, .jc-grading-table tbody tr:hover, .table tbody tr:hover{background:var(--accent-soft)}
+table.dtable tbody tr:last-child td, .data-table tbody tr:last-child td, .jc-grading-table tbody tr:last-child td, .table tbody tr:last-child td{border-bottom:none}
+/* .table (permission matrices) and .jc-grading-table keep their own centered checkbox/input
+   columns (set inline per-cell already) — this just adds the shared header color + row zebra
+   + borders on top, it does not change their column layout. */
+.row-title{font-weight:600;color:var(--ink)}
+.row-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.row-actions{display:flex;gap:4px;justify-content:flex-end}
+.mic-wrap .mic-btn,.mic-wrap .grammar-btn{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.mic-wrap .mic-btn svg,.mic-wrap .grammar-btn svg{width:12px;height:12px}
+.mic-wrap .mic-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.mic-wrap .grammar-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.mic-status{font-size:11.5px}
+.table-scroll{overflow-x:auto;overflow-y:auto;max-height:60vh;-webkit-overflow-scrolling:touch}
+@media (max-width: 760px){
+  table.dtable thead, .data-table thead{display:none}
+  table.dtable, table.dtable tbody, table.dtable tr, table.dtable td,
+  .data-table, .data-table tbody, .data-table tr, .data-table td{display:block;width:100%}
+  table.dtable tr, .data-table tr{border-bottom:1px solid var(--border);padding:12px 0}
+  table.dtable td, .data-table td{padding:3px 0;border:none}
+  table.dtable td.row-actions-cell, .data-table td.row-actions-cell{display:flex;gap:6px;margin-top:8px}
+}
+
+/* case form panel */
+.form-card{padding:20px;margin-bottom:16px}
+.form-card .fc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.form-card .fc-head h3{font-size:14px;font-weight:600;margin:0}
+.form-actions{display:flex;align-items:center;gap:10px;margin-top:4px}
+.field-msg{font-size:12.5px;color:var(--danger)}
+
+/* case detail workspace */
+.detail-card{padding:0;margin-bottom:16px;overflow:hidden}
+.detail-header{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.detail-header h2{font-family:var(--font-head);font-size:19px;margin:0 0 6px;font-weight:600}
+.detail-meta{color:var(--muted);font-size:13px}
+.detail-meta .sep{margin:0 6px;color:var(--faint)}
+.status-select-row{display:flex;gap:8px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.status-select-row select.input{width:auto;height:32px}
+.tabs{display:flex;gap:2px;padding:0 22px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab-btn{padding:12px 4px;margin-right:22px;border:none;background:none;font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn.active{color:var(--ink);border-color:var(--accent)}
+.tab-panel{display:none;padding:20px 22px}
+.tab-panel.active{display:block}
+/* Case-detail: vertical sidebar nav instead of horizontal tabs (desktop only) */
+.detail-card .detail-body{display:flex;align-items:flex-start;gap:0}
+.detail-card .tabs{flex:0 0 180px;display:flex;flex-direction:column;border-bottom:none;border-right:1px solid var(--line);padding:14px 0}
+.detail-card .tab-btn{margin-right:0;padding:10px 18px;text-align:left;border-bottom:none;border-left:2px solid transparent;border-radius:0}
+.detail-card .tab-btn.active{border-left-color:var(--accent);border-bottom-color:transparent;background:var(--surface-2)}
+.detail-card .detail-content{flex:1;min-width:0}
+.detail-card .detail-content .tab-panel{padding:20px 22px}
+@media (max-width: 760px){
+  .detail-card .detail-body{flex-direction:column}
+  .detail-card .tabs{flex-direction:row;border-right:none;border-bottom:1px solid var(--line);overflow-x:auto;padding:0;width:100%}
+  .detail-card .tab-btn{padding:12px 4px;margin-right:22px;border-left:none;border-bottom:2px solid transparent}
+  .detail-card .tab-btn.active{border-left-color:transparent;border-bottom-color:var(--accent);background:none}
+}
+.list-row{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);gap:10px}
+.list-row:last-child{border-bottom:none}
+

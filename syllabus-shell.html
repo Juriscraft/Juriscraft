@@ -1,0 +1,31 @@
+<!-- ═══ VIEW: v-syllabus (merged from the Law Syllabus Portal) ═══ -->
+<div id="v-syllabus" style="display:none">
+  <nav class="jc-nav"><div class="container jc-nav-inner">
+    <span class="jc-wordmark"><span>JurisCraft <em>AI</em></span></span>
+    <div class="jc-navlinks"><a href="#about">About</a><a href="#services">Services</a><a href="#courses-public">Courses</a><a href="#library">Library</a><a href="#contact">Contact</a></div>
+    <div style="display:flex;gap:8px"><a href="#login" class="btn btn-ghost">Sign in</a><a href="#signup" class="btn btn-primary">Enter workspace</a></div>
+  </div></nav>
+  <div class="syl-page" dir="ltr" lang="en">
+    <div class="container" style="max-width:1100px;margin:0 auto;padding:20px 24px 0">
+      <a href="#courses-public" style="font-size:13px;color:var(--muted);text-decoration:none" dir="ltr">&larr; Back to Courses</a>
+    </div>
+    <div class="syl-tabbar">
+      <button class="syl-tab-btn active" data-syl-tab="overview" onclick="return sylShow('overview')">Overview</button>
+      <button class="syl-tab-btn" data-syl-tab="lat" onclick="return sylShow('lat')">LAT</button>
+      <button class="syl-tab-btn" data-syl-tab="gat" onclick="return sylShow('gat')">GAT</button>
+      <button class="syl-tab-btn" data-syl-tab="llb" onclick="return sylShow('llb')">LLB</button>
+      <button class="syl-tab-btn" data-syl-tab="llm" onclick="return sylShow('llm')">LLM</button>
+      <button class="syl-tab-btn" data-syl-tab="civil-judge" onclick="return sylShow('civil-judge')">Civil Judge</button>
+      <button class="syl-tab-btn" data-syl-tab="adsj" onclick="return sylShow('adsj')">ADSJ</button>
+    </div>
+    <div id="syl-panel-overview" class="syl-panel" style="display:block"><!-- INSERT CONTENT OF syllabus-overview.html HERE --> </div>
+    <div id="syl-panel-lat" class="syl-panel" style="display:none"><!-- INSERT CONTENT OF syllabus-lat.html HERE --> </div>
+    <div id="syl-panel-gat" class="syl-panel" style="display:none"><!-- INSERT CONTENT OF syllabus-gat.html HERE --> </div>
+    <div id="syl-panel-llb" class="syl-panel" style="display:none"><!-- INSERT CONTENT OF syllabus-llb.html HERE --> </div>
+    <div id="syl-panel-llm" class="syl-panel" style="display:none"><!-- INSERT CONTENT OF syllabus-llm.html HERE --> </div>
+    <div id="syl-panel-civil-judge" class="syl-panel" style="display:none"><!-- INSERT CONTENT OF syllabus-civil-judge.html HERE --> </div>
+    <div id="syl-panel-adsj" class="syl-panel" style="display:none"><!-- INSERT CONTENT OF syllabus-adsj.html HERE --> </div>
+  </div>
+  <footer><div class="container jc-foot"><span>© <span class="yr"></span> JurisCraft AI. Personal legal workspace.</span></div></footer>
+</div>
+

@@ -1,0 +1,92 @@
+// JurisCraft AI — Service Worker
+// Strategy: cache-first for static assets, network-first for navigation (HTML),
+// with an offline fallback page. Bump CACHE_VERSION on every static-asset change
+// to invalidate old caches.
+
+const CACHE_VERSION = "jc-v2";
+const STATIC_CACHE = `juriscraft-static-${CACHE_VERSION}`;
+const OFFLINE_URL = "/offline.html";
+
+const PRECACHE_URLS = [
+  "/",
+  "/index.html",
+  "/offline.html",
+  "/styles/main/01-base-tokens.css",
+  "/styles/main/02-marketing-auth.css",
+  "/styles/main/03-dashboard-cases.css",
+  "/styles/main/04-admin-settings-notes.css",
+  "/styles/main/05-ai-studio-drafting.css",
+  "/styles/main/06-components-lamp-login.css",
+  "/styles/main/07-learning-teaching.css",
+  "/styles/nav.css",
+  "/manifest.json",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/favicon.ico"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(STATIC_CACHE)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .catch(() => {}) // never block install on a single missing asset
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key.startsWith("juriscraft-static-") && key !== STATIC_CACHE)
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // never intercept Supabase/CDN/API calls
+
+  // Never cache or intercept API/Supabase/Edge Function calls or auth flows.
+  if (url.pathname.startsWith("/api/") || url.pathname.includes("/functions/")) return;
+
+  // Navigation requests: network-first, fall back to cache, then offline page.
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((cached) => cached || caches.match(OFFLINE_URL))
+        )
+    );
+    return;
+  }
+
+  // Static assets (css/js/images/fonts): cache-first, then network, then update cache.
+  if (["style", "script", "image", "font"].includes(req.destination)) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const fetchPromise = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone();
+              caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || fetchPromise;
+      })
+    );
+  }
+});

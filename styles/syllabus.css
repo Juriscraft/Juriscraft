@@ -1,0 +1,59 @@
+/* ===== Syllabus portal (merged from Law Syllabus Portal) — scoped under .syl-page ===== */
+.syl-tabbar{max-width:1100px;margin:18px auto 0;padding:0 24px;display:flex;gap:8px;flex-wrap:wrap}
+.syl-tab-btn{background:#fff;border:1px solid var(--border,#e3e6ea);border-radius:20px;padding:8px 18px;font-size:.92rem;cursor:pointer;color:var(--muted,#5b6673)}
+.syl-tab-btn.active,.syl-tab-btn:hover{background:var(--navy,#132a44);color:#fff;border-color:var(--navy,#132a44)}
+.syl-page{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Segoe UI",Tahoma,sans-serif;line-height:1.9}
+.syl-hero{max-width:1100px;margin:18px auto 0;padding:30px 24px;background:linear-gradient(135deg,var(--navy,#132a44),var(--blue-mid,#1f5aa8));color:#fff;border-radius:12px}
+.syl-hero h1{margin:0 0 10px;font-size:1.6rem}
+.syl-hero p{margin:0;color:#dfe6ee;max-width:640px}
+.syl-card-grid{max-width:1100px;margin:18px auto 0;padding:0 24px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.syl-exam-card{background:var(--card,#fff);border:1px solid var(--border,#e3e6ea);border-right:4px solid var(--accent,#c89b3c);border-radius:10px;padding:18px}
+.syl-exam-card h3{margin:0 0 6px;color:var(--navy,#132a44)}
+.syl-exam-card p{color:var(--muted,#5b6673);font-size:.9rem;margin:0 0 10px}
+.syl-exam-card.syl-soon{opacity:.6}
+.syl-soon-tag{font-size:.78rem;color:var(--muted,#5b6673)}
+.syl-content-wrap{max-width:1100px;margin:0 auto;padding:10px 24px 60px;display:grid;grid-template-columns:230px 1fr;gap:30px;align-items:start}
+.syl-content-wrap .toc{position:sticky;top:78px;background:var(--card,#fff);border:1px solid var(--border,#e3e6ea);border-radius:10px;padding:16px}
+.syl-content-wrap .toc h3{margin:0 0 10px;font-size:1rem;color:var(--navy,#132a44)}
+.syl-content-wrap .toc ol{list-style:none;counter-reset:toc;display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.syl-content-wrap .toc a{font-size:.9rem;color:var(--muted,#5b6673)}
+.syl-content-wrap .toc a:hover{color:var(--blue-mid,#1f5aa8)}
+.syl-content-wrap .syllabus-section{background:var(--card,#fff);border:1px solid var(--border,#e3e6ea);border-radius:10px;padding:22px 24px;margin-bottom:20px}
+.syl-content-wrap .syllabus-section h2{color:var(--navy,#132a44);margin-top:0;font-size:1.25rem;border-bottom:2px solid var(--accent,#c89b3c);padding-bottom:8px;display:inline-block}
+.syl-content-wrap .syllabus-section h3{color:var(--blue-mid,#1f5aa8);margin:18px 0 8px;font-size:1.02rem}
+.syl-content-wrap .info-box{background:#fff8e6;border:1px solid #f0dca0;border-radius:8px;padding:14px 16px;margin-top:14px;font-size:.95rem}
+.syl-content-wrap .subject-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
+.syl-content-wrap .subject-list li{padding-right:18px;position:relative}
+.syl-content-wrap .subject-list li::before{content:"◆";position:absolute;right:0;color:var(--accent,#c89b3c);font-size:.7rem;top:7px}
+.syl-content-wrap .table-wrap{overflow-x:auto;margin-top:10px}
+.syl-content-wrap table{width:100%;border-collapse:collapse;min-width:420px}
+.syl-content-wrap th,.syl-content-wrap td{border:1px solid var(--border,#e3e6ea);padding:9px 12px;text-align:right;font-size:.92rem}
+.syl-content-wrap th{background:var(--navy,#132a44);color:#fff}
+.syl-content-wrap tbody tr:nth-child(even){background:#fafbfc}
+.syl-content-wrap .paper-box{border:1px solid var(--border,#e3e6ea);border-right:4px solid var(--blue-mid,#1f5aa8);border-radius:8px;padding:14px 16px;margin-top:14px}
+.syl-content-wrap .paper-box h4{margin:0 0 8px;color:var(--navy,#132a44);font-size:1rem;display:flex;align-items:center;gap:8px}
+.syl-content-wrap .paper-num{background:var(--blue-mid,#1f5aa8);color:#fff;font-size:.78rem;padding:3px 10px;border-radius:20px}
+.syl-content-wrap .paper-box ul{list-style:none;display:flex;flex-direction:column;gap:4px;margin:0;padding:0}
+.syl-content-wrap .paper-box li::before{content:"— "}
+@media (max-width:860px){
+  .syl-content-wrap{grid-template-columns:1fr}
+  .syl-content-wrap .toc{position:static}
+}
+
+/* ===== Course track pages (v-track): same tab look as the syllabus portal, plus a
+   prominent Enroll CTA pinned under every track's overview content ===== */
+.trk-tab-btn{background:#fff;border:1px solid var(--border,#e3e6ea);border-radius:20px;padding:8px 18px;font-size:.88rem;cursor:pointer;color:var(--muted,#5b6673);line-height:1.5}
+.trk-tab-btn span[lang="ur"]{display:block;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",sans-serif;font-size:.82rem;margin-top:1px}
+.trk-tab-btn.active,.trk-tab-btn:hover{background:var(--navy,#132a44);color:#fff;border-color:var(--navy,#132a44)}
+.trk-hero{max-width:1100px;margin:18px auto 0;padding:30px 24px;background:linear-gradient(135deg,var(--navy,#132a44),var(--blue-mid,#1f5aa8));color:#fff;border-radius:12px}
+.trk-hero h1{margin:0 0 6px;font-size:1.5rem}
+.trk-hero h1[lang="ur"]{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",sans-serif;font-size:1.5rem;margin-bottom:14px}
+.trk-hero p{margin:0 0 2px;color:#dfe6ee;max-width:680px}
+.trk-hero p[lang="ur"]{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",sans-serif;margin-top:6px;margin-bottom:0}
+.trk-live-section .state-msg,.trk-live-section .empty-box{text-align:center;color:var(--muted,#5b6673);padding:18px}
+.trk-enroll-cta{max-width:1100px;margin:0 auto 40px;padding:0 24px;text-align:center}
+.trk-enroll-btn{display:inline-block;padding:16px 42px;font-size:1.05rem;font-weight:700;border-radius:10px;background:linear-gradient(135deg,var(--navy,#132a44),var(--blue-mid,#1f5aa8));color:#fff !important;text-decoration:none;box-shadow:0 6px 18px rgba(19,42,68,.25);transition:transform .15s,box-shadow .15s;line-height:1.6}
+.trk-enroll-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(19,42,68,.32)}
+.trk-enroll-btn-ur{display:inline-block;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",sans-serif;font-size:1rem;margin-top:2px}
+.trk-enroll-note{margin:14px auto 0;max-width:560px;color:var(--muted,#5b6673);font-size:.88rem;line-height:1.7}
+.trk-enroll-note span[lang="ur"]{display:inline-block;margin-top:4px;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",sans-serif;font-size:.92rem}

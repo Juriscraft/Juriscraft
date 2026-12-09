@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title id="pt">Practice Area | JurisCraft AI</title>
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://juriscraft.vercel.app/practice-area">
+<meta id="meta-description" name="description" content="Overview, trial procedure and eligibility criteria for a JurisCraft AI practice area — civil, criminal, family, taxation, corporate and more, under Pakistani law.">
+<script type="module" src="/scripts/jc-nav-areas.js"></script>
+<style>
+  h2{font-size:1.1rem;margin-top:28px}
+  form{border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:20px}
+  form label{display:block;font-size:.85rem;color:var(--muted);margin-top:10px}
+  form input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border);border-radius:8px;margin-top:4px;font-size:.95rem}
+  form button{margin-top:16px;padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.95rem}
+</style>
+<script src="/scripts/nav-dropdown.js" defer></script>
+<script type="module" src="/scripts/public-tools-visibility.js"></script>
+</head>
+<body>
+<header>
+<link rel="stylesheet" href="/styles/nav.css">
+<nav class="mainnav">
+  <a href="/">Home</a>
+  <a href="/about">About</a>
+  <div class="dropdown">
+    <a href="/services">Services in Practice ▾</a>
+    <div class="dropdown-menu">
+      <a href="/case-management">Case Management &amp; Litigation Support</a>
+      <a href="/drafting">Drafting &amp; Applications</a>
+      <a href="/legal-research.html">Legal Research</a>
+      <a href="/succession">Succession &amp; Inheritance</a>
+      <div class="submenu">
+        <span>Practice Areas ▸</span>
+        <div class="dropdown-menu submenu-menu" id="nav-area-menu"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dropdown">
+    <a href="#">Teaching &amp; Training ▾</a>
+    <div class="dropdown-menu">
+      <a href="/courses">Courses</a>
+      <a href="/training">Training</a>
+      <a href="/syllabus-overview">Syllabus</a>
+    </div>
+  </div>
+  <div class="dropdown">
+    <a href="/library">Legal Library ▾</a>
+    <div class="dropdown-menu">
+      <a href="/succession">Succession Calculation</a>
+      <a href="/desk.html">Matter Desk</a>
+      <a href="/ict-tools.html">ICT Court Reference</a>
+      <a href="/community.html">Community Digest</a>
+      <a href="/workflows.html">Research &amp; Drafting Workflow</a>
+      <a href="/quick-references.html">Quick References</a>
+      <a href="/legal-research.html#statutes">Statutes</a>
+      <a href="/legal-research.html#judgments">Judgments &amp; Citations</a>
+      <a href="/legal-research.html#glossary">Glossary</a>
+      <a href="/quick-references.html">References</a>
+    </div>
+  </div>
+<a href="/contact">Contact</a>
+</nav>
+</header>
+<main>
+  <div id="content">Loading…</div>
+
+  <form id="enquiry-form" onsubmit="return handleSubmit(event)">
+    <h2 style="margin-top:0">Contact us about this matter</h2>
+    <label for="f-name">Full name</label>
+    <input id="f-name" required>
+    <label for="f-address">Address</label>
+    <input id="f-address" required>
+    <label for="f-phone">Phone number</label>
+    <input id="f-phone" type="tel" required>
+    <label for="f-email">Email address</label>
+    <input id="f-email" type="email" required>
+    <button type="submit">Submit enquiry</button>
+    <a class="cta" id="enroll-btn" href="/#signup" style="margin-left:8px">Enroll directly</a>
+    <p id="form-note" style="display:none;color:var(--accent);margin-top:10px">Thank you — your enquiry has been recorded. We will contact you shortly.</p>
+  </form>
+
+  <p style="margin-top:20px"><a href="/services">← Back to Services in Practice</a></p>
+</main>
+<footer>© JurisCraft AI. Personal legal workspace. This page is informational and does not constitute legal advice.</footer>
+
+<script type="module">
+  import "/scripts/jc-supabase.js";
+  const sb = window.jcSupabase;
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('area');
+  // Nav "Practice Areas" submenu is handled site-wide by /scripts/jc-nav-areas.js
+  // (included in <head>) — nothing to do here for it.
+
+  let currentAreaId = null;
+  if (slug) {
+    const { data, error } = await sb.from('practice_areas')
+      .select('id,name,overview,trial_procedure,eligibility_criteria')
+      .eq('slug', slug).maybeSingle();
+    if (error || !data) {
+      document.getElementById('content').innerHTML = '<h1>Practice area not found</h1><p>Please choose a practice area from the Services menu.</p>';
+      document.getElementById('enquiry-form').style.display = 'none';
+    } else {
+      currentAreaId = data.id;
+      document.title = data.name + ' | JurisCraft AI';
+      document.getElementById('pt').textContent = data.name + ' | JurisCraft AI';
+      document.getElementById('content').innerHTML =
+        '<h1>' + data.name + '</h1>' +
+        '<div class="card"><strong>Overview</strong><p>' + (data.overview || '') + '</p></div>' +
+        '<div class="card"><strong>Trial / Case Procedure</strong><p>' + (data.trial_procedure || '') + '</p></div>' +
+        '<div class="card"><strong>Eligibility Criteria</strong><p>' + (data.eligibility_criteria || '') + '</p></div>';
+      document.getElementById('enroll-btn').href = '/#signup?area=' + encodeURIComponent(slug);
+    }
+  } else {
+    document.getElementById('content').innerHTML = '<h1>Practice area not found</h1><p>Please choose a practice area from the Services menu.</p>';
+    document.getElementById('enquiry-form').style.display = 'none';
+  }
+
+  window.handleSubmit = async function(e){
+    e.preventDefault();
+    const btn = document.querySelector('#enquiry-form button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    const { error } = await sb.from('practice_area_enquiries').insert({
+      practice_area_id: currentAreaId,
+      full_name: document.getElementById('f-name').value.trim(),
+      address: document.getElementById('f-address').value.trim(),
+      phone: document.getElementById('f-phone').value.trim(),
+      email: document.getElementById('f-email').value.trim()
+    });
+    const note = document.getElementById('form-note');
+    if (error) {
+      note.textContent = 'Something went wrong — please try again.';
+      note.style.color = '#b42318';
+      note.style.display = 'block';
+      btn.disabled = false; btn.textContent = 'Submit enquiry';
+    } else {
+      note.textContent = 'Thank you — your enquiry has been recorded. We will contact you shortly.';
+      note.style.display = 'block';
+      document.getElementById('enquiry-form').querySelectorAll('input,button').forEach(function(el){ el.disabled = true; });
+    }
+    return false;
+  };
+</script>
+</body>
+</html>

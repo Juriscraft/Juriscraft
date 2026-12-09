@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Events | JurisCraft AI</title>
+<meta name="description" content="Upcoming and past webinars, seminars and sessions from JurisCraft AI.">
+<link rel="canonical" href="https://juriscraft.vercel.app/events">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Events | JurisCraft AI">
+<meta property="og:description" content="Upcoming and past webinars, seminars and sessions from JurisCraft AI.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://juriscraft.vercel.app/events">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Events | JurisCraft AI","url":"https://juriscraft.vercel.app/events","description":"Upcoming and past webinars, seminars and sessions from JurisCraft AI.","isPartOf":{"@type":"WebSite","name":"JurisCraft AI","url":"https://juriscraft.vercel.app/"}}</script>
+<script src="/scripts/nav-dropdown.js" defer></script>
+<script type="module" src="/scripts/jc-nav-areas.js"></script>
+<script type="module" src="/scripts/public-tools-visibility.js"></script>
+</head>
+<body>
+<header>
+<link rel="stylesheet" href="/styles/nav.css">
+<nav class="mainnav">
+  <a href="/">Home</a>
+  <a href="/about">About</a>
+  <div class="dropdown">
+    <a href="/services">Services in Practice &#9662;</a>
+    <div class="dropdown-menu">
+      <a href="/case-management">Case Management &amp; Litigation Support</a>
+      <a href="/drafting">Drafting &amp; Applications</a>
+      <a href="/legal-research.html">Legal Research</a>
+      <a href="/succession">Succession &amp; Inheritance</a>
+      <div class="submenu">
+        <span>Practice Areas &#9656;</span>
+        <div class="dropdown-menu submenu-menu" id="nav-area-menu"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dropdown">
+    <a href="#">Teaching &amp; Training ▾</a>
+    <div class="dropdown-menu">
+      <a href="/courses">Courses</a>
+      <a href="/training">Training</a>
+      <a href="/syllabus-overview">Syllabus</a>
+    </div>
+  </div>
+
+  <div class="dropdown">
+    <a href="#">Publications &#9662;</a>
+    <div class="dropdown-menu">
+      <a href="/blog">Blog</a>
+      <a href="/articles">Articles</a>
+      <a href="/events">Events</a>
+      <a href="/notices">Notices &amp; Announcements</a>
+    </div>
+  </div>
+  <div class="dropdown">
+    <a href="/library">Legal Library ▾</a>
+    <div class="dropdown-menu">
+      <a href="/succession">Succession Calculation</a>
+      <a href="/desk.html">Matter Desk</a>
+      <a href="/ict-tools.html">ICT Court Reference</a>
+      <a href="/community.html">Community Digest</a>
+      <a href="/workflows.html">Research &amp; Drafting Workflow</a>
+      <a href="/quick-references.html">Quick References</a>
+      <a href="/legal-research.html#statutes">Statutes</a>
+      <a href="/legal-research.html#judgments">Judgments &amp; Citations</a>
+      <a href="/legal-research.html#glossary">Glossary</a>
+      <a href="/quick-references.html">References</a>
+    </div>
+  </div>
+<a href="/contact">Contact</a>
+</nav>
+</header>
+<main style="max-width:1100px">
+  <section class="pl-hero">
+    <div class="jc-eyebrow">Events</div>
+    <h1>Webinars, seminars and sessions — upcoming and past.</h1>
+  </section>
+  <div class="pl-grid" id="pl-grid"><div class="pl-state">Loading&hellip;</div></div>
+</main>
+<footer>&copy; JurisCraft AI. Personal legal workspace.</footer>
+
+<script type="module">
+  import { renderPublicationsListing } from "/scripts/publications-listing.js";
+  renderPublicationsListing({
+    types: ["event"],
+    gridId: "pl-grid",
+    isEvents: true,
+    emptyText: "Upcoming and past events will appear here once they are published.",
+  });
+</script>
+</body>
+</html>
