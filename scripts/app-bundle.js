@@ -8265,6 +8265,222 @@ function initPublicLibrarySearch() {
   });
 }
 
+// scripts/features/succession-calculator.js
+var SUCC_RELATIONS = [
+  ["husband", "Husband"],
+  ["wife", "Wife"],
+  ["son", "Son"],
+  ["daughter", "Daughter"],
+  ["father", "Father"],
+  ["mother", "Mother"],
+  ["full_brother", "Full brother"],
+  ["full_sister", "Full sister"],
+  ["consanguine_brother", "Consanguine brother (same father)"],
+  ["consanguine_sister", "Consanguine sister (same father)"],
+  ["uterine_brother", "Uterine brother (same mother)"],
+  ["uterine_sister", "Uterine sister (same mother)"],
+  ["paternal_grandfather", "Paternal grandfather"],
+  ["paternal_grandmother", "Paternal grandmother"],
+  ["maternal_grandmother", "Maternal grandmother"],
+  ["grandson", "Grandson (son's son)"],
+  ["granddaughter", "Granddaughter (son's daughter)"],
+  ["other", "Other / not listed"]
+];
+var SUCC_RELATION_LABEL = Object.fromEntries(SUCC_RELATIONS);
+var fmtPKR = (n) => "PKR " + (Number(n) || 0).toLocaleString("en-PK", { maximumFractionDigits: 0 });
+function fgcd2(a, b) {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) {
+    [a, b] = [b, a % b];
+  }
+  return a || 1;
+}
+function freduce(f) {
+  const g = fgcd2(f.n, f.d);
+  return { n: f.n / g, d: f.d / g };
+}
+function fadd(a, b) {
+  return freduce({ n: a.n * b.d + b.n * a.d, d: a.d * b.d });
+}
+function fsub(a, b) {
+  return freduce({ n: a.n * b.d - b.n * a.d, d: a.d * b.d });
+}
+function fmul(a, b) {
+  return freduce({ n: a.n * b.n, d: a.d * b.d });
+}
+function fdiv(a, b) {
+  return freduce({ n: a.n * b.d, d: a.d * b.n });
+}
+function fcmp(a, b) {
+  return a.n * b.d - b.n * a.d;
+}
+function fstr2(f) {
+  return f.d === 1 ? String(f.n) : `${f.n}/${f.d}`;
+}
+function calcMuslimIntestate(heirsAlive) {
+  const count = (rel) => heirsAlive.filter((h) => h.relation === rel).length;
+  const husband = count("husband"), wives = count("wife"), sons = count("son"), daughters = count("daughter");
+  const fatherCount = count("father"), motherCount = count("mother");
+  const father = fatherCount > 0, mother = motherCount > 0;
+  const byRel = (rel) => heirsAlive.filter((h) => h.relation === rel);
+  const supported = /* @__PURE__ */ new Set(["husband", "wife", "son", "daughter", "father", "mother"]);
+  const unsupported = [...new Set(heirsAlive.filter((h) => !supported.has(h.relation)).map((h) => SUCC_RELATION_LABEL[h.relation] || h.relation))];
+  const steps = [], warnings = [];
+  if (unsupported.length) {
+    return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: [`This calculator only covers spouse, parents, sons and daughters. It also found: ${unsupported.join(", ")} \u2014 these change the calculation (exclusion rules, siblings' shares, etc.) and must be worked out manually by a qualified lawyer/scholar before relying on any figure here.`] };
+  }
+  if (husband > 1) return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: ["More than one husband recorded for the same estate \u2014 please check the heir data."] };
+  if (fatherCount > 1) return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: [`${fatherCount} "father" heirs were recorded for the same estate \u2014 a person has only one father. Please correct the heir data (remove the duplicate or re-check the relation selected) before calculating.`] };
+  if (motherCount > 1) return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: [`${motherCount} "mother" heirs were recorded for the same estate \u2014 a person has only one mother. Please correct the heir data (remove the duplicate or re-check the relation selected) before calculating.`] };
+  const hasChildren = sons > 0 || daughters > 0;
+  const ZERO = { n: 0, d: 1 }, ONE = { n: 1, d: 1 };
+  let shares = {};
+  let perHeir = {};
+  let perHeirType = {};
+  const spouseIds = /* @__PURE__ */ new Set();
+  const splitEvenly = (heirs, groupShare, type) => {
+    heirs.forEach((h) => {
+      perHeir[h.id] = fdiv(groupShare, { n: heirs.length, d: 1 });
+      perHeirType[h.id] = type;
+    });
+  };
+  let spouseShare = ZERO;
+  if (husband) {
+    spouseShare = hasChildren ? { n: 1, d: 4 } : { n: 1, d: 2 };
+    shares["Husband"] = spouseShare;
+    splitEvenly(byRel("husband"), spouseShare, "Fixed share (spouse)");
+    byRel("husband").forEach((h) => spouseIds.add(h.id));
+    steps.push(`Husband: ${hasChildren ? "1/4 (children present)" : "1/2 (no children)"}`);
+  } else if (wives) {
+    spouseShare = hasChildren ? { n: 1, d: 8 } : { n: 1, d: 4 };
+    shares[`Wife/Wives (${wives}, split equally)`] = spouseShare;
+    splitEvenly(byRel("wife"), spouseShare, "Fixed share (spouse)");
+    byRel("wife").forEach((h) => spouseIds.add(h.id));
+    steps.push(`Wife/Wives collectively: ${hasChildren ? "1/8 (children present)" : "1/4 (no children)"}`);
+  }
+  const isUmariyyatain = (husband || wives > 0) && father && mother && !hasChildren;
+  let motherShare = ZERO;
+  if (mother) {
+    if (isUmariyyatain) {
+      motherShare = fmul(fsub(ONE, spouseShare), { n: 1, d: 3 });
+      steps.push(`Mother (Umariyyatain exception \u2014 spouse + both parents, no children): 1/3 of the remainder after the spouse's share = ${fstr2(motherShare)}`);
+    } else {
+      motherShare = hasChildren ? { n: 1, d: 6 } : { n: 1, d: 3 };
+      steps.push(`Mother: ${hasChildren ? "1/6 (children present)" : "1/3"}`);
+    }
+    shares["Mother"] = motherShare;
+    splitEvenly(byRel("mother"), motherShare, "Fixed share (parent)");
+  }
+  let sonsResiduaryPool = sons > 0;
+  if (!sonsResiduaryPool && daughters > 0) {
+    const daughtersFixed = daughters === 1 ? { n: 1, d: 2 } : { n: 2, d: 3 };
+    shares[daughters === 1 ? "Daughter" : `Daughters (${daughters}, split equally)`] = daughtersFixed;
+    splitEvenly(byRel("daughter"), daughtersFixed, "Fixed share (child)");
+    steps.push(`Daughter(s): ${daughters === 1 ? "1/2 (only one)" : "2/3 collectively (two or more), split equally"}`);
+  }
+  if (father && hasChildren) {
+    shares["Father"] = { n: 1, d: 6 };
+    splitEvenly(byRel("father"), { n: 1, d: 6 }, "Fixed share (parent)");
+    steps.push("Father: 1/6 fixed share (children present)");
+  }
+  let fixedTotal = ZERO;
+  for (const k in shares) fixedTotal = fadd(fixedTotal, shares[k]);
+  let remainder = fsub(ONE, fixedTotal);
+  if (sonsResiduaryPool) {
+    const units = sons * 2 + daughters;
+    if (remainder.n > 0 && units > 0) {
+      const perUnit = fdiv(remainder, { n: units, d: 1 });
+      const perSon = fmul(perUnit, { n: 2, d: 1 });
+      shares[`Son(s) (${sons}) \u2014 residuary, 2 shares each`] = perSon;
+      if (daughters > 0) shares[`Daughter(s) (${daughters}) \u2014 residuary, 1 share each`] = perUnit;
+      byRel("son").forEach((h) => {
+        perHeir[h.id] = perSon;
+        perHeirType[h.id] = "Residuary (Asaba) \u2014 2:1 with daughters";
+      });
+      byRel("daughter").forEach((h) => {
+        perHeir[h.id] = perUnit;
+        perHeirType[h.id] = "Residuary (Asaba) \u2014 2:1 with sons";
+      });
+      steps.push(`Remainder ${fstr2(remainder)} divided among sons and daughters as residuaries, sons getting double (2:1).`);
+      remainder = ZERO;
+    }
+  } else if (father && !hasChildren) {
+    if (remainder.n > 0) {
+      shares["Father \u2014 residuary"] = remainder;
+      steps.push(`Father takes the remaining residue: ${fstr2(remainder)}`);
+      splitEvenly(byRel("father"), remainder, "Residuary (Asaba)");
+      remainder = ZERO;
+    }
+  } else if (father && hasChildren && daughters > 0 && sons === 0) {
+    if (remainder.n > 0) {
+      shares["Father \u2014 additional residue"] = remainder;
+      steps.push(`Father additionally takes the leftover residue (no son to absorb it): ${fstr2(remainder)}`);
+      byRel("father").forEach((h) => {
+        perHeir[h.id] = fadd(perHeir[h.id] || ZERO, remainder);
+        perHeirType[h.id] = "Fixed share (parent) + Residuary (Asaba)";
+      });
+      remainder = ZERO;
+    }
+  }
+  let raddApplied = false;
+  if (remainder.n > 0) {
+    const eligible = Object.keys(shares).filter((k) => !k.startsWith("Husband") && !k.startsWith("Wife"));
+    let eligibleTotal = ZERO;
+    eligible.forEach((k) => eligibleTotal = fadd(eligibleTotal, shares[k]));
+    if (eligibleTotal.n > 0) {
+      const raddFactor = fadd(ONE, fdiv(remainder, eligibleTotal));
+      eligible.forEach((k) => {
+        shares[k] = fmul(shares[k], raddFactor);
+      });
+      for (const hid in perHeir) {
+        if (!spouseIds.has(hid)) perHeir[hid] = fmul(perHeir[hid], raddFactor);
+      }
+      steps.push(`Radd (return): the unclaimed residue ${fstr2(remainder)} had no residuary heir to take it, so it was returned proportionally to the sharers present, excluding the spouse.`);
+      raddApplied = true;
+      remainder = ZERO;
+    } else {
+      warnings.push(`${fstr2(remainder)} of the estate is left unassigned \u2014 no heir in the recognized set to absorb it. Please review manually.`);
+    }
+  }
+  let total = ZERO;
+  for (const k in shares) total = fadd(total, shares[k]);
+  let awlApplied = false;
+  if (fcmp(total, ONE) > 0) {
+    const before = total;
+    const awlFactor = fdiv(ONE, total);
+    for (const k in shares) shares[k] = fmul(shares[k], awlFactor);
+    for (const hid in perHeir) perHeir[hid] = fmul(perHeir[hid], awlFactor);
+    steps.push(`Awl (proportional reduction) applied \u2014 the fixed shares totalled ${fstr2(before)}, more than the whole estate, so every share was scaled down proportionally.`);
+    awlApplied = true;
+    total = ONE;
+  }
+  if (!Object.keys(shares).length) warnings.push("No recognized heirs were recorded as alive and not excluded \u2014 nothing to calculate.");
+  const perHeirTypeDetail = perHeirType;
+  const canonicalShareType = (detail) => detail && /residuary/i.test(detail) ? "residuary" : "fixed";
+  const perHeirTypeCanonical = {};
+  for (const hid in perHeirTypeDetail) perHeirTypeCanonical[hid] = canonicalShareType(perHeirTypeDetail[hid]);
+  let perHeirTotal = ZERO;
+  for (const hid in perHeir) perHeirTotal = fadd(perHeirTotal, perHeir[hid]);
+  if (fcmp(perHeirTotal, ONE) > 0) {
+    return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: [`Internal consistency check failed: individual heir shares summed to ${fstr2(perHeirTotal)}, more than the whole estate (1). Calculation blocked \u2014 please review the heir data and report this.`] };
+  }
+  return { is_calculable: Object.keys(shares).length > 0 && !warnings.length, shares, perHeir, perHeirType: perHeirTypeCanonical, perHeirTypeDetail, steps, warnings, awlApplied, raddApplied };
+}
+function computeSuccessionEstate(items) {
+  const sum = (type) => items.filter((x) => x.item_type === type).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const assets = sum("asset");
+  const liabilities = sum("liability");
+  const funeral = sum("funeral_expense");
+  const bequests = sum("bequest");
+  const priorGifts = sum("prior_gift");
+  const bequestCapBase = assets - liabilities - funeral;
+  const bequestCap = bequestCapBase > 0 ? bequestCapBase / 3 : 0;
+  const bequestExceedsCap = bequests > bequestCap + 5e-3;
+  const netEstate = bequestCapBase - bequests;
+  return { assets, liabilities, funeral, bequests, priorGifts, bequestCapBase, bequestCap, bequestExceedsCap, netEstate };
+}
+
 // node_modules/orderedmap/dist/index.js
 function OrderedMap(content) {
   this.content = content;
@@ -38508,207 +38724,6 @@ async function saveSuccessionCase() {
   toast("Succession case created.");
   loadSuccessionCases();
 }
-var SUCC_RELATIONS = [
-  ["husband", "Husband"],
-  ["wife", "Wife"],
-  ["son", "Son"],
-  ["daughter", "Daughter"],
-  ["father", "Father"],
-  ["mother", "Mother"],
-  ["full_brother", "Full brother"],
-  ["full_sister", "Full sister"],
-  ["consanguine_brother", "Consanguine brother (same father)"],
-  ["consanguine_sister", "Consanguine sister (same father)"],
-  ["uterine_brother", "Uterine brother (same mother)"],
-  ["uterine_sister", "Uterine sister (same mother)"],
-  ["paternal_grandfather", "Paternal grandfather"],
-  ["paternal_grandmother", "Paternal grandmother"],
-  ["maternal_grandmother", "Maternal grandmother"],
-  ["grandson", "Grandson (son's son)"],
-  ["granddaughter", "Granddaughter (son's daughter)"],
-  ["other", "Other / not listed"]
-];
-var SUCC_RELATION_LABEL = Object.fromEntries(SUCC_RELATIONS);
-var fmtPKR = (n) => "PKR " + (Number(n) || 0).toLocaleString("en-PK", { maximumFractionDigits: 0 });
-function fgcd(a, b) {
-  a = Math.abs(a);
-  b = Math.abs(b);
-  while (b) {
-    [a, b] = [b, a % b];
-  }
-  return a || 1;
-}
-function freduce(f) {
-  const g = fgcd(f.n, f.d);
-  return { n: f.n / g, d: f.d / g };
-}
-function fadd(a, b) {
-  return freduce({ n: a.n * b.d + b.n * a.d, d: a.d * b.d });
-}
-function fsub(a, b) {
-  return freduce({ n: a.n * b.d - b.n * a.d, d: a.d * b.d });
-}
-function fmul(a, b) {
-  return freduce({ n: a.n * b.n, d: a.d * b.d });
-}
-function fdiv(a, b) {
-  return freduce({ n: a.n * b.d, d: a.d * b.n });
-}
-function fcmp(a, b) {
-  return a.n * b.d - b.n * a.d;
-}
-function fstr(f) {
-  return f.d === 1 ? String(f.n) : `${f.n}/${f.d}`;
-}
-function calcMuslimIntestate(heirsAlive) {
-  const count = (rel) => heirsAlive.filter((h) => h.relation === rel).length;
-  const husband = count("husband"), wives = count("wife"), sons = count("son"), daughters = count("daughter");
-  const fatherCount = count("father"), motherCount = count("mother");
-  const father = fatherCount > 0, mother = motherCount > 0;
-  const byRel = (rel) => heirsAlive.filter((h) => h.relation === rel);
-  const supported = /* @__PURE__ */ new Set(["husband", "wife", "son", "daughter", "father", "mother"]);
-  const unsupported = [...new Set(heirsAlive.filter((h) => !supported.has(h.relation)).map((h) => SUCC_RELATION_LABEL[h.relation] || h.relation))];
-  const steps = [], warnings = [];
-  if (unsupported.length) {
-    return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: [`This calculator only covers spouse, parents, sons and daughters. It also found: ${unsupported.join(", ")} \u2014 these change the calculation (exclusion rules, siblings' shares, etc.) and must be worked out manually by a qualified lawyer/scholar before relying on any figure here.`] };
-  }
-  if (husband > 1) return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: ["More than one husband recorded for the same estate \u2014 please check the heir data."] };
-  if (fatherCount > 1) return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: [`${fatherCount} "father" heirs were recorded for the same estate \u2014 a person has only one father. Please correct the heir data (remove the duplicate or re-check the relation selected) before calculating.`] };
-  if (motherCount > 1) return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: [`${motherCount} "mother" heirs were recorded for the same estate \u2014 a person has only one mother. Please correct the heir data (remove the duplicate or re-check the relation selected) before calculating.`] };
-  const hasChildren = sons > 0 || daughters > 0;
-  const ZERO = { n: 0, d: 1 }, ONE = { n: 1, d: 1 };
-  let shares = {};
-  let perHeir = {};
-  let perHeirType = {};
-  const spouseIds = /* @__PURE__ */ new Set();
-  const splitEvenly = (heirs, groupShare, type) => {
-    heirs.forEach((h) => {
-      perHeir[h.id] = fdiv(groupShare, { n: heirs.length, d: 1 });
-      perHeirType[h.id] = type;
-    });
-  };
-  let spouseShare = ZERO;
-  if (husband) {
-    spouseShare = hasChildren ? { n: 1, d: 4 } : { n: 1, d: 2 };
-    shares["Husband"] = spouseShare;
-    splitEvenly(byRel("husband"), spouseShare, "Fixed share (spouse)");
-    byRel("husband").forEach((h) => spouseIds.add(h.id));
-    steps.push(`Husband: ${hasChildren ? "1/4 (children present)" : "1/2 (no children)"}`);
-  } else if (wives) {
-    spouseShare = hasChildren ? { n: 1, d: 8 } : { n: 1, d: 4 };
-    shares[`Wife/Wives (${wives}, split equally)`] = spouseShare;
-    splitEvenly(byRel("wife"), spouseShare, "Fixed share (spouse)");
-    byRel("wife").forEach((h) => spouseIds.add(h.id));
-    steps.push(`Wife/Wives collectively: ${hasChildren ? "1/8 (children present)" : "1/4 (no children)"}`);
-  }
-  const isUmariyyatain = (husband || wives > 0) && father && mother && !hasChildren;
-  let motherShare = ZERO;
-  if (mother) {
-    if (isUmariyyatain) {
-      motherShare = fmul(fsub(ONE, spouseShare), { n: 1, d: 3 });
-      steps.push(`Mother (Umariyyatain exception \u2014 spouse + both parents, no children): 1/3 of the remainder after the spouse's share = ${fstr(motherShare)}`);
-    } else {
-      motherShare = hasChildren ? { n: 1, d: 6 } : { n: 1, d: 3 };
-      steps.push(`Mother: ${hasChildren ? "1/6 (children present)" : "1/3"}`);
-    }
-    shares["Mother"] = motherShare;
-    splitEvenly(byRel("mother"), motherShare, "Fixed share (parent)");
-  }
-  let sonsResiduaryPool = sons > 0;
-  if (!sonsResiduaryPool && daughters > 0) {
-    const daughtersFixed = daughters === 1 ? { n: 1, d: 2 } : { n: 2, d: 3 };
-    shares[daughters === 1 ? "Daughter" : `Daughters (${daughters}, split equally)`] = daughtersFixed;
-    splitEvenly(byRel("daughter"), daughtersFixed, "Fixed share (child)");
-    steps.push(`Daughter(s): ${daughters === 1 ? "1/2 (only one)" : "2/3 collectively (two or more), split equally"}`);
-  }
-  if (father && hasChildren) {
-    shares["Father"] = { n: 1, d: 6 };
-    splitEvenly(byRel("father"), { n: 1, d: 6 }, "Fixed share (parent)");
-    steps.push("Father: 1/6 fixed share (children present)");
-  }
-  let fixedTotal = ZERO;
-  for (const k in shares) fixedTotal = fadd(fixedTotal, shares[k]);
-  let remainder = fsub(ONE, fixedTotal);
-  if (sonsResiduaryPool) {
-    const units = sons * 2 + daughters;
-    if (remainder.n > 0 && units > 0) {
-      const perUnit = fdiv(remainder, { n: units, d: 1 });
-      const perSon = fmul(perUnit, { n: 2, d: 1 });
-      shares[`Son(s) (${sons}) \u2014 residuary, 2 shares each`] = perSon;
-      if (daughters > 0) shares[`Daughter(s) (${daughters}) \u2014 residuary, 1 share each`] = perUnit;
-      byRel("son").forEach((h) => {
-        perHeir[h.id] = perSon;
-        perHeirType[h.id] = "Residuary (Asaba) \u2014 2:1 with daughters";
-      });
-      byRel("daughter").forEach((h) => {
-        perHeir[h.id] = perUnit;
-        perHeirType[h.id] = "Residuary (Asaba) \u2014 2:1 with sons";
-      });
-      steps.push(`Remainder ${fstr(remainder)} divided among sons and daughters as residuaries, sons getting double (2:1).`);
-      remainder = ZERO;
-    }
-  } else if (father && !hasChildren) {
-    if (remainder.n > 0) {
-      shares["Father \u2014 residuary"] = remainder;
-      steps.push(`Father takes the remaining residue: ${fstr(remainder)}`);
-      splitEvenly(byRel("father"), remainder, "Residuary (Asaba)");
-      remainder = ZERO;
-    }
-  } else if (father && hasChildren && daughters > 0 && sons === 0) {
-    if (remainder.n > 0) {
-      shares["Father \u2014 additional residue"] = remainder;
-      steps.push(`Father additionally takes the leftover residue (no son to absorb it): ${fstr(remainder)}`);
-      byRel("father").forEach((h) => {
-        perHeir[h.id] = fadd(perHeir[h.id] || ZERO, remainder);
-        perHeirType[h.id] = "Fixed share (parent) + Residuary (Asaba)";
-      });
-      remainder = ZERO;
-    }
-  }
-  let raddApplied = false;
-  if (remainder.n > 0) {
-    const eligible = Object.keys(shares).filter((k) => !k.startsWith("Husband") && !k.startsWith("Wife"));
-    let eligibleTotal = ZERO;
-    eligible.forEach((k) => eligibleTotal = fadd(eligibleTotal, shares[k]));
-    if (eligibleTotal.n > 0) {
-      const raddFactor = fadd(ONE, fdiv(remainder, eligibleTotal));
-      eligible.forEach((k) => {
-        shares[k] = fmul(shares[k], raddFactor);
-      });
-      for (const hid in perHeir) {
-        if (!spouseIds.has(hid)) perHeir[hid] = fmul(perHeir[hid], raddFactor);
-      }
-      steps.push(`Radd (return): the unclaimed residue ${fstr(remainder)} had no residuary heir to take it, so it was returned proportionally to the sharers present, excluding the spouse.`);
-      raddApplied = true;
-      remainder = ZERO;
-    } else {
-      warnings.push(`${fstr(remainder)} of the estate is left unassigned \u2014 no heir in the recognized set to absorb it. Please review manually.`);
-    }
-  }
-  let total = ZERO;
-  for (const k in shares) total = fadd(total, shares[k]);
-  let awlApplied = false;
-  if (fcmp(total, ONE) > 0) {
-    const before = total;
-    const awlFactor = fdiv(ONE, total);
-    for (const k in shares) shares[k] = fmul(shares[k], awlFactor);
-    for (const hid in perHeir) perHeir[hid] = fmul(perHeir[hid], awlFactor);
-    steps.push(`Awl (proportional reduction) applied \u2014 the fixed shares totalled ${fstr(before)}, more than the whole estate, so every share was scaled down proportionally.`);
-    awlApplied = true;
-    total = ONE;
-  }
-  if (!Object.keys(shares).length) warnings.push("No recognized heirs were recorded as alive and not excluded \u2014 nothing to calculate.");
-  const perHeirTypeDetail = perHeirType;
-  const canonicalShareType = (detail) => detail && /residuary/i.test(detail) ? "residuary" : "fixed";
-  const perHeirTypeCanonical = {};
-  for (const hid in perHeirTypeDetail) perHeirTypeCanonical[hid] = canonicalShareType(perHeirTypeDetail[hid]);
-  let perHeirTotal = ZERO;
-  for (const hid in perHeir) perHeirTotal = fadd(perHeirTotal, perHeir[hid]);
-  if (fcmp(perHeirTotal, ONE) > 0) {
-    return { is_calculable: false, shares: {}, perHeir: {}, perHeirType: {}, perHeirTypeDetail: {}, steps, warnings: [`Internal consistency check failed: individual heir shares summed to ${fstr(perHeirTotal)}, more than the whole estate (1). Calculation blocked \u2014 please review the heir data and report this.`] };
-  }
-  return { is_calculable: Object.keys(shares).length > 0 && !warnings.length, shares, perHeir, perHeirType: perHeirTypeCanonical, perHeirTypeDetail, steps, warnings, awlApplied, raddApplied };
-}
 async function openSuccessionCase(id) {
   const d = $("#succession-detail");
   d.style.display = "";
@@ -38724,19 +38739,6 @@ async function openSuccessionCase(id) {
     return;
   }
   renderSuccessionDetail(c.data, h.data || [], it.data || [], cv.data && cv.data[0] || null);
-}
-function computeSuccessionEstate(items) {
-  const sum = (type) => items.filter((x) => x.item_type === type).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-  const assets = sum("asset");
-  const liabilities = sum("liability");
-  const funeral = sum("funeral_expense");
-  const bequests = sum("bequest");
-  const priorGifts = sum("prior_gift");
-  const bequestCapBase = assets - liabilities - funeral;
-  const bequestCap = bequestCapBase > 0 ? bequestCapBase / 3 : 0;
-  const bequestExceedsCap = bequests > bequestCap + 5e-3;
-  const netEstate = bequestCapBase - bequests;
-  return { assets, liabilities, funeral, bequests, priorGifts, bequestCapBase, bequestCap, bequestExceedsCap, netEstate };
 }
 function renderSuccessionDetail(k, heirs, items, calc) {
   const d = $("#succession-detail");

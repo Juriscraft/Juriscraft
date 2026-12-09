@@ -10,6 +10,7 @@
 - Shared Supabase configuration and client creation now live in `scripts/core/supabase-client.js`.
 - Browser entrypoints expose the same client through `window.jcSupabase`; standalone publication pages use generated local bundles instead of runtime CDN imports.
 - `scripts/app-entry.js` is the reproducible application bundle entrypoint and `build.mjs` produces the browser artifacts.
+- First feature extraction completed: the pure succession/faraid calculator and estate-item math now live in `scripts/features/succession-calculator.js`; the existing app router continues to call the imported bindings.
 - The legacy application logic remains in `app-main.js` for compatibility during staged extraction; the next safe phase is moving cohesive feature blocks behind the existing global/window contracts.
 
 ## app-main.js sections
