@@ -1,0 +1,78 @@
+/* JurisCraft surface polish — Batch 2
+   Presentation-only refinements layered above the shared system. */
+#app-nav {
+  background: linear-gradient(180deg, #203b38 0%, #19312f 100%);
+  border-right-color: #2d554f;
+}
+#app-nav .app-logo { border-bottom-color: #2d554f; }
+#app-nav .nav-group-label { color: #9bbcb4; }
+#app-nav .side-link { color: #c3d6d1; }
+#app-nav .side-link:hover, #app-nav .side-link.active { background: #2b5951; color: #fff; }
+#app-nav .side-link.active { box-shadow: inset 3px 0 var(--jc-brass); }
+#app-nav .side-link.active .ic { color: #dfbb78; }
+#app-nav .app-user { border-top-color: #2d554f; }
+#main { background: var(--jc-surface-muted); }
+#toolbar { background: color-mix(in srgb, var(--jc-surface) 96%, transparent); }
+#content { max-width: var(--jc-content); }
+
+.stat-card, .section-card, .form-card, .detail-card, .ss-shell, .ss-card {
+  background: var(--jc-surface);
+  border: 1px solid var(--jc-border);
+  border-radius: var(--jc-radius-md);
+  box-shadow: var(--jc-shadow-sm);
+}
+.stat-card { border-top: 3px solid var(--jc-brand); }
+.stat-card .val { color: var(--jc-brand-strong); }
+.section-card .sc-head { padding-bottom: .75rem; border-bottom: 1px solid var(--jc-border); }
+.toolbar-row { padding: .7rem; background: var(--jc-surface-raised); border: 1px solid var(--jc-border); border-radius: var(--jc-radius-md); }
+.table-wrap, .table-scroll { box-shadow: var(--jc-shadow-sm); }
+.data-table th, .jc-grading-table th, .table th, table.dtable th { color: var(--jc-brand-strong); background: var(--jc-surface-raised); }
+.data-table td, .jc-grading-table td, .table td, table.dtable td { padding-block: .7rem; }
+
+.detail-header { background: linear-gradient(135deg, var(--jc-brand-soft), var(--jc-surface)); }
+.status-select-row { background: var(--jc-surface-raised); }
+.detail-card .tabs { background: var(--jc-surface-muted); }
+.detail-card .tab-btn.active { background: var(--jc-brand-soft); color: var(--jc-brand-strong); }
+
+.vs-shell, .ds-layout, .ds-preview { border-radius: var(--jc-radius-lg); }
+.vs-shell { border: 1px solid var(--jc-border); box-shadow: var(--jc-shadow-sm); background: var(--jc-surface); }
+.vs-head, .ds-steps { border-bottom-color: var(--jc-border); }
+.vs-step-tab.active, .ds-step-pill.done { color: var(--jc-brand-strong); }
+.vs-card, .ds-section-block, .ground-item, .ground-block, .sec-result { border-color: var(--jc-border); background: var(--jc-surface); }
+.vs-btn-primary, .vs-btn-upload:hover, .vs-btn-upload.drag-over { background: var(--jc-brand) !important; border-color: var(--jc-brand) !important; }
+.vs-btn-primary:hover { background: var(--jc-brand-strong) !important; }
+.ds-preview { box-shadow: var(--jc-shadow-md); }
+.ds-preview .pv-head { background: var(--jc-surface-raised); }
+
+.jc-assignment-item, .jc-admin-card, #notif-list .list-row { border: 1px solid var(--jc-border); border-radius: var(--jc-radius-md); padding: var(--jc-space-4); background: var(--jc-surface); }
+.jc-assignment-item + .jc-assignment-item, .jc-admin-card + .jc-admin-card { margin-top: var(--jc-space-3); }
+.jc-assignment-status { border: 1px solid var(--jc-border); }
+.jc-assignment-status.is-open { background: var(--jc-brand-soft); color: var(--jc-brand-strong); }
+
+.ss-shell { overflow: hidden; }
+.ss-sidenav { background: var(--jc-surface-raised); border-right-color: var(--jc-border); }
+.ss-tab-btn.active { background: var(--jc-brand); }
+.ss-content { background: var(--jc-surface); }
+.ss-status-bar { background: var(--jc-surface-raised); }
+
+@media (max-width: 980px) {
+  #content { padding-inline: 1rem; }
+  .stat-grid { gap: var(--jc-space-3); }
+}
+@media (max-width: 760px) {
+  #main { margin-left: 0; }
+  #toolbar { padding-inline: .75rem; }
+  .toolbar-row { align-items: stretch; }
+  .toolbar-row .search-wrap { max-width: none; flex: 1 1 100%; }
+  .ds-preview { position: static; }
+  .ss-shell { display: block; }
+  .ss-sidenav { position: static; flex-direction: row; max-height: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--jc-border); }
+  .ss-tab-btn { flex: 0 0 auto; white-space: nowrap; }
+  .ss-content { padding: 1rem; }
+}
+@media (max-width: 480px) {
+  #content { padding-inline: .625rem; }
+  .stat-grid { grid-template-columns: 1fr; }
+  .detail-header { flex-direction: column; }
+  .detail-card .detail-content .tab-panel { padding-inline: 1rem; }
+}
