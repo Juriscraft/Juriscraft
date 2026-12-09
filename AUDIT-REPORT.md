@@ -1,0 +1,400 @@
+# JurisCraft Architecture Audit
+
+- Generated during the post-`b5a2793` refactor pass; production bundles are rebuilt by `npm run build`.
+- HTML pages: 45
+- JavaScript files: 21
+- app-main.js: 11,581 lines
+
+## Refactor status
+
+- Shared Supabase configuration and client creation now live in `scripts/core/supabase-client.js`.
+- Browser entrypoints expose the same client through `window.jcSupabase`; standalone publication pages use generated local bundles instead of runtime CDN imports.
+- `scripts/app-entry.js` is the reproducible application bundle entrypoint and `build.mjs` produces the browser artifacts.
+- The legacy application logic remains in `app-main.js` for compatibility during staged extraction; the next safe phase is moving cohesive feature blocks behind the existing global/window contracts.
+
+## app-main.js sections
+
+- line 2: // Moot Court Memorial lives in its own module now — imported here because the
+- line 11: // Pakistan Case Law Integration moved to /scripts/pcl-case-law.js (loaded as its
+- line 13: // Public anon key only (protected by Row Level Security). Never put the service_role key here.
+- line 16: // A stable per-browser id for anonymous visitors to the Legal Library (highlights/comments without
+- line 33: // This app used to be served by Vercel with a Node api/ folder (api/generate-draft.js,
+- line 70: // Expose on window: the notification bell (loadNotifications/markAllNotifsRead) and the
+- line 71: // Junaid AI Assistant (jkStudioSaveAs) are defined in the earlier *classic* <script> blocks,
+- line 78: // Notes Management System — Tiptap rich-text editor, loaded via pinned ESM CDN
+- line 92: // Small custom mark-attribute extension for font size (Tiptap's starter kit has
+- line 119: // Universal voice-dictation mic button for facts/field textareas.
+- line 120: // Any textarea[data-mic="1"] anywhere in the app (Drafting Studio, Applications,
+- line 121: // Moot) gets a small mic button AND a grammar-fix button wrapped in automatically —
+- line 126: // Jaarvis "Grammar Correction" tab) so every facts/grounds/prayer/argument field in
+- line 222: // Note: "judiciary_prep" is used here as the Bar Vocational Course track (the Bar/judicial
+- line 260: // DB enum values above (via DB_TRACK_BY_KEY) so the same identifiers drive the dropdown,
+- line 284: // Per-track browser tab title — the standalone, crawlable /courses/<key> pages carry
+- line 294: // Loads this track's published courses from Supabase (courses.status='published' is
+- line 297: // Cached per key for the life of the page load so re-clicking a tab doesn't re-query.
+- line 314: // Renders this track's published courses grouped by semester instead of one long flat
+- line 357: // Groups a list of courses (each with a .track) into track-ordered buckets so every
+- line 372: // Gallery is backend-driven (Supabase table `homepage_gallery` + storage bucket `homepage-gallery`),
+- line 457: // Homepage capability cards (#dashboard/cases, #dashboard/library, ...) used to bounce
+- line 491: // Every syllabus/track page has its own Table of Contents whose links are plain
+- line 502: // Direct/bookmarked link straight to a section anchor (e.g. shared link to
+- line 539: // Public verification — reads ONLY the SECURITY DEFINER RPCs (verify_student_id / verify_certificate),
+- line 551: // A record is only truly "active" if its status says so AND (for ID cards) it hasn't
+- line 566: // Public Courses — courses.status='published' is already publicly SELECT-able via RLS
+- line 577: // Organized by track (LL.B, LL.M, LAT, GAT, Civil Judge, ADSJ, PhD Law, …) so every
+- line 581: // Map each group's DB track value back to its #track/<key> nav route (fallback: no link
+- line 598: // DB enum later that isn't listed here still renders, under "Other Programs".
+- line 642: // Public Legal Publications — `news_articles`, split by content_type into four homepage
+- line 665: // JS modal has no URL of its own for a search engine or a social-share crawler to see.
+- line 731: // Public Legal Library — statutes list. `statutes` is publicly SELECT-able
+- line 734: // It also emits a Legislation ItemList JSON-LD block so search engines get the
+- line 740: // Ordered by legal hierarchy (statutes.display_order — Constitution, then PPC, CrPC, CPC,
+- line 741: // QSO, then the remaining special-law Acts, then court rules), not by year: year order put
+- line 769: // Structured data: one Legislation entry per verified statute, so crawlers see
+- line 797: // MOVED: Public homepage Library search (initPublicLibrarySearch) -> scripts/legal-library.js
+- line 803: // Pending (not-yet-verified) lawyers/teachers are blocked server-side by RLS
+- line 816: // Admin nav visibility is a convenience only — actual write authorization is enforced
+- line 819: // The 9 Role Control links (admincontrol…attendeecontrol) need no entry here — none of
+- line 823: // Certificates no longer has its own standalone Administration nav-link (removed —
+- line 831: // Which sidebar panels each account type is allowed to see. Admin bypasses this
+- line 835: // Phase 3 access policy: Case Management (cases) is lawyer-only; Legal Library
+- line 839: // PENDING_GATED_PANELS — and behind the per-role drafting_studio feature_visibility
+- line 846: // NOTE on "courses": this is the Course/Training/Webinar BUILDER panel (create
+- line 850: // Admin (bypasses this map entirely) and Teacher get the builder panel itself;
+- line 851: // Student/Lawyer/Client/Coordinator/Moderator/Attendee keep full course access
+- line 861: // Teacher-level access (grading, courses, batches, moderation) without the
+- line 864: // NOTE on "certmgr" (Certificates): every role below gets this Teaching Hub tab now,
+- line 870: // Maps a sidebar panel to the feature_key that governs it in feature_visibility
+- line 873: // Stage 4 cutover: this is now the SAME full map as PERM_PANEL_FEATURE_KEY (Categories
+- line 876: // View checkbox (feature_visibility.is_visible) can hide ANY of these for ANY role,
+- line 883: // Court Drafting, Applications and Moot Memorial are three separately
+- line 890: // The three Drafting & Applications sub-flags, in display order — used to decide
+- line 895: // Teaching Hub sub-tabs (#hub-subtabs) — same pattern as DRAFTING_SUBFEATURE_KEYS above,
+- line 901: // Shared-sidebar-link groups: a group's single sidebar link ("drafting" / "webinars")
+- line 906: // These panels are OFF by default for staff/coordinator/moderator and only turn
+- line 911: // Admin and Teacher get it by default; a Staff member only gets it if Admin
+- line 918: // NOTE: "modqueue" was already present in this list as of this audit pass — the
+- line 921: // Panels that a lawyer/teacher only get once Admin has set verification_status = 'verified'
+- line 929: // Drafting Studio now also opens to students, but only once Admin has verified
+- line 964: // Shared sidebar link for a group of sub-tabs (Drafting & Applications, or
+- line 965: // Teaching Hub): keep it visible if ANY one of the group's own flags is on for
+- line 971: // Staff/Coordinator/Moderator only get these panels via an explicit grant --
+- line 976: // Pending (unverified) lawyer/teacher: hide panels RLS will block anyway.
+- line 982: // A role's sidebar can leave a whole group (Drafting & Applications, Learning & Teaching,
+- line 1045: // Documents (PDF / Word / plain text): 10MB. Images: 5MB.
+- line 1107: // Pending panel (if any) rides along in the redirect URL itself — sessionStorage doesn't
+- line 1118: // Shared setup for both the Sign In lamp and the Sign Up lamp — each gets its own
+- line 1164: // Step 1: Sign-up lamp media — loaded from a path rather than hard-coded into the
+- line 1169: // Set `src` to a real uploaded path once one exists; `fallback` is used as-is until then.
+- line 1175: // No real upload yet → go straight to the brand placeholder instead of requesting
+- line 1190: // Step: real upload missing (404) → fall back to the built-in brand placeholder
+- line 1204: // Step 1: the sign-up lamp turns itself on as soon as the page/view loads, rather
+- line 1209: // Step 4: Terms & Conditions — "Create account" stays disabled until the box is checked.
+- line 1219: // Same cross-scope issue as `supabase` above: loadNotifications() (a classic, non-module
+- line 1226: // Time comes back from Supabase as "HH:MM:SS" (or null if never set) — shown as "time not set"
+- line 2309: // Structural redesign: ONE shared "Categories & Permissions" page (role picked from an
+- line 2708: // Teaching Hub — Courses / Trainings / Workshops: read-only browse + Enroll for
+- line 2938: // Verified against the live Supabase project on 2026-11-26: there is NO "list users" RPC —
+- line 2952: // PERM_PANEL_FEATURE_KEY/PERM_PANEL_LABEL were an ADMIN-UI-ONLY superset mapping in
+- line 2953: // Stage 2 — kept separate from the live PANEL_FEATURE_KEY (near the top of this file)
+- line 2957: // NOTE: Create/Edit/Publish/Delete checkboxes still only WRITE to staff_feature_permissions;
+- line 2962: // One separate, independently-named Administration sidebar entry per role — "Student
+- line 2963: // Control", "Teacher Control", "Lawyer Control", etc. — instead of one shared page with
+- line 2994: // Every panel each role's portal actually has — mirrors JC_ROLE_PANELS, minus
+- line 3009: // Which real sidebar group (see index.html #app-navigation .nav-section titles) each
+- line 3013: // Kept in step with the real sidebar's current order (index.html #app-navigation):
+- line 3014: // Course Notes, Legal Library and Teaching Hub are their own standalone top-row items
+- line 3029: // Called once per ROLE_CONTROL_META entry, when that role's own panel (e.g.
+- line 3040: // Admin isn't gated by feature_visibility/staff_feature_permissions anywhere in the
+- line 3074: // Group this role's own panels the same way its real sidebar groups them — a group
+- line 3113: // Supabase/Postgres can return error:null with zero rows changed — e.g. an RLS
+- line 3141: // Same zero-row safeguard as the View handler above: error:null does not
+- line 3594: // Reference-data writes are enforced server-side by RLS via private.is_admin();
+- line 3607: // Generic colored status badge for plain table status columns (student IDs, certificates,
+- line 3626: // Never writes anything — editing a variant is still future work (Translations tab).
+- line 3639: // Used by admEditUrdu/admVerifyUrdu below so one generic pair of functions
+- line 3663: // Cache of the last fetchUrVariantsByNode() result keyed by node_id, so
+- line 3710: // Log the review in the existing audit table rather than inventing a parallel one.
+- line 3784: // Admin → Sections panel can label rows/forms "Article" (Constitution, QSO) vs "Section"
+- line 3803: // Ordered by legal hierarchy (statutes.display_order), not alphabetically — same order used
+- line 4082: // Ordered by legal hierarchy (statutes.display_order), not alphabetically — same order used
+- line 4088: // Converts a known source-JSON shape (PPC_1860.json / Pakistan_Constitution_1973.json —
+- line 4090: // Unknown shapes are rejected with a clear message rather than guessed at.
+- line 4096: // A row may set BOTH if the source has a verbatim body (full_text) and a short gloss
+- line 4352: // Only the "drafting" bar exports #ds-preview-body (the Drafting Studio preview), so only
+- line 4409: // Lets AI analyze an uploaded FIR / plaint (دعویٰ) / reply / notice / judgment and draft from
+- line 4452: // OCR for a photographed/scanned page. NOTE: this used to run Tesseract.js entirely in the
+- line 4457: // English, or a mix of both far more reliably. The image is resized/compressed client-side
+- line 4515: // Drag-and-drop onto the upload button itself — click still works as before, this just
+- line 4753: // Chrome/Edge's contenteditable inserts a new nested <div> every time Enter is pressed
+- line 4768: // An empty block that itself contains only <br>/whitespace/more empty blocks.
+- line 4773: // Flatten: pull any block (DIV/P) that is nested directly inside another block up to be
+- line 4789: // Collapse any run of 2+ consecutive empty top-level blocks down to a single one.
+- line 4810: // Also stop NEW stacking from happening going forward: ask the browser to use <p> for
+- line 4811: // Enter instead of nested <div>s, wherever a .rt-editable box gets focus.
+- line 4818: // NOT visible as globals to the plain (non-module) scripts (app-part1.js, app-part2.js).
+- line 4819: // Expose this one explicitly so those scripts can render the same toolbar on their own
+- line 4823: // Same module-scope reason as above: expose the file-text-extraction helper (txt/docx via
+- line 4848: // Buttons: prevent default so the editable never loses focus/selection when clicked.
+- line 4857: // Word/PDF/txt/picture file straight into this box (reuses jcExtractFileText()). Both the
+- line 4949: // There's no native command for line spacing either. Word-style spacing is a per-paragraph
+- line 5221: // Parties directory, Daily Schedule, and AI Ingestion Hub.
+- line 5249: // Related cases: looked up on demand from case_parties (not cached on the party row),
+- line 5308: // RLS alone decides what comes back here (private.is_linked_client) — no client-side
+- line 5336: // RLS scopes this to batches where the coordinator is listed in batch_members
+- line 5395: // A policy-blocked update returns no error, just zero affected rows — same class of
+- line 5531: // A change made on any device (phone, laptop, another lawyer's session) is pushed here
+- line 5533: // Parties directory stay in sync across devices without anyone refreshing.
+- line 5550: // Unlike initRealtimeSync() above, this runs for every visitor — signed in or not —
+- line 5563: // Invalidate the per-track cache so the next tab view (or this one, if already
+- line 5575: // The three drafting-related panels now share one sidebar entry (see the Phase 1 comments
+- line 5579: // Teaching Hub tabs, in the agreed display order: Courses, Trainings, Workshops,
+- line 5580: // Webinars & Sessions, Assignments, Results, Course Notes — all share one sidebar
+- line 5585: // Every real panel name (excl. "overview", which has no pn-* container — see jcApplyRoleSidebar
+- line 5589: // A sub-tab (applications/moot/results) is gated the same way its parent group's sidebar
+- line 5597: // Centralized authorization check for setPanel(): mirrors jcApplyRoleSidebar's three checks
+- line 5610: // Use the SPECIFIC sub-tab's own flag (Court Drafting / Applications / Moot Memorial
+- line 5616: // Bug fix: this must check the SPECIFIC panel (name) against STAFF_GATED_PANELS, not
+- line 5620: // That meant a direct/deep-link open of e.g. "assignments" skipped the can_view
+- line 5626: // Mirror jcApplyRoleSidebar's pending-verification gate for direct/deep-link opens.
+- line 5658: // Hide a sub-tab button individually if Admin has turned its own flag off for
+- line 5672: // Stage 4: hide a Teaching Hub sub-tab individually if Admin has turned its own
+- line 5688: // Moved to /scripts/nav-groups.js (loaded as its own <script type="module"> in
+- line 5693: // Branding (logo, CEO signature, official seal) comes from site_settings, already managed
+- line 5710: // Print the already-rendered card/certificate (QR included) in its own window, so
+- line 5729: // Default layout = the approved design (navy header, gold accent, centered logo).
+- line 5730: // Admin can override navy/gold/logo_position live from Site Settings → Student ID
+- line 5731: // Card layout (site_settings.student_id_card_layout); this is just the fallback
+- line 5789: // Standard sizes used everywhere: ID card = CR80 ratio 1.586:1 (see cardHtml),
+- line 5790: // Certificate = A4-landscape ratio 1.414:1. Both are fixed-ratio so they scale
+- line 5842: // Results and Certificates used to render here too — both moved to their own
+- line 5843: // Teaching Hub tabs (loadResults / openCertificatesHub), so My Profile is just
+- line 5995: // Teaching Hub tabs (loadHubFormatCourses), so this stays a plain "Courses" list
+- line 6025: // Progress: lectures total vs completed, per enrolled course
+- line 6080: // Same Category → Track → Semester accordion used in the Teaching Hub's
+- line 6116: // A track with no semester structure at all (LAT/GAT/judiciary prep) skips
+- line 6179: // Cache every manual note's title/body so the Open/Save buttons below
+- line 6246: // Called right after a successful enroll: scrolls the student straight to their
+- line 6255: // Called from catalog views (e.g. Teaching Hub) where a student is already
+- line 6265: // Same ownership rule as crsRenderList()'s canManage() in the "courses" builder
+- line 6268: // Manage or Publish. Client-side convenience only — see courses-rls-policy.sql
+- line 6280: // Non-managers only ever see published rows — RLS already enforces this server
+- line 6289: // Trainings/Workshops get a short registration form (Name/Phone/Notes) instead
+- line 6419: // RLS on lecture_notes already restricts to status='published' + enrolled/attended —
+- line 6453: // Some manual notes (seeded/imported before the Tiptap editor existed, e.g. the
+- line 6454: // LAT prep unit notes) have plain text in body_html but no content_json. Handing
+- line 6455: // Tiptap's Editor an empty string for `content` renders a blank, unreadable note
+- line 6487: // Loads the per-category, per-role permission grid set by Admin (category_role_permissions).
+- line 6488: // Keyed as CNH_CAT_PERMS[category_id][role] = { can_view, can_upload, can_edit, can_publish, can_download, can_delete }.
+- line 6495: // Admin is always fully permitted. Everyone else is governed strictly by what
+- line 6496: // Admin has switched on for their role in this category (see category_role_permissions).
+- line 6497: // This mirrors the DB RLS policies — buttons never offer an action the server would reject.
+- line 6533: // Admin: every note, with its category + where it's attached (unit/course/webinar).
+- line 6543: // Resolve unit-level note targets (course title via unit -> module -> course)
+- line 6550: // Resolve every audience row for every note (a note can now have several —
+- line 6571: // Everyone else: notes_for_me() is a single SECURITY DEFINER RPC that already
+- line 6576: // Admin-configured per-category "can_view" permission for the caller's role,
+- line 6579: // Falls back to the older notes_for_me() if the DB hasn't been migrated yet.
+- line 6624: // Reading a manual (text) note is just viewing it, not a download — it should never
+- line 6657: // Archive: keeps the row (and its audience/targets) but pulls it out of every
+- line 6684: // Admin "+ Create Note": open the editor with no target yet — audience is picked
+- line 6686: // CRS_OPEN_COURSE is reset first so neCreateTargetIfNeeded() doesn't silently
+- line 6692: // Audience picker: role checkboxes + multi-select course/webinar/batch lists.
+- line 6693: // Diffs against the note's existing note_targets rows and applies only the change.
+- line 6740: // Remove rows no longer selected, then insert rows that are newly selected.
+- line 6886: // Take the student straight to their new course's content instead of leaving
+- line 6942: // Re-renders #crs-list from the cached courses, grouped and filterable by track (LL.B,
+- line 6943: // LL.M, LAT, GAT, Civil Judge, ADSJ, PhD Law, …) so admins can manage a growing course
+- line 6957: // Policy: Admin manages/publishes every course. Teacher manages/publishes only the
+- line 6986: // Poster is optional and used mainly for Trainings/Workshops promotion on the
+- line 7000: // Explicit, not relying on a DB default — this is what crsRenderList's
+- line 7025: // MOVED: Application Templates Admin -> scripts/apptemplates-admin.js (see import below)
+- line 7027: // Deliberately separate from the "courses" panel (Course & Batch Management):
+- line 7044: // Jump here from the Courses panel's "Manage notes" links, pre-selecting the course
+- line 7052: // Jump here from Teaching Hub's "⚙ Manage notes" on a webinar card — webinar notes
+- line 7293: // Zoom/Google Meet live link + recording link, editable per lecture by whoever can
+- line 7317: // Admin: Unit Notes (lecture_notes) — manual Tiptap notes + file uploads
+- line 7334: // Validates extension + size client-side before we ever hit storage — the
+- line 7369: // One-click publish directly from the course/unit notes list, so a draft never
+- line 7371: // Mirrors neTogglePublish's own permission handling, but doesn't require the
+- line 7381: // For a course/webinar-level note (NE_UNIT_ID is null), create the matching
+- line 7393: // Refresh whichever notes context the editor modal was opened from.
+- line 7432: // Permissions may have just changed — refresh the cached grid so the Course
+- line 7433: // Notes list's buttons (Edit/Publish/Delete) reflect it without a full reload.
+- line 7496: // Seed a default permission row per role so the new category behaves sensibly
+- line 7718: // First manual save: creates the draft row (so autosave has an id to target),
+- line 7720: // Shared required-field check for both the manual-write and file-upload paths.
+- line 7721: // Category is required (not just title) because every DB permission check —
+- line 7808: // Keep the modal open on first upload (instead of closing it) so the Publish
+- line 7861: // Both id_number and certificate_number are randomly generated client-side but UNIQUE at
+- line 7863: // Postgres error. This retries the insert with a freshly generated number a few times
+- line 7939: // Teaching Hub → Certificates tab entry point, called from renderPanel() for every
+- line 7966: // My Profile (initMyId) renders this same certificate with id="qr-cert-<id>"; since both
+- line 8150: // Reads the same public_assignment_results view as the site-wide Results tab,
+- line 8293: // Every submission file lives in the PRIVATE "assignment-files" bucket under
+- line 8576: // Core Hanafi (Sunni) faraid calculator for the common "nuclear family" intestate case:
+- line 8594: // A person has exactly one biological father and one biological mother, so more than one
+- line 8609: // Built alongside each shares[...] assignment so these never drift apart, and then
+- line 8631: // Umariyyatain: spouse + both parents, no children — mother takes 1/3 of the remainder
+- line 8678: // Individual sons get 2 units each, individual daughters 1 unit each — correctly
+- line 8706: // Every eligible group is scaled by the same factor (1 + remainder/eligibleTotal),
+- line 8725: // Awl scales every group's share by the same factor, spouse included — apply it
+- line 8739: // A description that mentions "Residuary" anywhere (including combined fixed+residuary
+- line 8747: // Explicit, independent safety net: the sum of every individual heir's fraction must
+- line 8776: // Shared estate-items math for both the detail-view display and calcAndSaveSuccession,
+- line 8780: // BEFORE the bequest itself is deducted (bequestCapBase), and before heirs' fixed/residuary
+- line 8794: // What heirs actually divide: assets minus debts/funeral/bequests. Prior gifts are shown
+- line 8895: // Explicit frontend short-circuit: an invalid/non-calculable result (duplicate
+- line 8910: // Bequest (wasiyyah) is capped at 1/3 of the estate after debts/funeral expenses.
+- line 8923: // Net estate for distribution: assets minus liabilities/funeral expenses/bequests
+- line 8936: // Built once as a plain array and handed to the succession_save_calculation() RPC,
+- line 8969: // Nothing was committed (the function's transaction rolled back) — the case keeps
+- line 9008: // Image Gallery — any uploaded case document that looks like an image is shown here
+- line 9113: // RLS (notes_select_visible) already scopes this to the caller's own notes
+- line 9121: // Rebuilds the "Subject/tag" filter's <option> list from whatever tags the
+- line 9130: // Search + tag filter + sort over the already-fetched notes — no extra round
+- line 9176: // Omit author_id on insert — the column defaults to auth.uid(). Reading
+- line 9189: // Public homepage only ever shows rows where published_at IS NOT NULL (enforced by RLS
+- line 9450: // This section drives everything a non-technical client should be able to change
+- line 9455: // Library & Tools Visibility (Site Settings tab 10): one entry per public tool link that
+- line 9479: // Runs once at boot, before/independent of login — applies branding + SEO meta tags
+- line 9504: // Brand name text — if the admin has set a custom site title, show that as the
+- line 9511: // Logo image — two variants (Step 2: Header Consistency). The public nav/header
+- line 9521: // Sign-up page's big logo sits on the same dark lamp background as the sidebar, so it
+- line 9526: // Favicon (the small picture at the top of the browser tab).
+- line 9538: // Admin WhatsApp — drives the "Message Admin" button on the Profile panel.
+- line 9554: // Footer social links — DB-backed (previously hardcoded href="#"). A link with
+- line 9561: // Library & Tools Visibility — hide a tool's link in every "Library ▾" dropdown on the
+- line 9570: // Maintenance mode — full-site gate for visitors. Logged-in admins pass through
+- line 9575: // Footer contact info — optional, hidden unless the admin has set at least one.
+- line 9583: // Contact page email — single source of truth. If the admin has set a Contact
+- line 9584: // Email in Site Settings, that one replaces the fallback address on the Contact
+- line 9591: // Contact page WhatsApp row — same admin-set number used for "Message Admin" above.
+- line 9600: // Google Analytics — only loaded if the admin has set a Measurement ID. Injected
+- line 9613: // Privacy / Terms — CMS override. Admin pastes HTML in Site Settings; if left
+- line 9630: // Convenience bypass only (same caveat as jcApplyRoleSidebar above) — logged-in
+- line 9670: // Library & Tools Visibility — default to ON (checked) for a site that hasn't saved
+- line 9696: // Live preview in the Site Settings form — reuses the exact same cardHtml()/renderQrInto()
+- line 9752: // Inline preview — toggles a box open right under the field being previewed. Kept
+- line 9848: // Sync nav link text fields (in case the user typed but didn't blur) into SS_NAV_LINKS.
+- line 9933: // Mirrors language_variant.is_legally_citable (design doc section 4.3 / resolveLegalText.js).
+- line 9934: // Roman Urdu and Hindi are reference/comprehension only — never filing-grade — so the
+- line 9935: // Drafting Studio UI flags them visibly instead of pretending they're equivalent to en/ur.
+- line 9942: // Full UI-string dictionary for the Drafting Studio preview + its export bar, so the
+- line 9943: // WHOLE output — headings, section labels, empty-state placeholders, and the
+- line 9944: // Export/Download/Print/Copy controls — switches language together with DS.lang.
+- line 9945: // Nothing here is machine-translated at runtime; these are fixed, reviewed strings.
+- line 9997: // Practice area / document type / procedural stage / court names come from the database in
+- line 9998: // English only (no multilingual column on those tables). dsDisplayLabel shows the English
+- line 10000: // AI translation (batched + cached) and re-renders the preview once it lands — so the preview
+- line 10008: // If the row already carries a reviewed DB translation (practice_areas.name_ur etc. —
+- line 10039: // A ground is now a node, not a plain string: it can carry attached conditions
+- line 10046: // Verified existing workflow_type check-constraint values on family_case_facts / civil_case_facts.
+- line 10047: // Hard-coded here only because Postgres CHECK constraint values aren't queryable as rows —
+- line 10099: // Native <select> replacement for a free-text combobox. Same call shape as makeCombo:
+- line 10101: // Options are populated immediately (not lazily on focus, since a <select> needs its
+- line 10196: // Applies the selected DS.lang everywhere it needs to show up: the preview-pane label,
+- line 10233: // Generalized: procedural stages now load for ANY practice area that has rows in
+- line 10271: // Not every document type is filed "in a court" — an FIR application/complaint goes to the
+- line 10291: // Not filed anywhere (e.g. an internal legal opinion / research memo) — no court, no
+- line 10448: // Used by both Drafting Studio's Live Preview and the Applications draft preview, so a
+- line 10462: // None of this invents content: every placeholder names what's missing exactly like the
+- line 10473: // Which side a role sits on: "first" = Petitioner/Applicant/Plaintiff/Minor/Guardian side,
+- line 10482: // If every party landed on one side (e.g. only "Petitioner" rows added so far), still
+- line 10491: // English: first side left, role label right. Urdu: mirrored so the block that reads
+- line 10504: // Once the lawyer has typed/pasted/formatted directly in this box, stop silently
+- line 10577: // Internal Drafting Note is intentionally never read here — it must never reach the pleading preview.
+- line 10656: // Backward compatible with sessions saved before grounds became nodes: an older row's
+- line 10769: // Reopen support: update the existing row if DS.sessionId is set (session was loaded
+- line 10782: // Family Law / Civil Law: also write into the existing, already-verified fact tables —
+- line 10784: // Updates the already-linked fact row (DS.linkedFactRowId) when reopening a session
+- line 10810: // Templates now live in DB tables application_categories / application_templates
+- line 11078: // Reads the live, possibly-hand-edited draft box when present (so manual formatting —
+- line 11091: // Same manual-edit lock as Drafting Studio's Live Preview: once the lawyer has typed,
+- line 11342: // Resolved type names come from v_application_types (legal_content_variant,
+- line 11344: // PostgREST's embed syntax always targets the real FK table (application_types),
+- line 11352: // Static-catalogue rows resolve their name from AC_CATS (category/template templates
+- line 11374: // Same reason as appLoadSessionsList: fetch the resolved department name as
+- line 11441: // Moved to /scripts/moot-court.js (its own <script type="module">, imported here
+- line 11443: // MOVED: Legal Library (fully Supabase-backed) -> scripts/legal-library.js (see import below)
+- line 11476: // This <script> is a module (needed for the `import { createClient } from ...` line above),
+- line 11535: // Personal "My Notes" (Add/Edit/Delete) — same missed-exposure bug as the
+- line 11536: // Course Notes Hub functions above; their onclick="" attributes were calling
+- line 11572: // Student ID card & certificate "Print / Save as PDF" buttons call this via inline
+- line 11578: // Report/profile-management search boxes (unrelated to Pakistan Case Law,
+
+## Page metadata
+
+- `about.html`: title=yes, description=yes, canonical=yes, h1=1
+- `admin-enquiries.html`: title=yes, description=NO, canonical=NO, h1=1
+- `articles.html`: title=yes, description=yes, canonical=yes, h1=1
+- `blog.html`: title=yes, description=yes, canonical=yes, h1=1
+- `case-management.html`: title=yes, description=yes, canonical=yes, h1=1
+- `community.html`: title=yes, description=yes, canonical=yes, h1=1
+- `contact.html`: title=yes, description=yes, canonical=yes, h1=1
+- `course-detail.html`: title=yes, description=yes, canonical=yes, h1=1
+- `course-track.html`: title=yes, description=yes, canonical=yes, h1=1
+- `courses.html`: title=yes, description=yes, canonical=yes, h1=1
+- `desk.html`: title=yes, description=yes, canonical=NO, h1=1
+- `drafting.html`: title=yes, description=yes, canonical=yes, h1=1
+- `events.html`: title=yes, description=yes, canonical=yes, h1=1
+- `faqs.html`: title=yes, description=yes, canonical=yes, h1=1
+- `google8b5f8c9ab9084128.html`: title=NO, description=NO, canonical=NO, h1=0
+- `ict-tools.html`: title=yes, description=yes, canonical=yes, h1=1
+- `index.html`: title=yes, description=yes, canonical=yes, h1=13
+- `lawyer-profile.html`: title=yes, description=yes, canonical=NO, h1=1
+- `lecture.html`: title=yes, description=yes, canonical=NO, h1=1
+- `legal-research.html`: title=yes, description=yes, canonical=yes, h1=1
+- `legal-tools-hub.html`: title=yes, description=yes, canonical=yes, h1=1
+- `library.html`: title=yes, description=yes, canonical=yes, h1=1
+- `member-settings.html`: title=yes, description=yes, canonical=NO, h1=1
+- `module-detail.html`: title=yes, description=yes, canonical=yes, h1=1
+- `notices.html`: title=yes, description=yes, canonical=yes, h1=1
+- `offline.html`: title=yes, description=NO, canonical=NO, h1=1
+- `practice-area.html`: title=yes, description=yes, canonical=yes, h1=3
+- `pricing.html`: title=yes, description=yes, canonical=yes, h1=1
+- `privacy.html`: title=yes, description=yes, canonical=yes, h1=1
+- `publication.html`: title=yes, description=yes, canonical=yes, h1=1
+- `quick-references.html`: title=yes, description=yes, canonical=yes, h1=1
+- `quiz.html`: title=yes, description=yes, canonical=NO, h1=1
+- `services.html`: title=yes, description=yes, canonical=yes, h1=1
+- `succession.html`: title=yes, description=yes, canonical=yes, h1=1
+- `syllabus-adsj.html`: title=yes, description=yes, canonical=yes, h1=1
+- `syllabus-civil-judge.html`: title=yes, description=yes, canonical=yes, h1=1
+- `syllabus-gat.html`: title=yes, description=yes, canonical=yes, h1=1
+- `syllabus-lat.html`: title=yes, description=yes, canonical=yes, h1=1
+- `syllabus-llb.html`: title=yes, description=yes, canonical=yes, h1=1
+- `syllabus-llm.html`: title=yes, description=yes, canonical=yes, h1=1
+- `syllabus-overview.html`: title=yes, description=yes, canonical=yes, h1=1
+- `syllabus-shell.html`: title=NO, description=NO, canonical=NO, h1=0
+- `terms.html`: title=yes, description=yes, canonical=yes, h1=1
+- `training.html`: title=yes, description=yes, canonical=yes, h1=1
+- `workflows.html`: title=yes, description=yes, canonical=NO, h1=1
+
+## Internal link targets not matching local files or rewrites
+
+
+## Supabase client/import sites
+
+- `admin-enquiries.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `community.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `desk.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `ict-tools.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `lawyer-profile.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `legal-research.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `member-settings.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `practice-area.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `publication.html`: createClient=2, supabase-js=1, window.jcSupabase=0, window.supabase=0
+- `scripts/app-bundle.js`: createClient=2, supabase-js=10, window.jcSupabase=0, window.supabase=1
+- `scripts/app-main.js`: createClient=3, supabase-js=1, window.jcSupabase=0, window.supabase=1
+- `scripts/jc-nav-areas.js`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `scripts/jc-supabase.js`: createClient=2, supabase-js=10, window.jcSupabase=1, window.supabase=0
+- `scripts/phase2.js`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `scripts/public-course-catalog.js`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `scripts/public-course-detail.js`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `scripts/public-pricing.js`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `scripts/public-succession-calc.js`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `scripts/public-tools-visibility.js`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `scripts/publications-listing.js`: createClient=2, supabase-js=1, window.jcSupabase=0, window.supabase=0
+- `services.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0
+- `workflows.html`: createClient=0, supabase-js=0, window.jcSupabase=1, window.supabase=0

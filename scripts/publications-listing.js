@@ -4,11 +4,9 @@
 // query/RLS contract as the homepage sections in app-main.js (news_articles_select_
 // published_or_owner already restricts anonymous SELECT to published_at IS NOT NULL),
 // just given a full page and its own card design instead of a cramped homepage strip.
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+import { createJurisCraftClient, getAnonymousLibraryId } from "./core/supabase-client.js";
 
-const SUPABASE_URL = "https://uvldpkeomlzzhivfvkef.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2bGRwa2VvbWx6emhpdmZ2a2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NTc2MDEsImV4cCI6MjExMDMzMzYwMX0.917JdhC6TDdYaHcKH5GBSkPhDu7Txe6F3sfiV233Qno";
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = createJurisCraftClient(getAnonymousLibraryId());
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 export async function renderPublicationsListing({ types, gridId, emptyText, isEvents }) {

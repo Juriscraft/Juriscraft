@@ -6856,6 +6856,30 @@ var createClient = (supabaseUrl, supabaseKey, options) => {
   return new SupabaseClient(supabaseUrl, supabaseKey, options);
 };
 
+// scripts/core/supabase-client.js
+var SUPABASE_URL = "https://uvldpkeomlzzhivfvkef.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2bGRwa2VvbWx6emhpdmZ2a2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NTc2MDEsImV4cCI6MjExMDMzMzYwMX0.917JdhC6TDdYaHcKH5GBSkPhDu7Txe6F3sfiV233Qno";
+function getAnonymousLibraryId() {
+  try {
+    let id = localStorage.getItem("jc_lib_anon_id");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("jc_lib_anon_id", id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+function createJurisCraftClient(anonymousId = null) {
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true },
+    global: {
+      headers: anonymousId ? { "x-anon-id": anonymousId } : {}
+    }
+  });
+}
+
 // scripts/moot-court.js
 var WRIT_LABELS = { habeas_corpus: "Habeas Corpus", mandamus: "Mandamus", certiorari: "Certiorari", prohibition: "Prohibition", quo_warranto: "Quo Warranto", declaratory_199_1c: "Article 199(1)(c) \u2014 Fundamental Rights", other: "Other constitutional relief" };
 var MOOT2 = {
@@ -14553,8 +14577,9 @@ function isOnEdge(node, offset, parent) {
     if (!node)
       return false;
     atStart = atStart && index2 == 0;
-    atEnd = atEnd && index2 == nodeSize(node);
+    atEnd = atEnd && index2 == nodeSize(node) - 1;
   }
+  return false;
 }
 function hasNodeDesc(dom, isBlock = false) {
   let desc;
@@ -17072,12 +17097,16 @@ var DOMSelState = class {
     this.active = this.synced = false;
   }
 };
+function composedRange(view, sel) {
+  if (!sel.getComposedRanges)
+    return null;
+  let ranges = sel.getComposedRanges(safari_version < 19 ? view.root : { shadowRoots: [view.root] });
+  return ranges.length ? ranges[0] : null;
+}
 function safariShadowSelectionRange(view, selection) {
-  if (selection.getComposedRanges) {
-    let range = selection.getComposedRanges(safari_version < 19 ? view.root : { shadowRoots: [view.root] })[0];
-    if (range)
-      return rangeToSelectionRange(view, range);
-  }
+  let range = composedRange(view, selection);
+  if (range)
+    return rangeToSelectionRange(view, range);
   let found2;
   function read(event) {
     event.preventDefault();
@@ -17227,10 +17256,10 @@ function setSelection(anchor, head2, anchorDOM, headDOM, view, force) {
       domSel.modify("move", affinity > 0 ? "backward" : "forward", "lineboundary");
       let { focusNode, focusOffset } = domSel;
       if (safari && view.root.nodeType == 11) {
-        let ranges = domSel.getComposedRanges({ shadowRoots: [view.root] });
-        if (ranges.length) {
-          focusNode = ranges[0].startContainer;
-          focusOffset = ranges[0].startOffset;
+        let range = composedRange(view, domSel);
+        if (range) {
+          focusNode = range.startContainer;
+          focusOffset = range.startOffset;
         }
       }
       if (isEquivalentPosition(node, offset, focusNode, focusOffset))
@@ -17702,6 +17731,7 @@ var MouseDown = class {
     this.startPos = startPos;
     this.event = event;
     this.type = type;
+    this.didMove = false;
     this.lastPos = -1;
     this.anchorRange = null;
     this.startDoc = view.state.doc;
@@ -17756,7 +17786,7 @@ var MouseDown = class {
     view.root.addEventListener("mouseup", this.up = this.up.bind(this));
     view.root.addEventListener("mousemove", this.move = this.move.bind(this));
     if (!this.mightDrag)
-      this.select(this.startPos, true);
+      this.select(this.startPos);
   }
   done() {
     this.view.root.removeEventListener("mouseup", this.up);
@@ -17769,7 +17799,7 @@ var MouseDown = class {
   }
   maybeRunHandler(pos, event) {
     let handler = this.type == "singleClick" ? handleSingleClick : this.type == "doubleClick" ? handleDoubleClick : handleTripleClick;
-    return handler(this.view, pos.pos, pos.inside, event, this.selectNode);
+    return !!handler(this.view, pos.pos, pos.inside, event, this.selectNode);
   }
   up(event) {
     this.done();
@@ -17780,9 +17810,11 @@ var MouseDown = class {
       pos = this.view.posAtCoords(eventCoords(event));
     if (!pos)
       return;
-    if (this.mightDrag) {
-      this.maybeRunHandler(pos, event) || this.select(pos, true);
-    }
+    let handled = false;
+    if (!this.didMove)
+      handled = this.maybeRunHandler(pos, event);
+    if (!handled && this.lastPos < 0)
+      this.select(pos);
     event.preventDefault();
   }
   move(event) {
@@ -17790,19 +17822,23 @@ var MouseDown = class {
       this.done();
       return;
     }
-    if (this.mightDrag && (Math.abs(this.event.x - event.clientX) > 8 || Math.abs(this.event.y - event.clientY) > 8)) {
+    if (!this.didMove && (Math.abs(this.event.x - event.clientX) > 8 || Math.abs(this.event.y - event.clientY) > 8)) {
+      this.didMove = true;
       this.mightDrag = false;
     }
     if (!this.mightDrag) {
       let pos = this.view.posAtCoords(eventCoords(event));
       if (pos)
-        this.select(pos, false);
+        this.select(pos);
     }
     event.preventDefault();
   }
-  select(pos, first2) {
+  select(pos) {
     if (pos.pos == this.lastPos)
       return;
+    let first2 = this.lastPos < 0;
+    if (!first2)
+      this.didMove = true;
     this.lastPos = pos.pos;
     let { view } = this, { doc: doc3 } = view.state;
     let selection = this.type == "singleClick" ? clickedRange(view, doc3, pos) : this.type == "doubleClick" ? getWordAt(doc3, pos.pos) : selectionForTripleClick(doc3, pos.inside, first2);
@@ -28527,24 +28563,8 @@ var Placeholder = Extension.create({
 });
 
 // scripts/app-main.js
-var SUPABASE_URL = "https://uvldpkeomlzzhivfvkef.supabase.co";
-var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2bGRwa2VvbWx6emhpdmZ2a2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NTc2MDEsImV4cCI6MjExMDMzMzYwMX0.917JdhC6TDdYaHcKH5GBSkPhDu7Txe6F3sfiV233Qno";
-function jcAnonId() {
-  try {
-    let id = localStorage.getItem("jc_lib_anon_id");
-    if (!id) {
-      id = crypto.randomUUID();
-      localStorage.setItem("jc_lib_anon_id", id);
-    }
-    return id;
-  } catch {
-    return null;
-  }
-}
-window.JC_ANON_ID = jcAnonId();
-var supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  global: { headers: window.JC_ANON_ID ? { "x-anon-id": window.JC_ANON_ID } : {} }
-});
+window.JC_ANON_ID = getAnonymousLibraryId();
+var supabase = createJurisCraftClient(window.JC_ANON_ID);
 (function() {
   const AI_SERVICES_ACTIONS = /* @__PURE__ */ new Set(["extract-facts", "research-citations", "generate-draft", "verify-citation", "import-legal-content", "ingest-notes"]);
   const LEGAL_TOOLS_URL = SUPABASE_URL + "/functions/v1/legal-tools";

@@ -1,4 +1,9 @@
-import { createClient } from "@supabase/supabase-js";
+import {
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  createJurisCraftClient,
+  getAnonymousLibraryId,
+} from "./core/supabase-client.js";
 // Moot Court Memorial lives in its own module now — imported here because the
 // central router (route()) and the central click-dispatcher below still call
 // these 7 functions by name. moot-court.js imports $/esc/supabase/etc. back
@@ -10,24 +15,13 @@ import { initAppTemplatesAdmin, aptEditTemplate, aptToggleActive } from "./appte
 import { initLibrary, initLibraryReaderModal, initPublicLibrarySearch, libReaderItem } from "./legal-library.js";
 // Pakistan Case Law Integration moved to /scripts/pcl-case-law.js (loaded as its
 // own <script type="module"> in index.html, same pattern as nav-groups.js etc).
-// Public anon key only (protected by Row Level Security). Never put the service_role key here.
-export const SUPABASE_URL = "https://uvldpkeomlzzhivfvkef.supabase.co";
-export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2bGRwa2VvbWx6emhpdmZ2a2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NTc2MDEsImV4cCI6MjExMDMzMzYwMX0.917JdhC6TDdYaHcKH5GBSkPhDu7Txe6F3sfiV233Qno";
+export { SUPABASE_URL, SUPABASE_ANON_KEY };
 // A stable per-browser id for anonymous visitors to the Legal Library (highlights/comments without
 // an account). Sent as a request header so the database's RLS policies can verify ownership server-side
 // — a client-supplied anon_id *column* alone can't be trusted, since any anonymous request could claim
 // any id; the header is checked against the row by Postgres, not by the client.
-function jcAnonId() {
-  try {
-    let id = localStorage.getItem("jc_lib_anon_id");
-    if (!id) { id = crypto.randomUUID(); localStorage.setItem("jc_lib_anon_id", id); }
-    return id;
-  } catch { return null; }
-}
-window.JC_ANON_ID = jcAnonId();
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  global: { headers: window.JC_ANON_ID ? { "x-anon-id": window.JC_ANON_ID } : {} },
-});
+window.JC_ANON_ID = getAnonymousLibraryId();
+export const supabase = createJurisCraftClient(window.JC_ANON_ID);
 
 // ---- /api/* compatibility shim ----
 // This app used to be served by Vercel with a Node api/ folder (api/generate-draft.js,
