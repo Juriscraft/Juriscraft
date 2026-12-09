@@ -110,3 +110,18 @@ The six audits are consolidated as source-reported planning input. Design-system
 The linked GitHub repository `Juriscraft/Juriscraft` was cloned to `/home/ubuntu/work/repo-main`. Vercel project `juriscraft` is linked to that repository, and the connected Supabase project is healthy. Representative source verification is complete for tokens, dashboard layout, drafting layout, library tabs, admin controls, public containers, syllabus structure, and private workflow semantics.
 
 The four Markdown deliverables are documentation-only changes. No HTML, CSS, JavaScript, Supabase migration, authentication rule, or business-logic file is changed by this finalization commit. Browser screenshots, authenticated runtime checks, accessibility-tree validation, full regression, ZIP packaging, and SHA-256 remain separate release evidence gates.
+
+
+## Expanded continuation: structure and navigation phases
+
+The uploaded continuation scope expands this roadmap beyond visual styling. The completed visual batches remain the baseline. The next controlled phases are:
+
+1. **Structure discovery:** maintain `JurisCraft-Complete-Structure-Inventory.md` as the source-backed master inventory of existing pages, panels, IDs, roles, features, and links.
+2. **Information architecture:** use `JurisCraft-Information-Architecture-Blueprint.md` to group existing routes without creating duplicate workflows or changing permissions.
+3. **Internal linking:** use `JurisCraft-Internal-Linking-Matrix.md` to fix only source-confirmed navigation and to document runtime-dependent relationships.
+4. **Navigation foundation:** redesign public navigation, authenticated sidebar groups, mobile drawer behavior, breadcrumbs, and contextual actions while preserving routes and handlers.
+5. **Surface redesign:** refine actual content areas across public pages, workspace, drafting, legal research, learning, teaching, and administration in separate checkpoints.
+6. **Responsive/accessibility QA:** test 1440px, 768px, and 390px; check overflow, focus, keyboard operation, touch targets, ARIA semantics, and Urdu/RTL rendering.
+7. **Final packaging:** produce the implementation change log, final QA report, source ZIP, checksum, screenshots, test results, and unresolved-item register.
+
+No phase may be marked PASS without actual browser evidence. Authenticated runtime checks remain a release blocker for private panels until a valid session is available.
