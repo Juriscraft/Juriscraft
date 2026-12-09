@@ -6,8 +6,8 @@
   <url><loc>https://juriscraft.vercel.app/practice-area</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://juriscraft.vercel.app/library</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://juriscraft.vercel.app/legal-research</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://juriscraft.vercel.app/features/phase2/quick-references.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://juriscraft.vercel.app/features/phase5/ict-tools.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://juriscraft.vercel.app/quick-references</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://juriscraft.vercel.app/ict-tools</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://juriscraft.vercel.app/legal-tools-hub</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://juriscraft.vercel.app/courses</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://juriscraft.vercel.app/pricing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>

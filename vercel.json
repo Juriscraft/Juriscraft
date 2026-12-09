@@ -14,6 +14,21 @@
     { "source": "/drafting", "destination": "/drafting.html" },
     { "source": "/succession", "destination": "/succession.html" },
     { "source": "/practice-area", "destination": "/practice-area.html" },
+    { "source": "/legal-research", "destination": "/legal-research.html" },
+    { "source": "/quick-references", "destination": "/quick-references.html" },
+    { "source": "/ict-tools", "destination": "/ict-tools.html" },
+    { "source": "/legal-tools-hub", "destination": "/legal-tools-hub.html" },
+    { "source": "/workflows", "destination": "/workflows.html" },
+    { "source": "/community", "destination": "/community.html" },
+    { "source": "/desk", "destination": "/desk.html" },
+    { "source": "/member-settings", "destination": "/member-settings.html" },
+    { "source": "/admin-enquiries", "destination": "/admin-enquiries.html" },
+    { "source": "/lawyer-profile", "destination": "/lawyer-profile.html" },
+    { "source": "/publication", "destination": "/publication.html" },
+    { "source": "/course-detail", "destination": "/course-detail.html" },
+    { "source": "/module-detail", "destination": "/module-detail.html" },
+    { "source": "/lecture", "destination": "/lecture.html" },
+    { "source": "/quiz", "destination": "/quiz.html" },
     { "source": "/course-track", "destination": "/course-track.html" },
     { "source": "/syllabus-overview", "destination": "/syllabus-overview.html" },
     { "source": "/syllabus-lat", "destination": "/syllabus-lat.html" },
@@ -26,6 +41,8 @@
     { "source": "/blog", "destination": "/blog.html" },
     { "source": "/articles", "destination": "/articles.html" },
     { "source": "/events", "destination": "/events.html" },
-    { "source": "/notices", "destination": "/notices.html" }
+    { "source": "/notices", "destination": "/notices.html" },
+    { "source": "/features/phase2/quick-references.html", "destination": "/quick-references.html" },
+    { "source": "/features/phase5/ict-tools.html", "destination": "/ict-tools.html" }
   ]
 }
