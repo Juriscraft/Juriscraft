@@ -195,14 +195,15 @@
     if (meta) addText(card, 'p', meta, 'lr-meta');
     if (verificationStatus) addText(card, 'span', verificationStatus === 'verified' ? 'Library review: verified' : `Library review: ${verificationStatus}`, verificationStatus === 'verified' ? 'lr-official-badge' : 'lr-meta');
     if (summary) addText(card, 'p', summary);
-    const sourceHref = safeUrl(sourceUrl);
-    if (sourceHref) {
-      const sourceLink = addText(card, 'a', 'Open official source', 'lr-source-link');
-      sourceLink.href = sourceHref; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer';
-    }
     const pdfHref = safeUrl(pdfUrl);
+    const sourceHref = safeUrl(sourceUrl);
+    const officialHref = pdfHref || sourceHref;
+    if (officialHref) {
+      const sourceLink = addText(card, 'a', pdfHref ? 'Open PDF' : 'Open official source', 'lr-source-link');
+      sourceLink.href = officialHref; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer';
+    }
     if (pdfHref) {
-      const badge = addText(card, 'span', 'PDF available in JurisCraft', 'lr-official-badge');
+      const badge = addText(card, 'span', 'PDF available', 'lr-official-badge');
       badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:650;color:#0f5132;background:#e7f4ec;border:1px solid #bfe3cc;border-radius:999px;padding:4px 10px;margin:2px 0 10px';
       const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'lr-pdf-toggle'; toggle.textContent = 'View PDF here';
       let frame = null; let objectUrl = null;
