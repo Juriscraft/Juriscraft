@@ -118,8 +118,18 @@
   // viewed inline, same-origin, while keeping clear attribution to the Government
   // of Pakistan / Ministry of Law and Justice as the source of record.
   const PDF_PROXY_BASE = 'https://uvldpkeomlzzhivfvkef.supabase.co/functions/v1/pakistan-code-pdf-proxy';
+  const OFFICIAL_PDF_HOSTS = new Set(['pakistancode.gov.pk', 'www.pakistancode.gov.pk']);
   function isOfficialGovSource(raw) {
-    try { return new URL(raw).hostname.endsWith('pakistancode.gov.pk'); } catch { return false; }
+    try {
+      const url = new URL(raw);
+      return url.protocol === 'https:' && !url.port && !url.username && !url.password && OFFICIAL_PDF_HOSTS.has(url.hostname.toLowerCase());
+    } catch { return false; }
+  }
+  function isDirectOfficialPdf(raw) {
+    try {
+      const url = new URL(raw);
+      return isOfficialGovSource(raw) && /^\/pdffiles\/[^/]+\.pdf$/i.test(url.pathname);
+    } catch { return false; }
   }
   function proxiedOfficialUrl(raw) { return `${PDF_PROXY_BASE}?url=${encodeURIComponent(raw)}`; }
 
@@ -147,19 +157,21 @@
         const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open on Pakistan Code';
         row.append(a);
         card.append(row);
-        const toggle = document.createElement('button');
-        toggle.type = 'button'; toggle.className = 'lr-pdf-toggle'; toggle.textContent = 'View here';
-        let frame = null;
-        toggle.addEventListener('click', () => {
-          if (frame) { frame.remove(); frame = null; toggle.textContent = 'View here'; return; }
-          frame = document.createElement('iframe');
-          frame.className = 'lr-pdf-frame';
-          frame.src = proxiedOfficialUrl(href);
-          frame.title = `${title || 'Official document'} — relayed from pakistancode.gov.pk`;
-          card.append(frame);
-          toggle.textContent = 'Hide';
-        });
-        card.append(toggle);
+        if (isDirectOfficialPdf(href)) {
+          const toggle = document.createElement('button');
+          toggle.type = 'button'; toggle.className = 'lr-pdf-toggle'; toggle.textContent = 'View PDF here';
+          let frame = null;
+          toggle.addEventListener('click', () => {
+            if (frame) { frame.remove(); frame = null; toggle.textContent = 'View PDF here'; return; }
+            frame = document.createElement('iframe');
+            frame.className = 'lr-pdf-frame';
+            frame.src = proxiedOfficialUrl(href);
+            frame.title = `${title || 'Official document'} — relayed from pakistancode.gov.pk`;
+            card.append(frame);
+            toggle.textContent = 'Hide PDF';
+          });
+          card.append(toggle);
+        }
       } else {
         const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open source'; card.append(a);
       }
