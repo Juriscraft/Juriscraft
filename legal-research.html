@@ -48,6 +48,9 @@
     .lr-glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
     .lr-glossary-grid .lr-card{margin:0}
     .lr-count{font-weight:650;color:var(--lr-ink)}
+    .lr-official-badge{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:650;color:#0f5132;background:#e7f4ec;border:1px solid #bfe3cc;border-radius:999px;padding:4px 10px;margin:2px 0 10px}
+    .lr-pdf-frame{width:100%;height:600px;border:1px solid var(--lr-line);border-radius:10px;margin-top:10px;background:#f4f7fb}
+    .lr-pdf-toggle{margin-top:10px;background:white;border:1px solid var(--lr-line);border-radius:10px;padding:8px 13px;font:inherit;font-weight:600;color:var(--lr-ink);cursor:pointer}
   </style>
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
@@ -111,6 +114,15 @@
     alphaEl.append(btn);
   });
 
+  // Official-source relay for government (Pakistan Code) documents so they can be
+  // viewed inline, same-origin, while keeping clear attribution to the Government
+  // of Pakistan / Ministry of Law and Justice as the source of record.
+  const PDF_PROXY_BASE = 'https://uvldpkeomlzzhivfvkef.supabase.co/functions/v1/pakistan-code-pdf-proxy';
+  function isOfficialGovSource(raw) {
+    try { return new URL(raw).hostname.endsWith('pakistancode.gov.pk'); } catch { return false; }
+  }
+  function proxiedOfficialUrl(raw) { return `${PDF_PROXY_BASE}?url=${encodeURIComponent(raw)}`; }
+
   function safeUrl(raw) {
     try { const url = new URL(raw); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; }
     catch { return null; }
@@ -122,13 +134,36 @@
     parent.append(el);
     return el;
   }
-  function renderCard({title, meta, summary, sourceUrl}) {
+  function renderCard({title, meta, summary, sourceUrl, showOfficialViewer}) {
     const card = document.createElement('article'); card.className = 'lr-card';
     addText(card, 'h2', title || 'Untitled legal record');
     if (meta) addText(card, 'p', meta, 'lr-meta');
     if (summary) addText(card, 'p', summary);
     const href = safeUrl(sourceUrl);
-    if (href) { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open source'; card.append(a); }
+    if (href) {
+      if (showOfficialViewer && isOfficialGovSource(href)) {
+        addText(card, 'span', '🏛 Official text — Government of Pakistan, Ministry of Law and Justice (Pakistan Code)', 'lr-official-badge');
+        const row = document.createElement('div');
+        const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open on Pakistan Code';
+        row.append(a);
+        card.append(row);
+        const toggle = document.createElement('button');
+        toggle.type = 'button'; toggle.className = 'lr-pdf-toggle'; toggle.textContent = 'View here';
+        let frame = null;
+        toggle.addEventListener('click', () => {
+          if (frame) { frame.remove(); frame = null; toggle.textContent = 'View here'; return; }
+          frame = document.createElement('iframe');
+          frame.className = 'lr-pdf-frame';
+          frame.src = proxiedOfficialUrl(href);
+          frame.title = `${title || 'Official document'} — relayed from pakistancode.gov.pk`;
+          card.append(frame);
+          toggle.textContent = 'Hide';
+        });
+        card.append(toggle);
+      } else {
+        const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open source'; card.append(a);
+      }
+    }
     resultsEl.append(card);
     return card;
   }
@@ -146,7 +181,7 @@
         let query = supabase.from('statutes').select('id,name,short_name,year,jurisdiction,source_url,verification_status').eq('verification_status','verified').order('display_order').limit(100);
         if (term) query = query.or(`name.ilike.%${term.replace(/[%,()"\\,]/g, ' ')}%,short_name.ilike.%${term.replace(/[%,()"\\,]/g, ' ')}%`);
         const {data,error} = await query; if (error) throw error;
-        (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url}));
+        (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url, showOfficialViewer:true}));
         statusEl.textContent = `${(data || []).length} verified statute record${(data || []).length === 1 ? '' : 's'} found.`;
         if (!data?.length) showEmpty('No matching verified statute record is currently available. Existing unverified entries are intentionally not shown.');
       } else if (kind === 'versions') {
