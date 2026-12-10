@@ -59,8 +59,14 @@
     .lr-folder{display:flex;align-items:center;gap:9px;min-height:48px;border:1px solid var(--lr-line);border-radius:11px;padding:10px 12px;background:white;color:var(--lr-ink);font:inherit;text-align:left;cursor:pointer}
     .lr-folder::before{content:"";width:17px;height:12px;flex:0 0 auto;border:1.5px solid currentColor;border-radius:3px;opacity:.72}
     .lr-folder[aria-pressed="true"]{border-color:var(--lr-accent);box-shadow:0 0 0 2px #1c5e5318;background:#f2f8f5;color:var(--lr-accent);font-weight:650}
-    .lr-load-more{justify-self:center;min-height:42px;margin:6px 0 18px;border:1px solid var(--lr-line);border-radius:10px;padding:9px 16px;background:white;color:var(--lr-ink);font:inherit;font-weight:650;cursor:pointer}
-    .lr-load-more:disabled{opacity:.55;cursor:wait}
+    .lr-pagination{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin:8px 0 20px}
+    .lr-pagination button{min-height:42px;border:1px solid var(--lr-line);border-radius:10px;padding:9px 16px;background:white;color:var(--lr-ink);font:inherit;font-weight:650;cursor:pointer}
+    .lr-pagination button:disabled{opacity:.45;cursor:not-allowed}
+    .lr-page-indicator{margin:0;color:var(--lr-muted);font-size:.92rem}
+    .lr-pdf-preview{margin-top:14px;border:1px solid var(--lr-line);border-radius:12px;overflow:hidden;background:#f8fafc}
+    .lr-pdf-preview summary{padding:12px 14px;cursor:pointer;font-weight:650;color:var(--lr-accent)}
+    .lr-pdf-preview iframe{display:block;width:100%;height:min(72vh,760px);min-height:440px;border:0;background:#e9eef4}
+    @media(max-width:700px){.lr-pdf-preview iframe{height:65vh;min-height:360px}}
   </style>
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
@@ -95,7 +101,7 @@
     </select>
   </section>
   <section id="statute-folder-wrap" class="lr-folder-wrap" aria-label="Browse statutes by subject">
-    <p class="lr-folder-label">Browse statute folders. Use “Load more” to continue through every matching record.</p>
+  <p class="lr-folder-label">Browse statute folders. Twenty matching records are shown per page.</p>
     <div id="statute-folders" class="lr-folders" role="group" aria-label="Statute folders"></div>
   </section>
   <form class="lr-controls" id="search-form">
@@ -129,8 +135,8 @@
   let kind = 'statutes';
   let selectedFolder = 'all';
   let selectedJurisdiction = 'all';
-  let statuteOffset = 0;
-  const STATUTE_PAGE_SIZE = 40;
+  let statutePage = 0;
+  const STATUTE_PAGE_SIZE = 20;
   const FOLDER_TERMS = {
     criminal: ['criminal', 'penal', 'criminology', 'prisons', 'police', 'narcotic', 'anti-terror', 'terrorism', 'offence', 'offenses', 'offences', 'arms act', 'explosive'],
     family: ['family', 'marriage', 'divorce', 'guardians', 'domestic violence', 'child marriage', 'maintenance', 'adoption', 'women', 'dowry'],
@@ -218,6 +224,11 @@
       const pdfLink = addText(links, 'a', 'Open official PDF in a new tab ↗', 'lr-source-link');
       pdfLink.href = pdfHref; pdfLink.target = '_blank'; pdfLink.rel = 'noopener noreferrer'; pdfLink.referrerPolicy = 'no-referrer';
       card.append(links);
+      const preview = document.createElement('details'); preview.className = 'lr-pdf-preview';
+      addText(preview, 'summary', 'Preview official PDF');
+      const frame = document.createElement('iframe'); frame.src = pdfHref; frame.loading = 'lazy'; frame.title = `PDF preview: ${title || 'official statute'}`;
+      frame.referrerPolicy = 'no-referrer';
+      preview.append(frame); card.append(preview);
     } else if (sourceHref) {
       const links = document.createElement('div'); links.className = 'lr-links';
       const sourceLink = addText(links, 'a', 'Open official source ↗', 'lr-source-link');
@@ -233,19 +244,19 @@
     const empty = document.createElement('div'); empty.className = 'lr-empty'; empty.textContent = text; resultsEl.append(empty);
   }
   function cleanTerm() { return searchInput.value.trim().replace(/[\u0000-\u001f]/g, '').slice(0, 120); }
-  async function load(appendStatutes = false) {
+  async function load(requestedPage = 0) {
     if (!supabase) { statusEl.textContent = 'The JurisCraft database client did not initialize. Please reload or contact support.'; return; }
     const term = cleanTerm();
-    if (!(kind === 'statutes' && appendStatutes)) resultsEl.replaceChildren();
-    resultsEl.className = 'lr-results'; statusEl.textContent = 'Searching verified records…';
+    resultsEl.replaceChildren();
+    resultsEl.className = 'lr-results'; statusEl.textContent = 'Searching the legal library…';
     alphaEl.hidden = kind !== 'glossary';
     folderWrap.hidden = kind !== 'statutes';
     jurisdictionWrap.hidden = kind !== 'statutes';
     glossaryCountEl.hidden = true;
     try {
       if (kind === 'statutes') {
-        const offset = appendStatutes ? statuteOffset : 0;
-        if (appendStatutes) resultsEl.querySelector('.lr-load-more')?.remove();
+        const page = Math.max(0, Number.isInteger(requestedPage) ? requestedPage : 0);
+        const offset = page * STATUTE_PAGE_SIZE;
         let query = supabase.from('statutes').select('id,name,short_name,year,jurisdiction,source_url,pdf_url,verification_status', {count:'exact'}).order('display_order').order('name').range(offset, offset + STATUTE_PAGE_SIZE - 1);
         if (selectedJurisdiction !== 'all') query = query.eq('jurisdiction', selectedJurisdiction);
         const folderTerms = FOLDER_TERMS[selectedFolder];
@@ -262,18 +273,20 @@
           query = query.or(folderTerms.map(value => `name.ilike.%${value}%`).join(','));
         }
         const {data,error,count} = await query; if (error) throw error;
+        const total = count ?? (data || []).length;
+        const pageCount = Math.max(1, Math.ceil(total / STATUTE_PAGE_SIZE));
+        statutePage = Math.min(page, pageCount - 1);
         (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url, pdfUrl:row.pdf_url, verificationStatus:row.verification_status}));
-        statuteOffset = offset + (data || []).length;
-        const loaded = statuteOffset;
-        const total = count ?? loaded;
+        const firstShown = total ? offset + 1 : 0;
+        const lastShown = offset + (data || []).length;
         const scope = selectedJurisdiction === 'all' ? 'all jurisdictions' : selectedJurisdiction;
-        statusEl.textContent = `Showing ${loaded} of ${total} statute record${total === 1 ? '' : 's'} for ${scope}${selectedFolder === 'all' ? '' : ` in ${FOLDERS.find(folder => folder.id === selectedFolder)?.label || 'this folder'}`}. Verification status is shown on each record.`;
-        const more = document.createElement('button');
-        more.type = 'button'; more.className = 'lr-load-more'; more.textContent = loaded < total ? `Load 40 more (${total - loaded} remaining)` : '';
-        more.hidden = loaded >= total;
-        more.addEventListener('click', () => { more.disabled = true; more.textContent = 'Loading…'; load(true); });
-        resultsEl.append(more);
+        statusEl.textContent = `Showing ${firstShown}–${lastShown} of ${total} statute record${total === 1 ? '' : 's'} for ${scope}${selectedFolder === 'all' ? '' : ` in ${FOLDERS.find(folder => folder.id === selectedFolder)?.label || 'this folder'}`}. Page ${statutePage + 1} of ${pageCount}. Verification status is shown on each record.`;
         if (!data?.length) showEmpty('No matching statute record is currently available for this jurisdiction and folder.');
+        const pagination = document.createElement('nav'); pagination.className = 'lr-pagination'; pagination.setAttribute('aria-label', 'Statute pages');
+        const previous = addText(pagination, 'button', 'Previous page'); previous.type = 'button'; previous.disabled = statutePage === 0; previous.addEventListener('click', () => load(statutePage - 1));
+        const indicator = addText(pagination, 'p', `Page ${statutePage + 1} of ${pageCount}`, 'lr-page-indicator');
+        const next = addText(pagination, 'button', 'Next page'); next.type = 'button'; next.disabled = statutePage + 1 >= pageCount; next.addEventListener('click', () => load(statutePage + 1));
+        pagination.append(previous, indicator, next); resultsEl.append(pagination);
       } else if (kind === 'versions') {
         const {data,error}=await supabase.from('statute_versions').select('id,version_label,status,effective_from,effective_to,change_summary,source_url,statute:statutes(name,short_name)').eq('is_published',true).eq('verification_status','verified').order('effective_from',{ascending:false}).limit(100);
         if(error)throw error;
