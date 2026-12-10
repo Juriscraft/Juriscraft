@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Legal Research Library | JurisCraft</title>
-  <meta name="description" content="Search JurisCraft's verified Pakistan legal references, judgments, statute versions, and glossary records with source links.">
+  <title>Pakistan Federal Laws Directory | JurisCraft</title>
+  <meta name="description" content="Browse Pakistan federal laws by official category, search titles, and open law records and PDF readers at Pakistan Code.">
   <meta name="keywords" content="Pakistan legal research, Pakistan statutes, case law, legal glossary, JurisCraft">
   <link rel="canonical" href="https://juriscraft.vercel.app/legal-research.html">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="JurisCraft">
-  <meta property="og:title" content="Pakistan Legal Research Library | JurisCraft">
-  <meta property="og:description" content="Search verified Pakistan legal references and follow source links to check current law.">
+  <meta property="og:title" content="Pakistan Federal Laws Directory | JurisCraft">
+  <meta property="og:description" content="Browse federal laws by official category and open source law records and PDF readers.">
   <meta property="og:url" content="https://juriscraft.vercel.app/legal-research.html">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pakistan Legal Research Library | JurisCraft">
-  <meta name="twitter:description" content="Search verified Pakistan legal references and follow source links to check current law.">
+  <meta name="twitter:title" content="Pakistan Federal Laws Directory | JurisCraft">
+  <meta name="twitter:description" content="Browse federal laws by official category and open source law records and PDF readers.">
   <link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles/nav.css">
   <style>
@@ -48,6 +48,27 @@
     .lr-glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
     .lr-glossary-grid .lr-card{margin:0}
     .lr-count{font-weight:650;color:var(--lr-ink)}
+    .lr-official-sources{margin:16px 0;padding:18px;border:1px solid var(--lr-line);border-radius:14px;background:var(--lr-soft)}
+    .lr-official-sources h2{font-size:1.08rem;margin:0 0 7px}
+    .lr-official-sources p{color:var(--lr-muted);line-height:1.55;margin:0 0 12px}
+    .lr-official-links{display:flex;flex-wrap:wrap;gap:9px}
+    .lr-official-links a{display:inline-block;padding:9px 12px;border:1px solid var(--lr-line);border-radius:9px;background:white;text-decoration:none}
+    .lr-catalog{margin:22px 0;padding:20px;border:1px solid var(--lr-line);border-radius:16px;background:#fff;box-shadow:0 4px 18px #15253a0a}
+    .lr-catalog[hidden]{display:none}
+    .lr-catalog h2{font-size:1.35rem;margin:0 0 8px}
+    .lr-catalog-copy,.lr-catalog-footnote{color:var(--lr-muted);line-height:1.6}
+    .lr-catalog-controls{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr) minmax(130px,.6fr);gap:10px;margin:18px 0}
+    .lr-catalog-controls label{display:grid;gap:6px;font-size:.9rem;font-weight:650}
+    .lr-catalog-controls input,.lr-catalog-controls select{min-height:44px;border:1px solid var(--lr-line);border-radius:9px;padding:9px 12px;background:#fff;font:inherit;color:var(--lr-ink)}
+    .lr-catalog-note{margin:14px 0;padding:13px 15px;border-left:4px solid var(--lr-accent);border-radius:8px;background:var(--lr-soft);line-height:1.55;color:var(--lr-ink)}
+    .lr-catalog-results{display:grid;gap:10px;margin-top:14px}
+    .lr-catalog-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px;border:1px solid var(--lr-line);border-radius:12px;background:#fff}
+    .lr-catalog-card h3{font-size:1rem;line-height:1.45;margin:0 0 5px}
+    .lr-catalog-card p{margin:0}
+    .lr-catalog-card a{flex:none;color:var(--lr-accent);font-weight:700}
+    .lr-catalog-more{display:block;margin:16px auto 0;padding:10px 16px;border:0;border-radius:9px;background:var(--lr-ink);color:white;font:inherit;font-weight:650;cursor:pointer}
+    .lr-catalog-more[hidden]{display:none}
+    @media(max-width:700px){.lr-catalog-controls{grid-template-columns:1fr}.lr-catalog-card{align-items:flex-start;flex-direction:column}}
   </style>
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
@@ -62,14 +83,42 @@
 <main class="lr-wrap">
   <section class="lr-hero">
     <h1>Pakistan Legal Research</h1>
-    <p>Search the JurisCraft legal records already in Supabase. Results are limited to records marked verified and published where applicable. Open the linked source to check the controlling text and its current status.</p>
+    <p>Browse the Federal Laws catalogue by category and search JurisCraft’s verified legal records. The official-source directory works independently of the database search.</p>
   </section>
+  <aside class="lr-official-sources" aria-labelledby="official-sources-title">
+    <h2 id="official-sources-title">Official legal sources</h2>
+    <p>Use Pakistan Code for the Federal Laws catalogue and official law records. The Ministry’s Document Retrieval System also lists Acts and Gazette records. Pakistan Code says its content is informational and under review; check the relevant Gazette for the controlling text.</p>
+    <div class="lr-official-links">
+      <a href="https://pakistancode.gov.pk/english/sHyuRiF.php" target="_blank" rel="noopener noreferrer">Pakistan Code: federal laws and PDF downloads</a>
+      <a href="https://drs.molaw.gov.pk/documents?subCategory=Act" target="_blank" rel="noopener noreferrer">Ministry DRS: Acts and Gazette records</a>
+    </div>
+  </aside>
   <div class="lr-tabs" role="group" aria-label="Research category">
     <button type="button" data-kind="statutes" aria-pressed="true">Statutes</button>
     <button type="button" data-kind="versions" aria-pressed="false">Version history</button>
     <button type="button" data-kind="judgments" aria-pressed="false">Judgments</button>
     <button type="button" data-kind="glossary" aria-pressed="false">Glossary</button>
   </div>
+  <section id="federal-catalog" class="lr-catalog" aria-labelledby="federal-catalog-title">
+    <h2 id="federal-catalog-title">Federal laws by official category</h2>
+    <p class="lr-catalog-copy">Browse Acts, Ordinances, Orders, and other instruments listed in Pakistan Code’s Federal Laws catalogue.</p>
+    <div class="lr-catalog-controls">
+      <label for="catalog-search">Search law title
+        <input id="catalog-search" type="search" maxlength="160" placeholder="Search federal laws">
+      </label>
+      <label for="catalog-category">Official category
+        <select id="catalog-category"><option value="all">All federal laws and instruments</option></select>
+      </label>
+      <label for="catalog-year">Year
+        <select id="catalog-year"><option value="all">Any year</option></select>
+      </label>
+    </div>
+    <p id="catalog-status" class="lr-status" role="status" aria-live="polite">Loading official Federal Laws directory…</p>
+    <div class="lr-catalog-note" role="note">Pakistan Code restricts its pages and PDFs to same-origin display. Open a law record below to use its official PDF reader; JurisCraft does not copy or re-host official PDFs.</div>
+    <div id="catalog-results" class="lr-catalog-results" aria-label="Federal laws and instruments"></div>
+    <button id="catalog-more" class="lr-catalog-more" type="button" hidden>Show more federal records</button>
+    <p class="lr-catalog-footnote">Metadata snapshot captured 10 December 2026: 1,046 distinct official record pages from 1,047 catalogue rows. Category counts below reflect distinct links returned by official category searches; Pakistan Code’s own selector badges differ for some categories. 520 records not returned by those searches remain available under the separate filter. <a href="https://pakistancode.gov.pk/english/sHyuRiF.php" target="_blank" rel="noopener noreferrer">Open the live Pakistan Code catalogue</a>.</p>
+  </section>
   <form class="lr-controls" id="search-form">
     <input id="search-input" type="search" placeholder="Search by title, citation, or term" aria-label="Search legal records" maxlength="120">
     <select id="language-select" aria-label="Glossary definition language">
@@ -97,6 +146,17 @@
   let kind = 'statutes';
   let glossaryLetter = null; // null = "All"
   const supabase = window.jcSupabase;
+  const federalCatalogEl = document.getElementById('federal-catalog');
+  const catalogSearchEl = document.getElementById('catalog-search');
+  const catalogCategoryEl = document.getElementById('catalog-category');
+  const catalogYearEl = document.getElementById('catalog-year');
+  const catalogStatusEl = document.getElementById('catalog-status');
+  const catalogResultsEl = document.getElementById('catalog-results');
+  const catalogMoreButton = document.getElementById('catalog-more');
+  let catalogData = null;
+  let catalogLimit = 30;
+  let filteredCatalogItems = [];
+  const catalogPageSize = 30;
   const ALPHABET = ['All','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
   ALPHABET.forEach(letter => {
     const btn = document.createElement('button');
@@ -135,9 +195,82 @@
   function showEmpty(text) {
     const empty = document.createElement('div'); empty.className = 'lr-empty'; empty.textContent = text; resultsEl.append(empty);
   }
+  function titleYear(title) {
+    return (title.match(/\b(?:18|19|20)\d{2}\b/) || [])[0] || '';
+  }
+  function populateCatalogFilters() {
+    catalogCategoryEl.replaceChildren();
+    const allOption = document.createElement('option');
+    allOption.value = 'all'; allOption.textContent = `All federal laws and instruments (${catalogData.uniqueDetailPageCount})`;
+    catalogCategoryEl.append(allOption);
+    catalogData.categories.forEach(category => {
+      const option = document.createElement('option');
+      option.value = String(category.id);
+      option.textContent = `${category.name} (${category.snapshotItemCount})`;
+      catalogCategoryEl.append(option);
+    });
+    if (catalogData.notReturnedByCategorySearchCount) {
+      const option = document.createElement('option');
+      option.value = 'unmatched';
+      option.textContent = `Not returned by category search (${catalogData.notReturnedByCategorySearchCount})`;
+      catalogCategoryEl.append(option);
+    }
+    const years = [...new Set(catalogData.items.map(item => titleYear(item.title)).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
+    catalogYearEl.replaceChildren();
+    const anyYear = document.createElement('option'); anyYear.value = 'all'; anyYear.textContent = 'Any year'; catalogYearEl.append(anyYear);
+    years.forEach(year => { const option = document.createElement('option'); option.value = year; option.textContent = year; catalogYearEl.append(option); });
+  }
+  function renderFederalCatalog() {
+    if (!catalogData) return;
+    const query = catalogSearchEl.value.trim().toLowerCase();
+    const category = catalogCategoryEl.value;
+    const year = catalogYearEl.value;
+    filteredCatalogItems = catalogData.items.filter(item => {
+      const matchesTitle = !query || item.title.toLowerCase().includes(query);
+      const matchesYear = year === 'all' || titleYear(item.title) === year;
+      const matchesCategory = category === 'all'
+        || (category === 'unmatched' && item.categoryIds.length === 0)
+        || item.categoryIds.includes(Number(category));
+      return matchesTitle && matchesYear && matchesCategory;
+    });
+    catalogResultsEl.replaceChildren();
+    const visibleItems = filteredCatalogItems.slice(0, catalogLimit);
+    const fragment = document.createDocumentFragment();
+    visibleItems.forEach(item => {
+      const card = document.createElement('article'); card.className = 'lr-catalog-card';
+      const body = document.createElement('div');
+      addText(body, 'h3', item.title);
+      const categoryNames = item.categoryIds.map(id => catalogData.categories.find(entry => entry.id === id)?.name).filter(Boolean);
+      const meta = categoryNames.length ? categoryNames.join(' · ') : 'Not returned by the official category searches';
+      addText(body, 'p', [titleYear(item.title), meta].filter(Boolean).join(' · '), 'lr-meta');
+      const link = document.createElement('a');
+      link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.textContent = 'Open official record and PDF viewer';
+      card.append(body, link); fragment.append(card);
+    });
+    catalogResultsEl.append(fragment);
+    catalogStatusEl.textContent = `${filteredCatalogItems.length} official record${filteredCatalogItems.length === 1 ? '' : 's'} match. Showing ${visibleItems.length}.`;
+    catalogMoreButton.hidden = visibleItems.length >= filteredCatalogItems.length;
+  }
+  async function initializeFederalCatalog() {
+    try {
+      const response = await fetch('/data/federal-laws-catalog.json', {cache:'no-store'});
+      if (!response.ok) throw new Error(`Catalogue data returned ${response.status}`);
+      catalogData = await response.json();
+      populateCatalogFilters();
+      renderFederalCatalog();
+    } catch (error) {
+      console.error('Federal Laws catalogue could not load', error);
+      catalogStatusEl.textContent = 'The in-page catalogue snapshot could not load. Use the live Pakistan Code catalogue link above.';
+    }
+  }
+  catalogSearchEl.addEventListener('input', () => { catalogLimit = catalogPageSize; renderFederalCatalog(); });
+  catalogCategoryEl.addEventListener('change', () => { catalogLimit = catalogPageSize; renderFederalCatalog(); });
+  catalogYearEl.addEventListener('change', () => { catalogLimit = catalogPageSize; renderFederalCatalog(); });
+  catalogMoreButton.addEventListener('click', () => { catalogLimit += catalogPageSize; renderFederalCatalog(); });
   function cleanTerm() { return searchInput.value.trim().replace(/[\u0000-\u001f]/g, '').slice(0, 120); }
   async function load() {
-    if (!supabase) { statusEl.textContent = 'The JurisCraft database client did not initialize. Please reload or contact support.'; return; }
+    if (!supabase) { resultsEl.replaceChildren(); statusEl.textContent = 'JurisCraft database search is unavailable in this page context. The Federal Laws directory above remains independent and available.'; return; }
     const term = cleanTerm(); resultsEl.replaceChildren(); resultsEl.className = 'lr-results'; statusEl.textContent = 'Searching verified records…';
     alphaEl.hidden = kind !== 'glossary';
     glossaryCountEl.hidden = true;
@@ -189,13 +322,14 @@
       }
     } catch (error) {
       console.error('Legal research query failed', error);
-      statusEl.textContent = 'The search could not load. The new Phase 1 tables are not active until the proposed migration is approved and applied.';
+      statusEl.textContent = 'JurisCraft database search could not load. The Federal Laws directory above remains available.';
       showEmpty('Database query unavailable. No existing records were modified.');
     }
   }
   tabButtons.forEach(button => button.addEventListener('click', () => {
     kind = button.dataset.kind;
     tabButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    federalCatalogEl.hidden = kind !== 'statutes';
     if (kind === 'glossary') { glossaryLetter = null; [...alphaEl.children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === 'All'))); }
     load();
   }));
@@ -209,7 +343,9 @@
       kind = match.dataset.kind;
       tabButtons.forEach(b => b.setAttribute('aria-pressed', String(b === match)));
     }
+    federalCatalogEl.hidden = kind !== 'statutes';
   })();
+  initializeFederalCatalog();
   load();
 </script>
 </body>
