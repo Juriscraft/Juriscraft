@@ -48,6 +48,11 @@
     .lr-glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
     .lr-glossary-grid .lr-card{margin:0}
     .lr-count{font-weight:650;color:var(--lr-ink)}
+    .lr-official-sources{margin:16px 0;padding:18px;border:1px solid var(--lr-line);border-radius:14px;background:var(--lr-soft)}
+    .lr-official-sources h2{font-size:1.08rem;margin:0 0 7px}
+    .lr-official-sources p{color:var(--lr-muted);line-height:1.55;margin:0 0 12px}
+    .lr-official-links{display:flex;flex-wrap:wrap;gap:9px}
+    .lr-official-links a{display:inline-block;padding:9px 12px;border:1px solid var(--lr-line);border-radius:9px;background:white;text-decoration:none}
   </style>
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
@@ -64,6 +69,14 @@
     <h1>Pakistan Legal Research</h1>
     <p>Search the JurisCraft legal records already in Supabase. Results are limited to records marked verified and published where applicable. Open the linked source to check the controlling text and its current status.</p>
   </section>
+  <aside class="lr-official-sources" aria-labelledby="official-sources-title">
+    <h2 id="official-sources-title">Official laws and PDF access</h2>
+    <p>Open federal laws and their PDF downloads on Pakistan Code, or search Acts and Gazette records in the Ministry of Law and Justice Document Retrieval System. Pakistan Code says its content is informational and under review; check the relevant Gazette for the controlling text.</p>
+    <div class="lr-official-links">
+      <a href="https://pakistancode.gov.pk/english/sHyuRiF.php" target="_blank" rel="noopener noreferrer">Pakistan Code: federal laws and PDF downloads</a>
+      <a href="https://drs.molaw.gov.pk/documents?subCategory=Act" target="_blank" rel="noopener noreferrer">Ministry DRS: Acts and Gazette records</a>
+    </div>
+  </aside>
   <div class="lr-tabs" role="group" aria-label="Research category">
     <button type="button" data-kind="statutes" aria-pressed="true">Statutes</button>
     <button type="button" data-kind="versions" aria-pressed="false">Version history</button>
