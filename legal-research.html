@@ -101,6 +101,7 @@
   const glossaryCountEl = document.getElementById('glossary-count');
   let kind = 'statutes';
   let glossaryLetter = null; // null = "All"
+  let searchTimer = null;
   const supabase = window.jcSupabase;
   const ALPHABET = ['All','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
   ALPHABET.forEach(letter => {
@@ -277,6 +278,10 @@
     if (kind === 'glossary') { glossaryLetter = null; [...alphaEl.children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === 'All'))); }
     load();
   }));
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(load, 250);
+  });
   document.getElementById('search-form').addEventListener('submit', event => { event.preventDefault(); load(); });
   languageSelect.addEventListener('change', () => { if (kind === 'glossary') load(); });
   // Nav dropdown links (e.g. /legal-research.html#judgments) select the matching tab on load.
