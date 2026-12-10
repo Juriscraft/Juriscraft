@@ -12,7 +12,7 @@ import {
 // have finished loading.
 import { initMoot, mootGenerate, mootCopy, mootSaveSession, mootToggleSessionsList, mootOpenSession, mootDeleteSession } from "./moot-court.js";
 import { initAppTemplatesAdmin, aptEditTemplate, aptToggleActive } from "./apptemplates-admin.js";
-import { initLibrary, initLibraryReaderModal, initPublicLibrarySearch, libReaderItem } from "./legal-library.js";
+import { initLibrary, initLibraryReaderModal, libReaderItem } from "./legal-library.js";
 import { SUCC_RELATIONS, SUCC_RELATION_LABEL, fmtPKR, calcMuslimIntestate, computeSuccessionEstate } from "./features/succession-calculator.js";
 // Pakistan Case Law Integration moved to /scripts/pcl-case-law.js (loaded as its
 // own <script type="module"> in index.html, same pattern as nav-groups.js etc).
@@ -522,7 +522,7 @@ function route() {
     if (!window.__dashLoaded) { window.__dashLoaded = true; loadDash(requestedPanel); }
     else setPanel(requestedPanel);
   }
-  if (name === "home") { jcGalleryRender(); initPublicLibrarySearch(); loadPublicLibraryList(); loadPublicPublications(); }
+  if (name === "home") { jcGalleryRender(); loadPublicPublications(); }
   if (name === "courses-public") { initPublicCoursesSync(); renderPublicCourses(slashAt === -1 ? "course" : h.slice(slashAt + 1)); }
   if (name === "track") {
     initPublicCoursesSync();
@@ -723,73 +723,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const modal = document.getElementById("jc-pub-article-modal");
   if (modal) modal.addEventListener("click", (e) => { if (e.target.id === "jc-pub-article-modal") jcClosePublicArticle(); });
 });
-// Public Legal Library — statutes list. `statutes` is publicly SELECT-able
-// (statutes_select_all), so this renders the real, verified, dated catalogue
-// instead of the four hardcoded pills that used to sit here permanently.
-// It also emits a Legislation ItemList JSON-LD block so search engines get the
-// same sourced/dated facts the page shows, not just four unlabelled strings.
-let jcPubLibListLoaded = false;
-async function loadPublicLibraryList() {
-  const grid = $("#jc-pub-lib-grid");
-  if (!grid || jcPubLibListLoaded) return;
-  // Ordered by legal hierarchy (statutes.display_order — Constitution, then PPC, CrPC, CPC,
-  // QSO, then the remaining special-law Acts, then court rules), not by year: year order put
-  // the Specific Relief Act (1877) ahead of the Constitution (1973), which reads oddly on a
-  // page meant to present the library the way it's actually used. Also no longer filtered to
-  // verification_status = 'verified' — that column describes the STATUTE record itself (rarely
-  // ever marked verified), not whether it has sections; a statute with 586 imported sections
-  // but an unset verification_status was being hidden from this public list entirely, even
-  // though the same sections are fully visible and searchable elsewhere in the app.
-  const { data, error } = await supabase.from("statutes")
-    .select("id,name,short_name,year,jurisdiction,verification_status,source_url,display_order")
-    .order("display_order");
-  if (error || !data || !data.length) return; // keep the static fallback already in the markup
-  jcPubLibListLoaded = true;
-  grid.innerHTML = data.map(s => `
-    <button type="button" class="jc-lib-pill" data-lib-short="${esc(s.short_name || "")}"
-      style="cursor:pointer;text-align:left;background:none;font:inherit;color:inherit;width:100%"
-      title="${esc(s.jurisdiction || "Federal")} · verified in the library — click to search its sections">
-      ${esc(s.name)}${s.source_url ? "" : ""}
-    </button>`).join("");
-  grid.querySelectorAll("[data-lib-short]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const input = $("#jc-pub-lib-search");
-      if (!input) return;
-      input.value = btn.dataset.libShort;
-      input.dispatchEvent(new Event("input"));
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
-      input.focus();
-    });
-  });
-  // Structured data: one Legislation entry per verified statute, so crawlers see
-  // the same sourced, dated facts as the page itself — not invented, not generic.
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Pakistan Legal Library",
-    "itemListElement": data.map((s, i) => ({
-      "@type": "ListItem",
-      "position": i + 1,
-      "item": {
-        "@type": "Legislation",
-        "name": s.name,
-        "alternateName": s.short_name || undefined,
-        "legislationDate": String(s.year),
-        "legislationJurisdiction": s.jurisdiction || "Pakistan",
-        "url": s.source_url || "https://juriscraft.vercel.app/#library"
-      }
-    }))
-  };
-  let tag = document.getElementById("jc-lib-jsonld");
-  if (!tag) {
-    tag = document.createElement("script");
-    tag.type = "application/ld+json";
-    tag.id = "jc-lib-jsonld";
-    document.head.appendChild(tag);
-  }
-  tag.textContent = JSON.stringify(jsonLd);
-}
-// MOVED: Public homepage Library search (initPublicLibrarySearch) -> scripts/legal-library.js
 async function loadDash(requestedPanel) {
   const user = session?.user; if (!user) return;
   const { data: profile, error } = await supabase.from("profiles").select("full_name, role, verification_status").eq("id", user.id).maybeSingle();

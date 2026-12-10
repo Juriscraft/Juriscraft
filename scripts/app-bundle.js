@@ -22359,73 +22359,6 @@ function initLibraryReaderModal() {
     if (delBtn) await libDeleteSectionCitation(delBtn.dataset.libCiteDel);
   });
 }
-var jcPubLibWired = false;
-function initPublicLibrarySearch() {
-  const input = $("#jc-pub-lib-search"), results = $("#jc-pub-lib-results");
-  if (!input || !results) return;
-  if (jcPubLibWired) return;
-  jcPubLibWired = true;
-  let t = null;
-  input.addEventListener("input", () => {
-    clearTimeout(t);
-    const q = input.value.trim();
-    if (q.length < 2) {
-      results.innerHTML = "";
-      return;
-    }
-    t = setTimeout(async () => {
-      results.innerHTML = `<div class="state-msg">Searching\u2026</div>`;
-      const numToken = (q.match(/\b(\d+)\s*-?\s*([A-Za-z]?)\b/) || [])[0];
-      const orParts = [`heading.ilike.%${q}%`, `offence_description.ilike.%${q}%`, `full_text.ilike.%${q}%`];
-      if (numToken) orParts.push(`section_number.ilike.%${numToken.replace(/\s+/g, "")}%`);
-      const { data, error } = await supabase.from("statute_sections").select("id,section_number,sort_key_num,sort_key_suffix,heading,full_text,offence_description,essential_ingredients,punishment,chapter_or_part,notes,bailable,cognizable,compoundable,verification_status,statutes(short_name,name,display_order,unit_label)").or(orParts.join(",")).order("sort_key_num", { ascending: true, nullsFirst: false }).order("sort_key_suffix", { ascending: true }).limit(12);
-      if (error) {
-        results.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(error.message)}</div>`;
-        return;
-      }
-      if (!data || !data.length) {
-        results.innerHTML = `<div class="empty-box">No matching section found. Full research tools are in the Workspace.</div>`;
-        return;
-      }
-      data.sort((a, b) => {
-        const byStatute = (a.statutes?.display_order ?? 999) - (b.statutes?.display_order ?? 999);
-        if (byStatute !== 0) return byStatute;
-        const an = a.sort_key_num ?? Number.MAX_SAFE_INTEGER, bn = b.sort_key_num ?? Number.MAX_SAFE_INTEGER;
-        if (an !== bn) return an - bn;
-        return (a.sort_key_suffix || "").localeCompare(b.sort_key_suffix || "");
-      });
-      libResults = data.map((s) => {
-        const curatedText = [s.offence_description, s.essential_ingredients, s.punishment].filter(Boolean).join(" \u2014 ");
-        const isCurated = !!curatedText;
-        return {
-          id: s.id,
-          statuteKey: s.statutes?.short_name || "?",
-          statute: s.statutes?.name || s.statutes?.short_name || "",
-          // Article-based statutes (Constitution, QSO) already store the number as "Art. 1" etc,
-          // so the display label must not re-prefix those — only plain numeric section_number
-          // values (PPC, CrPC, …) get "Section " added here.
-          number: /^\d/.test(String(s.section_number || "")) ? `Section ${s.section_number}` : s.section_number,
-          heading: s.heading || "",
-          text: isCurated ? curatedText : libFormatSectionText(s.full_text || ""),
-          notes: [s.bailable, s.cognizable, s.compoundable].filter(Boolean).join(" \xB7 ") || s.chapter_or_part || s.notes || "",
-          verified: s.verification_status === "verified",
-          curated: isCurated
-        };
-      });
-      results.innerHTML = libResults.map((s, i) => `
-        <div style="border-top:1px solid var(--border);padding:10px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-          <div>
-            <div style="font-weight:600;font-size:13.5px">${esc(s.statute)} \u2014 ${esc(s.number || "")}</div>
-            <div style="color:var(--muted);font-size:12.5px;margin-top:2px">${esc(s.heading || "")}</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" data-lib-read="${i}" style="flex-shrink:0">Read</button>
-        </div>`).join("");
-      results.querySelectorAll("[data-lib-read]").forEach((btn) => {
-        btn.addEventListener("click", () => libOpenReader(Number(btn.dataset.libRead)));
-      });
-    }, 350);
-  });
-}
 
 // scripts/features/succession-calculator.js
 var SUCC_RELATIONS = [
@@ -43736,8 +43669,6 @@ function route() {
   }
   if (name === "home") {
     jcGalleryRender();
-    initPublicLibrarySearch();
-    loadPublicLibraryList();
     loadPublicPublications();
   }
   if (name === "courses-public") {
@@ -43934,55 +43865,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.id === "jc-pub-article-modal") jcClosePublicArticle();
   });
 });
-var jcPubLibListLoaded = false;
-async function loadPublicLibraryList() {
-  const grid = $("#jc-pub-lib-grid");
-  if (!grid || jcPubLibListLoaded) return;
-  const { data, error } = await supabase.from("statutes").select("id,name,short_name,year,jurisdiction,verification_status,source_url,display_order").order("display_order");
-  if (error || !data || !data.length) return;
-  jcPubLibListLoaded = true;
-  grid.innerHTML = data.map((s) => `
-    <button type="button" class="jc-lib-pill" data-lib-short="${esc(s.short_name || "")}"
-      style="cursor:pointer;text-align:left;background:none;font:inherit;color:inherit;width:100%"
-      title="${esc(s.jurisdiction || "Federal")} \xB7 verified in the library \u2014 click to search its sections">
-      ${esc(s.name)}${s.source_url ? "" : ""}
-    </button>`).join("");
-  grid.querySelectorAll("[data-lib-short]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const input = $("#jc-pub-lib-search");
-      if (!input) return;
-      input.value = btn.dataset.libShort;
-      input.dispatchEvent(new Event("input"));
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
-      input.focus();
-    });
-  });
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Pakistan Legal Library",
-    "itemListElement": data.map((s, i) => ({
-      "@type": "ListItem",
-      "position": i + 1,
-      "item": {
-        "@type": "Legislation",
-        "name": s.name,
-        "alternateName": s.short_name || void 0,
-        "legislationDate": String(s.year),
-        "legislationJurisdiction": s.jurisdiction || "Pakistan",
-        "url": s.source_url || "https://juriscraft.vercel.app/#library"
-      }
-    }))
-  };
-  let tag = document.getElementById("jc-lib-jsonld");
-  if (!tag) {
-    tag = document.createElement("script");
-    tag.type = "application/ld+json";
-    tag.id = "jc-lib-jsonld";
-    document.head.appendChild(tag);
-  }
-  tag.textContent = JSON.stringify(jsonLd);
-}
 async function loadDash(requestedPanel) {
   const user = session?.user;
   if (!user) return;

@@ -12,7 +12,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": origin === "null" ? "null" : ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Range",
+    "Access-Control-Allow-Headers": "Content-Type, Range, apikey, Authorization",
     "Access-Control-Expose-Headers": "Accept-Ranges, Content-Length, Content-Range, Content-Type, Content-Disposition, X-Source-Attribution",
     "Vary": "Origin",
   };

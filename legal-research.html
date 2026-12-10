@@ -53,6 +53,14 @@
     .lr-pdf-toggle{margin-top:10px;background:white;border:1px solid var(--lr-line);border-radius:10px;padding:8px 13px;font:inherit;font-weight:600;color:var(--lr-ink);cursor:pointer}
     .lr-pdf-controls{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--lr-muted);font-size:.9rem}
     .lr-pdf-controls input{width:76px;min-height:34px;border:1px solid var(--lr-line);border-radius:8px;padding:6px 8px;font:inherit;color:var(--lr-ink)}
+    .lr-folder-wrap{margin:16px 0 22px}
+    .lr-folder-label{margin:0 0 9px;color:var(--lr-muted);font-size:.9rem}
+    .lr-folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+    .lr-folder{display:flex;align-items:center;gap:9px;min-height:48px;border:1px solid var(--lr-line);border-radius:11px;padding:10px 12px;background:white;color:var(--lr-ink);font:inherit;text-align:left;cursor:pointer}
+    .lr-folder::before{content:"";width:17px;height:12px;flex:0 0 auto;border:1.5px solid currentColor;border-radius:3px;opacity:.72}
+    .lr-folder[aria-pressed="true"]{border-color:var(--lr-accent);box-shadow:0 0 0 2px #1c5e5318;background:#f2f8f5;color:var(--lr-accent);font-weight:650}
+    .lr-load-more{justify-self:center;min-height:42px;margin:6px 0 18px;border:1px solid var(--lr-line);border-radius:10px;padding:9px 16px;background:white;color:var(--lr-ink);font:inherit;font-weight:650;cursor:pointer}
+    .lr-load-more:disabled{opacity:.55;cursor:wait}
   </style>
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
@@ -67,7 +75,7 @@
 <main class="lr-wrap">
   <section class="lr-hero">
     <h1>Pakistan Legal Research</h1>
-    <p>Search the JurisCraft legal records already in Supabase. Results are limited to records marked verified and published where applicable. Open the linked source to check the controlling text and its current status.</p>
+    <p>Browse the federal statutes currently in the JurisCraft database, grouped into subject folders. Verification labels describe the library review status, not whether a law is currently in force. Always check the official source.</p>
   </section>
   <div class="lr-tabs" role="group" aria-label="Research category">
     <button type="button" data-kind="statutes" aria-pressed="true">Statutes</button>
@@ -75,6 +83,10 @@
     <button type="button" data-kind="judgments" aria-pressed="false">Judgments</button>
     <button type="button" data-kind="glossary" aria-pressed="false">Glossary</button>
   </div>
+  <section id="statute-folder-wrap" class="lr-folder-wrap" aria-label="Browse statutes by subject">
+    <p class="lr-folder-label">Browse statute folders. Only the selected folder's first 40 matching records load initially.</p>
+    <div id="statute-folders" class="lr-folders" role="group" aria-label="Statute folders"></div>
+  </section>
   <form class="lr-controls" id="search-form">
     <input id="search-input" type="search" placeholder="Search by title, citation, or term" aria-label="Search legal records" maxlength="120">
     <select id="language-select" aria-label="Glossary definition language">
@@ -99,7 +111,56 @@
   const tabButtons = [...document.querySelectorAll('[data-kind]')];
   const alphaEl = document.getElementById('glossary-alpha');
   const glossaryCountEl = document.getElementById('glossary-count');
+  const folderWrap = document.getElementById('statute-folder-wrap');
+  const foldersEl = document.getElementById('statute-folders');
   let kind = 'statutes';
+  let selectedFolder = 'all';
+  let statuteOffset = 0;
+  const STATUTE_PAGE_SIZE = 40;
+  const FOLDER_TERMS = {
+    criminal: ['criminal', 'penal', 'criminology', 'prisons', 'police', 'narcotic', 'anti-terror', 'terrorism', 'offence', 'offenses', 'offences', 'arms act', 'explosive'],
+    family: ['family', 'marriage', 'divorce', 'guardians', 'domestic violence', 'child marriage', 'maintenance', 'adoption', 'women', 'dowry'],
+    civil: ['civil procedure', 'specific relief', 'limitation', 'contract', 'arbitration', 'evidence', 'legal practitioners', 'court fees', 'suits valuation'],
+    property: ['property', 'land acquisition', 'registration', 'tenancy', 'land reforms', 'transfer of property', 'mortgage', 'easement', 'housing', 'real estate', 'urban development'],
+    business: ['companies', 'company', 'corporate', 'partnership', 'competition', 'securities', 'banking', 'insurance', 'tax', 'customs', 'revenue', 'trade', 'investment', 'industrial', 'intellectual property', 'copyright', 'patent', 'trademark'],
+    labour: ['labour', 'labor', 'employment', 'industrial relations', 'workers', 'workmen', 'social security', 'pension', 'minimum wages', 'factories'],
+    government: ['constitution', 'parliament', 'national assembly', 'senate', 'election', 'civil servant', 'public service', 'government', 'local government', 'administration', 'ombudsman', 'accountability', 'audit'],
+    transport: ['motor vehicle', 'motor vehicles', 'railway', 'aviation', 'aircraft', 'shipping', 'carriage', 'transport', 'port', 'maritime'],
+    environment: ['environment', 'wildlife', 'forest', 'water', 'pollution', 'climate', 'energy', 'electricity', 'petroleum', 'mines', 'mining'],
+    muslim: ['muslim', 'islamic', 'shariat', 'zakat', 'waqf', 'religious'],
+    minorities: ['minorities', 'minority', 'christian', 'hindu', 'sikh'],
+    health: ['health', 'medical', 'medicine', 'drug', 'pharmacy', 'food', 'public health', 'hospital'],
+    communications: ['telegraph', 'telecommunication', 'communications', 'information technology', 'cyber', 'electronic transaction', 'broadcast', 'media', 'press']
+  };
+  const FOLDERS = [
+    {id:'all', label:'All statutes'},
+    {id:'criminal', label:'Criminal'},
+    {id:'family', label:'Family'},
+    {id:'civil', label:'Civil'},
+    {id:'property', label:'Property'},
+    {id:'business', label:'Business & tax'},
+    {id:'labour', label:'Labour & employment'},
+    {id:'government', label:'Government & public law'},
+    {id:'transport', label:'Transport'},
+    {id:'environment', label:'Environment & energy'},
+    {id:'muslim', label:'Muslim & Islamic laws'},
+    {id:'minorities', label:'Minorities'},
+    {id:'health', label:'Health & food'},
+    {id:'communications', label:'Technology & media'},
+    {id:'other', label:'Other laws'}
+  ];
+  FOLDERS.forEach(folder => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'lr-folder'; button.textContent = folder.label;
+    button.dataset.folder = folder.id;
+    button.setAttribute('aria-pressed', String(folder.id === selectedFolder));
+    button.addEventListener('click', () => {
+      selectedFolder = folder.id;
+      foldersEl.querySelectorAll('[data-folder]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      load();
+    });
+    foldersEl.append(button);
+  });
   let glossaryLetter = null; // null = "All"
   let searchTimer = null;
   const supabase = window.jcSupabase;
@@ -128,20 +189,44 @@
     parent.append(el);
     return el;
   }
-  function renderCard({title, meta, summary, sourceUrl, pdfUrl}) {
+  function renderCard({title, meta, summary, sourceUrl, pdfUrl, verificationStatus}) {
     const card = document.createElement('article'); card.className = 'lr-card';
     addText(card, 'h2', title || 'Untitled legal record');
     if (meta) addText(card, 'p', meta, 'lr-meta');
+    if (verificationStatus) addText(card, 'span', verificationStatus === 'verified' ? 'Library review: verified' : `Library review: ${verificationStatus}`, verificationStatus === 'verified' ? 'lr-official-badge' : 'lr-meta');
     if (summary) addText(card, 'p', summary);
+    const sourceHref = safeUrl(sourceUrl);
+    if (sourceHref) {
+      const sourceLink = addText(card, 'a', 'Open official source', 'lr-source-link');
+      sourceLink.href = sourceHref; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer';
+    }
     const pdfHref = safeUrl(pdfUrl);
     if (pdfHref) {
       const badge = addText(card, 'span', 'PDF available in JurisCraft', 'lr-official-badge');
       badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:650;color:#0f5132;background:#e7f4ec;border:1px solid #bfe3cc;border-radius:999px;padding:4px 10px;margin:2px 0 10px';
       const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'lr-pdf-toggle'; toggle.textContent = 'View PDF here';
-      let frame = null;
-      toggle.addEventListener('click', () => {
-        if (frame) { frame.remove(); frame = null; toggle.textContent = 'View PDF here'; return; }
-        frame = document.createElement('iframe'); frame.className = 'lr-pdf-frame'; frame.src = pdfHref; frame.title = `${title || 'Statute'} — JurisCraft PDF viewer`; card.append(frame); toggle.textContent = 'Hide PDF';
+      let frame = null; let objectUrl = null;
+      toggle.addEventListener('click', async () => {
+        if (frame) { frame.remove(); frame = null; if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = null; toggle.textContent = 'View PDF here'; return; }
+        frame = document.createElement('iframe'); frame.className = 'lr-pdf-frame'; frame.title = `${title || 'Statute'} — JurisCraft PDF viewer`; frame.setAttribute('aria-label', frame.title); card.append(frame); toggle.disabled = true; toggle.textContent = 'Loading PDF…';
+        try {
+          const pdfUrl = new URL(pdfHref);
+          if (!['pakistancode.gov.pk','www.pakistancode.gov.pk'].includes(pdfUrl.hostname.toLowerCase()) || !/^\/pdffiles\/[^/]+\.pdf$/i.test(pdfUrl.pathname)) throw new Error('This PDF can only be opened from its official source link.');
+          const {data:sessionData} = await supabase.auth.getSession();
+          const token = sessionData?.session?.access_token || window.jcSupabaseAnonKey;
+          const relayUrl = `${window.jcSupabaseFunctionsUrl}/pakistan-code-pdf-proxy?url=${encodeURIComponent(pdfUrl.href)}`;
+          const response = await fetch(relayUrl, {headers:{apikey:window.jcSupabaseAnonKey, Authorization:`Bearer ${token}`, Accept:'application/pdf'}});
+          if (!response.ok) throw new Error(`Official PDF relay returned ${response.status}`);
+          const blob = await response.blob();
+          if (blob.type !== 'application/pdf') throw new Error('The official source did not return a PDF.');
+          objectUrl = URL.createObjectURL(blob); frame.src = objectUrl; toggle.textContent = 'Hide PDF';
+        } catch (error) {
+          // Some government servers have incomplete TLS chains for server-side runtimes.
+          // Fall back to the original HTTPS source in the browser, whose PDF viewer can
+          // handle cross-origin documents without exposing them to page JavaScript.
+          frame.src = pdfHref; toggle.textContent = 'Hide PDF';
+          addText(card, 'p', `The authenticated preview relay was unavailable (${error.message}); trying the HTTPS source directly. The source link above remains available.`, 'lr-meta');
+        } finally { toggle.disabled = false; }
       });
       card.append(toggle);
     } else if (sourceUrl) {
@@ -155,19 +240,44 @@
     const empty = document.createElement('div'); empty.className = 'lr-empty'; empty.textContent = text; resultsEl.append(empty);
   }
   function cleanTerm() { return searchInput.value.trim().replace(/[\u0000-\u001f]/g, '').slice(0, 120); }
-  async function load() {
+  async function load(appendStatutes = false) {
     if (!supabase) { statusEl.textContent = 'The JurisCraft database client did not initialize. Please reload or contact support.'; return; }
-    const term = cleanTerm(); resultsEl.replaceChildren(); resultsEl.className = 'lr-results'; statusEl.textContent = 'Searching verified records…';
+    const term = cleanTerm();
+    if (!(kind === 'statutes' && appendStatutes)) resultsEl.replaceChildren();
+    resultsEl.className = 'lr-results'; statusEl.textContent = 'Searching verified records…';
     alphaEl.hidden = kind !== 'glossary';
+    folderWrap.hidden = kind !== 'statutes';
     glossaryCountEl.hidden = true;
     try {
       if (kind === 'statutes') {
-        let query = supabase.from('statutes').select('id,name,short_name,year,jurisdiction,source_url,pdf_url,pdf_source_type,verification_status').eq('verification_status','verified').order('display_order').limit(100);
-        if (term) query = query.or(`name.ilike.%${term.replace(/[%,()"\\,]/g, ' ')}%,short_name.ilike.%${term.replace(/[%,()"\\,]/g, ' ')}%`);
-        const {data,error} = await query; if (error) throw error;
-        (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url, pdfUrl:row.pdf_url}));
-        statusEl.textContent = `${(data || []).length} verified statute record${(data || []).length === 1 ? '' : 's'} found.`;
-        if (!data?.length) showEmpty('No matching verified statute record is currently available. Existing unverified entries are intentionally not shown.');
+        const offset = appendStatutes ? statuteOffset : 0;
+        if (appendStatutes) resultsEl.querySelector('.lr-load-more')?.remove();
+        let query = supabase.from('statutes').select('id,name,short_name,year,jurisdiction,source_url,pdf_url,pdf_source_type,verification_status', {count:'exact'}).order('display_order').order('name').range(offset, offset + STATUTE_PAGE_SIZE - 1);
+        const folderTerms = FOLDER_TERMS[selectedFolder];
+        if (selectedFolder === 'other') {
+          Object.values(FOLDER_TERMS).flat().forEach(value => { query = query.not('name', 'ilike', `%${value}%`); });
+        }
+        if (term) {
+          const safeTerm = term.replace(/[%,()"\\,]/g, ' ');
+          if (folderTerms?.length) {
+            const matches = folderTerms.flatMap(value => [`and(name.ilike.%${value}%,name.ilike.%${safeTerm}%)`, `and(name.ilike.%${value}%,short_name.ilike.%${safeTerm}%)`]);
+            query = query.or(matches.join(','));
+          } else query = query.or(`name.ilike.%${safeTerm}%,short_name.ilike.%${safeTerm}%`);
+        } else if (folderTerms?.length) {
+          query = query.or(folderTerms.map(value => `name.ilike.%${value}%`).join(','));
+        }
+        const {data,error,count} = await query; if (error) throw error;
+        (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url, pdfUrl:row.pdf_url, verificationStatus:row.verification_status}));
+        statuteOffset = offset + (data || []).length;
+        const loaded = statuteOffset;
+        const total = count ?? loaded;
+        statusEl.textContent = `Showing ${loaded} of ${total} federal statute record${total === 1 ? '' : 's'}${selectedFolder === 'all' ? '' : ` in ${FOLDERS.find(folder => folder.id === selectedFolder)?.label || 'this folder'}`}. Verification status is shown on each record.`;
+        const more = document.createElement('button');
+        more.type = 'button'; more.className = 'lr-load-more'; more.textContent = loaded < total ? `Load 40 more (${total - loaded} remaining)` : '';
+        more.hidden = loaded >= total;
+        more.addEventListener('click', () => { more.disabled = true; more.textContent = 'Loading…'; load(true); });
+        resultsEl.append(more);
+        if (!data?.length) showEmpty('No matching federal statute record is currently available.');
       } else if (kind === 'versions') {
         const {data,error}=await supabase.from('statute_versions').select('id,version_label,status,effective_from,effective_to,change_summary,source_url,statute:statutes(name,short_name)').eq('is_published',true).eq('verification_status','verified').order('effective_from',{ascending:false}).limit(100);
         if(error)throw error;
