@@ -117,39 +117,6 @@
     alphaEl.append(btn);
   });
 
-  // Official-source relay for government (Pakistan Code) documents so they can be
-  // viewed inline, same-origin, while keeping clear attribution to the Government
-  // of Pakistan / Ministry of Law and Justice as the source of record.
-  const PDF_PROXY_BASE = 'https://uvldpkeomlzzhivfvkef.supabase.co/functions/v1/pakistan-code-pdf-proxy';
-  const OFFICIAL_PDF_HOSTS = new Set(['pakistancode.gov.pk', 'www.pakistancode.gov.pk']);
-  const LAST_OFFICIAL_FILE_KEY = 'juriscraft.lastOfficialPdf';
-  const LAST_OFFICIAL_PAGE_KEY = 'juriscraft.lastOfficialPdfPage';
-  function readPdfPage(raw) {
-    try {
-      const page = Number.parseInt(localStorage.getItem(LAST_OFFICIAL_PAGE_KEY) || '1', 10);
-      return Number.isFinite(page) && page > 0 ? page : 1;
-    } catch { return 1; }
-  }
-  function savePdfPosition(raw, page) {
-    try {
-      localStorage.setItem(LAST_OFFICIAL_FILE_KEY, raw);
-      localStorage.setItem(LAST_OFFICIAL_PAGE_KEY, String(page));
-    } catch { /* Private browsing or storage restrictions should not block viewing. */ }
-  }
-  function isOfficialGovSource(raw) {
-    try {
-      const url = new URL(raw);
-      return url.protocol === 'https:' && !url.port && !url.username && !url.password && OFFICIAL_PDF_HOSTS.has(url.hostname.toLowerCase());
-    } catch { return false; }
-  }
-  function isDirectOfficialPdf(raw) {
-    try {
-      const url = new URL(raw);
-      return isOfficialGovSource(raw) && /^\/pdffiles\/[^/]+\.pdf$/i.test(url.pathname);
-    } catch { return false; }
-  }
-  function proxiedOfficialUrl(raw) { return `${PDF_PROXY_BASE}?url=${encodeURIComponent(raw)}`; }
-
   function safeUrl(raw) {
     try { const url = new URL(raw); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; }
     catch { return null; }
@@ -161,56 +128,29 @@
     parent.append(el);
     return el;
   }
-  function renderCard({title, meta, summary, sourceUrl, showOfficialViewer}) {
+  function renderCard({title, meta, summary, sourceUrl, pdfUrl}) {
     const card = document.createElement('article'); card.className = 'lr-card';
     addText(card, 'h2', title || 'Untitled legal record');
     if (meta) addText(card, 'p', meta, 'lr-meta');
     if (summary) addText(card, 'p', summary);
-    const href = safeUrl(sourceUrl);
-    if (href) {
-      if (showOfficialViewer && isOfficialGovSource(href)) {
-        addText(card, 'span', '🏛 Official text — Government of Pakistan, Ministry of Law and Justice (Pakistan Code)', 'lr-official-badge');
-        const row = document.createElement('div');
-        const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open on Pakistan Code';
-        row.append(a);
-        card.append(row);
-        if (isDirectOfficialPdf(href)) {
-          const toggle = document.createElement('button');
-          toggle.type = 'button'; toggle.className = 'lr-pdf-toggle'; toggle.textContent = 'View PDF here';
-          let frame = null; let pageControls = null;
-          toggle.addEventListener('click', () => {
-            if (frame) { frame.remove(); pageControls?.remove(); frame = null; pageControls = null; toggle.textContent = 'View PDF here'; return; }
-            const page = readPdfPage(href);
-            savePdfPosition(href, page);
-            pageControls = document.createElement('label');
-            pageControls.className = 'lr-pdf-controls';
-            pageControls.textContent = 'PDF page';
-            const pageInput = document.createElement('input');
-            pageInput.type = 'number'; pageInput.min = '1'; pageInput.step = '1'; pageInput.value = String(page);
-            pageInput.setAttribute('aria-label', 'PDF page number');
-            pageControls.append(pageInput);
-            frame = document.createElement('iframe');
-            frame.className = 'lr-pdf-frame';
-            frame.src = `${proxiedOfficialUrl(href)}#page=${page}`;
-            frame.title = `${title || 'Official document'} — relayed from pakistancode.gov.pk`;
-            pageInput.addEventListener('change', () => {
-              const nextPage = Math.max(1, Number.parseInt(pageInput.value || '1', 10) || 1);
-              pageInput.value = String(nextPage);
-              savePdfPosition(href, nextPage);
-              frame.src = `${proxiedOfficialUrl(href)}#page=${nextPage}`;
-            });
-            card.append(pageControls, frame);
-            toggle.textContent = 'Hide PDF';
-          });
-          card.append(toggle);
-        }
-      } else {
-        const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open source'; card.append(a);
-      }
+    const pdfHref = safeUrl(pdfUrl);
+    if (pdfHref) {
+      const badge = addText(card, 'span', 'PDF available in JurisCraft', 'lr-official-badge');
+      badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:650;color:#0f5132;background:#e7f4ec;border:1px solid #bfe3cc;border-radius:999px;padding:4px 10px;margin:2px 0 10px';
+      const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'lr-pdf-toggle'; toggle.textContent = 'View PDF here';
+      let frame = null;
+      toggle.addEventListener('click', () => {
+        if (frame) { frame.remove(); frame = null; toggle.textContent = 'View PDF here'; return; }
+        frame = document.createElement('iframe'); frame.className = 'lr-pdf-frame'; frame.src = pdfHref; frame.title = `${title || 'Statute'} — JurisCraft PDF viewer`; card.append(frame); toggle.textContent = 'Hide PDF';
+      });
+      card.append(toggle);
+    } else if (sourceUrl) {
+      addText(card, 'p', 'This record has no PDF mapped yet. An administrator must upload or attach its permanent PDF in Legal Content Management.', 'lr-meta');
     }
     resultsEl.append(card);
     return card;
   }
+
   function showEmpty(text) {
     const empty = document.createElement('div'); empty.className = 'lr-empty'; empty.textContent = text; resultsEl.append(empty);
   }
@@ -222,10 +162,10 @@
     glossaryCountEl.hidden = true;
     try {
       if (kind === 'statutes') {
-        let query = supabase.from('statutes').select('id,name,short_name,year,jurisdiction,source_url,verification_status').eq('verification_status','verified').order('display_order').limit(100);
+        let query = supabase.from('statutes').select('id,name,short_name,year,jurisdiction,source_url,pdf_url,pdf_source_type,verification_status').eq('verification_status','verified').order('display_order').limit(100);
         if (term) query = query.or(`name.ilike.%${term.replace(/[%,()"\\,]/g, ' ')}%,short_name.ilike.%${term.replace(/[%,()"\\,]/g, ' ')}%`);
         const {data,error} = await query; if (error) throw error;
-        (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url, showOfficialViewer:true}));
+        (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url, pdfUrl:row.pdf_url}));
         statusEl.textContent = `${(data || []).length} verified statute record${(data || []).length === 1 ? '' : 's'} found.`;
         if (!data?.length) showEmpty('No matching verified statute record is currently available. Existing unverified entries are intentionally not shown.');
       } else if (kind === 'versions') {

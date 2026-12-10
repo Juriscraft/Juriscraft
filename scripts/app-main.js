@@ -2406,13 +2406,18 @@ function initPanels() {
     </div>
 
     <div class="tab-panel" data-tab="adm-st">
-      <div class="field-row" style="grid-template-columns:2fr 1fr 1fr 1fr auto">
+      <div class="field-row" style="grid-template-columns:2fr 1fr 1fr 1.4fr auto">
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-name","Act name *")}</div>
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-year","Year","number")}</div>
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-jur","Jurisdiction * (e.g. Federal, Punjab)")}</div>
-        <div class="field-group" style="margin-bottom:0">${inp("adm-st-src","Source URL")}</div>
+        <div class="field-group" style="margin-bottom:0">${inp("adm-st-src","Citation/source URL (optional)")}</div>
         <button class="btn btn-primary btn-sm" data-act="adm-st-new">Add</button>
       </div>
+      <div class="field-row" style="grid-template-columns:1.2fr 1.8fr">
+        <div class="field-group" style="margin-bottom:0"><label class="field-label">Permanent PDF URL (optional)</label><input class="input" id="adm-st-pdf-url" type="url" placeholder="https://…/law.pdf"></div>
+        <div class="field-group" style="margin-bottom:0"><label class="field-label">Upload PDF (optional, max 50 MB)</label><input class="input" id="adm-st-pdf-file" type="file" accept="application/pdf,.pdf"></div>
+      </div>
+      <p class="panel-sub" style="margin:8px 0 0">Use either a permanent PDF URL or upload the PDF into JurisCraft’s public Supabase Storage. The user-facing reader never relays or fetches a government website.</p>
       <div id="adm-st-msg" class="field-msg" style="margin-bottom:8px"></div>
       <div class="table-scroll"><div id="adm-st-list"><div class="state-msg">Loading…</div></div></div>
     </div>
@@ -2869,6 +2874,7 @@ function initPanels() {
     else if (d.act === "adm-pa-verify") await admSetVerification("practice_areas", d.id, d.v, loadAdminPracticeAreas);
     else if (d.act === "adm-pa-del") { if (await confirmModal("Delete this practice area?", "Document types under it will not be deleted automatically — check for orphans first.")) await admDelete("practice_areas", d.id, loadAdminPracticeAreas); }
     else if (d.act === "adm-st-new") await admStSave();
+    else if (d.act === "adm-st-pdf-preview") { const frame = document.createElement("iframe"); frame.src = d.url; frame.title = "Statute PDF preview"; frame.style.cssText = "position:fixed;inset:8%;width:84%;height:84%;z-index:1000;background:#fff;border:8px solid #fff;border-radius:12px;box-shadow:0 20px 70px #0008"; const close = document.createElement("button"); close.textContent = "Close"; close.className = "btn btn-primary"; close.style.cssText = "position:fixed;right:9%;top:5%;z-index:1001"; close.onclick = () => { frame.remove(); close.remove(); }; document.body.append(frame, close); }
     else if (d.act === "adm-st-verify") await admSetVerification("statutes", d.id, d.v, loadAdminStatutes);
     else if (d.act === "adm-st-del") { if (await confirmModal("Delete this statute?", "Its sections will also be removed (cascade).")) await admDelete("statutes", d.id, loadAdminStatutes); }
     else if (d.act === "adm-sec-search") await loadAdminSections();
@@ -3747,14 +3753,14 @@ async function admPaSave() {
 // --- Statutes ---
 async function loadAdminStatutes() {
   const box = $("#adm-st-list"); if (!box) return;
-  const { data, error } = await supabase.from("statutes").select("id,name,short_name,year,source_url,verification_status,content_node_id").order("short_name");
+  const { data, error } = await supabase.from("statutes").select("id,name,short_name,year,source_url,pdf_url,pdf_storage_path,pdf_source_type,pdf_size_bytes,pdf_uploaded_at,verification_status,content_node_id").order("short_name");
   if (error) { box.innerHTML = dim("Cannot load: " + jcErrMsg(error)); return; }
   const urByNode = await fetchUrVariantsByNode(data.map(s => s.content_node_id));
   box.innerHTML = `<table class="dtable"><thead><tr><th>Act</th><th>Year</th><th>Source</th><th>Urdu</th><th>Status</th><th></th></tr></thead><tbody>` +
     data.map(s => `<tr>
       <td><div class="row-title">${esc(s.short_name || s.name)}</div><div class="row-sub">${esc(s.name)}</div></td>
       <td>${s.year ?? "—"}</td>
-      <td class="row-sub">${s.source_url ? `<a href="${esc(s.source_url)}" target="_blank" rel="noopener">link</a>` : "—"}</td>
+      <td class="row-sub">${s.pdf_url ? `<button class="btn btn-ghost btn-sm" data-act="adm-st-pdf-preview" data-id="${s.id}" data-url="${esc(s.pdf_url)}">View PDF</button><div style="font-size:11px;margin-top:4px;color:var(--muted)">${s.pdf_source_type === "upload" ? "Managed upload" : "Permanent URL"}</div>` : "No PDF mapped"}</td>
       <td>${urResolvedCell("statutes", s.id, s.content_node_id, s.short_name || s.name)}</td>
       <td>${vbadge(s.verification_status)}</td>
       <td style="white-space:nowrap">
@@ -3769,9 +3775,27 @@ async function admStSave() {
   const jurisdiction = val("adm-st-jur"); if (!jurisdiction) return toast("Jurisdiction is required", true);
   const year = val("adm-st-year") ? Number(val("adm-st-year")) : null;
   const source_url = val("adm-st-src") || null;
-  const r = await supabase.from("statutes").insert({ name, short_name: name, jurisdiction, year, source_url });
-  if (r.error) toast(jcErrMsg(r.error), true);
-  else { toast("Added — unverified until reviewed."); $("#adm-st-name").value = ""; $("#adm-st-year").value = ""; $("#adm-st-jur").value = ""; $("#adm-st-src").value = ""; loadAdminStatutes(); populateAdminSectionStatuteSelect(); populateAdminImportFileStatuteSelect(); }
+  const pdfUrlInput = val("adm-st-pdf-url");
+  const pdfFile = $("#adm-st-pdf-file")?.files?.[0] || null;
+  if (pdfUrlInput && pdfFile) return toast("Use either a permanent PDF URL or upload a PDF, not both.", true);
+  if (pdfUrlInput) { try { const u = new URL(pdfUrlInput); if (u.protocol !== "https:") throw new Error(); } catch { return toast("Permanent PDF URL must be a valid HTTPS URL.", true); } }
+  if (pdfFile && (pdfFile.type !== "application/pdf" || pdfFile.size > 50 * 1024 * 1024)) return toast("Choose a PDF no larger than 50 MB.", true);
+  const r = await supabase.from("statutes").insert({ name, short_name: name, jurisdiction, year, source_url, pdf_url: pdfUrlInput || null, pdf_source_type: pdfUrlInput ? "direct_url" : null, pdf_mime_type: pdfUrlInput ? "application/pdf" : null }).select("id").single();
+  if (r.error) return toast(jcErrMsg(r.error), true);
+  const statute = r.data?.[0];
+  if (pdfFile && statute?.id) {
+    const safeName = `${slugify(name) || "statute"}-${Date.now()}.pdf`;
+    const storagePath = `statutes/${statute.id}/${safeName}`;
+    const upload = await supabase.storage.from("statute-pdfs").upload(storagePath, pdfFile, { contentType: "application/pdf", upsert: false, cacheControl: "31536000" });
+    if (upload.error) { await supabase.from("statutes").delete().eq("id", statute.id); return toast("PDF upload failed: " + jcErrMsg(upload.error), true); }
+    const publicUrl = supabase.storage.from("statute-pdfs").getPublicUrl(storagePath).data.publicUrl;
+    const meta = await supabase.from("statutes").update({ pdf_url: publicUrl, pdf_storage_path: storagePath, pdf_source_type: "upload", pdf_mime_type: "application/pdf", pdf_size_bytes: pdfFile.size, pdf_uploaded_at: new Date().toISOString() }).eq("id", statute.id);
+    if (meta.error) return toast("Statute saved but PDF metadata could not be saved: " + jcErrMsg(meta.error), true);
+  }
+  toast("Added — PDF mapping saved; statute remains unverified until reviewed.");
+  ["adm-st-name","adm-st-year","adm-st-jur","adm-st-src","adm-st-pdf-url"].forEach(id => { const el = $("#" + id); if (el) el.value = ""; });
+  if ($("#adm-st-pdf-file")) $("#adm-st-pdf-file").value = "";
+  loadAdminStatutes(); populateAdminSectionStatuteSelect(); populateAdminImportFileStatuteSelect();
 }
 
 // --- Sections ---
