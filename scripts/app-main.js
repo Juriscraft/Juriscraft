@@ -1058,7 +1058,8 @@ async function saveMyProfile() {
   loadDash();
 }
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
-  const { data, error } = await supabase.auth.signUp({ email: $("#su-email").value.trim(), password: $("#su-password").value, options: { data: { full_name: $("#su-name").value.trim(), role: val("su-role") || "student" } } });
+  const emailRedirectTo = window.location.origin + window.location.pathname + "#login";
+  const { data, error } = await supabase.auth.signUp({ email: $("#su-email").value.trim(), password: $("#su-password").value, options: { emailRedirectTo, data: { full_name: $("#su-name").value.trim(), role: val("su-role") || "student" } } });
   if (error) throw error;
   if (data.session) {
     session = data.session;

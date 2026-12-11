@@ -22,6 +22,7 @@
     { "source": "/quick-references", "destination": "/quick-references.html" },
     { "source": "/ict-tools", "destination": "/ict-tools.html" },
     { "source": "/legal-tools-hub", "destination": "/legal-tools-hub.html" },
+    { "source": "/legal-calculators", "destination": "/legal-calculators.html" },
     { "source": "/workflows", "destination": "/workflows.html" },
     { "source": "/community", "destination": "/community.html" },
     { "source": "/desk", "destination": "/desk.html" },
