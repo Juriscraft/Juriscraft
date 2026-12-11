@@ -267,14 +267,12 @@ input, select, textarea { transition-duration: var(--jc-motion-fast); transition
 
 /* Runtime motion states: classes are applied to existing elements only. */
 .jc-motion-enabled .jc-motion-reveal {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0) scale(.99);
-  transition: opacity 560ms var(--jc-ease-out), transform 560ms var(--jc-ease-out);
-  transition-delay: var(--jc-reveal-delay, 0ms);
-}
-.jc-motion-enabled .jc-motion-reveal.jc-motion-visible {
   opacity: 1;
   transform: none;
+}
+.jc-motion-enabled .jc-motion-reveal.jc-motion-visible {
+  animation: jc-rise-in 560ms var(--jc-ease-out) both;
+  animation-delay: var(--jc-reveal-delay, 0ms);
 }
 .jc-motion-enabled .jc-motion-enter { animation: jc-rise-in 520ms var(--jc-ease-out) both; }
 .jc-motion-enabled .jc-motion-pop { animation: jc-soft-scale 300ms var(--jc-ease-out) both; }

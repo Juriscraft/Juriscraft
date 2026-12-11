@@ -6,7 +6,8 @@
   const revealSelector = [
     ".jc-section", ".pl-card", ".jc-cap-card", ".jlsc-hero", ".jlsc-section",
     ".jlsc-role-card", ".jlsc-feature-card", ".jlsc-document-card",
-    ".stat-card", ".section-card", ".form-card", ".detail-card", ".ss-card"
+    ".stat-card", ".section-card", ".form-card", ".detail-card", ".ss-card",
+    ".panel-head", ".jlsc-section-heading", ".jlsc-lead", ".hero h1", ".jc-hero-copy"
   ].join(",");
   const stateSelector = [
     "#content > .panel", "#content > .jc-ov", ".modal", ".modal-overlay",
@@ -23,6 +24,7 @@
     nodes.forEach((el, index) => {
       el.classList.add("jc-motion-reveal");
       el.style.setProperty("--jc-reveal-delay", `${Math.min(index % 6, 5) * 55}ms`);
+      markVisible(el);
     });
     if (reduceMotion || !("IntersectionObserver" in window)) {
       nodes.forEach(markVisible);
@@ -83,7 +85,8 @@
     document.documentElement.classList.add("jc-motion-enabled");
     setupReveal();
     setupStateObserver();
-    setupPageExit();
+    // Do not fade the document before navigation: content must remain visible even
+    // when a browser blocks or delays the next navigation request.
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
