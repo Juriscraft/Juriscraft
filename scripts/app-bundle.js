@@ -22359,73 +22359,6 @@ function initLibraryReaderModal() {
     if (delBtn) await libDeleteSectionCitation(delBtn.dataset.libCiteDel);
   });
 }
-var jcPubLibWired = false;
-function initPublicLibrarySearch() {
-  const input = $("#jc-pub-lib-search"), results = $("#jc-pub-lib-results");
-  if (!input || !results) return;
-  if (jcPubLibWired) return;
-  jcPubLibWired = true;
-  let t = null;
-  input.addEventListener("input", () => {
-    clearTimeout(t);
-    const q = input.value.trim();
-    if (q.length < 2) {
-      results.innerHTML = "";
-      return;
-    }
-    t = setTimeout(async () => {
-      results.innerHTML = `<div class="state-msg">Searching\u2026</div>`;
-      const numToken = (q.match(/\b(\d+)\s*-?\s*([A-Za-z]?)\b/) || [])[0];
-      const orParts = [`heading.ilike.%${q}%`, `offence_description.ilike.%${q}%`, `full_text.ilike.%${q}%`];
-      if (numToken) orParts.push(`section_number.ilike.%${numToken.replace(/\s+/g, "")}%`);
-      const { data, error } = await supabase.from("statute_sections").select("id,section_number,sort_key_num,sort_key_suffix,heading,full_text,offence_description,essential_ingredients,punishment,chapter_or_part,notes,bailable,cognizable,compoundable,verification_status,statutes(short_name,name,display_order,unit_label)").or(orParts.join(",")).order("sort_key_num", { ascending: true, nullsFirst: false }).order("sort_key_suffix", { ascending: true }).limit(12);
-      if (error) {
-        results.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(error.message)}</div>`;
-        return;
-      }
-      if (!data || !data.length) {
-        results.innerHTML = `<div class="empty-box">No matching section found. Full research tools are in the Workspace.</div>`;
-        return;
-      }
-      data.sort((a, b) => {
-        const byStatute = (a.statutes?.display_order ?? 999) - (b.statutes?.display_order ?? 999);
-        if (byStatute !== 0) return byStatute;
-        const an = a.sort_key_num ?? Number.MAX_SAFE_INTEGER, bn = b.sort_key_num ?? Number.MAX_SAFE_INTEGER;
-        if (an !== bn) return an - bn;
-        return (a.sort_key_suffix || "").localeCompare(b.sort_key_suffix || "");
-      });
-      libResults = data.map((s) => {
-        const curatedText = [s.offence_description, s.essential_ingredients, s.punishment].filter(Boolean).join(" \u2014 ");
-        const isCurated = !!curatedText;
-        return {
-          id: s.id,
-          statuteKey: s.statutes?.short_name || "?",
-          statute: s.statutes?.name || s.statutes?.short_name || "",
-          // Article-based statutes (Constitution, QSO) already store the number as "Art. 1" etc,
-          // so the display label must not re-prefix those — only plain numeric section_number
-          // values (PPC, CrPC, …) get "Section " added here.
-          number: /^\d/.test(String(s.section_number || "")) ? `Section ${s.section_number}` : s.section_number,
-          heading: s.heading || "",
-          text: isCurated ? curatedText : libFormatSectionText(s.full_text || ""),
-          notes: [s.bailable, s.cognizable, s.compoundable].filter(Boolean).join(" \xB7 ") || s.chapter_or_part || s.notes || "",
-          verified: s.verification_status === "verified",
-          curated: isCurated
-        };
-      });
-      results.innerHTML = libResults.map((s, i) => `
-        <div style="border-top:1px solid var(--border);padding:10px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-          <div>
-            <div style="font-weight:600;font-size:13.5px">${esc(s.statute)} \u2014 ${esc(s.number || "")}</div>
-            <div style="color:var(--muted);font-size:12.5px;margin-top:2px">${esc(s.heading || "")}</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" data-lib-read="${i}" style="flex-shrink:0">Read</button>
-        </div>`).join("");
-      results.querySelectorAll("[data-lib-read]").forEach((btn) => {
-        btn.addEventListener("click", () => libOpenReader(Number(btn.dataset.libRead)));
-      });
-    }, 350);
-  });
-}
 
 // scripts/features/succession-calculator.js
 var SUCC_RELATIONS = [
@@ -43645,7 +43578,7 @@ async function jcGalleryAdd(files) {
   if (skipped && !uploaded) return;
 }
 function show(name) {
-  for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = k === name ? "block" : "none";
+  for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = k === name ? k === "verify" ? "flex" : "block" : "none";
   if (name === "signup") activateSignupLamp();
 }
 var JC_PANEL_LABELS = {
@@ -43699,6 +43632,13 @@ function route() {
     scrollTo(0, 0);
     return;
   }
+  const publicVerifyPath = location.pathname === "/verify" || location.pathname === "/verify.html";
+  if (publicVerifyPath && (!h || h === "verify")) {
+    show("verify");
+    renderVerify(new URLSearchParams(location.search).get("id") || "");
+    scrollTo(0, 0);
+    return;
+  }
   const slashAt = h.indexOf("/");
   const base2 = slashAt === -1 ? h : h.slice(0, slashAt);
   if (!Object.hasOwn(VIEWS, base2) && base2 && document.getElementById(base2)) {
@@ -43736,8 +43676,6 @@ function route() {
   }
   if (name === "home") {
     jcGalleryRender();
-    initPublicLibrarySearch();
-    loadPublicLibraryList();
     loadPublicPublications();
   }
   if (name === "courses-public") {
@@ -43753,29 +43691,69 @@ function route() {
 }
 async function renderVerify(token) {
   const box = $("#verify-card");
-  box.innerHTML = `<div class="state-msg">Checking\u2026</div>`;
-  const [idRes, certRes] = await Promise.all([
-    supabase.rpc("verify_student_id", { p_token: token }).maybeSingle(),
-    supabase.rpc("verify_certificate", { p_token: token }).maybeSingle()
-  ]);
+  if (!box) return;
+  const result = $("#verify-result") || box;
+  const input = $("#verify-id");
+  const cleanToken = String(token || "").trim();
+  if (input) input.value = cleanToken;
+  if (!cleanToken) {
+    if (result === box) box.innerHTML = `<div class="state-msg">Enter a certificate or ID-card verification ID to begin.</div>`;
+    else result.innerHTML = "";
+    return;
+  }
+  if (!/^\S{1,200}$/.test(cleanToken)) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)">Enter a valid verification ID without spaces.</div>`;
+    return;
+  }
+  result.innerHTML = `<div class="state-msg">Checking verification record\u2026</div>`;
+  let idRes, certRes;
+  try {
+    [idRes, certRes] = await Promise.all([
+      supabase.rpc("verify_student_id", { p_token: cleanToken }).maybeSingle(),
+      supabase.rpc("verify_certificate", { p_token: cleanToken }).maybeSingle()
+    ]);
+  } catch (err) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)"><b>Verification is unavailable.</b><br><span>Please try again shortly.</span></div>`;
+    console.error("Public verification failed", err);
+    return;
+  }
+  if (idRes?.error || certRes?.error) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)"><b>Verification is unavailable.</b><br><span>Please try again shortly.</span></div>`;
+    console.error("Public verification RPC failed", idRes?.error || certRes?.error);
+    return;
+  }
   const rec = idRes.data || certRes.data;
   const kind = idRes.data ? "Student ID Card" : certRes.data ? "Certificate" : null;
   if (!rec) {
-    box.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">\u2715</div><h3>Not found</h3><p class="panel-sub">This QR code does not match any record. It may be invalid or revoked beyond lookup.</p>`;
+    result.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">\u2715</div><h3>Record not found</h3><p class="panel-sub">This verification ID does not match a public record. Check the ID and try again.</p>`;
     return;
   }
   const pastValidUntil = !!rec.valid_until && /* @__PURE__ */ new Date(rec.valid_until + "T23:59:59") < /* @__PURE__ */ new Date();
   const displayStatus = rec.status === "active" && pastValidUntil ? "expired" : rec.status;
   const ok = displayStatus === "active";
-  box.innerHTML = `
+  result.innerHTML = `
     <div style="font-size:40px;color:${ok ? "var(--accent)" : "var(--danger)"}">${ok ? "\u2713" : "\u2715"}</div>
     <h2 style="margin:8px 0 2px">${esc(kind)}</h2>
-    <div style="font-size:18px;font-weight:600;margin-bottom:10px">${esc(rec.name || "\u2014")}</div>
+    <div style="font-size:18px;font-weight:600;margin-bottom:4px">${esc(rec.name || "\u2014")}</div>
+    ${kind === "Student ID Card" ? `<div class="panel-sub" style="font-size:12px;margin-bottom:10px">Name on ID card</div>` : ""}
     <div style="display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:600;text-transform:capitalize;background:${ok ? "rgba(34,197,94,.15)" : "rgba(239,68,68,.15)"};color:${ok ? "#16a34a" : "var(--danger)"}">${esc(displayStatus)}</div>
-    <p class="panel-sub" style="margin-top:14px">${esc(rec.id_number || rec.certificate_number || "")}${rec.title ? " \u2014 " + esc(rec.title) : ""}</p>
+    <p class="panel-sub" style="margin-top:14px">${esc(rec.id_number || rec.certificate_number || cleanToken)}${rec.title ? " \u2014 " + esc(rec.title) : ""}</p>
     <p class="panel-sub">Issued: ${rec.issued_at ? new Date(rec.issued_at).toLocaleDateString() : "\u2014"}${rec.valid_until ? " \xB7 Valid until: " + new Date(rec.valid_until).toLocaleDateString() : ""}</p>
     <p class="panel-sub" style="font-size:11px;margin-top:16px">Verified against JurisCraft AI's records.</p>`;
 }
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest("#verify-form");
+  if (!form) return;
+  event.preventDefault();
+  const value = $("#verify-id")?.value.trim() || "";
+  const result = $("#verify-result");
+  if (!value) {
+    if (result) result.innerHTML = `<div class="state-msg" style="color:var(--danger)">Enter a verification ID first.</div>`;
+    $("#verify-id")?.focus();
+    return;
+  }
+  location.hash = `#verify/${encodeURIComponent(value)}`;
+});
 async function renderPublicCourses(format) {
   const el = $("#pub-courses-list");
   if (!el) return;
@@ -43934,55 +43912,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.id === "jc-pub-article-modal") jcClosePublicArticle();
   });
 });
-var jcPubLibListLoaded = false;
-async function loadPublicLibraryList() {
-  const grid = $("#jc-pub-lib-grid");
-  if (!grid || jcPubLibListLoaded) return;
-  const { data, error } = await supabase.from("statutes").select("id,name,short_name,year,jurisdiction,verification_status,source_url,display_order").order("display_order");
-  if (error || !data || !data.length) return;
-  jcPubLibListLoaded = true;
-  grid.innerHTML = data.map((s) => `
-    <button type="button" class="jc-lib-pill" data-lib-short="${esc(s.short_name || "")}"
-      style="cursor:pointer;text-align:left;background:none;font:inherit;color:inherit;width:100%"
-      title="${esc(s.jurisdiction || "Federal")} \xB7 verified in the library \u2014 click to search its sections">
-      ${esc(s.name)}${s.source_url ? "" : ""}
-    </button>`).join("");
-  grid.querySelectorAll("[data-lib-short]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const input = $("#jc-pub-lib-search");
-      if (!input) return;
-      input.value = btn.dataset.libShort;
-      input.dispatchEvent(new Event("input"));
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
-      input.focus();
-    });
-  });
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Pakistan Legal Library",
-    "itemListElement": data.map((s, i) => ({
-      "@type": "ListItem",
-      "position": i + 1,
-      "item": {
-        "@type": "Legislation",
-        "name": s.name,
-        "alternateName": s.short_name || void 0,
-        "legislationDate": String(s.year),
-        "legislationJurisdiction": s.jurisdiction || "Pakistan",
-        "url": s.source_url || "https://juriscraft.vercel.app/#library"
-      }
-    }))
-  };
-  let tag = document.getElementById("jc-lib-jsonld");
-  if (!tag) {
-    tag = document.createElement("script");
-    tag.type = "application/ld+json";
-    tag.id = "jc-lib-jsonld";
-    document.head.appendChild(tag);
-  }
-  tag.textContent = JSON.stringify(jsonLd);
-}
 async function loadDash(requestedPanel) {
   const user = session?.user;
   if (!user) return;
@@ -45630,13 +45559,18 @@ function initPanels() {
     </div>
 
     <div class="tab-panel" data-tab="adm-st">
-      <div class="field-row" style="grid-template-columns:2fr 1fr 1fr 1fr auto">
+      <div class="field-row" style="grid-template-columns:2fr 1fr 1fr 1.4fr auto">
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-name", "Act name *")}</div>
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-year", "Year", "number")}</div>
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-jur", "Jurisdiction * (e.g. Federal, Punjab)")}</div>
-        <div class="field-group" style="margin-bottom:0">${inp("adm-st-src", "Source URL")}</div>
+        <div class="field-group" style="margin-bottom:0">${inp("adm-st-src", "Citation/source URL (optional)")}</div>
         <button class="btn btn-primary btn-sm" data-act="adm-st-new">Add</button>
       </div>
+      <div class="field-row" style="grid-template-columns:1.2fr 1.8fr">
+        <div class="field-group" style="margin-bottom:0"><label class="field-label">Permanent PDF URL (optional)</label><input class="input" id="adm-st-pdf-url" type="url" placeholder="https://\u2026/law.pdf"></div>
+        <div class="field-group" style="margin-bottom:0"><label class="field-label">Upload PDF (optional, max 50 MB)</label><input class="input" id="adm-st-pdf-file" type="file" accept="application/pdf,.pdf"></div>
+      </div>
+      <p class="panel-sub" style="margin:8px 0 0">Use either a permanent PDF URL or upload the PDF into JurisCraft\u2019s public Supabase Storage. The user-facing reader never relays or fetches a government website.</p>
       <div id="adm-st-msg" class="field-msg" style="margin-bottom:8px"></div>
       <div class="table-scroll"><div id="adm-st-list"><div class="state-msg">Loading\u2026</div></div></div>
     </div>
@@ -46146,7 +46080,21 @@ function initPanels() {
     else if (d.act === "adm-pa-del") {
       if (await confirmModal("Delete this practice area?", "Document types under it will not be deleted automatically \u2014 check for orphans first.")) await admDelete("practice_areas", d.id, loadAdminPracticeAreas);
     } else if (d.act === "adm-st-new") await admStSave();
-    else if (d.act === "adm-st-verify") await admSetVerification("statutes", d.id, d.v, loadAdminStatutes);
+    else if (d.act === "adm-st-pdf-preview") {
+      const frame = document.createElement("iframe");
+      frame.src = d.url;
+      frame.title = "Statute PDF preview";
+      frame.style.cssText = "position:fixed;inset:8%;width:84%;height:84%;z-index:1000;background:#fff;border:8px solid #fff;border-radius:12px;box-shadow:0 20px 70px #0008";
+      const close2 = document.createElement("button");
+      close2.textContent = "Close";
+      close2.className = "btn btn-primary";
+      close2.style.cssText = "position:fixed;right:9%;top:5%;z-index:1001";
+      close2.onclick = () => {
+        frame.remove();
+        close2.remove();
+      };
+      document.body.append(frame, close2);
+    } else if (d.act === "adm-st-verify") await admSetVerification("statutes", d.id, d.v, loadAdminStatutes);
     else if (d.act === "adm-st-del") {
       if (await confirmModal("Delete this statute?", "Its sections will also be removed (cascade).")) await admDelete("statutes", d.id, loadAdminStatutes);
     } else if (d.act === "adm-sec-search") await loadAdminSections();
@@ -47318,7 +47266,7 @@ async function admPaSave() {
 async function loadAdminStatutes() {
   const box = $("#adm-st-list");
   if (!box) return;
-  const { data, error } = await supabase.from("statutes").select("id,name,short_name,year,source_url,verification_status,content_node_id").order("short_name");
+  const { data, error } = await supabase.from("statutes").select("id,name,short_name,year,source_url,pdf_url,pdf_storage_path,pdf_source_type,pdf_size_bytes,pdf_uploaded_at,verification_status,content_node_id").order("short_name");
   if (error) {
     box.innerHTML = dim("Cannot load: " + jcErrMsg(error));
     return;
@@ -47327,7 +47275,7 @@ async function loadAdminStatutes() {
   box.innerHTML = `<table class="dtable"><thead><tr><th>Act</th><th>Year</th><th>Source</th><th>Urdu</th><th>Status</th><th></th></tr></thead><tbody>` + data.map((s) => `<tr>
       <td><div class="row-title">${esc(s.short_name || s.name)}</div><div class="row-sub">${esc(s.name)}</div></td>
       <td>${s.year ?? "\u2014"}</td>
-      <td class="row-sub">${s.source_url ? `<a href="${esc(s.source_url)}" target="_blank" rel="noopener">link</a>` : "\u2014"}</td>
+      <td class="row-sub">${s.pdf_url ? `<button class="btn btn-ghost btn-sm" data-act="adm-st-pdf-preview" data-id="${s.id}" data-url="${esc(s.pdf_url)}">View PDF</button><div style="font-size:11px;margin-top:4px;color:var(--muted)">${s.pdf_source_type === "upload" ? "Managed upload" : "Permanent URL"}</div>` : "No PDF mapped"}</td>
       <td>${urResolvedCell("statutes", s.id, s.content_node_id, s.short_name || s.name)}</td>
       <td>${vbadge(s.verification_status)}</td>
       <td style="white-space:nowrap">
@@ -47342,18 +47290,42 @@ async function admStSave() {
   if (!jurisdiction) return toast("Jurisdiction is required", true);
   const year = val("adm-st-year") ? Number(val("adm-st-year")) : null;
   const source_url = val("adm-st-src") || null;
-  const r = await supabase.from("statutes").insert({ name, short_name: name, jurisdiction, year, source_url });
-  if (r.error) toast(jcErrMsg(r.error), true);
-  else {
-    toast("Added \u2014 unverified until reviewed.");
-    $("#adm-st-name").value = "";
-    $("#adm-st-year").value = "";
-    $("#adm-st-jur").value = "";
-    $("#adm-st-src").value = "";
-    loadAdminStatutes();
-    populateAdminSectionStatuteSelect();
-    populateAdminImportFileStatuteSelect();
+  const pdfUrlInput = val("adm-st-pdf-url");
+  const pdfFile = $("#adm-st-pdf-file")?.files?.[0] || null;
+  if (pdfUrlInput && pdfFile) return toast("Use either a permanent PDF URL or upload a PDF, not both.", true);
+  if (pdfUrlInput) {
+    try {
+      const u = new URL(pdfUrlInput);
+      if (u.protocol !== "https:") throw new Error();
+    } catch {
+      return toast("Permanent PDF URL must be a valid HTTPS URL.", true);
+    }
   }
+  if (pdfFile && (pdfFile.type !== "application/pdf" || pdfFile.size > 50 * 1024 * 1024)) return toast("Choose a PDF no larger than 50 MB.", true);
+  const r = await supabase.from("statutes").insert({ name, short_name: name, jurisdiction, year, source_url, pdf_url: pdfUrlInput || null, pdf_source_type: pdfUrlInput ? "direct_url" : null, pdf_mime_type: pdfUrlInput ? "application/pdf" : null }).select("id").single();
+  if (r.error) return toast(jcErrMsg(r.error), true);
+  const statute = r.data?.[0];
+  if (pdfFile && statute?.id) {
+    const safeName = `${slugify(name) || "statute"}-${Date.now()}.pdf`;
+    const storagePath = `statutes/${statute.id}/${safeName}`;
+    const upload = await supabase.storage.from("statute-pdfs").upload(storagePath, pdfFile, { contentType: "application/pdf", upsert: false, cacheControl: "31536000" });
+    if (upload.error) {
+      await supabase.from("statutes").delete().eq("id", statute.id);
+      return toast("PDF upload failed: " + jcErrMsg(upload.error), true);
+    }
+    const publicUrl = supabase.storage.from("statute-pdfs").getPublicUrl(storagePath).data.publicUrl;
+    const meta = await supabase.from("statutes").update({ pdf_url: publicUrl, pdf_storage_path: storagePath, pdf_source_type: "upload", pdf_mime_type: "application/pdf", pdf_size_bytes: pdfFile.size, pdf_uploaded_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", statute.id);
+    if (meta.error) return toast("Statute saved but PDF metadata could not be saved: " + jcErrMsg(meta.error), true);
+  }
+  toast("Added \u2014 PDF mapping saved; statute remains unverified until reviewed.");
+  ["adm-st-name", "adm-st-year", "adm-st-jur", "adm-st-src", "adm-st-pdf-url"].forEach((id) => {
+    const el = $("#" + id);
+    if (el) el.value = "";
+  });
+  if ($("#adm-st-pdf-file")) $("#adm-st-pdf-file").value = "";
+  loadAdminStatutes();
+  populateAdminSectionStatuteSelect();
+  populateAdminImportFileStatuteSelect();
 }
 var admSecStatuteCache = [];
 function admSecCurrentUnitLabel() {

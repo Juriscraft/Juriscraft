@@ -31,3 +31,7 @@ The patch does not modify Supabase queries, Edge Functions, RLS, storage, authen
 ## Current limitation
 
 This batch does not complete the full system-wide redesign. Drafting semantics, authenticated library dialogs, course learning layouts, syllabus cleanup, teaching/admin table refactors and browser evidence remain in later batches. Those items are recorded as NOT IMPLEMENTED or BLOCKED rather than reported as complete.
+
+## Newly integrated area
+
+The newer GitHub main work also adds `law-students-councils.html`, `styles/jls-councils.css`, `scripts/jls-councils.js`, route rewrites, governance documentation and local screenshots. The page keeps council selectors presentation-only and does not create records, roles, certificates, payment flows or private governance actions.

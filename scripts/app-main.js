@@ -12,7 +12,7 @@ import {
 // have finished loading.
 import { initMoot, mootGenerate, mootCopy, mootSaveSession, mootToggleSessionsList, mootOpenSession, mootDeleteSession } from "./moot-court.js";
 import { initAppTemplatesAdmin, aptEditTemplate, aptToggleActive } from "./apptemplates-admin.js";
-import { initLibrary, initLibraryReaderModal, initPublicLibrarySearch, libReaderItem } from "./legal-library.js";
+import { initLibrary, initLibraryReaderModal, libReaderItem } from "./legal-library.js";
 import { SUCC_RELATIONS, SUCC_RELATION_LABEL, fmtPKR, calcMuslimIntestate, computeSuccessionEstate } from "./features/succession-calculator.js";
 // Pakistan Case Law Integration moved to /scripts/pcl-case-law.js (loaded as its
 // own <script type="module"> in index.html, same pattern as nav-groups.js etc).
@@ -447,7 +447,7 @@ async function jcGalleryAdd(files) {
   if (uploaded) { jcGalleryActive = jcGalleryImages.length + uploaded - 1; await jcGalleryRender(); }
   if (skipped && !uploaded) return;
 }
-function show(name) { for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = (k === name) ? "block" : "none"; if (name === "signup") activateSignupLamp(); }
+function show(name) { for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = (k === name) ? (k === "verify" ? "flex" : "block") : "none"; if (name === "signup") activateSignupLamp(); }
 // ---- Remember which dashboard panel a signed-out visitor was trying to open ----
 // Homepage capability cards (#dashboard/cases, #dashboard/library, ...) used to bounce
 // a signed-out visitor straight to a bare #login with no memory of what they clicked;
@@ -477,6 +477,15 @@ function jcShowPendingPanelNote() {
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith("verify/")) { show("verify"); renderVerify(h.slice(7)); scrollTo(0, 0); return; }
+  // Manual verification also has a crawlable HTML entry point. QR links keep
+  // using #verify/<token>, while /verify?id=<token> opens the same public view.
+  const publicVerifyPath = location.pathname === "/verify" || location.pathname === "/verify.html";
+  if (publicVerifyPath && (!h || h === "verify")) {
+    show("verify");
+    renderVerify(new URLSearchParams(location.search).get("id") || "");
+    scrollTo(0, 0);
+    return;
+  }
   // "dashboard" or "dashboard/<panel>" both count as the dashboard view for session-gating
   // and for the VIEWS lookup below — only the part before "/" is the view name.
   const slashAt = h.indexOf("/");
@@ -522,7 +531,7 @@ function route() {
     if (!window.__dashLoaded) { window.__dashLoaded = true; loadDash(requestedPanel); }
     else setPanel(requestedPanel);
   }
-  if (name === "home") { jcGalleryRender(); initPublicLibrarySearch(); loadPublicLibraryList(); loadPublicPublications(); }
+  if (name === "home") { jcGalleryRender(); loadPublicPublications(); }
   if (name === "courses-public") { initPublicCoursesSync(); renderPublicCourses(slashAt === -1 ? "course" : h.slice(slashAt + 1)); }
   if (name === "track") {
     initPublicCoursesSync();
@@ -535,29 +544,69 @@ function route() {
 // which expose name/status/dates by token and nothing sensitive (no phone, no CNIC, no email).
 async function renderVerify(token) {
   const box = $("#verify-card");
-  box.innerHTML = `<div class="state-msg">Checking…</div>`;
-  const [idRes, certRes] = await Promise.all([
-    supabase.rpc("verify_student_id", { p_token: token }).maybeSingle(),
-    supabase.rpc("verify_certificate", { p_token: token }).maybeSingle(),
-  ]);
+  if (!box) return;
+  const result = $("#verify-result") || box;
+  const input = $("#verify-id");
+  const cleanToken = String(token || "").trim();
+  if (input) input.value = cleanToken;
+  if (!cleanToken) {
+    if (result === box) box.innerHTML = `<div class="state-msg">Enter a certificate or ID-card verification ID to begin.</div>`;
+    else result.innerHTML = "";
+    return;
+  }
+  if (!/^\S{1,200}$/.test(cleanToken)) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)">Enter a valid verification ID without spaces.</div>`;
+    return;
+  }
+  result.innerHTML = `<div class="state-msg">Checking verification record…</div>`;
+  let idRes, certRes;
+  try {
+    [idRes, certRes] = await Promise.all([
+      supabase.rpc("verify_student_id", { p_token: cleanToken }).maybeSingle(),
+      supabase.rpc("verify_certificate", { p_token: cleanToken }).maybeSingle(),
+    ]);
+  } catch (err) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)"><b>Verification is unavailable.</b><br><span>Please try again shortly.</span></div>`;
+    console.error("Public verification failed", err);
+    return;
+  }
+  if (idRes?.error || certRes?.error) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)"><b>Verification is unavailable.</b><br><span>Please try again shortly.</span></div>`;
+    console.error("Public verification RPC failed", idRes?.error || certRes?.error);
+    return;
+  }
   const rec = idRes.data || certRes.data;
   const kind = idRes.data ? "Student ID Card" : certRes.data ? "Certificate" : null;
-  if (!rec) { box.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">✕</div><h3>Not found</h3><p class="panel-sub">This QR code does not match any record. It may be invalid or revoked beyond lookup.</p>`; return; }
+  if (!rec) { result.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">✕</div><h3>Record not found</h3><p class="panel-sub">This verification ID does not match a public record. Check the ID and try again.</p>`; return; }
   // A record is only truly "active" if its status says so AND (for ID cards) it hasn't
   // passed valid_until — status alone can lag reality since nothing flips it to
   // 'expired' automatically, so the date is checked here at verify-time.
   const pastValidUntil = !!rec.valid_until && new Date(rec.valid_until + "T23:59:59") < new Date();
   const displayStatus = (rec.status === "active" && pastValidUntil) ? "expired" : rec.status;
   const ok = displayStatus === "active";
-  box.innerHTML = `
+  result.innerHTML = `
     <div style="font-size:40px;color:${ok ? "var(--accent)" : "var(--danger)"}">${ok ? "✓" : "✕"}</div>
     <h2 style="margin:8px 0 2px">${esc(kind)}</h2>
-    <div style="font-size:18px;font-weight:600;margin-bottom:10px">${esc(rec.name || "—")}</div>
+    <div style="font-size:18px;font-weight:600;margin-bottom:4px">${esc(rec.name || "—")}</div>
+    ${kind === "Student ID Card" ? `<div class="panel-sub" style="font-size:12px;margin-bottom:10px">Name on ID card</div>` : ""}
     <div style="display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:600;text-transform:capitalize;background:${ok ? "rgba(34,197,94,.15)" : "rgba(239,68,68,.15)"};color:${ok ? "#16a34a" : "var(--danger)"}">${esc(displayStatus)}</div>
-    <p class="panel-sub" style="margin-top:14px">${esc(rec.id_number || rec.certificate_number || "")}${rec.title ? " — " + esc(rec.title) : ""}</p>
+    <p class="panel-sub" style="margin-top:14px">${esc(rec.id_number || rec.certificate_number || cleanToken)}${rec.title ? " — " + esc(rec.title) : ""}</p>
     <p class="panel-sub">Issued: ${rec.issued_at ? new Date(rec.issued_at).toLocaleDateString() : "—"}${rec.valid_until ? " · Valid until: " + new Date(rec.valid_until).toLocaleDateString() : ""}</p>
     <p class="panel-sub" style="font-size:11px;margin-top:16px">Verified against JurisCraft AI's records.</p>`;
 }
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest("#verify-form");
+  if (!form) return;
+  event.preventDefault();
+  const value = $("#verify-id")?.value.trim() || "";
+  const result = $("#verify-result");
+  if (!value) {
+    if (result) result.innerHTML = `<div class="state-msg" style="color:var(--danger)">Enter a verification ID first.</div>`;
+    $("#verify-id")?.focus();
+    return;
+  }
+  location.hash = `#verify/${encodeURIComponent(value)}`;
+});
 // Public Courses — courses.status='published' is already publicly SELECT-able via RLS
 // (courses_read_published), so this runs on the anon client, no session required.
 async function renderPublicCourses(format) {
@@ -723,73 +772,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const modal = document.getElementById("jc-pub-article-modal");
   if (modal) modal.addEventListener("click", (e) => { if (e.target.id === "jc-pub-article-modal") jcClosePublicArticle(); });
 });
-// Public Legal Library — statutes list. `statutes` is publicly SELECT-able
-// (statutes_select_all), so this renders the real, verified, dated catalogue
-// instead of the four hardcoded pills that used to sit here permanently.
-// It also emits a Legislation ItemList JSON-LD block so search engines get the
-// same sourced/dated facts the page shows, not just four unlabelled strings.
-let jcPubLibListLoaded = false;
-async function loadPublicLibraryList() {
-  const grid = $("#jc-pub-lib-grid");
-  if (!grid || jcPubLibListLoaded) return;
-  // Ordered by legal hierarchy (statutes.display_order — Constitution, then PPC, CrPC, CPC,
-  // QSO, then the remaining special-law Acts, then court rules), not by year: year order put
-  // the Specific Relief Act (1877) ahead of the Constitution (1973), which reads oddly on a
-  // page meant to present the library the way it's actually used. Also no longer filtered to
-  // verification_status = 'verified' — that column describes the STATUTE record itself (rarely
-  // ever marked verified), not whether it has sections; a statute with 586 imported sections
-  // but an unset verification_status was being hidden from this public list entirely, even
-  // though the same sections are fully visible and searchable elsewhere in the app.
-  const { data, error } = await supabase.from("statutes")
-    .select("id,name,short_name,year,jurisdiction,verification_status,source_url,display_order")
-    .order("display_order");
-  if (error || !data || !data.length) return; // keep the static fallback already in the markup
-  jcPubLibListLoaded = true;
-  grid.innerHTML = data.map(s => `
-    <button type="button" class="jc-lib-pill" data-lib-short="${esc(s.short_name || "")}"
-      style="cursor:pointer;text-align:left;background:none;font:inherit;color:inherit;width:100%"
-      title="${esc(s.jurisdiction || "Federal")} · verified in the library — click to search its sections">
-      ${esc(s.name)}${s.source_url ? "" : ""}
-    </button>`).join("");
-  grid.querySelectorAll("[data-lib-short]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const input = $("#jc-pub-lib-search");
-      if (!input) return;
-      input.value = btn.dataset.libShort;
-      input.dispatchEvent(new Event("input"));
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
-      input.focus();
-    });
-  });
-  // Structured data: one Legislation entry per verified statute, so crawlers see
-  // the same sourced, dated facts as the page itself — not invented, not generic.
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Pakistan Legal Library",
-    "itemListElement": data.map((s, i) => ({
-      "@type": "ListItem",
-      "position": i + 1,
-      "item": {
-        "@type": "Legislation",
-        "name": s.name,
-        "alternateName": s.short_name || undefined,
-        "legislationDate": String(s.year),
-        "legislationJurisdiction": s.jurisdiction || "Pakistan",
-        "url": s.source_url || "https://juriscraft.vercel.app/#library"
-      }
-    }))
-  };
-  let tag = document.getElementById("jc-lib-jsonld");
-  if (!tag) {
-    tag = document.createElement("script");
-    tag.type = "application/ld+json";
-    tag.id = "jc-lib-jsonld";
-    document.head.appendChild(tag);
-  }
-  tag.textContent = JSON.stringify(jsonLd);
-}
-// MOVED: Public homepage Library search (initPublicLibrarySearch) -> scripts/legal-library.js
 async function loadDash(requestedPanel) {
   const user = session?.user; if (!user) return;
   const { data: profile, error } = await supabase.from("profiles").select("full_name, role, verification_status").eq("id", user.id).maybeSingle();
@@ -2406,13 +2388,18 @@ function initPanels() {
     </div>
 
     <div class="tab-panel" data-tab="adm-st">
-      <div class="field-row" style="grid-template-columns:2fr 1fr 1fr 1fr auto">
+      <div class="field-row" style="grid-template-columns:2fr 1fr 1fr 1.4fr auto">
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-name","Act name *")}</div>
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-year","Year","number")}</div>
         <div class="field-group" style="margin-bottom:0">${inp("adm-st-jur","Jurisdiction * (e.g. Federal, Punjab)")}</div>
-        <div class="field-group" style="margin-bottom:0">${inp("adm-st-src","Source URL")}</div>
+        <div class="field-group" style="margin-bottom:0">${inp("adm-st-src","Citation/source URL (optional)")}</div>
         <button class="btn btn-primary btn-sm" data-act="adm-st-new">Add</button>
       </div>
+      <div class="field-row" style="grid-template-columns:1.2fr 1.8fr">
+        <div class="field-group" style="margin-bottom:0"><label class="field-label">Permanent PDF URL (optional)</label><input class="input" id="adm-st-pdf-url" type="url" placeholder="https://…/law.pdf"></div>
+        <div class="field-group" style="margin-bottom:0"><label class="field-label">Upload PDF (optional, max 50 MB)</label><input class="input" id="adm-st-pdf-file" type="file" accept="application/pdf,.pdf"></div>
+      </div>
+      <p class="panel-sub" style="margin:8px 0 0">Use either a permanent PDF URL or upload the PDF into JurisCraft’s public Supabase Storage. The user-facing reader never relays or fetches a government website.</p>
       <div id="adm-st-msg" class="field-msg" style="margin-bottom:8px"></div>
       <div class="table-scroll"><div id="adm-st-list"><div class="state-msg">Loading…</div></div></div>
     </div>
@@ -2869,6 +2856,7 @@ function initPanels() {
     else if (d.act === "adm-pa-verify") await admSetVerification("practice_areas", d.id, d.v, loadAdminPracticeAreas);
     else if (d.act === "adm-pa-del") { if (await confirmModal("Delete this practice area?", "Document types under it will not be deleted automatically — check for orphans first.")) await admDelete("practice_areas", d.id, loadAdminPracticeAreas); }
     else if (d.act === "adm-st-new") await admStSave();
+    else if (d.act === "adm-st-pdf-preview") { const frame = document.createElement("iframe"); frame.src = d.url; frame.title = "Statute PDF preview"; frame.style.cssText = "position:fixed;inset:8%;width:84%;height:84%;z-index:1000;background:#fff;border:8px solid #fff;border-radius:12px;box-shadow:0 20px 70px #0008"; const close = document.createElement("button"); close.textContent = "Close"; close.className = "btn btn-primary"; close.style.cssText = "position:fixed;right:9%;top:5%;z-index:1001"; close.onclick = () => { frame.remove(); close.remove(); }; document.body.append(frame, close); }
     else if (d.act === "adm-st-verify") await admSetVerification("statutes", d.id, d.v, loadAdminStatutes);
     else if (d.act === "adm-st-del") { if (await confirmModal("Delete this statute?", "Its sections will also be removed (cascade).")) await admDelete("statutes", d.id, loadAdminStatutes); }
     else if (d.act === "adm-sec-search") await loadAdminSections();
@@ -3747,14 +3735,14 @@ async function admPaSave() {
 // --- Statutes ---
 async function loadAdminStatutes() {
   const box = $("#adm-st-list"); if (!box) return;
-  const { data, error } = await supabase.from("statutes").select("id,name,short_name,year,source_url,verification_status,content_node_id").order("short_name");
+  const { data, error } = await supabase.from("statutes").select("id,name,short_name,year,source_url,pdf_url,pdf_storage_path,pdf_source_type,pdf_size_bytes,pdf_uploaded_at,verification_status,content_node_id").order("short_name");
   if (error) { box.innerHTML = dim("Cannot load: " + jcErrMsg(error)); return; }
   const urByNode = await fetchUrVariantsByNode(data.map(s => s.content_node_id));
   box.innerHTML = `<table class="dtable"><thead><tr><th>Act</th><th>Year</th><th>Source</th><th>Urdu</th><th>Status</th><th></th></tr></thead><tbody>` +
     data.map(s => `<tr>
       <td><div class="row-title">${esc(s.short_name || s.name)}</div><div class="row-sub">${esc(s.name)}</div></td>
       <td>${s.year ?? "—"}</td>
-      <td class="row-sub">${s.source_url ? `<a href="${esc(s.source_url)}" target="_blank" rel="noopener">link</a>` : "—"}</td>
+      <td class="row-sub">${s.pdf_url ? `<button class="btn btn-ghost btn-sm" data-act="adm-st-pdf-preview" data-id="${s.id}" data-url="${esc(s.pdf_url)}">View PDF</button><div style="font-size:11px;margin-top:4px;color:var(--muted)">${s.pdf_source_type === "upload" ? "Managed upload" : "Permanent URL"}</div>` : "No PDF mapped"}</td>
       <td>${urResolvedCell("statutes", s.id, s.content_node_id, s.short_name || s.name)}</td>
       <td>${vbadge(s.verification_status)}</td>
       <td style="white-space:nowrap">
@@ -3769,9 +3757,27 @@ async function admStSave() {
   const jurisdiction = val("adm-st-jur"); if (!jurisdiction) return toast("Jurisdiction is required", true);
   const year = val("adm-st-year") ? Number(val("adm-st-year")) : null;
   const source_url = val("adm-st-src") || null;
-  const r = await supabase.from("statutes").insert({ name, short_name: name, jurisdiction, year, source_url });
-  if (r.error) toast(jcErrMsg(r.error), true);
-  else { toast("Added — unverified until reviewed."); $("#adm-st-name").value = ""; $("#adm-st-year").value = ""; $("#adm-st-jur").value = ""; $("#adm-st-src").value = ""; loadAdminStatutes(); populateAdminSectionStatuteSelect(); populateAdminImportFileStatuteSelect(); }
+  const pdfUrlInput = val("adm-st-pdf-url");
+  const pdfFile = $("#adm-st-pdf-file")?.files?.[0] || null;
+  if (pdfUrlInput && pdfFile) return toast("Use either a permanent PDF URL or upload a PDF, not both.", true);
+  if (pdfUrlInput) { try { const u = new URL(pdfUrlInput); if (u.protocol !== "https:") throw new Error(); } catch { return toast("Permanent PDF URL must be a valid HTTPS URL.", true); } }
+  if (pdfFile && (pdfFile.type !== "application/pdf" || pdfFile.size > 50 * 1024 * 1024)) return toast("Choose a PDF no larger than 50 MB.", true);
+  const r = await supabase.from("statutes").insert({ name, short_name: name, jurisdiction, year, source_url, pdf_url: pdfUrlInput || null, pdf_source_type: pdfUrlInput ? "direct_url" : null, pdf_mime_type: pdfUrlInput ? "application/pdf" : null }).select("id").single();
+  if (r.error) return toast(jcErrMsg(r.error), true);
+  const statute = r.data?.[0];
+  if (pdfFile && statute?.id) {
+    const safeName = `${slugify(name) || "statute"}-${Date.now()}.pdf`;
+    const storagePath = `statutes/${statute.id}/${safeName}`;
+    const upload = await supabase.storage.from("statute-pdfs").upload(storagePath, pdfFile, { contentType: "application/pdf", upsert: false, cacheControl: "31536000" });
+    if (upload.error) { await supabase.from("statutes").delete().eq("id", statute.id); return toast("PDF upload failed: " + jcErrMsg(upload.error), true); }
+    const publicUrl = supabase.storage.from("statute-pdfs").getPublicUrl(storagePath).data.publicUrl;
+    const meta = await supabase.from("statutes").update({ pdf_url: publicUrl, pdf_storage_path: storagePath, pdf_source_type: "upload", pdf_mime_type: "application/pdf", pdf_size_bytes: pdfFile.size, pdf_uploaded_at: new Date().toISOString() }).eq("id", statute.id);
+    if (meta.error) return toast("Statute saved but PDF metadata could not be saved: " + jcErrMsg(meta.error), true);
+  }
+  toast("Added — PDF mapping saved; statute remains unverified until reviewed.");
+  ["adm-st-name","adm-st-year","adm-st-jur","adm-st-src","adm-st-pdf-url"].forEach(id => { const el = $("#" + id); if (el) el.value = ""; });
+  if ($("#adm-st-pdf-file")) $("#adm-st-pdf-file").value = "";
+  loadAdminStatutes(); populateAdminSectionStatuteSelect(); populateAdminImportFileStatuteSelect();
 }
 
 // --- Sections ---

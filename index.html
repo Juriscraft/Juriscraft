@@ -64,6 +64,8 @@
 <link rel="stylesheet" href="/styles/main/06-components-lamp-login.css">
 <link rel="stylesheet" href="/styles/main/07-learning-teaching.css">
 <link rel="stylesheet" href="/styles/syllabus.css">
+  <link rel="stylesheet" href="/styles/jc-global.css">
+  <link rel="stylesheet" href="/styles/jc-surface-polish.css">
 </head>
 <body>
 <div id="toast-container"></div>
@@ -113,6 +115,7 @@
           <a class="dd-item" href="/syllabus-overview">Syllabus</a>
         </div>
       </div>
+      <a href="/law-students-councils">Law Students Councils</a>
       <div class="dd-wrap" id="pub-nav-wrap" style="display:inline-block">
         <a href="#" onclick="return togglePubNavMenu(event)">Publications ▾</a>
         <div class="dd-menu" id="pub-nav-menu" style="left:0;right:auto">
@@ -202,22 +205,8 @@
   <div class="container">
     <div class="jc-eyebrow">Pakistan Legal Library</div>
     <h2>Sourced, dated, and never invented.</h2>
-    <div class="jc-lib-grid" id="jc-pub-lib-grid">
-      <!-- Static fallback for first paint / no-JS crawlers. loadPublicLibraryList()
-           below replaces this with the live, verified list from the `statutes`
-           table (publicly SELECT-able), so the two can never silently drift. -->
-      <div class="jc-lib-pill">Constitution of the Islamic Republic of Pakistan, 1973</div>
-      <div class="jc-lib-pill">Pakistan Penal Code, 1860</div>
-      <div class="jc-lib-pill">Code of Criminal Procedure, 1898</div>
-      <div class="jc-lib-pill">Qanun-e-Shahadat Order, 1984</div>
-    </div>
-    <div class="card" style="margin-top:18px;padding:18px;max-width:560px">
-      <div class="search-wrap" style="width:100%">
-        <span class="ic ic-search"></span>
-        <input class="search-input" id="jc-pub-lib-search" style="background:var(--surface)" placeholder="Search a section, heading or keyword…">
-      </div>
-      <div id="jc-pub-lib-results"></div>
-    </div>
+    <p>Browse Pakistan's Acts, ordinances and legal materials in one organised, searchable library.</p>
+    <a href="/legal-research.html#statutes" class="btn btn-ghost btn-sm" style="margin-top:8px">Browse all Acts &amp; statutes →</a>
   </div>
 </section>
 
@@ -2208,9 +2197,21 @@
 </div>
 </div>
 
-<!-- ═══ VIEW: v-verify (public, no login — QR scan lands here) ═══ -->
-<div id="v-verify" style="display:none;min-height:70vh;display:flex;align-items:center;justify-content:center;padding:40px 16px">
-  <div id="verify-card" class="card detail-card" style="max-width:420px;width:100%;text-align:center;padding:28px"><div class="state-msg">Checking…</div></div>
+<!-- ═══ VIEW: v-verify (public, no login — QR scan and manual ID lookup land here) ═══ -->
+<div id="v-verify" style="display:none;min-height:70vh;align-items:center;justify-content:center;padding:40px 16px">
+  <div id="verify-card" class="card detail-card" style="max-width:480px;width:100%;text-align:center;padding:clamp(22px,5vw,36px)">
+    <div style="font-size:34px;color:var(--accent);margin-bottom:8px" aria-hidden="true">✓</div>
+    <p class="eyebrow" style="margin:0 0 8px">PUBLIC RECORD CHECK</p>
+    <h1 style="font-size:clamp(24px,5vw,32px);margin:0 0 8px">Verify a certificate or ID card</h1>
+    <p class="panel-sub" style="margin:0 auto 22px;max-width:390px">Enter the unique verification ID printed on the record, or scan its QR code. No account is required.</p>
+    <form id="verify-form" style="display:flex;gap:8px;align-items:stretch;text-align:left" novalidate>
+      <label for="verify-id" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Unique verification ID</label>
+      <input id="verify-id" class="input" name="id" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. verification ID" aria-describedby="verify-help" required style="min-width:0;flex:1">
+      <button class="btn btn-primary" type="submit">Verify</button>
+    </form>
+    <p id="verify-help" class="panel-sub" style="font-size:12px;text-align:left;margin:8px 0 0">Verification checks JurisCraft AI’s public verification record only.</p>
+    <div id="verify-result" aria-live="polite" style="margin-top:20px"></div>
+  </div>
 </div>
 
 <!-- ═══ VIEW: v-app ═══ -->

@@ -619,14 +619,10 @@ export function initLibrary() {
   $("#lib-cite-search").addEventListener("input", () => { clearTimeout(libDebounce); libDebounce = setTimeout(libRenderCiteTables, 200); });
 }
 let libReaderModalReady = false;
-// The reader modal (#lib-reader-modal) is shared by the dashboard "Library" panel AND the
-// public homepage search (loadPublicLibraryList/initPublicLibrarySearch, reached at /#library
-// before being redirected to "home" since "library" isn't a route in VIEWS). Its own wiring
-// — close button, text-selection → highlight bar, swatches, notes, public comments, citations —
-// used to live inside initLibrary(), which only ever runs for a signed-in visitor on the
-// dashboard panel. A public, not-signed-in visitor could open the modal (libOpenReader doesn't
-// need initLibrary) but every control inside it, close button included, had no listener at all.
-// Call this once, unconditionally, at page load so the modal works the same everywhere it opens.
+// The reader modal (#lib-reader-modal) is shared by the dashboard Library panel and other
+// legal-research entry points. Its controls — close button, selection highlights, notes, comments
+// and citations — are wired once at page load, independently of the signed-in dashboard setup,
+// so the reader remains usable wherever it is opened.
 export function initLibraryReaderModal() {
   if (libReaderModalReady) return; libReaderModalReady = true;
   $("#lib-reader-close").addEventListener("click", libCloseReader);
@@ -662,84 +658,5 @@ export function initLibraryReaderModal() {
   $("#lib-reader-citations").addEventListener("click", async (e) => {
     const delBtn = e.target.closest("[data-lib-cite-del]");
     if (delBtn) await libDeleteSectionCitation(delBtn.dataset.libCiteDel);
-  });
-}
-
-let jcPubLibWired = false;
-// Results here are pushed into the SAME libResults array that libOpenReader() reads —
-// that's the one reader modal used everywhere (dashboard search and this public search
-// alike), with its full text, citations, and — once signed in — highlights/notes. Before
-// this, the public rows were plain, unclickable text: the backend had a working reader,
-// the public page just never called it.
-export function initPublicLibrarySearch() {
-  const input = $("#jc-pub-lib-search"), results = $("#jc-pub-lib-results");
-  if (!input || !results) return;
-  if (jcPubLibWired) return; jcPubLibWired = true;
-  let t = null;
-  input.addEventListener("input", () => {
-    clearTimeout(t);
-    const q = input.value.trim();
-    if (q.length < 2) { results.innerHTML = ""; return; }
-    t = setTimeout(async () => {
-      results.innerHTML = `<div class="state-msg">Searching…</div>`;
-      // A real query is rarely a single clean token — people type "PPC s.302", "302 PPC",
-      // "Section 302 qatl-i-amd", "QSO 1984 art 17", etc. The old query ran the WHOLE string
-      // as one ILIKE pattern against each column, so "PPC s.302" never matched a row whose
-      // section_number is literally "302" — hence "No matching section found" on almost every
-      // realistic query. This instead: (1) pulls out a bare number/number-letter token (the
-      // likely section/article number) and matches it against section_number directly if
-      // present, OR (2) falls back to matching the full query text across heading/body for a
-      // free-text search — so both "302" and "qatl-i-amd" style queries work.
-      const numToken = (q.match(/\b(\d+)\s*-?\s*([A-Za-z]?)\b/) || [])[0];
-      const orParts = [`heading.ilike.%${q}%`, `offence_description.ilike.%${q}%`, `full_text.ilike.%${q}%`];
-      if (numToken) orParts.push(`section_number.ilike.%${numToken.replace(/\s+/g, "")}%`);
-      const { data, error } = await supabase.from("statute_sections")
-        .select("id,section_number,sort_key_num,sort_key_suffix,heading,full_text,offence_description,essential_ingredients,punishment,chapter_or_part,notes,bailable,cognizable,compoundable,verification_status,statutes(short_name,name,display_order,unit_label)")
-        .or(orParts.join(","))
-        .order("sort_key_num", { ascending: true, nullsFirst: false })
-        .order("sort_key_suffix", { ascending: true })
-        .limit(12);
-      if (error) { results.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(error.message)}</div>`; return; }
-      if (!data || !data.length) { results.innerHTML = `<div class="empty-box">No matching section found. Full research tools are in the Workspace.</div>`; return; }
-      // Group by statute in legal-hierarchy order (same display_order as the Library panel and
-      // the homepage statute pills) first, then by section number within each — so results
-      // read as "Constitution §x, §y" then "PPC §a, §b…" rather than scattered across statutes.
-      data.sort((a, b) => {
-        const byStatute = (a.statutes?.display_order ?? 999) - (b.statutes?.display_order ?? 999);
-        if (byStatute !== 0) return byStatute;
-        const an = a.sort_key_num ?? Number.MAX_SAFE_INTEGER, bn = b.sort_key_num ?? Number.MAX_SAFE_INTEGER;
-        if (an !== bn) return an - bn;
-        return (a.sort_key_suffix || "").localeCompare(b.sort_key_suffix || "");
-      });
-      // Rebuild libResults fresh for this result set — indices below (data-lib-read)
-      // map 1:1 onto it, same contract libOpenReader() already expects.
-      libResults = data.map(s => {
-        const curatedText = [s.offence_description, s.essential_ingredients, s.punishment].filter(Boolean).join(" — ");
-        const isCurated = !!curatedText;
-        return {
-          id: s.id, statuteKey: s.statutes?.short_name || "?", statute: s.statutes?.name || s.statutes?.short_name || "",
-          // Article-based statutes (Constitution, QSO) already store the number as "Art. 1" etc,
-          // so the display label must not re-prefix those — only plain numeric section_number
-          // values (PPC, CrPC, …) get "Section " added here.
-          number: /^\d/.test(String(s.section_number || "")) ? `Section ${s.section_number}` : s.section_number,
-          heading: s.heading || "",
-          text: isCurated ? curatedText : libFormatSectionText(s.full_text || ""),
-          notes: [s.bailable, s.cognizable, s.compoundable].filter(Boolean).join(" · ") || s.chapter_or_part || s.notes || "",
-          verified: s.verification_status === "verified",
-          curated: isCurated,
-        };
-      });
-      results.innerHTML = libResults.map((s, i) => `
-        <div style="border-top:1px solid var(--border);padding:10px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-          <div>
-            <div style="font-weight:600;font-size:13.5px">${esc(s.statute)} — ${esc(s.number || "")}</div>
-            <div style="color:var(--muted);font-size:12.5px;margin-top:2px">${esc(s.heading || "")}</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" data-lib-read="${i}" style="flex-shrink:0">Read</button>
-        </div>`).join("");
-      results.querySelectorAll("[data-lib-read]").forEach(btn => {
-        btn.addEventListener("click", () => libOpenReader(Number(btn.dataset.libRead)));
-      });
-    }, 350);
   });
 }

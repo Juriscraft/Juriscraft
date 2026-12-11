@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JLSC — JurisCraft Law Students Councils</title>
+  <meta name="description" content="JLSC is the JurisCraft governance space for law students, law schools, legal-education societies and student leadership.">
+  <link rel="canonical" href="https://juriscraft.vercel.app/law-students-councils">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="/styles/info-page.css">
+  <link rel="stylesheet" href="/styles/jc-global.css">
+  <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+  <link rel="stylesheet" href="/styles/nav.css">
+  <link rel="stylesheet" href="/styles/jls-councils.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/scripts/nav-dropdown.js" defer></script>
+  <script type="module" src="/scripts/jc-nav-areas.js"></script>
+</head>
+<body class="jlsc-page">
+  <header class="jlsc-site-header">
+    <div class="jlsc-shell">
+      <a class="jlsc-brand" href="/" aria-label="JurisCraft home">
+        <span class="jlsc-brand-mark">JC</span>
+        <span><strong>JurisCraft</strong><small>Law Students Councils</small></span>
+      </a>
+      <nav class="mainnav jlsc-nav" aria-label="Primary navigation">
+        <a href="/about">About</a>
+        <div class="dropdown">
+          <a href="/services">Services in Practice ▾</a>
+          <div class="dropdown-menu">
+            <a href="/case-management">Case Management</a>
+            <a href="/drafting">Drafting &amp; Applications</a>
+            <a href="/legal-research.html">Legal Research</a>
+            <a href="/succession">Succession &amp; Inheritance</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <a href="/courses">Teaching &amp; Training ▾</a>
+          <div class="dropdown-menu">
+            <a href="/courses">Courses</a>
+            <a href="/training">Training</a>
+            <a href="/syllabus-overview">Syllabus</a>
+          </div>
+        </div>
+        <a class="jlsc-nav-active" href="/law-students-councils" aria-current="page">Law Students Councils</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="jlsc-header-actions">
+        <a class="jlsc-link-btn" href="/#login">Sign in</a>
+        <a class="jlsc-primary-btn" href="/#signup">Enter workspace</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="jlsc-hero">
+      <div class="jlsc-shell jlsc-hero-grid">
+        <div>
+          <p class="jlsc-kicker">JurisCraft · JLSC</p>
+          <h1>Law Students Councils, organised for legal education.</h1>
+          <p class="jlsc-lead">A dedicated governance space for law students, law schools and legal-education societies. Connect councils, cabinets, moot courts, research groups and training through the JurisCraft platform.</p>
+          <div class="jlsc-hero-actions">
+            <a class="jlsc-primary-btn" href="#directory">Explore the structure</a>
+            <a class="jlsc-secondary-btn" href="#documents">Read governance documents</a>
+          </div>
+          <p class="jlsc-note"><strong>Scope:</strong> JLSC supports student governance and legal education. It is not a Bar Council, court or statutory regulator.</p>
+        </div>
+        <div class="jlsc-hero-card" aria-label="JLSC hierarchy">
+          <div class="jlsc-card-label">One connected hierarchy</div>
+          <div class="jlsc-hierarchy-row"><span>01</span><strong>National JLSC Council</strong><em>Pakistan</em></div>
+          <div class="jlsc-hierarchy-line"></div>
+          <div class="jlsc-hierarchy-row"><span>02</span><strong>Provincial Cabinets</strong><em>Scope-based</em></div>
+          <div class="jlsc-hierarchy-line"></div>
+          <div class="jlsc-hierarchy-row"><span>03</span><strong>District / Division</strong><em>Local units</em></div>
+          <div class="jlsc-hierarchy-line"></div>
+          <div class="jlsc-hierarchy-row"><span>04</span><strong>Law Schools &amp; Societies</strong><em>Campus-led</em></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="jlsc-section" id="directory">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading">
+          <div><p class="jlsc-kicker">Scoped directory</p><h2>Choose your council level</h2></div>
+          <p>Selections are presentation controls for the public directory. Approved units will appear here when the council data layer is enabled.</p>
+        </div>
+        <div class="jlsc-selector-panel">
+          <div class="jlsc-select-field"><label for="jlsc-province">Province / territory</label><select id="jlsc-province"><option value="">Select a province or territory</option><option>Punjab</option><option>Sindh</option><option>Khyber Pakhtunkhwa</option><option>Balochistan</option><option>Islamabad Capital Territory</option><option>Azad Jammu &amp; Kashmir</option><option>Gilgit-Baltistan</option></select></div>
+          <div class="jlsc-select-field"><label for="jlsc-district">District / division</label><select id="jlsc-district" disabled><option>Select a province first</option></select></div>
+          <div class="jlsc-select-field"><label for="jlsc-institution">Law school / institution</label><select id="jlsc-institution" disabled><option>Select a district first</option></select></div>
+          <div class="jlsc-select-field"><label for="jlsc-society">Society / chapter</label><select id="jlsc-society" disabled><option>Select an institution first</option></select></div>
+        </div>
+        <div class="jlsc-selection-status" id="jlsc-selection-status" role="status" aria-live="polite">Select a level to view its approved public scope.</div>
+      </div>
+    </section>
+
+    <section class="jlsc-section jlsc-section-muted">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Central cabinet</p><h2>National designations 1–10</h2></div><p>Organizational designations remain separate from JurisCraft platform roles and permissions.</p></div>
+        <div class="jlsc-cabinet-grid">
+          <article class="jlsc-role-card"><span>01</span><h3>National President</h3><p>National leadership and approved representation.</p></article>
+          <article class="jlsc-role-card"><span>02</span><h3>Senior National Vice President</h3><p>Continuity and provincial coordination.</p></article>
+          <article class="jlsc-role-card"><span>03</span><h3>National General Secretary</h3><p>Constitution records, meetings and notices.</p></article>
+          <article class="jlsc-role-card"><span>04</span><h3>National Joint Secretary</h3><p>Task follow-up and cabinet coordination.</p></article>
+          <article class="jlsc-role-card"><span>05</span><h3>National Finance Secretary</h3><p>Approved budgets, receipts and reports.</p></article>
+          <article class="jlsc-role-card"><span>06</span><h3>Membership &amp; Registration Secretary</h3><p>Verification, renewals and member records.</p></article>
+          <article class="jlsc-role-card"><span>07</span><h3>Societies &amp; Training Secretary</h3><p>Legal societies, webinars and training links.</p></article>
+          <article class="jlsc-role-card"><span>08</span><h3>Student Support &amp; Rights Secretary</h3><p>Support referral and rights information.</p></article>
+          <article class="jlsc-role-card"><span>09</span><h3>Media &amp; Communications Secretary</h3><p>Verified notices and public communication.</p></article>
+          <article class="jlsc-role-card"><span>10</span><h3>IT, Audit &amp; Compliance Secretary</h3><p>Access review, audit and data quality.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="jlsc-section" id="societies">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Legal education network</p><h2>Societies that connect to learning</h2></div><p>JLSC will link approved activities to existing JurisCraft Teaching Hub records rather than duplicating courses or certificates.</p></div>
+        <div class="jlsc-feature-grid">
+          <article class="jlsc-feature-card"><div class="jlsc-icon">MC</div><h3>Moot Court &amp; Mock Trial</h3><p>Structured advocacy practice, competitions and feedback-led sessions.</p><a href="/courses">View learning hub →</a></article>
+          <article class="jlsc-feature-card"><div class="jlsc-icon">LR</div><h3>Legal Research &amp; Drafting</h3><p>Case-law reading, citation, pleadings and practical drafting workshops.</p><a href="/legal-research.html">Open legal library →</a></article>
+          <article class="jlsc-feature-card"><div class="jlsc-icon">CE</div><h3>Career &amp; Clinical Education</h3><p>Internship orientation, client interviewing and access-to-justice awareness.</p><a href="/training">Browse training →</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="jlsc-section jlsc-section-muted" id="documents">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Governance center</p><h2>Constitution, terms and policies</h2></div><p>Public documents are read-only. Private complaints, finance, identity and internal records will remain scoped to authorised users.</p></div>
+        <div class="jlsc-document-grid">
+          <a class="jlsc-document-card" href="#constitution"><span class="jlsc-doc-type">CONSTITUTION</span><h3>JLSC Constitution</h3><p>Identity, objectives, councils, cabinets, societies, elections and amendments.</p><span>Read overview →</span></a>
+          <a class="jlsc-document-card" href="#terms"><span class="jlsc-doc-type">TERMS</span><h3>Office terms &amp; membership</h3><p>Term periods, appointments, vacancies, membership categories and renewals.</p><span>Read overview →</span></a>
+          <a class="jlsc-document-card" href="#policies"><span class="jlsc-doc-type">POLICIES &amp; SOPs</span><h3>Operating procedures</h3><p>Code of conduct, registration, approvals, finance controls and data privacy.</p><span>Read overview →</span></a>
+        </div>
+        <div class="jlsc-document-detail" id="constitution"><h3>Constitution</h3><p>The published Constitution will define the JLSC identity, objectives, national and provincial councils, district and institution units, cabinet designations, elections, meetings, finance, conduct, privacy and amendments.</p></div>
+        <div class="jlsc-document-detail" id="terms"><h3>Terms</h3><p>Every cabinet and society will have a recorded term with a start date, end date, appointment method, approval authority and historical status. An expired term will not silently make an office bearer active again.</p></div>
+        <div class="jlsc-document-detail" id="policies"><h3>Policies and SOPs</h3><p>Policies will cover member registration, society approval, training links, dual finance approval, complaints referral, data access and audit logging. Publication status will be visible before a document is treated as public.</p></div>
+      </div>
+    </section>
+
+    <section class="jlsc-cta-section">
+      <div class="jlsc-shell jlsc-cta-inner"><div><p class="jlsc-kicker">JurisCraft workspace</p><h2>Build your law-student council on the same platform.</h2><p>Registration, cards and certificates will use approved workflows after the council data layer and access policies are reviewed.</p></div><a class="jlsc-primary-btn" href="/#signup">Enter JurisCraft</a></div>
+    </section>
+  </main>
+
+  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© <span id="jlsc-year"></span> JurisCraft AI · JLSC — JurisCraft Law Students Councils</span><a href="/privacy">Privacy</a><a href="/terms">Platform Terms</a></div></footer>
+  <script src="/scripts/jls-councils.js" defer></script>
+</body>
+</html>

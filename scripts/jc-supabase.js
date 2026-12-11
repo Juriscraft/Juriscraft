@@ -21045,3 +21045,5 @@ function createJurisCraftClient(anonymousId2 = null) {
 // scripts/core/supabase-browser-entry.js
 var anonymousId = getAnonymousLibraryId();
 window.jcSupabase = createJurisCraftClient(anonymousId);
+window.jcSupabaseAnonKey = SUPABASE_ANON_KEY;
+window.jcSupabaseFunctionsUrl = `${SUPABASE_URL}/functions/v1`;

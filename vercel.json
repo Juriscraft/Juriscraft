@@ -1,9 +1,13 @@
 {
+  "outputDirectory": ".",
   "rewrites": [
+    { "source": "/verify", "destination": "/index.html" },
     { "source": "/about", "destination": "/about.html" },
     { "source": "/services", "destination": "/services.html" },
     { "source": "/library", "destination": "/library.html" },
     { "source": "/courses", "destination": "/courses.html" },
+    { "source": "/law-students-councils", "destination": "/law-students-councils.html" },
+    { "source": "/law-students-councils/:path*", "destination": "/law-students-councils.html" },
     { "source": "/contact", "destination": "/contact.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" },

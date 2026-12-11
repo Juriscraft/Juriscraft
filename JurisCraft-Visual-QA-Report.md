@@ -34,3 +34,7 @@ The public navigation now has a deliberate compact breakpoint, but every standal
 ## Release decision
 
 Current batch: PASS for technical integrity, NOT IMPLEMENTED for the complete visual redesign, and BLOCKED for browser and authenticated evidence. Do not package or claim final acceptance until the remaining batches and required screenshots are complete.
+
+## JLSC evidence
+
+The added JLSC page has repository-provided local Chromium evidence at 1440×900, 768×1024 and 390×844, plus source assertions for branding, hierarchy, selectors, responsive breakpoints and absence of a Supabase import. Those local checks are PASS according to its change report. Hosted preview network logs and deployed route verification remain BLOCKED until the merged commit is deployed.
