@@ -263,3 +263,55 @@ input, select, textarea { transition-duration: var(--jc-motion-fast); transition
   .jlsc-role-card:hover, .jlsc-feature-card:hover, .jlsc-document-card:hover,
   .jc-navlinks > a:hover, .mainnav > a:hover, .mainnav .dropdown > a:hover, .side-link:hover { transform: none; }
 }
+
+
+/* Runtime motion states: classes are applied to existing elements only. */
+.jc-motion-enabled .jc-motion-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(.99);
+  transition: opacity 560ms var(--jc-ease-out), transform 560ms var(--jc-ease-out);
+  transition-delay: var(--jc-reveal-delay, 0ms);
+}
+.jc-motion-enabled .jc-motion-reveal.jc-motion-visible {
+  opacity: 1;
+  transform: none;
+}
+.jc-motion-enabled .jc-motion-enter { animation: jc-rise-in 520ms var(--jc-ease-out) both; }
+.jc-motion-enabled .jc-motion-pop { animation: jc-soft-scale 300ms var(--jc-ease-out) both; }
+.jc-motion-enabled body.jc-page-exit { animation: jc-fade-out 180ms ease both; }
+@keyframes jc-fade-out { to { opacity: .72; transform: translateY(-4px); } }
+
+/* Stronger interaction feedback for touch and pointer users. */
+.jc-motion-enabled .jc-cap-card,
+.jc-motion-enabled .pl-card,
+.jc-motion-enabled .jlsc-role-card,
+.jc-motion-enabled .jlsc-feature-card,
+.jc-motion-enabled .jlsc-document-card,
+.jc-motion-enabled .stat-card { will-change: transform; }
+.jc-motion-enabled .jc-cap-card:hover,
+.jc-motion-enabled .pl-card:hover,
+.jc-motion-enabled .jlsc-role-card:hover,
+.jc-motion-enabled .jlsc-feature-card:hover,
+.jc-motion-enabled .jlsc-document-card:hover,
+.jc-motion-enabled .stat-card:hover { transform: translate3d(0, -7px, 0) scale(1.012); }
+.jc-motion-enabled .btn:hover,
+.jc-motion-enabled button:hover,
+.jc-motion-enabled .button:hover,
+.jc-motion-enabled a.cta:hover,
+.jc-motion-enabled .jlsc-primary-btn:hover,
+.jc-motion-enabled .jlsc-secondary-btn:hover,
+.jc-motion-enabled .jlsc-link-btn:hover { box-shadow: 0 10px 24px rgb(23 61 55 / 16%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-motion-enabled .jc-motion-reveal,
+  .jc-motion-enabled .jc-motion-reveal.jc-motion-visible { opacity: 1; transform: none; transition: none; }
+  .jc-motion-enabled .jc-motion-enter,
+  .jc-motion-enabled .jc-motion-pop,
+  .jc-motion-enabled body.jc-page-exit { animation: none !important; }
+  .jc-motion-enabled .jc-cap-card:hover,
+  .jc-motion-enabled .pl-card:hover,
+  .jc-motion-enabled .jlsc-role-card:hover,
+  .jc-motion-enabled .jlsc-feature-card:hover,
+  .jc-motion-enabled .jlsc-document-card:hover,
+  .jc-motion-enabled .stat-card:hover { transform: none; }
+}
