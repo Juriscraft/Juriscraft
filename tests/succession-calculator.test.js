@@ -4,6 +4,11 @@ import {
   calcMuslimIntestate,
   computeSuccessionEstate,
 } from "../scripts/features/succession-calculator.js";
+import {
+  getDefaultSuccessionRuleMode,
+  getSuccessionRuleMode,
+  isCalculableSuccessionMode,
+} from "../scripts/features/succession-rule-registry.js";
 
 const heir = (id, relation) => ({ id, relation });
 const numericShare = (share) => share.n / share.d;
@@ -11,6 +16,15 @@ const numericShare = (share) => share.n / share.d;
 function totalPerHeir(result) {
   return Object.values(result.perHeir).reduce((sum, share) => sum + numericShare(share), 0);
 }
+
+test("exposes only the verified Hanafi nuclear profile as an active calculator mode", () => {
+  const active = getDefaultSuccessionRuleMode();
+  assert.equal(active.id, "muslim-hanafi-nuclear-v1");
+  assert.equal(isCalculableSuccessionMode(active.id, "intestate"), true);
+  assert.equal(isCalculableSuccessionMode("muslim-shia-ja-fari", "intestate"), false);
+  assert.equal(isCalculableSuccessionMode("hindu-personal-law-review", "intestate"), false);
+  assert.equal(getSuccessionRuleMode("jewish-personal-law-review").status, "review");
+});
 
 test("applies Umariyyatain shares for husband and both parents", () => {
   const result = calcMuslimIntestate([

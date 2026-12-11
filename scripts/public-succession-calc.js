@@ -7,6 +7,7 @@
 // the form is replaced with a short notice instead of being removed from the page, so a
 // direct link to /services#succession still tells the visitor why it isn't there.
 import "/scripts/jc-supabase.js";
+import { SUCCESSION_RULE_MODES, getDefaultSuccessionRuleMode, getSuccessionRuleMode, isCalculableSuccessionMode } from "/scripts/features/succession-rule-registry.js";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtPKR = (n) => "PKR " + (Number(n) || 0).toLocaleString("en-PK", { maximumFractionDigits: 0 });
@@ -163,11 +164,17 @@ function readHeirsFromForm() {
 
 function runCalculator() {
   const out = document.getElementById("psc-result");
+  const modeId = document.getElementById("psc-law-mode")?.value || getDefaultSuccessionRuleMode()?.id;
+  const mode = getSuccessionRuleMode(modeId);
   const netEstate = Number(document.getElementById("psc-estate")?.value) || 0;
   const heirs = readHeirsFromForm();
+  if (!mode || !isCalculableSuccessionMode(modeId, "intestate")) {
+    out.innerHTML = `<div class="jc-psc-review"><strong>Manual professional review required</strong><p>${esc(mode?.boundary || "No verified automated rule is available for this selection.")}</p><p class="jc-psc-note">The selected law profile is kept separate from the active Hanafi/Sunni engine. No share is estimated.</p></div>`;
+    return;
+  }
   if (!heirs.length) { out.innerHTML = `<p style="color:var(--danger,#b00)">Add at least one heir before calculating.</p>`; return; }
 
-  const unsupportedNote = `<p class="jc-psc-note">This calculator covers only spouse, parents, sons and daughters (the common "nuclear family" case). Siblings, grandparents, grandchildren, a will, or more than one personal law need a lawyer's manual review.</p>`;
+  const unsupportedNote = `<p class="jc-psc-note">Active rule profile: ${esc(mode.shortLabel)}. This calculator covers only spouse, parents, sons and daughters. Siblings, grandparents, grandchildren, a will, or another personal-law profile need a lawyer's manual review.</p>`;
   const result = calcMuslimIntestate(heirs);
   if (!result.is_calculable) {
     out.innerHTML = `<div class="jc-psc-warn">${(result.warnings.length ? result.warnings.map((w) => `<p>${esc(w)}</p>`).join("") : "")}</div>` + unsupportedNote;
@@ -191,18 +198,27 @@ function renderForm(card) {
     <div class="jc-psc-head">
       <span class="jc-psc-badge">Free tool</span>
       <strong>Succession &amp; Inheritance Calculator</strong>
-      <p>Muslim (Hanafi) intestate succession calculation — enter the surviving heirs below for an instant estimate. No sign-in needed, and nothing you enter here is saved.</p>
+      <p>Choose the applicable law profile first. Only the verified Hanafi/Sunni nuclear-family profile currently produces an automated estimate. No sign-in needed, and nothing you enter here is saved.</p>
     </div>
 
     <div class="jc-psc-form">
+      <div class="jc-psc-group jc-psc-span2 jc-psc-law-panel">
+        <div class="jc-psc-group-title">1. Law profile</div>
+        <div class="jc-psc-field">
+          <label for="psc-law-mode">Personal law / fiqh school</label>
+          <select id="psc-law-mode" class="jc-psc-select">${SUCCESSION_RULE_MODES.map((mode) => `<option value="${esc(mode.id)}" ${mode.status !== "enabled" ? "data-review-only=true" : ""}>${esc(mode.label)}${mode.status !== "enabled" ? " — review only" : ""}</option>`).join("")}</select>
+          <span id="psc-law-status" class="jc-psc-hint"></span>
+        </div>
+      </div>
       <div class="jc-psc-field jc-psc-span2">
+        <div class="jc-psc-group-title">2. Estate basis</div>
         <label for="psc-estate">Net estate (PKR)</label>
         <input type="number" id="psc-estate" min="0" placeholder="e.g. 5000000">
         <span class="jc-psc-hint">After debts, funeral expenses and any valid bequest — leave blank to see percentages only.</span>
       </div>
 
       <div class="jc-psc-group">
-        <div class="jc-psc-group-title">Spouse</div>
+        <div class="jc-psc-group-title">3. Spouse</div>
         <label class="jc-psc-check"><input type="checkbox" id="psc-husband"> Husband survives</label>
         <div class="jc-psc-field">
           <label for="psc-wives">Number of wives</label>
@@ -211,13 +227,13 @@ function renderForm(card) {
       </div>
 
       <div class="jc-psc-group">
-        <div class="jc-psc-group-title">Parents</div>
+        <div class="jc-psc-group-title">4. Parents</div>
         <label class="jc-psc-check"><input type="checkbox" id="psc-father"> Father survives</label>
         <label class="jc-psc-check"><input type="checkbox" id="psc-mother"> Mother survives</label>
       </div>
 
       <div class="jc-psc-group jc-psc-span2">
-        <div class="jc-psc-group-title">Children</div>
+        <div class="jc-psc-group-title">5. Children</div>
         <div class="jc-psc-row2">
           <div class="jc-psc-field">
             <label for="psc-sons">Number of sons</label>
@@ -231,9 +247,20 @@ function renderForm(card) {
       </div>
     </div>
 
-    <button type="button" id="psc-calc-btn" class="jc-psc-btn">Calculate shares</button>
+    <button type="button" id="psc-calc-btn" class="jc-psc-btn">Calculate verified shares</button>
     <div id="psc-result"></div>
   `;
+  const lawMode = card.querySelector("#psc-law-mode");
+  const lawStatus = card.querySelector("#psc-law-status");
+  const refreshLawStatus = () => {
+    const mode = getSuccessionRuleMode(lawMode.value);
+    const enabled = mode?.status === "enabled";
+    lawStatus.textContent = enabled ? `${mode.scope}. Source-backed engine: ${mode.ruleSetVersion}.` : `${mode?.status === "review" ? "Review only" : "Unavailable"}. ${mode?.boundary || "No verified automated rule is available."}`;
+    lawStatus.classList.toggle("jc-psc-review-text", !enabled);
+    card.querySelector("#psc-calc-btn").disabled = !enabled;
+  };
+  lawMode.addEventListener("change", refreshLawStatus);
+  refreshLawStatus();
   card.querySelector("#psc-husband").addEventListener("change", (e) => { card.querySelector("#psc-wives").disabled = e.target.checked; });
   card.querySelector("#psc-calc-btn").addEventListener("click", runCalculator);
 }
@@ -241,7 +268,7 @@ function renderForm(card) {
 function renderDisabledNotice(card) {
   card.innerHTML = `
     <strong>Succession &amp; Inheritance</strong>
-    <p>Muslim (Hanafi) intestate succession calculation, with duplicate-heir and estate-cap safeguards, and manual review flagged wherever the automated rule doesn't clearly apply.</p>
+    <p>Source-aware succession architecture is in place. The verified Hanafi/Sunni nuclear-family engine is the only active automated profile; other law families and fiqh schools remain separate review-only profiles until complete Pakistani rule registers are verified.</p>
     <p class="jc-psc-note">The public calculator for this tool is currently turned off. <a href="/#signup">Sign in to the workspace</a> to use succession calculation there instead.</p>
   `;
 }

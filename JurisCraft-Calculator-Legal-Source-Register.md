@@ -31,3 +31,9 @@ The existing Muslim/Hanafi succession engine remains the source of truth for its
 [2]: https://www.punjablaws.gov.pk/lawspdf/177.pdf "West Pakistan Family Courts Act, 1964 official Punjab Laws PDF"
 [3]: https://pakistancode.gov.pk/pdffiles/administrator9d60b89fa3dd51147d677e764c8772e3.pdf "Court-Fees Act, 1870 official Pakistan Code PDF"
 [4]: https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-apab-sg-jjjjjjjjjjjjj "Pakistan Code Limitation Act record"
+
+## Succession law-mode registry — 2026-12-11
+
+The source-aware registry is implemented in `scripts/features/succession-rule-registry.js`. Only `muslim-hanafi-nuclear-v1` is enabled for the existing spouse/parents/sons/daughters intestate engine. Muslim Shia/Ja'fari, other Muslim fiqh schools, Christian, Hindu, Jewish, and other minority/personal-law profiles are recorded as review-only and cannot produce automated shares.
+
+The official Pakistan Code records reviewed for architecture are the [West Pakistan Muslim Personal Law (Shariat) Application Act, 1962](https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-apaUY2Npa5tiZw%3D%3D-sg-jjjjjjjjjjjjj), [Muslim Family Laws Ordinance, 1961](https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-apaUY2Npa5po-sg-jjjjjjjjjjjjj), [Succession Act, 1925](https://pakistancode.gov.pk/english/UY2FqaJw2-apaUY2Fqa-ap6Z-sg-jjjjjjjjjjjjj-con-14041), and [Hindu Inheritance (Removal of Disabilities) Act, 1928](https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-ap%2BZ-sg-jjjjjjjjjjjjj). These records establish source candidates, not complete implementation-ready school-wise inheritance tables. The registry therefore blocks unverified calculation rather than applying Hanafi rules by default.
