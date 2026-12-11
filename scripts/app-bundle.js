@@ -43578,7 +43578,7 @@ async function jcGalleryAdd(files) {
   if (skipped && !uploaded) return;
 }
 function show(name) {
-  for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = k === name ? "block" : "none";
+  for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = k === name ? k === "verify" ? "flex" : "block" : "none";
   if (name === "signup") activateSignupLamp();
 }
 var JC_PANEL_LABELS = {
@@ -43629,6 +43629,13 @@ function route() {
   if (h.startsWith("verify/")) {
     show("verify");
     renderVerify(h.slice(7));
+    scrollTo(0, 0);
+    return;
+  }
+  const publicVerifyPath = location.pathname === "/verify" || location.pathname === "/verify.html";
+  if (publicVerifyPath && (!h || h === "verify")) {
+    show("verify");
+    renderVerify(new URLSearchParams(location.search).get("id") || "");
     scrollTo(0, 0);
     return;
   }
@@ -43684,29 +43691,69 @@ function route() {
 }
 async function renderVerify(token) {
   const box = $("#verify-card");
-  box.innerHTML = `<div class="state-msg">Checking\u2026</div>`;
-  const [idRes, certRes] = await Promise.all([
-    supabase.rpc("verify_student_id", { p_token: token }).maybeSingle(),
-    supabase.rpc("verify_certificate", { p_token: token }).maybeSingle()
-  ]);
+  if (!box) return;
+  const result = $("#verify-result") || box;
+  const input = $("#verify-id");
+  const cleanToken = String(token || "").trim();
+  if (input) input.value = cleanToken;
+  if (!cleanToken) {
+    if (result === box) box.innerHTML = `<div class="state-msg">Enter a certificate or ID-card verification ID to begin.</div>`;
+    else result.innerHTML = "";
+    return;
+  }
+  if (!/^\S{1,200}$/.test(cleanToken)) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)">Enter a valid verification ID without spaces.</div>`;
+    return;
+  }
+  result.innerHTML = `<div class="state-msg">Checking verification record\u2026</div>`;
+  let idRes, certRes;
+  try {
+    [idRes, certRes] = await Promise.all([
+      supabase.rpc("verify_student_id", { p_token: cleanToken }).maybeSingle(),
+      supabase.rpc("verify_certificate", { p_token: cleanToken }).maybeSingle()
+    ]);
+  } catch (err) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)"><b>Verification is unavailable.</b><br><span>Please try again shortly.</span></div>`;
+    console.error("Public verification failed", err);
+    return;
+  }
+  if (idRes?.error || certRes?.error) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)"><b>Verification is unavailable.</b><br><span>Please try again shortly.</span></div>`;
+    console.error("Public verification RPC failed", idRes?.error || certRes?.error);
+    return;
+  }
   const rec = idRes.data || certRes.data;
   const kind = idRes.data ? "Student ID Card" : certRes.data ? "Certificate" : null;
   if (!rec) {
-    box.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">\u2715</div><h3>Not found</h3><p class="panel-sub">This QR code does not match any record. It may be invalid or revoked beyond lookup.</p>`;
+    result.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">\u2715</div><h3>Record not found</h3><p class="panel-sub">This verification ID does not match a public record. Check the ID and try again.</p>`;
     return;
   }
   const pastValidUntil = !!rec.valid_until && /* @__PURE__ */ new Date(rec.valid_until + "T23:59:59") < /* @__PURE__ */ new Date();
   const displayStatus = rec.status === "active" && pastValidUntil ? "expired" : rec.status;
   const ok = displayStatus === "active";
-  box.innerHTML = `
+  result.innerHTML = `
     <div style="font-size:40px;color:${ok ? "var(--accent)" : "var(--danger)"}">${ok ? "\u2713" : "\u2715"}</div>
     <h2 style="margin:8px 0 2px">${esc(kind)}</h2>
-    <div style="font-size:18px;font-weight:600;margin-bottom:10px">${esc(rec.name || "\u2014")}</div>
+    <div style="font-size:18px;font-weight:600;margin-bottom:4px">${esc(rec.name || "\u2014")}</div>
+    ${kind === "Student ID Card" ? `<div class="panel-sub" style="font-size:12px;margin-bottom:10px">Name on ID card</div>` : ""}
     <div style="display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:600;text-transform:capitalize;background:${ok ? "rgba(34,197,94,.15)" : "rgba(239,68,68,.15)"};color:${ok ? "#16a34a" : "var(--danger)"}">${esc(displayStatus)}</div>
-    <p class="panel-sub" style="margin-top:14px">${esc(rec.id_number || rec.certificate_number || "")}${rec.title ? " \u2014 " + esc(rec.title) : ""}</p>
+    <p class="panel-sub" style="margin-top:14px">${esc(rec.id_number || rec.certificate_number || cleanToken)}${rec.title ? " \u2014 " + esc(rec.title) : ""}</p>
     <p class="panel-sub">Issued: ${rec.issued_at ? new Date(rec.issued_at).toLocaleDateString() : "\u2014"}${rec.valid_until ? " \xB7 Valid until: " + new Date(rec.valid_until).toLocaleDateString() : ""}</p>
     <p class="panel-sub" style="font-size:11px;margin-top:16px">Verified against JurisCraft AI's records.</p>`;
 }
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest("#verify-form");
+  if (!form) return;
+  event.preventDefault();
+  const value = $("#verify-id")?.value.trim() || "";
+  const result = $("#verify-result");
+  if (!value) {
+    if (result) result.innerHTML = `<div class="state-msg" style="color:var(--danger)">Enter a verification ID first.</div>`;
+    $("#verify-id")?.focus();
+    return;
+  }
+  location.hash = `#verify/${encodeURIComponent(value)}`;
+});
 async function renderPublicCourses(format) {
   const el = $("#pub-courses-list");
   if (!el) return;

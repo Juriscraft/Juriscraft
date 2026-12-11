@@ -447,7 +447,7 @@ async function jcGalleryAdd(files) {
   if (uploaded) { jcGalleryActive = jcGalleryImages.length + uploaded - 1; await jcGalleryRender(); }
   if (skipped && !uploaded) return;
 }
-function show(name) { for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = (k === name) ? "block" : "none"; if (name === "signup") activateSignupLamp(); }
+function show(name) { for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = (k === name) ? (k === "verify" ? "flex" : "block") : "none"; if (name === "signup") activateSignupLamp(); }
 // ---- Remember which dashboard panel a signed-out visitor was trying to open ----
 // Homepage capability cards (#dashboard/cases, #dashboard/library, ...) used to bounce
 // a signed-out visitor straight to a bare #login with no memory of what they clicked;
@@ -477,6 +477,15 @@ function jcShowPendingPanelNote() {
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith("verify/")) { show("verify"); renderVerify(h.slice(7)); scrollTo(0, 0); return; }
+  // Manual verification also has a crawlable HTML entry point. QR links keep
+  // using #verify/<token>, while /verify?id=<token> opens the same public view.
+  const publicVerifyPath = location.pathname === "/verify" || location.pathname === "/verify.html";
+  if (publicVerifyPath && (!h || h === "verify")) {
+    show("verify");
+    renderVerify(new URLSearchParams(location.search).get("id") || "");
+    scrollTo(0, 0);
+    return;
+  }
   // "dashboard" or "dashboard/<panel>" both count as the dashboard view for session-gating
   // and for the VIEWS lookup below — only the part before "/" is the view name.
   const slashAt = h.indexOf("/");
@@ -535,29 +544,69 @@ function route() {
 // which expose name/status/dates by token and nothing sensitive (no phone, no CNIC, no email).
 async function renderVerify(token) {
   const box = $("#verify-card");
-  box.innerHTML = `<div class="state-msg">Checking…</div>`;
-  const [idRes, certRes] = await Promise.all([
-    supabase.rpc("verify_student_id", { p_token: token }).maybeSingle(),
-    supabase.rpc("verify_certificate", { p_token: token }).maybeSingle(),
-  ]);
+  if (!box) return;
+  const result = $("#verify-result") || box;
+  const input = $("#verify-id");
+  const cleanToken = String(token || "").trim();
+  if (input) input.value = cleanToken;
+  if (!cleanToken) {
+    if (result === box) box.innerHTML = `<div class="state-msg">Enter a certificate or ID-card verification ID to begin.</div>`;
+    else result.innerHTML = "";
+    return;
+  }
+  if (!/^\S{1,200}$/.test(cleanToken)) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)">Enter a valid verification ID without spaces.</div>`;
+    return;
+  }
+  result.innerHTML = `<div class="state-msg">Checking verification record…</div>`;
+  let idRes, certRes;
+  try {
+    [idRes, certRes] = await Promise.all([
+      supabase.rpc("verify_student_id", { p_token: cleanToken }).maybeSingle(),
+      supabase.rpc("verify_certificate", { p_token: cleanToken }).maybeSingle(),
+    ]);
+  } catch (err) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)"><b>Verification is unavailable.</b><br><span>Please try again shortly.</span></div>`;
+    console.error("Public verification failed", err);
+    return;
+  }
+  if (idRes?.error || certRes?.error) {
+    result.innerHTML = `<div class="state-msg" style="color:var(--danger)"><b>Verification is unavailable.</b><br><span>Please try again shortly.</span></div>`;
+    console.error("Public verification RPC failed", idRes?.error || certRes?.error);
+    return;
+  }
   const rec = idRes.data || certRes.data;
   const kind = idRes.data ? "Student ID Card" : certRes.data ? "Certificate" : null;
-  if (!rec) { box.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">✕</div><h3>Not found</h3><p class="panel-sub">This QR code does not match any record. It may be invalid or revoked beyond lookup.</p>`; return; }
+  if (!rec) { result.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">✕</div><h3>Record not found</h3><p class="panel-sub">This verification ID does not match a public record. Check the ID and try again.</p>`; return; }
   // A record is only truly "active" if its status says so AND (for ID cards) it hasn't
   // passed valid_until — status alone can lag reality since nothing flips it to
   // 'expired' automatically, so the date is checked here at verify-time.
   const pastValidUntil = !!rec.valid_until && new Date(rec.valid_until + "T23:59:59") < new Date();
   const displayStatus = (rec.status === "active" && pastValidUntil) ? "expired" : rec.status;
   const ok = displayStatus === "active";
-  box.innerHTML = `
+  result.innerHTML = `
     <div style="font-size:40px;color:${ok ? "var(--accent)" : "var(--danger)"}">${ok ? "✓" : "✕"}</div>
     <h2 style="margin:8px 0 2px">${esc(kind)}</h2>
-    <div style="font-size:18px;font-weight:600;margin-bottom:10px">${esc(rec.name || "—")}</div>
+    <div style="font-size:18px;font-weight:600;margin-bottom:4px">${esc(rec.name || "—")}</div>
+    ${kind === "Student ID Card" ? `<div class="panel-sub" style="font-size:12px;margin-bottom:10px">Name on ID card</div>` : ""}
     <div style="display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:600;text-transform:capitalize;background:${ok ? "rgba(34,197,94,.15)" : "rgba(239,68,68,.15)"};color:${ok ? "#16a34a" : "var(--danger)"}">${esc(displayStatus)}</div>
-    <p class="panel-sub" style="margin-top:14px">${esc(rec.id_number || rec.certificate_number || "")}${rec.title ? " — " + esc(rec.title) : ""}</p>
+    <p class="panel-sub" style="margin-top:14px">${esc(rec.id_number || rec.certificate_number || cleanToken)}${rec.title ? " — " + esc(rec.title) : ""}</p>
     <p class="panel-sub">Issued: ${rec.issued_at ? new Date(rec.issued_at).toLocaleDateString() : "—"}${rec.valid_until ? " · Valid until: " + new Date(rec.valid_until).toLocaleDateString() : ""}</p>
     <p class="panel-sub" style="font-size:11px;margin-top:16px">Verified against JurisCraft AI's records.</p>`;
 }
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest("#verify-form");
+  if (!form) return;
+  event.preventDefault();
+  const value = $("#verify-id")?.value.trim() || "";
+  const result = $("#verify-result");
+  if (!value) {
+    if (result) result.innerHTML = `<div class="state-msg" style="color:var(--danger)">Enter a verification ID first.</div>`;
+    $("#verify-id")?.focus();
+    return;
+  }
+  location.hash = `#verify/${encodeURIComponent(value)}`;
+});
 // Public Courses — courses.status='published' is already publicly SELECT-able via RLS
 // (courses_read_published), so this runs on the anon client, no session required.
 async function renderPublicCourses(format) {

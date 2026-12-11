@@ -1,0 +1,15 @@
+JurisCraft certificate verification checkpoint
+
+Starting commit before feature edits: c0c55e5c2ecb7444453649aa4bbdbc79b4b2123d
+Starting branch: main
+Starting worktree: clean and aligned with origin/main
+
+Feature scope:
+- Add public no-login verification form to the existing v-verify shell.
+- Preserve QR hash route #verify/<token>.
+- Add public /verify rewrite and /verify?id=<token> entry.
+- Reuse verify_student_id and verify_certificate SECURITY DEFINER RPCs.
+- Display the existing returned name for verified ID cards.
+
+Protected scope:
+No Supabase schema, records, RLS, RPC definitions, storage, authentication, backend API, role permission, payment, course-access, quiz, scoring, or verification restriction was changed.
