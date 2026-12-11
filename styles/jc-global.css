@@ -164,3 +164,102 @@ summary { cursor: pointer; font-weight: 700; color: var(--jc-ink-800); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Professional motion layer — presentation only. No DOM, route or data behavior changes. */
+:root {
+  --jc-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --jc-ease-standard: cubic-bezier(.2, .8, .2, 1);
+  --jc-motion-fast: 160ms;
+  --jc-motion-base: 280ms;
+  --jc-motion-slow: 620ms;
+}
+
+@keyframes jc-rise-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes jc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes jc-soft-scale {
+  from { opacity: 0; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes jc-shimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+/* First-paint rhythm for public page sections and the authenticated workspace. */
+.jc-section,
+.jlsc-hero,
+.jlsc-section,
+.jlsc-cta-section,
+#content > .panel.active,
+#content > .panel[style*="display: block"] {
+  animation: jc-rise-in var(--jc-motion-slow) var(--jc-ease-out) both;
+}
+.jc-section:nth-of-type(2), .jlsc-section:nth-of-type(2) { animation-delay: 70ms; }
+.jc-section:nth-of-type(3), .jlsc-section:nth-of-type(3) { animation-delay: 120ms; }
+.jc-section:nth-of-type(4), .jlsc-section:nth-of-type(4) { animation-delay: 170ms; }
+
+/* Deliberate stagger keeps card grids feeling responsive without becoming distracting. */
+.jc-cap-card, .pl-card, .stat-card, .section-card,
+.jlsc-role-card, .jlsc-feature-card, .jlsc-document-card {
+  transition: transform var(--jc-motion-base) var(--jc-ease-out),
+              box-shadow var(--jc-motion-base) var(--jc-ease-out),
+              border-color var(--jc-motion-fast) ease,
+              background-color var(--jc-motion-fast) ease;
+}
+.jc-cap-card:hover, .pl-card:hover, .stat-card:hover,
+.jlsc-role-card:hover, .jlsc-feature-card:hover, .jlsc-document-card:hover {
+  transform: translateY(-4px);
+}
+.jc-cap-card:active, .pl-card:active, .jlsc-feature-card:active,
+.jlsc-document-card:active, .btn:active, button:active, a.cta:active {
+  transform: translateY(0) scale(.985);
+}
+
+.jc-cap-card:nth-child(2), .stat-card:nth-child(2), .jlsc-role-card:nth-child(2) { transition-delay: 25ms; }
+.jc-cap-card:nth-child(3), .stat-card:nth-child(3), .jlsc-role-card:nth-child(3) { transition-delay: 50ms; }
+.jc-cap-card:nth-child(4), .stat-card:nth-child(4), .jlsc-role-card:nth-child(4) { transition-delay: 75ms; }
+
+/* Navigation and menus use a short, stable motion that does not shift layout. */
+.jc-nav, .mainnav, header.top, #toolbar { transition: background-color var(--jc-motion-base) ease, box-shadow var(--jc-motion-base) ease; }
+.jc-navlinks > a, .mainnav > a, .mainnav .dropdown > a, .side-link,
+.dd-item, .dropdown-menu a { transition: color var(--jc-motion-fast) ease, background-color var(--jc-motion-fast) ease, transform var(--jc-motion-fast) var(--jc-ease-out); }
+.jc-navlinks > a:hover, .mainnav > a:hover, .mainnav .dropdown > a:hover, .side-link:hover { transform: translateX(2px); }
+.dd-menu, .dropdown-menu { transform-origin: top center; animation: jc-soft-scale 180ms var(--jc-ease-out) both; }
+
+/* Premium but restrained control feedback. */
+.btn, button, .button, a.cta, .jlsc-primary-btn, .jlsc-secondary-btn, .jlsc-link-btn,
+input, select, textarea { transition-duration: var(--jc-motion-fast); transition-timing-function: var(--jc-ease-standard); }
+.btn:focus-visible, button:focus-visible, a.cta:focus-visible,
+.jlsc-primary-btn:focus-visible, .jlsc-secondary-btn:focus-visible, .jlsc-link-btn:focus-visible {
+  animation: jc-soft-scale 180ms var(--jc-ease-out) both;
+}
+
+/* Loading surfaces stay quiet and useful rather than flashing. */
+.loading, [aria-busy="true"] { background-image: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 32%) 50%, transparent 80%); background-size: 220% 100%; animation: jc-shimmer 1.8s ease-in-out infinite; }
+
+/* JLSC-specific hierarchy and document rhythm. */
+.jlsc-hero-card { animation: jc-soft-scale 700ms var(--jc-ease-out) 120ms both; }
+.jlsc-hierarchy-row { animation: jc-rise-in 420ms var(--jc-ease-out) both; }
+.jlsc-hierarchy-row:nth-of-type(2) { animation-delay: 70ms; }
+.jlsc-hierarchy-row:nth-of-type(3) { animation-delay: 140ms; }
+.jlsc-hierarchy-row:nth-of-type(4) { animation-delay: 210ms; }
+.jlsc-hierarchy-row:nth-of-type(5) { animation-delay: 280ms; }
+.jlsc-select-field select { transition: border-color var(--jc-motion-fast) ease, box-shadow var(--jc-motion-fast) ease, background-color var(--jc-motion-fast) ease; }
+.jlsc-select-field select:hover:not(:disabled) { border-color: var(--jc-brand) !important; }
+.jlsc-selection-status { animation: jc-fade-in 240ms ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-section, .jlsc-hero, .jlsc-section, .jlsc-cta-section,
+  #content > .panel.active, #content > .panel[style*="display: block"],
+  .jlsc-hero-card, .jlsc-hierarchy-row, .dd-menu, .dropdown-menu,
+  .loading, [aria-busy="true"] { animation: none !important; }
+  .jc-cap-card:hover, .pl-card:hover, .stat-card:hover,
+  .jlsc-role-card:hover, .jlsc-feature-card:hover, .jlsc-document-card:hover,
+  .jc-navlinks > a:hover, .mainnav > a:hover, .mainnav .dropdown > a:hover, .side-link:hover { transform: none; }
+}
