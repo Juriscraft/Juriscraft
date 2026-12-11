@@ -32,16 +32,18 @@
     // load (CSS hover-to-open still works on a mouse either way).
     document.documentElement.classList.add("jc-has-dd-js");
 
-    function closeAll(except) {
+    function closeAll(except, restoreFocus) {
       nav.querySelectorAll(".dropdown.open, .submenu.open").forEach(function (el) {
         if (el !== except) {
           el.classList.remove("open");
           var btn = el.querySelector(":scope > .dd-toggle");
           if (btn) btn.setAttribute("aria-expanded", "false");
+          if (restoreFocus && btn && document.activeElement === document.body) btn.focus();
         }
       });
     }
 
+    var menuId = 0;
     function makeToggle(trigger, host, label) {
       var btn = document.createElement("button");
       btn.type = "button";
@@ -49,6 +51,11 @@
       btn.setAttribute("aria-haspopup", "true");
       btn.setAttribute("aria-expanded", "false");
       btn.setAttribute("aria-label", label);
+      var menu = host.querySelector(":scope > .dropdown-menu, :scope > .submenu-menu");
+      if (menu) {
+        if (!menu.id) menu.id = "jc-menu-" + (++menuId);
+        btn.setAttribute("aria-controls", menu.id);
+      }
       btn.textContent = "▾";
       btn.addEventListener("click", function (e) {
         e.preventDefault();
@@ -57,6 +64,7 @@
         closeAll(isOpen ? null : host);
         host.classList.toggle("open", !isOpen);
         btn.setAttribute("aria-expanded", String(!isOpen));
+        if (!isOpen && menu) menu.setAttribute("tabindex", "-1");
       });
       trigger.insertAdjacentElement("afterend", btn);
     }
@@ -77,7 +85,14 @@
     // Esc closes whatever is open — keyboard users get a way out without
     // having to tab all the way through every item.
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeAll(null);
+      if (e.key === "Escape") {
+        var open = nav.querySelector(".dropdown.open, .submenu.open");
+        closeAll(null, true);
+        if (open) {
+          var toggle = open.querySelector(":scope > .dd-toggle");
+          if (toggle) toggle.focus();
+        }
+      }
     });
   });
 })();

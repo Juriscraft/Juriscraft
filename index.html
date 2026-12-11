@@ -2216,9 +2216,9 @@
 <!-- ═══ VIEW: v-app ═══ -->
 <div id="v-app" style="display:none">
 <div id="app">
-<div id="app-overlay" onclick="closeAppNav()"></div>
+<div id="app-overlay" role="presentation" aria-hidden="true" onclick="closeAppNav()"></div>
 
-<div id="app-nav">
+<div id="app-nav" role="navigation" aria-label="Workspace navigation" aria-hidden="false">
   <div class="app-logo" id="app-logo-slot">
     <div class="logo-mark" id="app-logo-mark" style="background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent-ink);font-weight:700">JC</div>
     <img id="app-logo-img" src="" alt="" style="display:none;height:26px;width:auto;max-width:34px;object-fit:contain;border-radius:6px">
@@ -2230,7 +2230,7 @@
     <a class="side-link active" data-panel="overview" href="#dashboard"><span class="ic ic-dashboard"></span> Overview</a>
     <!-- 02. Workspace -->
     <div class="nav-section" data-group="workspace">
-      <button type="button" class="nav-group-label" data-nav-toggle="workspace">Workspace<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" class="nav-group-label" data-nav-toggle="workspace" aria-expanded="true" aria-controls="nav-group-workspace">Workspace<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
       <div class="nav-group-items" id="nav-group-workspace">
         <a class="side-link" data-panel="cases" href="#dashboard"><span class="ic ic-case"></span> My Cases</a>
         <a class="side-link" data-panel="succession" href="#dashboard"><span class="ic ic-case"></span> Succession &amp; Inheritance</a>
@@ -2243,14 +2243,14 @@
     </div>
     <!-- 03. Drafting &amp; Applications -->
     <div class="nav-section" data-group="drafting">
-      <button type="button" class="nav-group-label" data-nav-toggle="drafting">Drafting &amp; Applications<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" class="nav-group-label" data-nav-toggle="drafting" aria-expanded="true" aria-controls="nav-group-drafting">Drafting &amp; Applications<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
       <div class="nav-group-items" id="nav-group-drafting">
         <a class="side-link" data-panel="drafting" href="#dashboard" title="Court drafting, department applications (notices, bails, petitions) and the Moot Memorial — all in one place"><span class="ic ic-edit"></span> Drafting Studio &amp; Applications</a>
       </div>
     </div>
     <!-- 04. Legal Library -->
     <div class="nav-section" data-group="legal-library">
-      <button type="button" class="nav-group-label" data-nav-toggle="legal-library">Legal Library<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" class="nav-group-label" data-nav-toggle="legal-library" aria-expanded="true" aria-controls="nav-group-legal-library">Legal Library<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
       <div class="nav-group-items" id="nav-group-legal-library">
         <a class="side-link" data-panel="library" href="#dashboard" title="Constitution of Pakistan, Penal Code and other statutes"><span class="ic ic-book"></span> Legal Library</a>
         <a class="side-link" data-panel="publications" href="#dashboard" title="Write, edit and publish your own articles and research notes"><span class="ic ic-news"></span> Legal Publications</a>
@@ -2259,7 +2259,7 @@
     </div>
     <!-- 05. Learning &amp; Teaching -->
     <div class="nav-section" data-group="learning-teaching">
-      <button type="button" class="nav-group-label" data-nav-toggle="learning-teaching">Learning &amp; Teaching<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" class="nav-group-label" data-nav-toggle="learning-teaching" aria-expanded="true" aria-controls="nav-group-learning-teaching">Learning &amp; Teaching<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
       <div class="nav-group-items" id="nav-group-learning-teaching">
         <a class="side-link" data-panel="courses" href="#dashboard" id="courses-nav-link" title="Structured courses: modules, units, lectures and quizzes"><span class="ic ic-grad"></span> Courses</a>
         <a class="side-link" data-panel="coursenotes" href="#dashboard" id="coursenotes-nav-link" title="All lecture notes from your enrolled courses — searchable and filterable by category"><span class="ic ic-note"></span> Course Notes</a>
@@ -2307,13 +2307,13 @@
 
   <div class="app-user">
     <span class="plan-tag"><span class="status-dot on"></span>Phase 2</span>
-    <button class="btn-icon" style="width:28px;height:28px" onclick="toggleTheme()" title="Toggle theme"><span class="ic ic-moon" id="dash-theme-icon"></span></button>
+    <button class="btn-icon" style="width:28px;height:28px" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme"><span class="ic ic-moon" id="dash-theme-icon"></span></button>
   </div>
 </div>
 
 <div id="main">
   <div id="toolbar">
-    <button class="btn-icon app-nav-toggle" onclick="openAppNav()" aria-label="Toggle navigation"><span class="ic ic-menu"></span></button>
+    <button class="btn-icon app-nav-toggle" onclick="openAppNav()" aria-label="Open workspace navigation" aria-controls="app-nav" aria-expanded="false"><span class="ic ic-menu"></span></button>
     <button class="btn btn-ghost btn-sm" data-act="toggle-case-form" data-global-new-case><span class="ic ic-plus ic-sm"></span> New case</button>
     <div class="tb-sep"></div>
     <nav class="breadcrumb-wrap" aria-label="breadcrumb">
@@ -2325,7 +2325,7 @@
     </div>
     <div class="tb-right">
       <div class="dd-wrap" id="notif-dd-wrap">
-        <button class="btn-icon" style="position:relative" onclick="toggleNotifMenu()" title="Notifications">
+        <button class="btn-icon" style="position:relative" onclick="toggleNotifMenu()" title="Notifications" aria-label="Notifications" aria-controls="notif-dd-menu" aria-expanded="false">
           <span class="ic ic-bell" id="notif-bell-icon">🔔</span>
           <span id="notif-badge" style="display:none;position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:999px;background:var(--danger);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 3px">0</span>
         </button>
@@ -2335,9 +2335,9 @@
           <div id="notif-list"><div class="state-msg" style="padding:14px">Loading…</div></div>
         </div>
       </div>
-      <button class="btn-icon" onclick="toggleTheme()" title="Toggle theme"><span class="ic ic-moon" id="toolbar-theme-icon"></span></button>
+      <button class="btn-icon" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme"><span class="ic ic-moon" id="toolbar-theme-icon"></span></button>
       <div class="dd-wrap" id="user-dd-wrap">
-        <div class="avatar-btn" onclick="toggleUserMenu()">
+        <div class="avatar-btn" role="button" tabindex="0" onclick="toggleUserMenu()" aria-label="Open account menu" aria-controls="user-dd-menu" aria-expanded="false">
           <div class="avatar-circle" id="avatar-initials">··</div>
           <div class="who"><div class="n" id="who-name">Loading…</div><div class="r" id="who-role">—</div></div>
           <span class="ic ic-chev" style="width:10px;height:10px;color:var(--faint)"></span>

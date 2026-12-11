@@ -32,6 +32,7 @@
   --font-head:'Source Serif 4',Georgia,serif;
   --fs-page-title:28px; --fs-section-head:20px; --fs-card-head:15px;
   --fs-body:14.5px; --fs-label:12.5px; --fs-helper:12px;
+  --content-max:1240px; --page-pad:28px; --page-pad-mobile:18px;
   --bp-sm:480px; --bp-md:760px; --bp-lg:980px;
 }
 @media (prefers-color-scheme: dark){
@@ -47,7 +48,7 @@
 }
 body{font-family:var(--font-ui);font-size:var(--fs-body);background:var(--bg);color:var(--ink);margin:0;line-height:1.6}
 h1,h2,h3{font-family:var(--font-head)}
-header,main,footer{max-width:760px;margin:0 auto;padding:24px}
+header,main,footer{max-width:var(--content-max);margin:0 auto;padding:24px var(--page-pad)}
 h1{font-size:var(--fs-page-title)}
 nav a{color:var(--accent);text-decoration:none;margin-right:16px}
 a.cta{display:inline-block;margin-top:16px;padding:10px 20px;background:var(--accent);color:var(--accent-ink);text-decoration:none;border-radius:var(--radius-sm)}
@@ -78,16 +79,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .pl-hero h1{font-size:2rem;margin:0 0 10px}
 .pl-hero p{color:var(--muted);max-width:56ch;margin:0 auto}
 .pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin:32px 0 60px}
-.pl-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.pl-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
 .pl-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(27,30,34,.08)}
 .pl-card-img{height:160px;background-size:cover;background-position:center;background-color:var(--border)}
 .pl-card-img-blank{background:linear-gradient(135deg,var(--accent) 0%,#2f5c49 100%);opacity:.18}
 .pl-card-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
 .pl-card-date{font-size:11.5px;color:var(--accent);font-weight:600;letter-spacing:.02em}
-.pl-card-title{font-size:16px;font-weight:700;line-height:1.35}
+.pl-card-title{font-size:16px;font-weight:700;line-height:1.35;margin:0}
 .pl-card-excerpt{font-size:13.5px;color:var(--muted);flex:1}
 .pl-card-link{font-size:12.5px;font-weight:600;color:var(--accent);margin-top:4px}
 .pl-state,.pl-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.pl-state[role="alert"]{color:var(--danger)}
+.jc-page-intro{max-width:68ch;margin:0 0 22px}
+.jc-page-intro p{color:var(--muted);margin:6px 0 0}
+.jc-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:28px 0 12px}
+.jc-section-heading h2{font-size:var(--fs-section-head,20px);margin:0}
+.jc-section-heading p{color:var(--muted);font-size:13px;margin:4px 0 0}
+.jc-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* ============================================================
    Public course curriculum pages (course-detail.html,
@@ -114,8 +122,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .jc-video-card{padding:0;overflow:hidden}
 .jc-video-frame{width:100%;aspect-ratio:16/9;border:0;display:block}
 @media (max-width:480px){
+  header,main,footer{padding-left:var(--page-pad-mobile);padding-right:var(--page-pad-mobile)}
+  .pl-hero{padding-top:28px}
+  .pl-grid{grid-template-columns:1fr;gap:14px;margin-top:22px}
+  .jc-section-heading{align-items:flex-start;flex-direction:column;gap:6px}
   .jc-row-card{flex-direction:column;align-items:stretch}
   .jc-row-action{align-items:stretch;text-align:left}
+  .jc-row-action .jc-row-btn,.jc-row-action .jc-row-btn-sm{width:100%;text-align:center}
 }
 
 /* ============================================================

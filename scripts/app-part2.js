@@ -28,7 +28,10 @@ function toggleTheme(){
 applyThemeIcon();
 
 // ---- user menu dropdown ----
-function toggleUserMenu(){ document.getElementById("user-dd-menu").classList.toggle("show"); }
+function toggleUserMenu(){
+  var menu=document.getElementById("user-dd-menu"), trigger=document.querySelector("#user-dd-wrap .avatar-btn");
+  var open=menu.classList.toggle("show"); if(trigger) trigger.setAttribute("aria-expanded",String(open));
+}
 
 // ---- homepage "Publications" nav dropdown: Blog / Articles / Events / Notices & Announcements / Gallery ----
 function togglePubNavMenu(e){ e.preventDefault(); document.getElementById("pub-nav-menu").classList.toggle("show"); return false; }
@@ -109,7 +112,9 @@ document.addEventListener("click", (e) => {
 // ======== Notifications (hearings, task due-dates, ingestion review) ========
 let NOTIF = { items: [], unread: 0 };
 function toggleNotifMenu(){
-  const open = document.getElementById("notif-dd-menu").classList.toggle("show");
+  const menu=document.getElementById("notif-dd-menu"), trigger=document.querySelector("#notif-dd-wrap > button");
+  const open = menu.classList.toggle("show");
+  if(trigger) trigger.setAttribute("aria-expanded",String(open));
   if (open) loadNotifications();
 }
 function notifIcon(type){ return type === "hearing" ? "⚖️" : type === "task" ? "✅" : type === "ingestion" ? "🧠" : "🔔"; }
@@ -165,12 +170,29 @@ document.addEventListener("click", async (e) => {
   loadNotifications();
 });
 document.addEventListener("click", function(e){
-  if(!e.target.closest("#user-dd-wrap")) document.getElementById("user-dd-menu").classList.remove("show");
+  if(!e.target.closest("#user-dd-wrap")){ document.getElementById("user-dd-menu").classList.remove("show"); var t=document.querySelector("#user-dd-wrap .avatar-btn"); if(t) t.setAttribute("aria-expanded","false"); }
+});
+document.addEventListener("keydown", function(e){
+  var t=e.target.closest && e.target.closest("#user-dd-wrap .avatar-btn");
+  if(t && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); toggleUserMenu(); }
 });
 
 // ---- mobile nav ----
-function openAppNav(){ document.getElementById("app-nav").classList.add("open"); document.getElementById("app-overlay").classList.add("show"); }
-function closeAppNav(){ document.getElementById("app-nav").classList.remove("open"); document.getElementById("app-overlay").classList.remove("show"); }
+let JC_APP_NAV_TOGGLE = null;
+function openAppNav(){
+  var nav = document.getElementById("app-nav"), overlay = document.getElementById("app-overlay");
+  JC_APP_NAV_TOGGLE = document.activeElement;
+  nav.classList.add("open"); overlay.classList.add("show");
+  nav.setAttribute("aria-hidden", "false");
+  if (JC_APP_NAV_TOGGLE) JC_APP_NAV_TOGGLE.setAttribute("aria-expanded", "true");
+  var first = nav.querySelector("a:not([data-locked]),button"); if (first) setTimeout(function(){ first.focus(); }, 0);
+}
+function closeAppNav(){
+  var nav = document.getElementById("app-nav"), overlay = document.getElementById("app-overlay");
+  nav.classList.remove("open"); overlay.classList.remove("show"); nav.setAttribute("aria-hidden", "true");
+  if (JC_APP_NAV_TOGGLE) { JC_APP_NAV_TOGGLE.setAttribute("aria-expanded", "false"); JC_APP_NAV_TOGGLE.focus(); }
+}
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && document.getElementById("app-nav")?.classList.contains("open")) closeAppNav(); });
 
 // ---- toast ----
 function toast(msg, isErr){

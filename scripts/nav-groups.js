@@ -12,7 +12,11 @@ function setNavGroupCollapsed(group, collapsed) {
   if (collapsed) state[group] = true; else delete state[group];
   try { localStorage.setItem(NAV_GROUP_STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
   const section = document.querySelector('#app-navigation .nav-section[data-group="' + group + '"]');
-  if (section) section.classList.toggle("collapsed", collapsed);
+  if (section) {
+    section.classList.toggle("collapsed", collapsed);
+    const toggle = section.querySelector("[data-nav-toggle]");
+    if (toggle) toggle.setAttribute("aria-expanded", String(!collapsed));
+  }
 }
 function toggleNavGroup(group) {
   const section = document.querySelector('#app-navigation .nav-section[data-group="' + group + '"]');
@@ -28,6 +32,8 @@ function initNavGroups() {
   const collapsed = getCollapsedNavGroups();
   document.querySelectorAll("#app-navigation .nav-section").forEach(section => {
     section.classList.toggle("collapsed", !!collapsed[section.dataset.group]);
+    const toggle = section.querySelector("[data-nav-toggle]");
+    if (toggle) toggle.setAttribute("aria-expanded", String(!collapsed[section.dataset.group]));
   });
   document.querySelectorAll("#app-navigation [data-nav-toggle]").forEach(btn => {
     btn.addEventListener("click", () => toggleNavGroup(btn.dataset.navToggle));
@@ -35,4 +41,3 @@ function initNavGroups() {
   expandNavGroupForPanel();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initNavGroups); else initNavGroups();
-
