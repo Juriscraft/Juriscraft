@@ -121,3 +121,30 @@ export function calculateLimitation({ jurisdiction, provision, causeOfActionDate
   }
   return result;
 }
+
+export function calculateDateInterval(startDate, endDate, inclusive = false) {
+  const start = asUtcDate(startDate);
+  const end = asUtcDate(endDate);
+  if (!start || !end) return { ok: false, error: "Enter valid start and end dates." };
+  if (end < start) return { ok: false, error: "The end date cannot be before the start date." };
+  const exclusiveDays = Math.floor((end.getTime() - start.getTime()) / 86400000);
+  const totalDays = exclusiveDays + (inclusive ? 1 : 0);
+  return { ok: true, startDate, endDate, inclusive, totalDays, weeks: Math.floor(totalDays / 7), remainingDays: totalDays % 7 };
+}
+
+export function addCalendarDays(startDate, dayCount) {
+  const start = asUtcDate(startDate);
+  const days = Number(dayCount);
+  if (!start || !Number.isInteger(days)) return { ok: false, error: "Enter a valid date and a whole-number day offset." };
+  const result = new Date(start.getTime() + days * 86400000);
+  return { ok: true, startDate, dayCount: days, resultDate: result.toISOString().slice(0, 10), warning: "This is calendar arithmetic only. It does not account for court holidays, limitation exclusions, extensions, or filing-office practice." };
+}
+
+export function analyzeDocumentText(text = "") {
+  const value = String(text);
+  const trimmed = value.trim();
+  const words = trimmed ? trimmed.split(/\s+/u).length : 0;
+  const lines = value ? value.split(/\r?\n/u).length : 0;
+  const paragraphs = trimmed ? trimmed.split(/\n\s*\n/u).length : 0;
+  return { ok: true, characters: value.length, charactersWithoutSpaces: value.replace(/\s/gu, "").length, words, lines, paragraphs, estimatedPages: Math.max(0, Math.ceil(words / 500)) };
+}

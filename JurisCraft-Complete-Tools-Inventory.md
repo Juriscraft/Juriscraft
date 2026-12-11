@@ -290,3 +290,33 @@
 ## Implementation boundary recorded by this inventory
 
 The additive implementation should create one pure date/calculation module and one reusable UI integration. The Court Fee engine may expose only explicitly verified rules. The first supported fixed rule is the narrow Punjab Family Courts Act section 19 rule documented in the source register. The Limitation calculator should remain review-only until an official, accessible schedule and applicable amendments are verified. The Age calculator can be fully chronological and can separately display the Majority Act reference without making an eligibility determination. Existing succession logic remains unchanged.
+
+## Additional tools added in the next batch
+
+### Date & Calendar Utility
+
+1. **Tool name:** Date & Calendar Utility.
+2. **Existing page or panel:** `legal-calculators.html#date-utility`.
+3. **Source file and JavaScript function:** `scripts/features/legal-calculators.js`; `calculateDateInterval` and `addCalendarDays`, wired by the page module.
+4. **Purpose:** Calendar interval and offset arithmetic for planning, chronology, and preparation.
+5. **Current functionality:** Calculates inclusive or exclusive total days, weeks/remainder days, and adds or subtracts whole calendar days.
+6. **Input fields:** Start date, end date, inclusive checkbox, and optional signed day offset.
+7. **Calculation or processing logic:** UTC date arithmetic with strict calendar-date validation.
+8. **Current limitations:** It does not apply holidays, court closures, statutory exclusions, extensions, or legal deadline rules.
+9. **Required improvements:** Keep the planning-only label; add a rule-backed deadline mode only after a source register and applicable rules are verified.
+10. **Operational state:** Operational for calendar arithmetic; not a legal deadline determination.
+
+### Document Text Utility
+
+1. **Tool name:** Document Text Utility.
+2. **Existing page or panel:** `legal-calculators.html#document-utility`.
+3. **Source file and JavaScript function:** `scripts/features/legal-calculators.js`; `analyzeDocumentText`, wired by the page module.
+4. **Purpose:** Support drafting and research preparation with local text metrics.
+5. **Current functionality:** Counts words, characters, characters without spaces, paragraphs, lines, and estimates pages at 500 words per page.
+6. **Input fields:** Pasted text up to the page's client-side limit.
+7. **Calculation or processing logic:** Local string normalization and regular-expression counting; no network request and no persistence.
+8. **Current limitations:** Page estimate is a display estimate, not a court filing page calculation or formatting certification.
+9. **Required improvements:** Add optional local file reading only if needed, while preserving the no-upload privacy boundary.
+10. **Operational state:** Operational for local text analysis.
+
+The page-by-page matrix now includes `legal-calculators.html#date-utility` and `legal-calculators.html#document-utility` under the shared Legal Calculators page. Both tools are covered by the 12-test suite and the additional smoke checks recorded in `JurisCraft-More-Tools-Batch-Report.md`.

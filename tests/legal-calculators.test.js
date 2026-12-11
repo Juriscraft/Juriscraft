@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateChronologicalAge, calculateMajorityReference, calculateCourtFee, calculateLimitation } from "../scripts/features/legal-calculators.js";
+import { calculateChronologicalAge, calculateMajorityReference, calculateCourtFee, calculateLimitation, calculateDateInterval, addCalendarDays, analyzeDocumentText } from "../scripts/features/legal-calculators.js";
 
 test("age calculator handles birthday and month boundaries", () => {
   const result = calculateChronologicalAge("2000-01-31", "2024-02-29");
@@ -41,4 +41,19 @@ test("limitation calculator requires an explicitly supplied period and does not 
   assert.equal(result.ok, true);
   assert.equal(result.lastDate, "2026-01-31");
   assert.match(result.filingAssessment, /on or before/);
+});
+
+test("date utility handles inclusive intervals and leap-year offsets", () => {
+  const interval = calculateDateInterval("2024-02-28", "2024-03-01", true);
+  assert.equal(interval.totalDays, 3);
+  assert.deepEqual(addCalendarDays("2024-02-28", 2).resultDate, "2024-03-01");
+  assert.equal(calculateDateInterval("2024-03-01", "2024-02-28").ok, false);
+});
+
+test("document utility counts words, paragraphs, lines, and characters locally", () => {
+  const result = analyzeDocumentText("First legal note.\n\nSecond note.");
+  assert.equal(result.words, 5);
+  assert.equal(result.paragraphs, 2);
+  assert.equal(result.lines, 3);
+  assert.equal(result.estimatedPages, 1);
 });
