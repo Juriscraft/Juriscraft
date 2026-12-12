@@ -9,10 +9,11 @@ const adminScript = fs.readFileSync("scripts/app-main.js", "utf8");
 const adminMigration = fs.readFileSync("supabase/migrations/20261212113000_jlsc_public_governance_documents.sql", "utf8");
 const portalMigration = fs.readFileSync("supabase/migrations/20261212130000_jlsc_admin_portal_workflow.sql", "utf8");
 
-test("JLSC public page links cabinet roles to matching detailed duty rows", () => {
-  assert.match(page, /href="#jlsc-office-national-president"/);
-  assert.match(page, /href="#jlsc-office-senior-national-vice-president"/);
-  assert.match(page, /href="#jlsc-office-national-it-audit-compliance-secretary"/);
+test("JLSC public page links each cabinet role to its own office detail route", () => {
+  assert.match(page, /href="\/jlsc\/national-president"/);
+  assert.match(page, /href="\/jlsc\/senior-national-vice-president"/);
+  assert.match(page, /href="\/jlsc\/national-it-audit-compliance-secretary"/);
+  assert.match(page, /id="cabinet"/);
   assert.match(publicScript, /id="jlsc-office-\$\{escapeHtml\(officeAnchor\(office\)\)\}"/);
   assert.match(publicScript, /<details class="jlsc-detail-item"\$\{id\}>/);
   assert.match(publicScript, /target\.open = true/);

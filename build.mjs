@@ -1,4 +1,7 @@
 import * as esbuild from "esbuild";
+import { readFile, writeFile } from "node:fs/promises";
+
+await import("./scripts/build-jlsc-office-pages.mjs");
 
 const shared = {
   bundle: true,
@@ -31,5 +34,14 @@ await esbuild.build({
   entryPoints: ["scripts/jls-councils.js"],
   outfile: "scripts/jls-councils.bundle.js",
 });
+
+await esbuild.build({
+  ...shared,
+  minify: true,
+  entryPoints: ["scripts/jlsc-office-detail.js"],
+  outfile: "scripts/jlsc-office-detail.bundle.js",
+});
+const officeBundle = await readFile("scripts/jlsc-office-detail.bundle.js", "utf8");
+await writeFile("scripts/jlsc-office-detail.bundle.js", officeBundle.replace(/[\t ]+$/gm, ""));
 
 console.log("Juriscraft bundles built");
