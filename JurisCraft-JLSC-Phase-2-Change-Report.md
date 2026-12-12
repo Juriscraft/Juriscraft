@@ -6,11 +6,13 @@ Phase 2 adds the JLSC registration and role frontend inside the existing JurisCr
 
 The page now also presents the approval path from Draft through Submitted, Identity review, Unit review and Approved/active. Four scoped role dashboard cards show how National President, Provincial President, Membership Secretary and Registered Law Student views differ. The page states that JLSC designations do not change JurisCraft platform roles.
 
+This Phase 2 commit was rebased normally onto remote `origin/main` at `f93c147`; no force-push or remote overwrite was used. Remote legal-tools, navigation, motion and visual-system work remains in the integrated tree.
+
 ## Existing-schema inspection
 
 The connected Supabase project is healthy and contains existing `profiles`, `organizations`, `student_ids`, `certificates`, `courses`, `webinars` and attendance tables. It does not contain dedicated JLSC units, terms, registrations, memberships, appointments or scoped council-role tables. No database writes were made.
 
-## Changed files
+## Changed files in the JLSC Phase 2 batch
 
 | File | Change |
 |---|---|
@@ -19,19 +21,19 @@ The connected Supabase project is healthy and contains existing `profiles`, `org
 | `scripts/jls-councils.js` | Added registration-tab switching and safe non-persistent submission feedback |
 | `JurisCraft-JLSC-Phase-2-Checkpoint.txt` | Records Phase 2 rollback baseline and schema boundary |
 | `JurisCraft-JLSC-Phase-2-Change-Report.md` | This report |
-| `qa/jlsc/jlsc-phase2-full-desktop.png` | Full rendered desktop evidence |
-| `qa/jlsc/jlsc-phase2-full-tablet.png` | Full rendered tablet evidence |
-| `qa/jlsc/jlsc-phase2-full-mobile-forms.png` | Full rendered mobile evidence including forms and dashboards |
+| `qa/jlsc/jlsc-phase2-full-desktop.png` | Post-rebase full rendered desktop evidence |
+| `qa/jlsc/jlsc-phase2-full-tablet.png` | Post-rebase full rendered tablet evidence |
+| `qa/jlsc/jlsc-phase2-full-mobile-forms.png` | Post-rebase full rendered mobile evidence including forms and dashboards |
 
 ## Verification evidence
 
-- `npm test`: **PASS**, 6 tests passed.
+- `npm test`: **PASS**, 15 tests passed.
 - `npm run build`: **PASS**, `Juriscraft bundles built`.
 - `node --check scripts/jls-councils.js`: **PASS**.
 - `node --check scripts/app-main.js`: **PASS**.
 - `git diff --check`: **PASS**.
-- Source assertions for both registration forms, approval stepper, scope dashboards, tab logic, mobile styles and absence of persistence calls: **PASS**.
-- Chromium renders captured at desktop, tablet and mobile widths. The mobile full-height render includes the registration form, approval stepper and scoped role dashboards.
+- Focused source assertions for both registration forms, approval stepper, scope dashboards, platform-role boundary, tab logic, responsive breakpoints and absence of JLSC persistence calls: **PASS**.
+- Chromium responsive renders captured at 1440px desktop, 768px tablet and 390px mobile widths. Full-height renders include the registration forms, approval stepper and scoped role dashboards.
 
 ## Deferred backend work
 
