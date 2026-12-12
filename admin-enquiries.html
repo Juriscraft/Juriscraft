@@ -38,6 +38,7 @@
   <p>Sign in with your admin account to view enquiries.</p>
   <label>Email<br><input id="g-email" type="email"></label><br>
   <label>Password<br><input id="g-pass" type="password"></label><br><br>
+  <div id="g-captcha" role="group" aria-label="Security check" style="margin:8px 0"></div>
   <button id="g-signin">Sign in</button>
   <p id="g-msg" style="color:#b42318"></p>
 </div>
@@ -54,6 +55,7 @@
 
 <script type="module">
   import "/scripts/jc-supabase.js";
+  import { getAuthCaptchaToken, mountAuthCaptcha, resetAuthCaptcha } from "/scripts/core/auth-turnstile.js";
   const sb = window.jcSupabase;
 
   async function checkSessionAndLoad(){
@@ -104,14 +106,33 @@
     });
   }
 
+  mountAuthCaptcha('g-captcha').catch(function(error){
+    document.getElementById('g-captcha').textContent = error.message;
+  });
+
   document.getElementById('g-signin').onclick = async function(){
-    document.getElementById('g-msg').textContent = '';
-    const { error } = await sb.auth.signInWithPassword({
-      email: document.getElementById('g-email').value.trim(),
-      password: document.getElementById('g-pass').value
-    });
-    if (error) { document.getElementById('g-msg').textContent = error.message; return; }
-    await checkSessionAndLoad();
+    const msg = document.getElementById('g-msg');
+    msg.textContent = '';
+    let captchaToken;
+    try {
+      captchaToken = await getAuthCaptchaToken('g-captcha');
+    } catch (error) {
+      msg.textContent = error.message;
+      return;
+    }
+    try {
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('g-email').value.trim(),
+        password: document.getElementById('g-pass').value,
+        options: { captchaToken }
+      });
+      if (error) { msg.textContent = error.message; return; }
+      await checkSessionAndLoad();
+    } catch (error) {
+      msg.textContent = error.message || 'Sign-in failed. Please try again.';
+    } finally {
+      resetAuthCaptcha('g-captcha');
+    }
   };
 
   checkSessionAndLoad();

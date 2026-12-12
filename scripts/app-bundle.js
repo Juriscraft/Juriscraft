@@ -21042,6 +21042,96 @@ function createJurisCraftClient(anonymousId = null) {
   });
 }
 
+// scripts/core/auth-turnstile.js
+var TURNSTILE_SITE_KEY = "0x4AAAAAAGsnULyOVuRqgVav";
+var TURNSTILE_SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+var turnstileLoadPromise = null;
+var widgets = /* @__PURE__ */ new Map();
+function loadTurnstile() {
+  if (window.turnstile?.render) return Promise.resolve(window.turnstile);
+  if (turnstileLoadPromise) return turnstileLoadPromise;
+  turnstileLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = TURNSTILE_SCRIPT_URL;
+    script.async = true;
+    script.defer = true;
+    script.dataset.jcTurnstile = "true";
+    script.addEventListener("load", () => {
+      if (window.turnstile?.render) {
+        resolve(window.turnstile);
+      } else {
+        turnstileLoadPromise = null;
+        script.remove();
+        reject(new Error("The security-check service did not initialize."));
+      }
+    }, { once: true });
+    script.addEventListener("error", () => {
+      turnstileLoadPromise = null;
+      script.remove();
+      reject(new Error("The security check could not load. Refresh the page and try again."));
+    }, { once: true });
+    document.head.appendChild(script);
+  });
+  return turnstileLoadPromise;
+}
+async function mountAuthCaptcha(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) throw new Error("The security-check area is missing. Refresh the page and try again.");
+  let state = widgets.get(containerId);
+  if (state?.widgetId !== null && state?.widgetId !== void 0) return state.widgetId;
+  if (state?.mountPromise) return state.mountPromise;
+  if (!state) {
+    state = { widgetId: null, token: null, mountPromise: null };
+    widgets.set(containerId, state);
+  }
+  state.mountPromise = (async () => {
+    const turnstile = await loadTurnstile();
+    container.textContent = "";
+    state.widgetId = turnstile.render(container, {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: "auto",
+      callback: (token) => {
+        state.token = token;
+      },
+      "expired-callback": () => {
+        state.token = null;
+      },
+      "error-callback": () => {
+        state.token = null;
+      }
+    });
+    return state.widgetId;
+  })();
+  try {
+    return await state.mountPromise;
+  } catch (error) {
+    widgets.delete(containerId);
+    throw error instanceof Error ? error : new Error("The security check could not load. Refresh the page and try again.");
+  } finally {
+    state.mountPromise = null;
+  }
+}
+async function getAuthCaptchaToken(containerId) {
+  const state = widgets.get(containerId);
+  if (!state || state.widgetId === null) {
+    await mountAuthCaptcha(containerId);
+    throw new Error("Complete the security check, then submit the form again.");
+  }
+  if (!state.token) throw new Error("Complete the security check before continuing.");
+  return state.token;
+}
+function resetAuthCaptcha(containerId) {
+  const state = widgets.get(containerId);
+  if (!state) return;
+  state.token = null;
+  if (state.widgetId !== null && window.turnstile?.reset) {
+    try {
+      window.turnstile.reset(state.widgetId);
+    } catch (_) {
+    }
+  }
+}
+
 // scripts/moot-court.js
 var WRIT_LABELS = { habeas_corpus: "Habeas Corpus", mandamus: "Mandamus", certiorari: "Certiorari", prohibition: "Prohibition", quo_warranto: "Quo Warranto", declaratory_199_1c: "Article 199(1)(c) \u2014 Fundamental Rights", other: "Other constitutional relief" };
 var MOOT2 = {
@@ -30937,21 +31027,21 @@ function iterDeco(parent, deco, onWidget, onNode) {
   }
   let decoIndex = 0, active = [], restNode = null;
   for (let parentIndex = 0; ; ) {
-    let widget, widgets;
+    let widget, widgets2;
     while (decoIndex < locals.length && locals[decoIndex].to == offset) {
       let next = locals[decoIndex++];
       if (next.widget) {
         if (!widget)
           widget = next;
         else
-          (widgets || (widgets = [widget])).push(next);
+          (widgets2 || (widgets2 = [widget])).push(next);
       }
     }
     if (widget) {
-      if (widgets) {
-        widgets.sort(compareSide);
-        for (let i = 0; i < widgets.length; i++)
-          onWidget(widgets[i], parentIndex, !!restNode);
+      if (widgets2) {
+        widgets2.sort(compareSide);
+        for (let i = 0; i < widgets2.length; i++)
+          onWidget(widgets2[i], parentIndex, !!restNode);
       } else {
         onWidget(widget, parentIndex, !!restNode);
       }
@@ -44431,12 +44521,32 @@ function wire(formId, msgId, btnId, run3) {
     }
   }, true);
 }
+function jcMountVisibleAuthCaptcha() {
+  requestAnimationFrame(() => {
+    for (const [viewId, containerId] of [["v-login", "jc-login-turnstile"], ["v-signup", "jc-signup-turnstile"]]) {
+      const view = document.getElementById(viewId), container = document.getElementById(containerId);
+      if (!view || !container || view.getClientRects().length === 0) continue;
+      mountAuthCaptcha(containerId).catch((error) => {
+        container.textContent = error.message || "The security check could not load. Refresh the page and try again.";
+      });
+    }
+  });
+}
 wire("#login-form", "#form-msg", "#submit-btn", async () => {
-  const { data, error } = await supabase.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
-  if (error) throw error;
-  session = data.session;
-  const pending = jcTakePendingPanel();
-  location.hash = pending ? "#" + pending : "#dashboard";
+  const captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: $("#email").value.trim(),
+      password: $("#password").value,
+      options: { captchaToken }
+    });
+    if (error) throw error;
+    session = data.session;
+    const pending = jcTakePendingPanel();
+    location.hash = pending ? "#" + pending : "#dashboard";
+  } finally {
+    resetAuthCaptcha("jc-login-turnstile");
+  }
 });
 function jcPasswordStrength(pw) {
   const wrap2 = $("#su-pw-meter"), bar = $("#su-pw-meter-bar"), label = $("#su-pw-meter-label");
@@ -44539,19 +44649,32 @@ async function saveMyProfile() {
   loadDash();
 }
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
+  const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
   const emailRedirectTo = window.location.origin + window.location.pathname + "#login";
-  const { data, error } = await supabase.auth.signUp({ email: $("#su-email").value.trim(), password: $("#su-password").value, options: { emailRedirectTo, data: { full_name: $("#su-name").value.trim(), role: val("su-role") || "student" } } });
-  if (error) throw error;
-  if (data.session) {
-    session = data.session;
-    const avatarUrl = await jcUploadAvatar(data.user.id);
-    if (avatarUrl) await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
-    const pending = jcTakePendingPanel();
-    location.hash = pending ? "#" + pending : "#dashboard";
-    return;
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: $("#su-email").value.trim(),
+      password: $("#su-password").value,
+      options: {
+        emailRedirectTo,
+        data: { full_name: $("#su-name").value.trim(), role: val("su-role") || "student" },
+        captchaToken
+      }
+    });
+    if (error) throw error;
+    if (data.session) {
+      session = data.session;
+      const avatarUrl = await jcUploadAvatar(data.user.id);
+      if (avatarUrl) await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
+      const pending = jcTakePendingPanel();
+      location.hash = pending ? "#" + pending : "#dashboard";
+      return;
+    }
+    msg.style.color = "var(--ok)";
+    msg.textContent = "Account created. Check your email to confirm, then sign in.";
+  } finally {
+    resetAuthCaptcha("jc-signup-turnstile");
   }
-  msg.style.color = "var(--ok)";
-  msg.textContent = "Account created. Check your email to confirm, then sign in.";
 });
 $("#su-role")?.addEventListener("change", (e) => {
   const note = $("#su-role-note");
@@ -57233,6 +57356,7 @@ supabase.auth.onAuthStateChange((_e, s) => {
   }
 });
 window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", jcMountVisibleAuthCaptcha);
 applyPublicSiteSettings();
 supabase.auth.getSession().then(({ data }) => {
   session = data.session;
@@ -57241,6 +57365,7 @@ supabase.auth.getSession().then(({ data }) => {
     initRealtimeSync();
   }
   route();
+  jcMountVisibleAuthCaptcha();
 });
 window.signInWithGoogle = signInWithGoogle;
 window.jcGalleryAdd = jcGalleryAdd;

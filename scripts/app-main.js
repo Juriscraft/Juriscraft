@@ -4,6 +4,7 @@ import {
   createJurisCraftClient,
   getAnonymousLibraryId,
 } from "./core/supabase-client.js";
+import { getAuthCaptchaToken, mountAuthCaptcha, resetAuthCaptcha } from "./core/auth-turnstile.js";
 // Moot Court Memorial lives in its own module now — imported here because the
 // central router (route()) and the central click-dispatcher below still call
 // these 7 functions by name. moot-court.js imports $/esc/supabase/etc. back
@@ -996,10 +997,30 @@ function wire(formId, msgId, btnId, run) {
     finally { btn.disabled = false; }
   }, true);
 }
+function jcMountVisibleAuthCaptcha() {
+  requestAnimationFrame(() => {
+    for (const [viewId, containerId] of [["v-login", "jc-login-turnstile"], ["v-signup", "jc-signup-turnstile"]]) {
+      const view = document.getElementById(viewId), container = document.getElementById(containerId);
+      if (!view || !container || view.getClientRects().length === 0) continue;
+      mountAuthCaptcha(containerId).catch((error) => {
+        container.textContent = error.message || "The security check could not load. Refresh the page and try again.";
+      });
+    }
+  });
+}
 wire("#login-form", "#form-msg", "#submit-btn", async () => {
-  const { data, error } = await supabase.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
-  if (error) throw error; session = data.session;
-  const pending = jcTakePendingPanel(); location.hash = pending ? "#" + pending : "#dashboard";
+  const captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: $("#email").value.trim(),
+      password: $("#password").value,
+      options: { captchaToken },
+    });
+    if (error) throw error; session = data.session;
+    const pending = jcTakePendingPanel(); location.hash = pending ? "#" + pending : "#dashboard";
+  } finally {
+    resetAuthCaptcha("jc-login-turnstile");
+  }
 });
 function jcPasswordStrength(pw) {
   const wrap = $("#su-pw-meter"), bar = $("#su-pw-meter-bar"), label = $("#su-pw-meter-label");
@@ -1071,16 +1092,29 @@ async function saveMyProfile() {
   loadDash();
 }
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
+  const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
   const emailRedirectTo = window.location.origin + window.location.pathname + "#login";
-  const { data, error } = await supabase.auth.signUp({ email: $("#su-email").value.trim(), password: $("#su-password").value, options: { emailRedirectTo, data: { full_name: $("#su-name").value.trim(), role: val("su-role") || "student" } } });
-  if (error) throw error;
-  if (data.session) {
-    session = data.session;
-    const avatarUrl = await jcUploadAvatar(data.user.id);
-    if (avatarUrl) await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
-    const pending = jcTakePendingPanel(); location.hash = pending ? "#" + pending : "#dashboard"; return;
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: $("#su-email").value.trim(),
+      password: $("#su-password").value,
+      options: {
+        emailRedirectTo,
+        data: { full_name: $("#su-name").value.trim(), role: val("su-role") || "student" },
+        captchaToken,
+      },
+    });
+    if (error) throw error;
+    if (data.session) {
+      session = data.session;
+      const avatarUrl = await jcUploadAvatar(data.user.id);
+      if (avatarUrl) await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
+      const pending = jcTakePendingPanel(); location.hash = pending ? "#" + pending : "#dashboard"; return;
+    }
+    msg.style.color = "var(--ok)"; msg.textContent = "Account created. Check your email to confirm, then sign in.";
+  } finally {
+    resetAuthCaptcha("jc-signup-turnstile");
   }
-  msg.style.color = "var(--ok)"; msg.textContent = "Account created. Check your email to confirm, then sign in.";
 });
 $("#su-role")?.addEventListener("change", (e) => {
   const note = $("#su-role-note");
@@ -11420,8 +11454,9 @@ document.addEventListener("change", (e) => { if (e.target.id === "moot-writ") MO
 let __realtimeStarted = false;
 supabase.auth.onAuthStateChange((_e, s) => { session = s; if (s && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); } });
 window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", jcMountVisibleAuthCaptcha);
 applyPublicSiteSettings();
-supabase.auth.getSession().then(({ data }) => { session = data.session; if (session && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); } route(); });
+supabase.auth.getSession().then(({ data }) => { session = data.session; if (session && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); } route(); jcMountVisibleAuthCaptcha(); });
 
 // This <script> is a module (needed for the `import { createClient } from ...` line above),
 // and functions declared inside a module are scoped to that module only — they are NOT
