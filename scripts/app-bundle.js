@@ -45555,7 +45555,18 @@ function initPanels() {
     <div class="field-group"><label class="field-label">Selected table rows (JSON array)</label><textarea class="input" id="jlsc-gc-table" rows="6" placeholder='[{"office":"President","duties":"..."}]'></textarea></div>
     <div class="form-actions"><label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="jlsc-gc-public"> Public</label><select class="input" id="jlsc-gc-status" style="max-width:150px"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><button class="btn btn-primary btn-sm" data-act="jlsc-gc-save">Save content</button><button class="btn btn-ghost btn-sm" data-act="jlsc-gc-new">New record</button><span id="jlsc-gc-msg" class="field-msg"></span></div>
    </div>
-   <div class="card detail-card"><div class="table-scroll"><div id="jlsc-gc-list"><div class="state-msg">Loading\u2026</div></div></div></div>`);
+   <div class="card detail-card"><div class="table-scroll"><div id="jlsc-gc-list"><div class="state-msg">Loading\u2026</div></div></div></div>
+   <div class="panel-head" style="margin-top:24px"><div><h2>Public JLSC Documents</h2><p class="panel-sub">Upload only files approved for public circulation. Files are stored in the existing public assets bucket; each uploaded file is immediately marked issued and public. Do not upload identity evidence, complaints, finance records or internal review files.</p></div></div>
+   <div class="card detail-card" style="margin-bottom:14px">
+    <div class="field-row" style="grid-template-columns:1fr 2fr">
+     <div class="field-group"><label class="field-label" for="jlsc-doc-type">Document category *</label><select class="input" id="jlsc-doc-type"><option value="constitution">Constitution</option><option value="governance">Governance document</option><option value="rule">Rule / procedure</option><option value="policy">Policy</option><option value="terms">Public terms</option></select></div>
+     <div class="field-group"><label class="field-label" for="jlsc-doc-title">Public title *</label><input class="input" id="jlsc-doc-title" maxlength="180" placeholder="e.g. JLSC Constitution \u2014 Approved Public Version"></div>
+    </div>
+    <div class="field-group"><label class="field-label" for="jlsc-doc-file">File (PDF, DOC, DOCX or TXT; maximum 25 MB) *</label><input class="input" id="jlsc-doc-file" type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></div>
+    <div class="form-actions"><label style="display:flex;align-items:flex-start;gap:7px;font-size:13px"><input type="checkbox" id="jlsc-doc-public-confirm"><span>I confirm this file contains only material approved for public release. Uploading makes the file directly accessible to anyone with its public link.</span></label></div>
+    <div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-doc-upload">Upload and publish</button><span id="jlsc-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div>
+   </div>
+   <div class="card detail-card"><h3 style="margin:0 0 10px">Uploaded public documents</h3><div class="table-scroll"><div id="jlsc-doc-list"><div class="state-msg">Loading\u2026</div></div></div></div>`);
   mk("pn-admin", `
    <div class="panel-head"><div><h2>Legal Content Management</h2><p class="panel-sub">Admin-only. Every record is marked verified or not-yet-verified \u2014 nothing here is presented to the Drafting Studio as confirmed law until it is reviewed and verified. Writes are enforced server-side, not by this screen.</p></div></div>
    <div class="card detail-card">
@@ -47209,14 +47220,113 @@ async function saveJlscGovernanceContent() {
     if (button) button.disabled = false;
   }
 }
+var jlscPublicDocumentMimes = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", txt: "text/plain" };
+var formatJlscDocSize = (bytes) => Number(bytes) < 1024 * 1024 ? `${Math.max(1, Math.round(Number(bytes) / 1024))} KB` : `${(Number(bytes) / (1024 * 1024)).toFixed(1)} MB`;
+async function loadJlscPublicDocuments() {
+  const list = $("#jlsc-doc-list");
+  if (!list) return;
+  list.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
+  const { data, error } = await supabase.from("jlsc_controlled_documents").select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,lifecycle_status,is_public,issued_at").like("storage_path", "jlsc/governance/%").order("created_at", { ascending: false }).limit(100);
+  if (error) {
+    list.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(error.message)}</div>`;
+    return;
+  }
+  if (!data?.length) {
+    list.innerHTML = `<div class="empty-box">No JLSC governance documents have been uploaded yet.</div>`;
+    return;
+  }
+  list.innerHTML = `<table class="table"><thead><tr><th>Title</th><th>Category</th><th>File</th><th>Visibility</th><th>Issued</th><th>Download</th></tr></thead><tbody>${data.map((row) => {
+    const visible = row.is_public && row.lifecycle_status === "issued";
+    const publicUrl = visible && row.storage_path?.startsWith("jlsc/governance/") ? supabase.storage.from("site-assets").getPublicUrl(row.storage_path).data.publicUrl : "";
+    return `<tr><td><strong>${esc(row.title)}</strong></td><td>${esc(row.document_type)}</td><td>${esc(row.file_name || "\u2014")}<div class="row-sub">${esc(formatJlscDocSize(row.file_size_bytes || 0))}</div></td><td>${visible ? statusBadge("issued") : statusBadge(row.lifecycle_status)}</td><td>${esc(row.issued_at ? new Date(row.issued_at).toLocaleDateString() : "\u2014")}</td><td>${publicUrl && visible ? `<a class="btn btn-ghost btn-sm" href="${esc(publicUrl)}" target="_blank" rel="noopener noreferrer">Open</a>` : "\u2014"}</td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+async function uploadJlscPublicDocument() {
+  const msg = $("#jlsc-doc-msg");
+  const button = $(`[data-act='jlsc-doc-upload']`);
+  const title = $("#jlsc-doc-title")?.value.trim();
+  const documentType = $("#jlsc-doc-type")?.value;
+  const file = $("#jlsc-doc-file")?.files?.[0];
+  if (!title || !file) {
+    if (msg) msg.textContent = "Enter a public title and choose a document file.";
+    return;
+  }
+  if (!$("#jlsc-doc-public-confirm")?.checked) {
+    if (msg) msg.textContent = "Confirm that the file itself is approved for public release before uploading.";
+    return;
+  }
+  if (file.size > 25 * 1024 * 1024) {
+    if (msg) msg.textContent = "The selected file exceeds the 25 MB limit.";
+    return;
+  }
+  const originalName = String(file.name || "").split(/[\\/]/).pop();
+  const extension = originalName.split(".").pop()?.toLowerCase();
+  if (!Object.hasOwn(jlscPublicDocumentMimes, extension)) {
+    if (msg) msg.textContent = "Only PDF, DOC, DOCX or TXT files can be published here.";
+    return;
+  }
+  const mimeType = jlscPublicDocumentMimes[extension];
+  if (file.type && file.type !== mimeType && !(extension === "doc" && file.type === "application/octet-stream")) {
+    if (msg) msg.textContent = "The selected file type does not match its extension.";
+    return;
+  }
+  if (button) button.disabled = true;
+  if (msg) msg.textContent = "Checking admin access and uploading\u2026";
+  let storagePath = "";
+  try {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) throw new Error("Sign in with an authorised JurisCraft Admin account to upload documents.");
+    const { data: profile, error: profileError } = await supabase.from("profiles").select("role,is_blocked").eq("id", authData.user.id).maybeSingle();
+    if (profileError || profile?.role !== "admin" || profile?.is_blocked) throw new Error("Only an active JurisCraft Admin account can upload to the public document library.");
+    const { data: root, error: rootError } = await supabase.from("jlsc_directory_units").select("id").eq("slug", "pakistan").eq("unit_level", "national").maybeSingle();
+    if (rootError || !root?.id) throw new Error("The approved Pakistan/National JLSC unit could not be found.");
+    const safeName = originalName.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(-120) || `document.${extension}`;
+    storagePath = `jlsc/governance/${crypto.randomUUID()}-${safeName}`;
+    const { error: uploadError } = await supabase.storage.from("site-assets").upload(storagePath, file, { upsert: false, contentType: mimeType, cacheControl: "3600" });
+    if (uploadError) throw uploadError;
+    const issuedAt = (/* @__PURE__ */ new Date()).toISOString();
+    const { error: insertError } = await supabase.from("jlsc_controlled_documents").insert({
+      unit_id: root.id,
+      document_type: documentType,
+      title,
+      storage_path: storagePath,
+      file_name: originalName,
+      mime_type: mimeType,
+      file_size_bytes: file.size,
+      lifecycle_status: "issued",
+      is_public: true,
+      issued_at: issuedAt,
+      created_by: authData.user.id,
+      issued_by: authData.user.id
+    });
+    if (insertError) {
+      await supabase.storage.from("site-assets").remove([storagePath]);
+      storagePath = "";
+      throw insertError;
+    }
+    storagePath = "";
+    if (msg) msg.textContent = "Uploaded and published. The file is now available in the public JLSC documents section.";
+    $("#jlsc-doc-title").value = "";
+    $("#jlsc-doc-file").value = "";
+    $("#jlsc-doc-public-confirm").checked = false;
+    await loadJlscPublicDocuments();
+  } catch (error) {
+    if (storagePath) await supabase.storage.from("site-assets").remove([storagePath]);
+    if (msg) msg.textContent = error.message || "Document upload failed.";
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
 function initJlscGovernanceControl() {
   if (jlscGovernanceInited) {
     loadJlscGovernanceContent();
+    loadJlscPublicDocuments();
     return;
   }
   jlscGovernanceInited = true;
   clearJlscGovernanceForm();
   loadJlscGovernanceContent();
+  loadJlscPublicDocuments();
 }
 document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-act='jlsc-gc-save']")) {
@@ -47225,6 +47335,10 @@ document.addEventListener("click", async (event) => {
   }
   if (event.target.closest("[data-act='jlsc-gc-new']")) {
     clearJlscGovernanceForm();
+    return;
+  }
+  if (event.target.closest("[data-act='jlsc-doc-upload']")) {
+    await uploadJlscPublicDocument();
     return;
   }
   const edit = event.target.closest("[data-act='jlsc-gc-edit']");

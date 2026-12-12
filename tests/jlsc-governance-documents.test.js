@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const page = fs.readFileSync("law-students-councils.html", "utf8");
+const publicScript = fs.readFileSync("scripts/jls-councils.js", "utf8");
+const adminScript = fs.readFileSync("scripts/app-main.js", "utf8");
+const adminMigration = fs.readFileSync("supabase/migrations/20261212113000_jlsc_public_governance_documents.sql", "utf8");
+
+test("JLSC public page links cabinet roles to matching detailed duty rows", () => {
+  assert.match(page, /href="#jlsc-office-national-president"/);
+  assert.match(page, /href="#jlsc-office-senior-national-vice-president"/);
+  assert.match(page, /href="#jlsc-office-national-it-audit-compliance-secretary"/);
+  assert.match(publicScript, /id="jlsc-office-\$\{escapeHtml\(officeAnchor\(row\.office\)\)\}"/);
+});
+
+test("Public documents list only issued and explicitly public controlled records", () => {
+  assert.match(page, /id="documents"/);
+  assert.match(page, /id="jlsc-documents-list"/);
+  assert.match(publicScript, /from\("jlsc_controlled_documents"\)/);
+  assert.match(publicScript, /\.eq\("is_public", true\)/);
+  assert.match(publicScript, /\.eq\("lifecycle_status", "issued"\)/);
+  assert.match(publicScript, /getPublicUrl\(item\.storage_path\)/);
+  assert.match(publicScript, /rel="noopener noreferrer"/);
+});
+
+test("Admin upload requires an active admin and explicit public-release confirmation", () => {
+  assert.match(adminScript, /Only an active JurisCraft Admin account/);
+  assert.match(adminScript, /jlsc-doc-public-confirm/);
+  assert.match(adminScript, /25 \* 1024 \* 1024/);
+  assert.match(adminScript, /jlsc_controlled_documents"\)\.insert/);
+  assert.match(adminScript, /lifecycle_status: "issued", is_public: true/);
+  assert.match(adminScript, /\.remove\(\[storagePath\]\)/);
+});
+
+test("Anonymous document access is row-filtered and column-limited", () => {
+  assert.match(adminMigration, /to anon, authenticated\s+using \(is_public = true and lifecycle_status = 'issued'\)/);
+  assert.match(adminMigration, /revoke all privileges on table public\.jlsc_controlled_documents from anon/);
+  assert.match(adminMigration, /grant select \([\s\S]*storage_path[\s\S]*\) on public\.jlsc_controlled_documents to anon/);
+  assert.doesNotMatch(adminMigration, /grant select \([\s\S]*created_by[\s\S]*\) on public\.jlsc_controlled_documents to anon/);
+});

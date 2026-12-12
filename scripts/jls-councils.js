@@ -10,10 +10,15 @@ const escapeHtml = (value) => String(value ?? "")
   .replace(/"/g, "&quot;")
   .replace(/'/g, "&#039;");
 
+const officeAnchor = (value) => String(value ?? "")
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-|-$/g, "");
+
 const renderGovernanceTable = (rows) => {
   if (!Array.isArray(rows) || !rows.length || typeof rows[0] !== "object") return "";
   const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-  return `<div class="jlsc-governance-table-wrap"><table class="jlsc-governance-table"><thead><tr>${columns.map((column) => `<th>${escapeHtml(column.replaceAll("_", " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${columns.map((column) => `<td>${escapeHtml(row[column])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="jlsc-governance-table-wrap"><table class="jlsc-governance-table"><thead><tr>${columns.map((column) => `<th>${escapeHtml(column.replaceAll("_", " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr${row.office ? ` id="jlsc-office-${escapeHtml(officeAnchor(row.office))}"` : ""}>${columns.map((column) => `<td>${escapeHtml(row[column])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 };
 
 const loadGovernanceHub = async () => {
@@ -46,6 +51,46 @@ const loadGovernanceHub = async () => {
       ${item.body ? `<div class="jlsc-governance-body">${escapeHtml(item.body)}</div>` : ""}
       ${renderGovernanceTable(item.table_data)}
     </article>`).join("");
+};
+
+const formatFileSize = (bytes) => {
+  const size = Number(bytes);
+  if (!Number.isFinite(size) || size <= 0) return "File size not listed";
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const loadPublicDocuments = async () => {
+  const status = document.getElementById("jlsc-documents-status");
+  const list = document.getElementById("jlsc-documents-list");
+  if (!status || !list) return;
+
+  const { data, error } = await supabase
+    .from("jlsc_controlled_documents")
+    .select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,issued_at")
+    .eq("is_public", true)
+    .eq("lifecycle_status", "issued")
+    .like("storage_path", "jlsc/governance/%")
+    .order("issued_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    status.textContent = "Issued public files are temporarily unavailable. The Constitution remains available in the governance hub.";
+    status.classList.add("is-error");
+    return;
+  }
+  if (!data?.length) {
+    status.textContent = "No additional files have been issued for public download yet. The Constitution is available above and in the governance hub.";
+    return;
+  }
+
+  status.textContent = `${data.length} issued public document${data.length === 1 ? "" : "s"}.`;
+  status.classList.remove("is-error");
+  list.insertAdjacentHTML("beforeend", data.map((item) => {
+    const publicUrl = supabase.storage.from("site-assets").getPublicUrl(item.storage_path).data.publicUrl;
+    const fileLabel = item.file_name || "Open document";
+    return `<article class="jlsc-document-card jlsc-uploaded-document"><span class="jlsc-doc-type">${escapeHtml(item.document_type.replaceAll("_", " "))} · ISSUED</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(fileLabel)} · ${escapeHtml(formatFileSize(item.file_size_bytes))}</p><a href="${escapeHtml(publicUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(item.title)} in a new tab">Open / download →</a></article>`;
+  }).join(""));
 };
 
 const provinceNames = [
@@ -246,7 +291,7 @@ const boot = async () => {
   const year = document.getElementById("jlsc-year");
   if (year) year.textContent = String(new Date().getFullYear());
   setupRegistrationTabs();
-  await loadGovernanceHub();
+  await Promise.all([loadGovernanceHub(), loadPublicDocuments()]);
   const rootByName = await initialiseDirectory();
   setupForms(rootByName);
 };

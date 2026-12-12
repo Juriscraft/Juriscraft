@@ -35,3 +35,15 @@ nav.mainnav.jlsc-nav{display:flex;flex-wrap:nowrap;font-size:13px;gap:2px}.jlsc-
 
 /* Backend-controlled JLSC Central Hub */
 .jlsc-governance-stack{display:grid;gap:18px;margin-top:18px}.jlsc-governance-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow-1)}.jlsc-governance-card h3{font:600 25px var(--font-head);color:var(--jlsc-ink);margin:0 0 7px}.jlsc-governance-card .jlsc-governance-summary{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 12px}.jlsc-governance-body{font-size:13.5px;line-height:1.7;color:var(--ink-soft);white-space:pre-line}.jlsc-governance-table-wrap{overflow:auto;margin-top:15px;border:1px solid var(--border);border-radius:10px}.jlsc-governance-table{width:100%;border-collapse:collapse;min-width:620px;font-size:12px}.jlsc-governance-table th{background:var(--jlsc-deep);color:#e4f0ea;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:11px}.jlsc-governance-table td{padding:11px;border-top:1px solid var(--border);vertical-align:top;line-height:1.5;color:var(--muted)}.jlsc-governance-table td:first-child{font-weight:700;color:var(--jlsc-ink)}
+
+/* Public role navigation and issued document links. */
+.jlsc-role-card{display:block;color:inherit;text-decoration:none;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.jlsc-role-card:hover,.jlsc-role-card:focus-visible{transform:translateY(-2px);border-color:#9ebdaf;box-shadow:0 9px 24px rgba(23,61,55,.12)}
+.jlsc-role-card:focus-visible,.jlsc-document-card a:focus-visible{outline:3px solid #c59b55;outline-offset:3px}
+.jlsc-role-card small{display:inline-block;margin-top:12px;color:var(--accent);font-size:11px;font-weight:700}
+.jlsc-governance-card[id],.jlsc-governance-table tr[id],#documents{scroll-margin-top:96px}
+.jlsc-governance-table tr[id]:target{background:#fbf6eb;outline:2px solid #c59b55;outline-offset:-2px}
+.jlsc-document-card a{position:relative;z-index:1}
+.jlsc-document-card .jlsc-doc-type{display:block;margin-bottom:10px}
+.jlsc-uploaded-document{overflow-wrap:anywhere}
+@media(max-width:760px){.jlsc-role-card{min-height:150px}.jlsc-document-grid{grid-template-columns:1fr}}
