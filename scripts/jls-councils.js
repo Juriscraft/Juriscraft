@@ -15,10 +15,23 @@ const officeAnchor = (value) => String(value ?? "")
   .replace(/[^a-z0-9]+/g, "-")
   .replace(/^-|-$/g, "");
 
-const renderGovernanceTable = (rows) => {
-  if (!Array.isArray(rows) || !rows.length || typeof rows[0] !== "object") return "";
-  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-  return `<div class="jlsc-governance-table-wrap"><table class="jlsc-governance-table"><thead><tr>${columns.map((column) => `<th>${escapeHtml(column.replaceAll("_", " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr${row.office ? ` id="jlsc-office-${escapeHtml(officeAnchor(row.office))}"` : ""}>${columns.map((column) => `<td>${escapeHtml(row[column])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const renderGovernanceDetails = (rows, slug) => {
+  if (!Array.isArray(rows) || !rows.length) return "";
+  return `<div class="jlsc-detail-list">${rows.map((row, index) => {
+    if (!row || typeof row !== "object") return "";
+    const office = row.office || row.designation || "";
+    const id = office ? ` id="jlsc-office-${escapeHtml(officeAnchor(office))}"` : "";
+    const label = office || row.heading || row.unit || row.step || row.level || row.title || row.article || `Details ${index + 1}`;
+    const fields = Object.entries(row).filter(([key, value]) => key !== "no" && value != null && String(value).trim());
+    return `<details class="jlsc-detail-item"${id}><summary>${escapeHtml(label)}</summary><dl>${fields.map(([key, value]) => `<div><dt>${escapeHtml(key.replaceAll("_", " "))}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl></details>`;
+  }).join("")}</div>`;
+};
+
+const openHashDetail = () => {
+  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!target) return;
+  if (target instanceof HTMLDetailsElement) target.open = true;
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
 };
 
 const loadGovernanceHub = async () => {
@@ -45,12 +58,16 @@ const loadGovernanceHub = async () => {
   status.textContent = "Published by JLSC administration · public-safe content only";
   status.classList.remove("is-error");
   content.innerHTML = data.map((item) => `
-    <article class="jlsc-governance-card" id="jlsc-${escapeHtml(item.slug)}">
+    <details class="jlsc-governance-card" id="jlsc-${escapeHtml(item.slug)}">
+      <summary class="jlsc-governance-summary-title">${escapeHtml(item.title)}<span>View details</span></summary>
+      <div class="jlsc-governance-card-content">
       <h3>${escapeHtml(item.title)}</h3>
       ${item.summary ? `<p class="jlsc-governance-summary">${escapeHtml(item.summary)}</p>` : ""}
       ${item.body ? `<div class="jlsc-governance-body">${escapeHtml(item.body)}</div>` : ""}
-      ${renderGovernanceTable(item.table_data)}
-    </article>`).join("");
+      ${renderGovernanceDetails(item.table_data, item.slug)}
+      </div>
+    </details>`).join("");
+  openHashDetail();
 };
 
 const formatFileSize = (bytes) => {
@@ -291,6 +308,7 @@ const boot = async () => {
   const year = document.getElementById("jlsc-year");
   if (year) year.textContent = String(new Date().getFullYear());
   setupRegistrationTabs();
+  window.addEventListener("hashchange", openHashDetail);
   await Promise.all([loadGovernanceHub(), loadPublicDocuments()]);
   const rootByName = await initialiseDirectory();
   setupForms(rootByName);

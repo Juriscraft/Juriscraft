@@ -46,4 +46,23 @@ nav.mainnav.jlsc-nav{display:flex;flex-wrap:nowrap;font-size:13px;gap:2px}.jlsc-
 .jlsc-document-card a{position:relative;z-index:1}
 .jlsc-document-card .jlsc-doc-type{display:block;margin-bottom:10px}
 .jlsc-uploaded-document{overflow-wrap:anywhere}
+.jlsc-governance-card{padding:0;scroll-margin-top:96px;overflow:hidden}
+.jlsc-governance-summary-title{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;cursor:pointer;list-style:none;font:600 21px var(--font-head);color:var(--jlsc-ink)}
+.jlsc-governance-summary-title::-webkit-details-marker,.jlsc-detail-item>summary::-webkit-details-marker{display:none}
+.jlsc-governance-summary-title::after{content:"+";color:var(--accent);font:700 22px var(--font-ui)}
+.jlsc-governance-card[open]>.jlsc-governance-summary-title::after{content:"−"}
+.jlsc-governance-summary-title span{margin-left:auto;color:var(--accent);font:700 11px var(--font-ui);white-space:nowrap}
+.jlsc-governance-card-content{padding:0 22px 22px;border-top:1px solid var(--border)}
+.jlsc-governance-card-content>h3{display:none}
+.jlsc-detail-list{display:grid;gap:9px;margin-top:16px}
+.jlsc-detail-item{scroll-margin-top:100px;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}
+.jlsc-detail-item>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font:700 13px var(--font-ui);color:var(--jlsc-deep)}
+.jlsc-detail-item>summary::after{content:"View details +";color:var(--accent);font-size:10px;white-space:nowrap}
+.jlsc-detail-item[open]>summary::after{content:"Hide details −"}
+.jlsc-detail-item>dl{margin:0;padding:0 15px 14px;display:grid;gap:10px}
+.jlsc-detail-item>dl>div{display:grid;grid-template-columns:minmax(110px, .3fr) 1fr;gap:14px;padding-top:9px;border-top:1px solid var(--border)}
+.jlsc-detail-item dt{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.jlsc-detail-item dd{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6;white-space:pre-line}
+.jlsc-detail-item:target{outline:2px solid var(--gold,#c59b55);outline-offset:2px}
 @media(max-width:760px){.jlsc-role-card{min-height:150px}.jlsc-document-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.jlsc-governance-summary-title{padding:16px;font-size:18px}.jlsc-governance-card-content{padding:0 14px 16px}.jlsc-detail-item>dl>div{grid-template-columns:1fr;gap:4px}}

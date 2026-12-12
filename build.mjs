@@ -26,4 +26,10 @@ await esbuild.build({
   outfile: "scripts/publications-listing.bundle.js",
 });
 
+await esbuild.build({
+  ...shared,
+  entryPoints: ["scripts/jls-councils.js"],
+  outfile: "scripts/jls-councils.bundle.js",
+});
+
 console.log("Juriscraft bundles built");

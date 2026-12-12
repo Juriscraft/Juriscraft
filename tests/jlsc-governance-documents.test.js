@@ -11,7 +11,17 @@ test("JLSC public page links cabinet roles to matching detailed duty rows", () =
   assert.match(page, /href="#jlsc-office-national-president"/);
   assert.match(page, /href="#jlsc-office-senior-national-vice-president"/);
   assert.match(page, /href="#jlsc-office-national-it-audit-compliance-secretary"/);
-  assert.match(publicScript, /id="jlsc-office-\$\{escapeHtml\(officeAnchor\(row\.office\)\)\}"/);
+  assert.match(publicScript, /id="jlsc-office-\$\{escapeHtml\(officeAnchor\(office\)\)\}"/);
+  assert.match(publicScript, /<details class="jlsc-detail-item"\$\{id\}>/);
+  assert.match(publicScript, /target\.open = true/);
+  assert.doesNotMatch(page, /jlsc-scope-table|jlsc-duty-panel|jlsc-duty-row/);
+});
+
+test("Published Constitution and governance content are opened as clickable detail sections", () => {
+  assert.match(page, /href="#jlsc-constitution"/);
+  assert.match(publicScript, /<details class="jlsc-governance-card" id="jlsc-\$\{escapeHtml\(item\.slug\)\}">/);
+  assert.match(publicScript, /renderGovernanceDetails\(item\.table_data, item\.slug\)/);
+  assert.doesNotMatch(publicScript, /<table|<thead|<tbody/);
 });
 
 test("Public documents list only issued and explicitly public controlled records", () => {
