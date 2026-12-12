@@ -3,6 +3,51 @@ import { createJurisCraftClient } from "./core/supabase-client.js";
 const supabase = createJurisCraftClient();
 const WORKFLOW_FUNCTION = "jlsc-workflow";
 
+const escapeHtml = (value) => String(value ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#039;");
+
+const renderGovernanceTable = (rows) => {
+  if (!Array.isArray(rows) || !rows.length || typeof rows[0] !== "object") return "";
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  return `<div class="jlsc-governance-table-wrap"><table class="jlsc-governance-table"><thead><tr>${columns.map((column) => `<th>${escapeHtml(column.replaceAll("_", " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${columns.map((column) => `<td>${escapeHtml(row[column])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+};
+
+const loadGovernanceHub = async () => {
+  const status = document.getElementById("jlsc-governance-status");
+  const content = document.getElementById("jlsc-governance-content");
+  if (!status || !content) return;
+  const { data, error } = await supabase
+    .from("jlsc_governance_content")
+    .select("slug,content_type,title,summary,body,table_data,sort_order")
+    .eq("status", "published")
+    .eq("is_public", true)
+    .order("sort_order", { ascending: true })
+    .limit(50);
+  if (error) {
+    status.textContent = "The JLSC governance hub is temporarily unavailable. Please try again later.";
+    status.classList.add("is-error");
+    return;
+  }
+  if (!data?.length) {
+    status.textContent = "JLSC governance content is being prepared by the administration team.";
+    content.innerHTML = "";
+    return;
+  }
+  status.textContent = "Published by JLSC administration · public-safe content only";
+  status.classList.remove("is-error");
+  content.innerHTML = data.map((item) => `
+    <article class="jlsc-governance-card" id="jlsc-${escapeHtml(item.slug)}">
+      <h3>${escapeHtml(item.title)}</h3>
+      ${item.summary ? `<p class="jlsc-governance-summary">${escapeHtml(item.summary)}</p>` : ""}
+      ${item.body ? `<div class="jlsc-governance-body">${escapeHtml(item.body)}</div>` : ""}
+      ${renderGovernanceTable(item.table_data)}
+    </article>`).join("");
+};
+
 const provinceNames = [
   "Punjab",
   "Sindh",
@@ -201,6 +246,7 @@ const boot = async () => {
   const year = document.getElementById("jlsc-year");
   if (year) year.textContent = String(new Date().getFullYear());
   setupRegistrationTabs();
+  await loadGovernanceHub();
   const rootByName = await initialiseDirectory();
   setupForms(rootByName);
 };

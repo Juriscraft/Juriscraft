@@ -64,7 +64,7 @@
           <div class="jlsc-hero-actions">
             <a class="jlsc-primary-btn" href="#directory">Explore the structure</a>
             <a class="jlsc-secondary-btn" href="#documents">Read governance documents</a>
-            <a class="jlsc-secondary-btn" href="#architecture-brief">Phase 5 brief</a>
+            <a class="jlsc-secondary-btn" href="#governance-hub">How JLSC works</a>
           </div>
           <p class="jlsc-note"><strong>Scope:</strong> JLSC supports student governance and legal education. It is not a Bar Council, court or statutory regulator.</p>
         </div>
@@ -101,7 +101,7 @@
 
     <section class="jlsc-section jlsc-section-muted" id="scope-map">
       <div class="jlsc-shell">
-        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Scope map · Phase 3</p><h2>Every unit has a clear reporting row</h2></div><p>National, provincial, division, district, tehsil/sub-tehsil, institution and society records remain separate scopes. A lower unit can report upward without receiving access to unrelated private records.</p></div>
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">JLSC structure</p><h2>Every unit has a clear reporting row</h2></div><p>National, provincial, division, district, tehsil/sub-tehsil, institution and society records remain separate scopes. A lower unit can report upward without receiving access to unrelated private records.</p></div>
         <div class="jlsc-scope-table" role="table" aria-label="JLSC governance scope map">
           <div class="jlsc-scope-row jlsc-scope-head" role="row"><span>Level</span><span>Unit / cabinet</span><span>Public responsibility</span><span>Private access boundary</span></div>
           <div class="jlsc-scope-row" role="row"><span class="jlsc-level">01 · Pakistan</span><strong>National Council / Central Cabinet</strong><span>Constitution, national coordination and approved province summaries.</span><span>National aggregate and audited records only.</span></div>
@@ -169,55 +169,17 @@
       </div>
     </section>
 
-    <section class="jlsc-section jlsc-section-muted" id="documents">
+    <section class="jlsc-section jlsc-section-muted" id="governance-hub">
       <div class="jlsc-shell">
-        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Governance center</p><h2>Constitution, terms and policies</h2></div><p>Public documents are read-only. Private complaints, finance, identity and internal records will remain scoped to authorised users.</p></div>
-        <div class="jlsc-document-grid">
-          <a class="jlsc-document-card" href="#constitution"><span class="jlsc-doc-type">CONSTITUTION</span><h3>JLSC Constitution</h3><p>Identity, objectives, councils, cabinets, societies, elections and amendments.</p><span>Read overview →</span></a>
-          <a class="jlsc-document-card" href="#terms"><span class="jlsc-doc-type">TERMS</span><h3>Office terms &amp; membership</h3><p>Term periods, appointments, vacancies, membership categories and renewals.</p><span>Read overview →</span></a>
-          <a class="jlsc-document-card" href="#policies"><span class="jlsc-doc-type">POLICIES &amp; SOPs</span><h3>Operating procedures</h3><p>Code of conduct, registration, approvals, finance controls and data privacy.</p><span>Read overview →</span></a>
-        </div>
-        <div class="jlsc-document-detail" id="constitution"><h3>Constitution</h3><p>The published Constitution will define the JLSC identity, objectives, national and provincial councils, district and institution units, cabinet designations, elections, meetings, finance, conduct, privacy and amendments.</p></div>
-        <div class="jlsc-document-detail" id="terms"><h3>Terms</h3><p>Every cabinet and society will have a recorded term with a start date, end date, appointment method, approval authority and historical status. An expired term will not silently make an office bearer active again.</p></div>
-        <div class="jlsc-document-detail" id="policies"><h3>Policies and SOPs</h3><p>Policies will cover member registration, society approval, training links, dual finance approval, complaints referral, data access and audit logging. Publication status will be visible before a document is treated as public.</p></div>
-      </div>
-    </section>
-
-    <section class="jlsc-section" id="architecture-brief">
-      <div class="jlsc-shell">
-        <div class="jlsc-section-heading">
-          <div><p class="jlsc-kicker">Phase 5 · architecture brief</p><h2>How the JLSC workflow is built and verified</h2></div>
-          <p>An eight-page brief for reviewers and governance stakeholders: the Phase 4 baseline, the hardened review state machine, audit and concurrency controls, least-privilege access, verification evidence and deferred milestones.</p>
-        </div>
-        <div class="jlsc-resource-panel">
-          <div class="jlsc-resource-copy">
-            <span class="jlsc-doc-type">STATUS BRIEF · DECEMBER 2026</span>
-            <h3>JLSC Phase 5 — Architecture &amp; Status</h3>
-            <p>Every claim in the brief maps to a migration, a trigger, an index or a test that exists in the repository. Nothing is projected beyond what Phase 5 delivered.</p>
-            <ul class="jlsc-resource-list">
-              <li>Phase 4 baseline: additive schema, eight governance roots, JWT workflow boundary</li>
-              <li>Explicit review state machine with terminal rejected and changes-requested paths</li>
-              <li>Append-only approval actions and audit events</li>
-              <li>Concurrent-review protection through conditional status writes</li>
-              <li>Least-privilege scope helper and bounded review queues</li>
-              <li>Acceptance criteria, verification commands and the P0 release gate</li>
-            </ul>
-          </div>
-          <aside class="jlsc-resource-actions" aria-label="Download the Phase 5 architecture brief">
-            <div class="jlsc-resource-meta"><span>8 slides</span><span>16:9</span><span>PDF · PPTX</span></div>
-            <a class="jlsc-primary-btn" href="/resources/JLSC-Phase-5-Architecture-and-Status.pdf" target="_blank" rel="noopener">View the brief (PDF)</a>
-            <a class="jlsc-secondary-btn" href="/resources/JLSC-Phase-5-Architecture-and-Status.pdf" download>Download PDF</a>
-            <a class="jlsc-secondary-btn" href="/resources/JLSC-Phase-5-Architecture-and-Status.pptx" download>Download editable PPTX</a>
-            <p class="jlsc-note">Public-safe summary only. No member, identity, appointment or private review record is included.</p>
-          </aside>
-        </div>
-        <div class="jlsc-boundary-note"><strong>Status:</strong> Phase 5 hardening is complete in the repository against the Phase 4 baseline of <strong>a5950e1</strong>. Operational features — directory import, reviewer dashboard, membership records, appointments, cards and finance — remain deferred behind the governance and privacy sign-off described on the final page.</div>
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">JLSC Central Hub</p><h2>How the Law Students Councils system works</h2></div><p>Constitution, explanatory rules, office duties and registration steps are published from the JLSC administration panel. Only content marked public and published appears here.</p></div>
+        <div id="jlsc-governance-status" class="jlsc-selection-status" role="status" aria-live="polite">Loading the published JLSC governance hub…</div>
+        <div id="jlsc-governance-content" class="jlsc-governance-stack" aria-live="polite"></div>
       </div>
     </section>
 
     <section class="jlsc-section" id="registration">
       <div class="jlsc-shell">
-        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Phase 4 · registration</p><h2>Join or register a law-student unit</h2></div><p>Authenticated submissions enter the scoped JLSC workflow. A submission is not public until the required identity and unit reviews are complete.</p></div>
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Registration and review</p><h2>Join or register a law-student unit</h2></div><p>Authenticated submissions enter the scoped JLSC workflow. A submission is not public until the required identity and unit reviews are complete.</p></div>
         <div class="jlsc-registration-tabs" role="tablist" aria-label="Registration type">
           <button type="button" class="jlsc-reg-tab is-active" role="tab" aria-selected="true" aria-controls="jlsc-member-form" data-reg-tab="member">Law student membership</button>
           <button type="button" class="jlsc-reg-tab" role="tab" aria-selected="false" aria-controls="jlsc-organization-form" data-reg-tab="organization">Society / institution registration</button>
@@ -247,7 +209,7 @@
 
     <section class="jlsc-section jlsc-section-muted" id="roles">
       <div class="jlsc-shell">
-        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Phase 2 · roles</p><h2>Designation dashboards follow scope</h2></div><p>JLSC designations do not change an existing JurisCraft platform role. Each dashboard is limited to the assigned organizational unit.</p></div>
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Office structure and scope</p><h2>Designation dashboards follow scope</h2></div><p>JLSC designations do not change an existing JurisCraft platform role. Each dashboard is limited to the assigned organizational unit.</p></div>
         <div class="jlsc-role-dashboard-grid">
           <article class="jlsc-dashboard-card"><div class="jlsc-dashboard-top"><span class="jlsc-scope-badge">Pakistan</span><span class="jlsc-dashboard-code">JLSC-01</span></div><h3>National President</h3><p>National cabinet, approved policy coordination and province summaries.</p><div class="jlsc-dashboard-footer"><span>Private records: scoped</span><span>Audit: enabled</span></div></article>
           <article class="jlsc-dashboard-card"><div class="jlsc-dashboard-top"><span class="jlsc-scope-badge">Province</span><span class="jlsc-dashboard-code">JLSC-02</span></div><h3>Provincial President</h3><p>Provincial cabinet, approved unit proposals and province-level events.</p><div class="jlsc-dashboard-footer"><span>Descendants only</span><span>Audit: enabled</span></div></article>

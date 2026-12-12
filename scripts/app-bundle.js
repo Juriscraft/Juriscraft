@@ -45541,6 +45541,21 @@ function initPanels() {
      <div class="pagination"><button class="btn btn-ghost btn-sm" id="rep-student-more" style="display:none" onclick="repLoadStudent(false)">Load more</button></div>
     </div>
    </div>`);
+  mk("pn-jlsccontent", `
+   <div class="panel-head"><div><h2>JLSC Governance Control</h2><p class="panel-sub">Admin-only. Manage the JLSC Central Hub content shown on the public Law Students Councils page. Only records marked Published and Public are readable by visitors; private JLSC workflow records remain in their existing protected tables.</p></div></div>
+   <div class="card detail-card" style="margin-bottom:14px">
+    <div class="field-row" style="grid-template-columns:1fr 1fr 1fr">
+     <div class="field-group"><label class="field-label">Slug *</label><input class="input" id="jlsc-gc-slug" placeholder="e.g. constitution"></div>
+     <div class="field-group"><label class="field-label">Content type *</label><select class="input" id="jlsc-gc-type"><option value="overview">Overview</option><option value="constitution">Constitution</option><option value="rule">Rule</option><option value="duty_table">Duties table</option><option value="process_table">Process table</option><option value="policy">Policy</option></select></div>
+     <div class="field-group"><label class="field-label">Sort order</label><input class="input" id="jlsc-gc-order" type="number" value="100"></div>
+    </div>
+    <div class="field-group"><label class="field-label">Title *</label><input class="input" id="jlsc-gc-title" placeholder="Public heading"></div>
+    <div class="field-group"><label class="field-label">Summary</label><input class="input" id="jlsc-gc-summary" placeholder="Short explanatory summary"></div>
+    <div class="field-group"><label class="field-label">Explanation / rule text</label><textarea class="input" id="jlsc-gc-body" rows="5" placeholder="Explain the rule or process in plain language"></textarea></div>
+    <div class="field-group"><label class="field-label">Selected table rows (JSON array)</label><textarea class="input" id="jlsc-gc-table" rows="6" placeholder='[{"office":"President","duties":"..."}]'></textarea></div>
+    <div class="form-actions"><label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="jlsc-gc-public"> Public</label><select class="input" id="jlsc-gc-status" style="max-width:150px"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><button class="btn btn-primary btn-sm" data-act="jlsc-gc-save">Save content</button><button class="btn btn-ghost btn-sm" data-act="jlsc-gc-new">New record</button><span id="jlsc-gc-msg" class="field-msg"></span></div>
+   </div>
+   <div class="card detail-card"><div class="table-scroll"><div id="jlsc-gc-list"><div class="state-msg">Loading\u2026</div></div></div></div>`);
   mk("pn-admin", `
    <div class="panel-head"><div><h2>Legal Content Management</h2><p class="panel-sub">Admin-only. Every record is marked verified or not-yet-verified \u2014 nothing here is presented to the Drafting Studio as confirmed law until it is reviewed and verified. Writes are enforced server-side, not by this screen.</p></div></div>
    <div class="card detail-card">
@@ -47106,6 +47121,114 @@ document.addEventListener("change", async (e) => {
 });
 document.addEventListener("keyup", async (e) => {
   if (e.target.id === "ua-search") await loadUserAccessList();
+});
+var jlscGovernanceInited = false;
+var jlscGovernanceEditingId = null;
+var jlscGovernanceFields = () => ({
+  slug: $("#jlsc-gc-slug")?.value.trim(),
+  content_type: $("#jlsc-gc-type")?.value,
+  title: $("#jlsc-gc-title")?.value.trim(),
+  summary: $("#jlsc-gc-summary")?.value.trim() || null,
+  body: $("#jlsc-gc-body")?.value.trim() || "",
+  table_data: JSON.parse($("#jlsc-gc-table")?.value.trim() || "[]"),
+  sort_order: Number($("#jlsc-gc-order")?.value || 0),
+  status: $("#jlsc-gc-status")?.value,
+  is_public: Boolean($("#jlsc-gc-public")?.checked)
+});
+var clearJlscGovernanceForm = () => {
+  jlscGovernanceEditingId = null;
+  ["#jlsc-gc-slug", "#jlsc-gc-title", "#jlsc-gc-summary", "#jlsc-gc-body", "#jlsc-gc-table"].forEach((id) => {
+    const el = $(id);
+    if (el) el.value = id === "#jlsc-gc-table" ? "[]" : "";
+  });
+  const type = $("#jlsc-gc-type");
+  if (type) type.value = "overview";
+  const order = $("#jlsc-gc-order");
+  if (order) order.value = "100";
+  const status = $("#jlsc-gc-status");
+  if (status) status.value = "draft";
+  const pub = $("#jlsc-gc-public");
+  if (pub) pub.checked = false;
+};
+async function loadJlscGovernanceContent() {
+  const list = $("#jlsc-gc-list");
+  if (!list) return;
+  list.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
+  const { data, error } = await supabase.from("jlsc_governance_content").select("id,slug,content_type,title,status,is_public,sort_order,updated_at").order("sort_order").limit(100);
+  if (error) {
+    list.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(error.message)}</div>`;
+    return;
+  }
+  if (!data?.length) {
+    list.innerHTML = `<div class="empty-box">No JLSC governance records yet.</div>`;
+    return;
+  }
+  list.innerHTML = `<table class="table"><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Public</th><th>Order</th><th>Action</th></tr></thead><tbody>${data.map((row) => `<tr><td><strong>${esc(row.title)}</strong><div class="row-sub">${esc(row.slug)}</div></td><td>${esc(row.content_type)}</td><td>${statusBadge(row.status)}</td><td>${row.is_public ? "Yes" : "No"}</td><td>${esc(row.sort_order)}</td><td><button class="btn btn-ghost btn-sm" data-act="jlsc-gc-edit" data-id="${esc(row.id)}">Edit</button></td></tr>`).join("")}</tbody></table>`;
+}
+async function editJlscGovernanceContent(id) {
+  const { data, error } = await supabase.from("jlsc_governance_content").select("id,slug,content_type,title,summary,body,table_data,status,is_public,sort_order").eq("id", id).maybeSingle();
+  if (error || !data) return toast(error?.message || "JLSC content record not found.", true);
+  jlscGovernanceEditingId = data.id;
+  $("#jlsc-gc-slug").value = data.slug;
+  $("#jlsc-gc-type").value = data.content_type;
+  $("#jlsc-gc-title").value = data.title;
+  $("#jlsc-gc-summary").value = data.summary || "";
+  $("#jlsc-gc-body").value = data.body || "";
+  $("#jlsc-gc-table").value = JSON.stringify(data.table_data || [], null, 2);
+  $("#jlsc-gc-status").value = data.status;
+  $("#jlsc-gc-public").checked = Boolean(data.is_public);
+  $("#jlsc-gc-order").value = data.sort_order ?? 0;
+  $("#jlsc-gc-slug").focus();
+}
+async function saveJlscGovernanceContent() {
+  const msg = $("#jlsc-gc-msg");
+  let payload;
+  try {
+    payload = jlscGovernanceFields();
+  } catch (_) {
+    if (msg) msg.textContent = "Table data must be valid JSON array.";
+    return;
+  }
+  if (!payload.slug || !payload.title || !Array.isArray(payload.table_data)) {
+    if (msg) msg.textContent = "Slug, title and a JSON array are required.";
+    return;
+  }
+  const button = $("[data-act='jlsc-gc-save']");
+  if (button) button.disabled = true;
+  if (msg) msg.textContent = "Saving\u2026";
+  try {
+    const query = jlscGovernanceEditingId ? supabase.from("jlsc_governance_content").update(payload).eq("id", jlscGovernanceEditingId) : supabase.from("jlsc_governance_content").insert(payload);
+    const { error } = await query;
+    if (error) throw error;
+    if (msg) msg.textContent = "Saved. Public visibility follows the Published + Public settings.";
+    clearJlscGovernanceForm();
+    await loadJlscGovernanceContent();
+  } catch (error) {
+    if (msg) msg.textContent = error.message || "Save failed.";
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+function initJlscGovernanceControl() {
+  if (jlscGovernanceInited) {
+    loadJlscGovernanceContent();
+    return;
+  }
+  jlscGovernanceInited = true;
+  clearJlscGovernanceForm();
+  loadJlscGovernanceContent();
+}
+document.addEventListener("click", async (event) => {
+  if (event.target.closest("[data-act='jlsc-gc-save']")) {
+    await saveJlscGovernanceContent();
+    return;
+  }
+  if (event.target.closest("[data-act='jlsc-gc-new']")) {
+    clearJlscGovernanceForm();
+    return;
+  }
+  const edit = event.target.closest("[data-act='jlsc-gc-edit']");
+  if (edit) await editJlscGovernanceContent(edit.dataset.id);
 });
 var adminInited = false;
 function initAdmin() {
@@ -49549,10 +49672,10 @@ function initPublicCoursesSync() {
     if (h.startsWith("track/")) trkShow(h.slice(6));
   }).subscribe();
 }
-var CRUMBS = { overview: "Overview", adminoverview: "Admin Overview", reportslog: "Reports & Activity Logs", profilemgmt: "Profile Management", coursebatchmgmt: "Course & Batch Management", cases: "My Cases", succession: "Succession / Inheritance", parties: "Parties", schedule: "Daily Schedule", ingest: "AI Ingestion Hub", tasks: "Tasks", notes: "Notes", drafting: "Drafting Studio", useraccess: "User & Access Management", admin: "Legal Content", applications: "Applications", moot: "Moot Memorial (Prototype)", library: "Legal Library", site: "Site Settings", myid: "My Profile", mycourses: "My Courses", studentids: "Student IDs", certmgr: "Teaching Hub \u2014 Certificates", coursehub: "Teaching Hub \u2014 Courses", traininghub: "Teaching Hub \u2014 Trainings", workshophub: "Teaching Hub \u2014 Workshops", webinars: "Teaching Hub \u2014 Webinars & Sessions", assignments: "Teaching Hub \u2014 Assignments", results: "Teaching Hub \u2014 Results", courses: "Courses", mycase: "My Case", batches: "My Batches", modqueue: "Moderation Queue", apptemplates: "Application Templates", coursenotes: "Teaching Hub \u2014 Course Notes", admincontrol: "Admin Control", studentcontrol: "Student Control", teachercontrol: "Teacher Control", lawyercontrol: "Lawyer Control", clientcontrol: "Client Control", staffcontrol: "Staff Control", coordinatorcontrol: "Coordinator Control", moderatorcontrol: "Moderator Control", attendeecontrol: "Attendee Control", teachercoursenotes: "Course Notes Management", publications: "Publications" };
+var CRUMBS = { overview: "Overview", adminoverview: "Admin Overview", reportslog: "Reports & Activity Logs", profilemgmt: "Profile Management", coursebatchmgmt: "Course & Batch Management", cases: "My Cases", succession: "Succession / Inheritance", parties: "Parties", schedule: "Daily Schedule", ingest: "AI Ingestion Hub", tasks: "Tasks", notes: "Notes", drafting: "Drafting Studio", useraccess: "User & Access Management", admin: "Legal Content", applications: "Applications", moot: "Moot Memorial (Prototype)", library: "Legal Library", site: "Site Settings", myid: "My Profile", mycourses: "My Courses", studentids: "Student IDs", certmgr: "Teaching Hub \u2014 Certificates", coursehub: "Teaching Hub \u2014 Courses", traininghub: "Teaching Hub \u2014 Trainings", workshophub: "Teaching Hub \u2014 Workshops", webinars: "Teaching Hub \u2014 Webinars & Sessions", assignments: "Teaching Hub \u2014 Assignments", results: "Teaching Hub \u2014 Results", courses: "Courses", mycase: "My Case", batches: "My Batches", modqueue: "Moderation Queue", apptemplates: "Application Templates", coursenotes: "Teaching Hub \u2014 Course Notes", admincontrol: "Admin Control", studentcontrol: "Student Control", teachercontrol: "Teacher Control", lawyercontrol: "Lawyer Control", clientcontrol: "Client Control", staffcontrol: "Staff Control", coordinatorcontrol: "Coordinator Control", moderatorcontrol: "Moderator Control", attendeecontrol: "Attendee Control", teachercoursenotes: "Course Notes Management", publications: "Publications", jlsccontent: "JLSC Governance Control" };
 var STUDIO_SUBPANELS = ["drafting", "applications", "moot"];
 var HUB_SUBPANELS = ["mycourses", "coursehub", "traininghub", "workshophub", "webinars", "assignments", "results", "coursenotes", "certmgr"];
-var ALL_PANELS = ["cases", "succession", "parties", "schedule", "ingest", "tasks", "notes", "drafting", "useraccess", "admin", "applications", "moot", "library", "site", "myid", "mycourses", "studentids", "certmgr", "coursehub", "traininghub", "workshophub", "webinars", "assignments", "results", "courses", "mycase", "batches", "modqueue", "apptemplates", "coursenotes", "admincontrol", "studentcontrol", "teachercontrol", "lawyercontrol", "clientcontrol", "staffcontrol", "coordinatorcontrol", "moderatorcontrol", "attendeecontrol", "adminoverview", "reportslog", "profilemgmt", "coursebatchmgmt", "teachercoursenotes", "publications"];
+var ALL_PANELS = ["cases", "succession", "parties", "schedule", "ingest", "tasks", "notes", "drafting", "useraccess", "admin", "applications", "moot", "library", "site", "myid", "mycourses", "studentids", "certmgr", "coursehub", "traininghub", "workshophub", "webinars", "assignments", "results", "courses", "mycase", "batches", "modqueue", "apptemplates", "coursenotes", "admincontrol", "studentcontrol", "teachercontrol", "lawyercontrol", "clientcontrol", "staffcontrol", "coordinatorcontrol", "moderatorcontrol", "attendeecontrol", "adminoverview", "reportslog", "profilemgmt", "coursebatchmgmt", "teachercoursenotes", "publications", "jlsccontent"];
 function jcEffectivePanelKey(name) {
   if (STUDIO_SUBPANELS.includes(name)) return "drafting";
   if (HUB_SUBPANELS.includes(name)) return "webinars";
@@ -49625,6 +49748,7 @@ function renderPanel(name) {
   else if (name === "notes") loadNotes();
   else if (name === "drafting") initDrafting();
   else if (name === "admin") initAdmin();
+  else if (name === "jlsccontent") initJlscGovernanceControl();
   else if (name === "applications") initApplications();
   else if (name === "moot") initMoot();
   else if (name === "library") initLibrary();

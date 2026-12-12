@@ -30,3 +30,32 @@ test("Phase 4 frontend remains connected to the JWT workflow boundary", () => {
   assert.match(frontend, /submit_membership/);
   assert.match(frontend, /submit_unit/);
 });
+
+const publicPage = fs.readFileSync("law-students-councils.html", "utf8");
+const adminSource = fs.readFileSync("scripts/app-main.js", "utf8");
+const adminMarkup = fs.readFileSync("index.html", "utf8");
+const governanceMigration = fs.readFileSync("supabase/migrations/20261212103000_jlsc_governance_content_hub.sql", "utf8");
+
+test("Public JLSC page no longer exposes Phase resource materials", () => {
+  assert.doesNotMatch(publicPage, /architecture-brief|JLSC-Phase-5-Architecture-and-Status|editable PPTX|PDF · PPTX|8 slides/);
+  assert.doesNotMatch(publicPage, /Phase 5 brief/);
+});
+
+test("Public JLSC page uses the backend-controlled Central Hub", () => {
+  assert.match(publicPage, /id="governance-hub"/);
+  assert.match(publicPage, /id="jlsc-governance-content"/);
+  assert.match(frontend, /from\("jlsc_governance_content"\)/);
+  assert.match(frontend, /\.eq\("status", "published"\)/);
+  assert.match(frontend, /\.eq\("is_public", true\)/);
+  assert.match(frontend, /escapeHtml/);
+});
+
+test("JLSC governance content has RLS and explicit admin publishing control", () => {
+  assert.match(governanceMigration, /create table if not exists public\.jlsc_governance_content/);
+  assert.match(governanceMigration, /jlsc_governance_content_public_read/);
+  assert.match(governanceMigration, /jlsc_governance_content_admin_all/);
+  assert.match(governanceMigration, /status = 'published' and is_public = true/);
+  assert.match(adminMarkup, /data-panel="jlsccontent"/);
+  assert.match(adminSource, /initJlscGovernanceControl/);
+  assert.match(adminSource, /from\("jlsc_governance_content"\)/);
+});
