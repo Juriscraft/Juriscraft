@@ -91,6 +91,32 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// ---- "Contact" dropdown: Pricing / FAQs / Contact ----
+function closeContactNavMenus(){
+  document.querySelectorAll('[id^="contact-nav-menu-"]').forEach(menu => {
+    menu.classList.remove("show");
+    const suffix = menu.id.replace("contact-nav-menu-", "");
+    const trigger = document.querySelector(`#contact-nav-wrap-${suffix} > a`);
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+  });
+}
+function toggleContactNavMenu(e, suffix){
+  e.preventDefault();
+  const menu = document.getElementById("contact-nav-menu-" + suffix);
+  const trigger = document.querySelector(`#contact-nav-wrap-${suffix} > a`);
+  if (!menu) return false;
+  const isOpen = menu.classList.contains("show");
+  closeContactNavMenus();
+  if (!isOpen) {
+    menu.classList.add("show");
+    if (trigger) trigger.setAttribute("aria-expanded", "true");
+  }
+  return false;
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest('[id^="contact-nav-wrap-"]') || e.target.closest('[id^="contact-nav-menu-"] .dd-item')) closeContactNavMenus();
+});
+
 // Mobile hamburger toggle for the public site nav (#site-navlinks). The links list
 // is hidden below 900px via CSS (.jc-navlinks); this just reveals it as a dropdown
 // panel. Also closes the Publications sub-menu when the panel itself is closed.
@@ -99,7 +125,7 @@ function toggleMobileNav(e){
   const nav = document.getElementById("site-navlinks");
   if (!nav) return false;
   const nowOpen = nav.classList.toggle("show");
-  if (!nowOpen) { const sub = document.getElementById("pub-nav-menu"); if (sub) sub.classList.remove("show"); }
+  if (!nowOpen) { const sub = document.getElementById("pub-nav-menu"); if (sub) sub.classList.remove("show"); closeContactNavMenus(); }
   return false;
 }
 document.addEventListener("click", (e) => {

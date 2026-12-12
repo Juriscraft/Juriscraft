@@ -76,7 +76,14 @@
 <header>
   <nav class="mainnav" aria-label="Main navigation">
     <a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a>
-    <a href="/library">Library</a><a href="/legal-research.html" aria-current="page">Research</a><a href="/quick-references.html">References</a><a href="/legal-tools-hub.html">Legal tools</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/contact">Contact</a>
+    <a href="/library">Library</a><a href="/legal-research.html" aria-current="page">Research</a><a href="/quick-references.html">References</a><a href="/legal-tools-hub.html">Legal tools</a><div class="dropdown contact-dropdown">
+  <a href="/contact">Contact</a>
+  <div class="dropdown-menu">
+    <a href="/pricing">Pricing</a>
+    <a href="/faqs">FAQs</a>
+    <a href="/contact">Contact</a>
+  </div>
+</div>
   </nav>
 </header>
 <main class="lr-wrap">
@@ -356,5 +363,6 @@
   })();
   load();
 </script>
+<script src="/scripts/nav-dropdown.js" defer></script>
 </body>
 </html>

@@ -24,9 +24,19 @@
     @media(max-width:560px){.field-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero,.panel{padding:19px}.tool-nav{gap:7px}.tool-nav a{font-size:.85rem;padding:7px 11px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
+  <script src="/scripts/nav-dropdown.js" defer></script>
 </head>
 <body>
-<header><nav class="mainnav" aria-label="Main navigation"><a href="/">Home</a><a href="/legal-tools-hub">Legal tools</a><a href="/legal-research">Legal research</a><a href="/succession">Succession</a><a href="/contact">Contact</a></nav></header>
+<header><nav class="mainnav" aria-label="Main navigation"><a href="/">Home</a><a href="/legal-tools-hub">Legal tools</a><a href="/legal-research">Legal research</a><a href="/succession">Succession</a>
+  <div class="dropdown contact-dropdown">
+    <a href="/contact">Contact</a>
+    <div class="dropdown-menu">
+      <a href="/pricing">Pricing</a>
+      <a href="/faqs">FAQs</a>
+      <a href="/contact">Contact</a>
+    </div>
+  </div>
+</nav></header>
 <main>
   <section class="hero"><p class="jc-eyebrow">JURISCRAFT LEGAL CALCULATORS</p><h1>Source-aware legal calculations</h1><p>Use the chronological Age calculator for date arithmetic. Court Fee and Limitation results are shown only where a verified rule is available. Unsupported legal combinations remain review-only instead of receiving an invented result.</p></section>
   <nav class="tool-nav" aria-label="Jump to a legal tool"><a href="#age">Age calculator</a><a href="#court-fee">Court Fee</a><a href="#limitation">Limitation review</a><a href="#date">Date &amp; calendar utility</a><a href="#document">Document text utility</a></nav>
