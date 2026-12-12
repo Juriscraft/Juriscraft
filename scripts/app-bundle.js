@@ -45579,18 +45579,20 @@ function initPanels() {
     </div>
     <div class="field-group"><label class="field-label" for="jlsc-doc-file">File (PDF, DOC, DOCX or TXT; maximum 25 MB) *</label><input class="input" id="jlsc-doc-file" type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></div>
     <div class="form-actions"><label style="display:flex;align-items:flex-start;gap:7px;font-size:13px"><input type="checkbox" id="jlsc-doc-public-confirm"><span>I confirm this file contains only material approved for public release. Uploading makes the file directly accessible to anyone with its public link.</span></label></div>
+    <div class="field-group"><label class="field-label" for="jlsc-doc-url">Published file URL (saved to the backend after upload)</label><input class="input" id="jlsc-doc-url" type="url" readonly placeholder="The public URL will appear here after upload"></div>
     <div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-doc-upload">Upload and publish</button><span id="jlsc-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div>
    </div>
    <div class="card detail-card"><h3 style="margin:0 0 10px">Uploaded public documents</h3><div class="table-scroll"><div id="jlsc-doc-list"><div class="state-msg">Loading\u2026</div></div></div></div>`);
   mk("pn-jlscaccounts", `
-   <div class="panel-head"><div><h2>JLSC Accounts, Portals &amp; Documents</h2><p class="panel-sub">Admin is the central control point. JLSC designations are separate from JurisCraft platform roles. Only Admin-approved active assignments activate scoped portals; private documents are available only to the assigned active account.</p></div></div>
-   <div class="card detail-card" style="margin-bottom:14px"><h3>Appoint a portal account</h3><div class="field-row" style="grid-template-columns:1fr 1fr 1fr">
+   <div class="panel-head"><div><h2>JLSC Accounts, Central Cabinet &amp; Documents</h2><p class="panel-sub">Only an active JurisCraft Admin can create or approve appointments. Central Cabinet offices are assigned to the approved National Council. JLSC titles never change JurisCraft platform roles.</p></div></div>
+   <div class="card detail-card" style="margin-bottom:14px"><h3>Choose a Central Cabinet officer or scoped JLSC office</h3><div class="field-row" style="grid-template-columns:1.2fr 1fr 1fr 1.2fr">
     <div class="field-group"><label class="field-label">Find JurisCraft account</label><input class="input" id="jlsc-admin-user-search" placeholder="Search account name"><select class="input" id="jlsc-admin-user" style="margin-top:7px"><option value="">Search, then select account</option></select></div>
+    <div class="field-group"><label class="field-label">Appointment scope</label><select class="input" id="jlsc-admin-scope"><option value="central">Central Cabinet</option><option value="scoped">Regional, institution or society</option></select></div>
     <div class="field-group"><label class="field-label">Approved JLSC unit</label><select class="input" id="jlsc-admin-unit"><option value="">Loading approved units\u2026</option></select></div>
-    <div class="field-group"><label class="field-label">Designation</label><input class="input" id="jlsc-admin-title" placeholder="e.g. Society President"><select class="input" id="jlsc-admin-code" style="margin-top:7px"><option value="SCOPED-PRESIDENT">Scoped President</option><option value="SCOPED-SECRETARY">Scoped Secretary</option><option value="SCOPED-MEMBER">Student / Society Member</option><option value="JLSC-01">National President</option><option value="JLSC-02">National Vice President</option><option value="JLSC-03">General Secretary</option><option value="JLSC-04">Joint Secretary</option><option value="JLSC-05">Finance Secretary</option><option value="JLSC-06">Membership Secretary</option><option value="JLSC-07">Societies &amp; Training Secretary</option><option value="JLSC-08">Student Support &amp; Rights Secretary</option><option value="JLSC-09">Media &amp; Communications Secretary</option><option value="JLSC-10">IT, Audit &amp; Compliance Secretary</option></select></div>
-   </div><div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-admin-appoint">Submit for approval</button><span id="jlsc-admin-msg" class="field-msg" role="status" aria-live="polite"></span></div></div>
-   <div class="card detail-card"><h3>Portal appointments</h3><div id="jlsc-admin-assignments"><div class="state-msg">Loading\u2026</div></div></div>
-   <div class="card detail-card" style="margin-top:14px"><h3>Admin document desk \u2014 appointment, oath, membership or certificate</h3><p class="panel-sub">Uploads stay in private storage; select a pending/active assignment. Issuing a private file notifies the account owner.</p><div class="field-row" style="grid-template-columns:1fr 1fr 1fr"><div class="field-group"><label class="field-label">Portal assignment</label><select class="input" id="jlsc-admin-doc-assignment"><option value="">Select assignment</option></select></div><div class="field-group"><label class="field-label">Document type</label><select class="input" id="jlsc-admin-doc-type"><option value="appointment">Appointment letter</option><option value="oath">Oath</option><option value="membership">Membership record</option><option value="certificate">Certificate</option></select></div><div class="field-group"><label class="field-label">Document title</label><input class="input" id="jlsc-admin-doc-title" placeholder="Approved appointment letter"></div></div><div class="field-group"><label class="field-label">PDF, DOC, DOCX or TXT (max 25 MB)</label><input class="input" id="jlsc-admin-doc-file" type="file" accept=".pdf,.doc,.docx,.txt"></div><div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-admin-doc-issue">Upload, issue &amp; notify</button><span id="jlsc-admin-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div><div id="jlsc-admin-doc-list"></div></div>`);
+    <div class="field-group"><label class="field-label">Office / designation</label><select class="input" id="jlsc-admin-code"><option value="">Loading designations\u2026</option></select><input class="input" id="jlsc-admin-title" placeholder="Scoped office title, e.g. Society President" style="margin-top:7px"></div>
+   </div><div class="field-row" style="grid-template-columns:1fr 1fr 2fr"><div class="field-group"><label class="field-label">Term starts</label><input class="input" id="jlsc-admin-starts" type="date"></div><div class="field-group"><label class="field-label">Term ends</label><input class="input" id="jlsc-admin-ends" type="date"></div><div class="form-actions" style="align-items:end"><button class="btn btn-primary btn-sm" data-act="jlsc-admin-appoint">Create pending appointment</button><span id="jlsc-admin-msg" class="field-msg" role="status" aria-live="polite"></span></div></div><p class="panel-sub">Every appointment remains pending until a second Admin approves it. National designations are restricted by the backend to the Pakistan / National Council unit.</p></div>
+   <div class="card detail-card"><h3>Appointments</h3><div id="jlsc-admin-assignments"><div class="state-msg">Loading\u2026</div></div></div>
+   <div class="card detail-card" style="margin-top:14px"><h3>Admin document desk \u2014 appointment, oath, membership or certificate</h3><p class="panel-sub">Uploads stay in private storage; select an active assignment. Issuing a private file notifies the account owner.</p><div class="field-row" style="grid-template-columns:1fr 1fr 1fr"><div class="field-group"><label class="field-label">Portal assignment</label><select class="input" id="jlsc-admin-doc-assignment"><option value="">Select assignment</option></select></div><div class="field-group"><label class="field-label">Document type</label><select class="input" id="jlsc-admin-doc-type"><option value="appointment">Appointment letter</option><option value="oath">Oath</option><option value="membership">Membership record</option><option value="certificate">Certificate</option></select></div><div class="field-group"><label class="field-label">Document title</label><input class="input" id="jlsc-admin-doc-title" placeholder="Approved appointment letter"></div></div><div class="field-group"><label class="field-label">PDF, DOC, DOCX or TXT (max 25 MB)</label><input class="input" id="jlsc-admin-doc-file" type="file" accept=".pdf,.doc,.docx,.txt"></div><div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-admin-doc-issue">Upload, issue &amp; notify</button><span id="jlsc-admin-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div><div id="jlsc-admin-doc-list"></div></div>`);
   mk("pn-jlscportal", `<div class="panel-head"><div><h2>My JLSC Portal</h2><p class="panel-sub">Your authenticated account is linked to JLSC applications, active unit designations, private issued documents and account notifications. Access is limited to your own records and approved assignments.</p></div></div><div id="jlsc-portal-assignments"></div>`);
   mk("pn-admin", `
    <div class="panel-head"><div><h2>Legal Content Management</h2><p class="panel-sub">Admin-only. Every record is marked verified or not-yet-verified \u2014 nothing here is presented to the Drafting Studio as confirmed law until it is reviewed and verified. Writes are enforced server-side, not by this screen.</p></div></div>
@@ -47251,7 +47253,7 @@ async function loadJlscPublicDocuments() {
   const list = $("#jlsc-doc-list");
   if (!list) return;
   list.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
-  const { data, error } = await supabase.from("jlsc_controlled_documents").select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,lifecycle_status,is_public,issued_at").like("storage_path", "jlsc/governance/%").order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await supabase.from("jlsc_controlled_documents").select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,public_url,lifecycle_status,is_public,issued_at").like("storage_path", "jlsc/governance/%").order("created_at", { ascending: false }).limit(100);
   if (error) {
     list.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(error.message)}</div>`;
     return;
@@ -47260,10 +47262,10 @@ async function loadJlscPublicDocuments() {
     list.innerHTML = `<div class="empty-box">No JLSC governance documents have been uploaded yet.</div>`;
     return;
   }
-  list.innerHTML = `<table class="table"><thead><tr><th>Title</th><th>Category</th><th>File</th><th>Visibility</th><th>Issued</th><th>Download</th></tr></thead><tbody>${data.map((row) => {
+  list.innerHTML = `<table class="table"><thead><tr><th>Title</th><th>Category</th><th>File</th><th>Visibility</th><th>Issued</th><th>Saved public URL</th></tr></thead><tbody>${data.map((row) => {
     const visible = row.is_public && row.lifecycle_status === "issued";
-    const publicUrl = visible && row.storage_path?.startsWith("jlsc/governance/") ? supabase.storage.from("site-assets").getPublicUrl(row.storage_path).data.publicUrl : "";
-    return `<tr><td><strong>${esc(row.title)}</strong></td><td>${esc(row.document_type)}</td><td>${esc(row.file_name || "\u2014")}<div class="row-sub">${esc(formatJlscDocSize(row.file_size_bytes || 0))}</div></td><td>${visible ? statusBadge("issued") : statusBadge(row.lifecycle_status)}</td><td>${esc(row.issued_at ? new Date(row.issued_at).toLocaleDateString() : "\u2014")}</td><td>${publicUrl && visible ? `<a class="btn btn-ghost btn-sm" href="${esc(publicUrl)}" target="_blank" rel="noopener noreferrer">Open</a>` : "\u2014"}</td></tr>`;
+    const publicUrl = visible && row.storage_path?.startsWith("jlsc/governance/") ? row.public_url || supabase.storage.from("site-assets").getPublicUrl(row.storage_path).data.publicUrl : "";
+    return `<tr><td><strong>${esc(row.title)}</strong></td><td>${esc(row.document_type)}</td><td>${esc(row.file_name || "\u2014")}<div class="row-sub">${esc(formatJlscDocSize(row.file_size_bytes || 0))}</div></td><td>${visible ? statusBadge("issued") : statusBadge(row.lifecycle_status)}</td><td>${esc(row.issued_at ? new Date(row.issued_at).toLocaleDateString() : "\u2014")}</td><td>${publicUrl && visible ? `<a class="btn btn-ghost btn-sm" href="${esc(publicUrl)}" target="_blank" rel="noopener noreferrer">Open</a><div class="row-sub" style="max-width:280px;overflow-wrap:anywhere">${esc(publicUrl)}</div>` : "\u2014"}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 async function uploadJlscPublicDocument() {
@@ -47295,6 +47297,10 @@ async function uploadJlscPublicDocument() {
     if (msg) msg.textContent = "The selected file type does not match its extension.";
     return;
   }
+  if (!$("#jlsc-doc-url")?.value) {
+    const urlField = $("#jlsc-doc-url");
+    if (urlField) urlField.value = "";
+  }
   if (button) button.disabled = true;
   if (msg) msg.textContent = "Checking admin access and uploading\u2026";
   let storagePath = "";
@@ -47309,12 +47315,16 @@ async function uploadJlscPublicDocument() {
     storagePath = `jlsc/governance/${crypto.randomUUID()}-${safeName}`;
     const { error: uploadError } = await supabase.storage.from("site-assets").upload(storagePath, file, { upsert: false, contentType: mimeType, cacheControl: "3600" });
     if (uploadError) throw uploadError;
+    const publicUrl = supabase.storage.from("site-assets").getPublicUrl(storagePath).data?.publicUrl;
+    const expectedUrlPrefix = "https://uvldpkeomlzzhivfvkef.supabase.co/storage/v1/object/public/site-assets/jlsc/governance/";
+    if (!publicUrl || !publicUrl.startsWith(expectedUrlPrefix)) throw new Error("Could not create a valid public URL for this project\u2019s JLSC document.");
     const issuedAt = (/* @__PURE__ */ new Date()).toISOString();
     const { error: insertError } = await supabase.from("jlsc_controlled_documents").insert({
       unit_id: root.id,
       document_type: documentType,
       title,
       storage_path: storagePath,
+      public_url: publicUrl,
       file_name: originalName,
       mime_type: mimeType,
       file_size_bytes: file.size,
@@ -47330,7 +47340,9 @@ async function uploadJlscPublicDocument() {
       throw insertError;
     }
     storagePath = "";
-    if (msg) msg.textContent = "Uploaded and published. The file is now available in the public JLSC documents section.";
+    const urlField = $("#jlsc-doc-url");
+    if (urlField) urlField.value = publicUrl;
+    if (msg) msg.textContent = "Uploaded and published. The public URL is saved with the document record below.";
     $("#jlsc-doc-title").value = "";
     $("#jlsc-doc-file").value = "";
     $("#jlsc-doc-public-confirm").checked = false;
@@ -56992,6 +57004,37 @@ document.addEventListener("keydown", (e) => {
   else if (e.target.id === "pm-search") loadProfileMgmtList();
 });
 var jlscAdminPortalReady = false;
+var jlscAdminApprovedUnits = [];
+var jlscCentralDesignations = [
+  ["JLSC-01", "National President"],
+  ["JLSC-02", "Senior National Vice President"],
+  ["JLSC-03", "National General Secretary"],
+  ["JLSC-04", "National Joint Secretary"],
+  ["JLSC-05", "National Finance Secretary"],
+  ["JLSC-06", "Membership & Registration Secretary"],
+  ["JLSC-07", "Societies & Training Secretary"],
+  ["JLSC-08", "Student Support & Rights Secretary"],
+  ["JLSC-09", "Media & Communications Secretary"],
+  ["JLSC-10", "IT, Audit & Compliance Secretary"]
+];
+var jlscScopedDesignations = [["SCOPED-PRESIDENT", "Scoped President"], ["SCOPED-SECRETARY", "Scoped Secretary"], ["SCOPED-MEMBER", "Student / Society Member"]];
+function updateJlscAppointmentChoices() {
+  const scope = $("#jlsc-admin-scope")?.value || "central";
+  const central = scope === "central";
+  const unitSelect = $("#jlsc-admin-unit");
+  const codeSelect = $("#jlsc-admin-code");
+  const titleInput = $("#jlsc-admin-title");
+  const units = jlscAdminApprovedUnits.filter((u) => central ? u.unit_level === "national" && u.slug === "pakistan" : u.unit_level !== "national");
+  const roles = central ? jlscCentralDesignations : jlscScopedDesignations;
+  if (unitSelect) unitSelect.innerHTML = `<option value="">${units.length ? "Select approved unit" : central ? "National Council unavailable" : "No approved regional or local units"}</option>${units.map((u) => `<option value="${esc(u.id)}">${esc(u.name)} \xB7 ${esc(u.unit_level)}</option>`).join("")}`;
+  if (codeSelect) codeSelect.innerHTML = `<option value="">Select designation</option>${roles.map(([code, title]) => `<option value="${esc(code)}">${esc(title)}</option>`).join("")}`;
+  if (titleInput) {
+    titleInput.disabled = central;
+    titleInput.required = !central;
+    titleInput.placeholder = central ? "Central title is set by the backend" : "Scoped office title, e.g. Society President";
+    titleInput.value = "";
+  }
+}
 var jlscAdminSearchUsers = async () => {
   const search = $("#jlsc-admin-user-search")?.value.trim();
   const select = $("#jlsc-admin-user");
@@ -57014,34 +57057,49 @@ async function loadJlscAdminAssignments() {
   const rows = data || [], ids = [...new Set(rows.map((x) => x.user_id))], unitIds = [...new Set(rows.map((x) => x.unit_id))];
   const [profiles, units, documents] = await Promise.all([ids.length ? supabase.from("profiles").select("id,full_name,role").in("id", ids) : Promise.resolve({ data: [] }), unitIds.length ? supabase.from("jlsc_directory_units").select("id,name,unit_level").in("id", unitIds) : Promise.resolve({ data: [] }), supabase.from("jlsc_controlled_documents").select("id,role_assignment_id,title,lifecycle_status,created_at").not("role_assignment_id", "is", null).order("created_at", { ascending: false }).limit(100)]);
   const people = new Map((profiles.data || []).map((x) => [x.id, x.full_name])), unitMap = new Map((units.data || []).map((x) => [x.id, x.name]));
-  list.innerHTML = rows.length ? `<div class="table-scroll"><table class="table"><thead><tr><th>Account</th><th>Designation / unit</th><th>Portal state</th><th>Approval</th><th>Documents</th><th>Action</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(people.get(r.user_id) || r.user_id)}</td><td>${esc(r.designation_title)}<div class="row-sub">${esc(unitMap.get(r.unit_id) || "Unit")}</div></td><td>${statusBadge(r.status)}</td><td>${r.approved_at ? esc(new Date(r.approved_at).toLocaleDateString()) : "Pending Admin"}</td><td>${(documents.data || []).filter((d) => d.role_assignment_id === r.id).length}</td><td>${r.status === "pending" ? `<button class="btn btn-primary btn-sm" data-act="jlsc-admin-approve" data-id="${esc(r.id)}">Approve / activate</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-admin-reject" data-id="${esc(r.id)}">Reject</button>` : "Active"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-box">No JLSC portal assignments yet.</div>`;
-  if (sel) sel.innerHTML = `<option value="">Select assignment</option>${rows.filter((x) => x.status === "active").map((r) => `<option value="${esc(r.id)}">${esc(people.get(r.user_id) || "Account")} \xB7 ${esc(r.designation_title)} \xB7 ${esc(unitMap.get(r.unit_id) || "Unit")} (${esc(r.status)})</option>`).join("")}`;
+  list.innerHTML = rows.length ? `<div class="table-scroll"><table class="table"><thead><tr><th>Account</th><th>Designation / unit</th><th>Portal state</th><th>Term</th><th>Approval</th><th>Documents</th><th>Action</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(people.get(r.user_id) || r.user_id)}</td><td>${esc(r.designation_title)}<div class="row-sub">${esc(unitMap.get(r.unit_id) || "Unit")}</div></td><td>${statusBadge(r.status)}</td><td>${esc(r.starts_at || "Open")} \u2013 ${esc(r.ends_at || "Open")}</td><td>${r.approved_at ? esc(new Date(r.approved_at).toLocaleDateString()) : "Pending Admin"}</td><td>${(documents.data || []).filter((d) => d.role_assignment_id === r.id).length}</td><td>${r.status === "pending" ? `<button class="btn btn-primary btn-sm" data-act="jlsc-admin-approve" data-id="${esc(r.id)}">Approve / activate</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-admin-reject" data-id="${esc(r.id)}">Reject</button>` : "Active"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-box">No JLSC appointments yet.</div>`;
+  if (sel) sel.innerHTML = `<option value="">Select assignment</option>${rows.filter((x) => x.status === "active").map((r) => `<option value="${esc(r.id)}">${esc(people.get(r.user_id) || "Account")} \xB7 ${esc(r.designation_title)} \xB7 ${esc(unitMap.get(r.unit_id) || "Unit")}</option>`).join("")}`;
   if (docs) docs.innerHTML = "";
 }
 async function initJlscAdminAccounts() {
   const panel = $("#pn-jlscaccounts");
   if (!panel) return;
-  const { data: units, error } = await supabase.from("jlsc_directory_units").select("id,name,unit_level").eq("status", "approved").order("name").limit(200);
-  const us = $("#jlsc-admin-unit");
-  if (us) us.innerHTML = error ? `<option>Unable to load approved units</option>` : `<option value="">Select approved unit</option>${(units || []).map((u) => `<option value="${esc(u.id)}">${esc(u.name)} \xB7 ${esc(u.unit_level)}</option>`).join("")}`;
+  const { data: units, error } = await supabase.from("jlsc_directory_units").select("id,name,slug,unit_level").eq("status", "approved").order("name").limit(200);
+  if (error) {
+    jlscAdminApprovedUnits = [];
+    const us = $("#jlsc-admin-unit");
+    if (us) us.innerHTML = `<option>Unable to load approved units</option>`;
+  } else jlscAdminApprovedUnits = units || [];
+  updateJlscAppointmentChoices();
   await loadJlscAdminAssignments();
   jlscAdminPortalReady = true;
 }
 async function createJlscAssignment() {
-  const userId = $("#jlsc-admin-user")?.value, unitId = $("#jlsc-admin-unit")?.value, code = $("#jlsc-admin-code")?.value, title = $("#jlsc-admin-title")?.value.trim() || $("#jlsc-admin-code option:checked")?.textContent;
-  if (!userId || !unitId) {
-    $("#jlsc-admin-msg").textContent = "Choose an account and approved unit.";
+  const userId = $("#jlsc-admin-user")?.value, unitId = $("#jlsc-admin-unit")?.value, code = $("#jlsc-admin-code")?.value, central = $("#jlsc-admin-scope")?.value === "central";
+  const title = central ? jlscCentralDesignations.find(([role]) => role === code)?.[1] : $("#jlsc-admin-title")?.value.trim();
+  const starts = $("#jlsc-admin-starts")?.value || null, ends = $("#jlsc-admin-ends")?.value || null;
+  const msg = $("#jlsc-admin-msg");
+  if (!userId || !unitId || !code) {
+    if (msg) msg.textContent = "Choose an account, approved unit, and designation.";
     return;
   }
-  const { error } = await supabase.rpc("jlsc_admin_create_assignment", { p_user_id: userId, p_unit_id: unitId, p_designation_code: code, p_designation_title: title, p_starts_at: null, p_ends_at: null });
-  $("#jlsc-admin-msg").textContent = error?.message || "Submitted. The selected account will be notified; portal access stays inactive until approval.";
+  if (!central && !title) {
+    if (msg) msg.textContent = "Enter the scoped office title.";
+    return;
+  }
+  if (starts && ends && ends < starts) {
+    if (msg) msg.textContent = "The term end date must be on or after the start date.";
+    return;
+  }
+  const { error } = await supabase.rpc("jlsc_admin_create_assignment", { p_user_id: userId, p_unit_id: unitId, p_designation_code: code, p_designation_title: title, p_starts_at: starts, p_ends_at: ends });
+  if (msg) msg.textContent = error?.message || "Appointment created as pending. A second Admin must approve it before portal access begins.";
   if (!error) await loadJlscAdminAssignments();
 }
 async function decideJlscAssignment(id, approve) {
   const { error } = await supabase.rpc("jlsc_admin_decide_assignment", { p_assignment_id: id, p_approve: approve });
   if (error) toast(error.message, true);
   else {
-    toast(approve ? "JLSC portal approved and account notified." : "Appointment rejected and account notified.");
+    toast(approve ? "JLSC appointment approved and account notified." : "Appointment rejected and account notified.");
     await loadJlscAdminAssignments();
   }
 }
@@ -57117,6 +57175,9 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "jlsc-admin-user-search") jlscAdminSearchUsers();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "jlsc-admin-scope") updateJlscAppointmentChoices();
 });
 
 // scripts/pcl-case-law.js

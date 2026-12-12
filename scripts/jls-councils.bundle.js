@@ -21091,7 +21091,7 @@ var loadPublicDocuments = async () => {
   const status = document.getElementById("jlsc-documents-status");
   const list = document.getElementById("jlsc-documents-list");
   if (!status || !list) return;
-  const { data, error } = await supabase.from("jlsc_controlled_documents").select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,issued_at").eq("is_public", true).eq("lifecycle_status", "issued").like("storage_path", "jlsc/governance/%").order("issued_at", { ascending: false }).limit(50);
+  const { data, error } = await supabase.from("jlsc_controlled_documents").select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,public_url,issued_at").eq("is_public", true).eq("lifecycle_status", "issued").like("storage_path", "jlsc/governance/%").order("issued_at", { ascending: false }).limit(50);
   if (error) {
     status.textContent = "Issued public files are temporarily unavailable. The Constitution remains available in the governance hub.";
     status.classList.add("is-error");
@@ -21104,7 +21104,7 @@ var loadPublicDocuments = async () => {
   status.textContent = `${data.length} issued public document${data.length === 1 ? "" : "s"}.`;
   status.classList.remove("is-error");
   list.insertAdjacentHTML("beforeend", data.map((item) => {
-    const publicUrl = supabase.storage.from("site-assets").getPublicUrl(item.storage_path).data.publicUrl;
+    const publicUrl = item.public_url || supabase.storage.from("site-assets").getPublicUrl(item.storage_path).data.publicUrl;
     const fileLabel = item.file_name || "Open document";
     return `<article class="jlsc-document-card jlsc-uploaded-document"><span class="jlsc-doc-type">${escapeHtml(item.document_type.replaceAll("_", " "))} \xB7 ISSUED</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(fileLabel)} \xB7 ${escapeHtml(formatFileSize(item.file_size_bytes))}</p><a href="${escapeHtml(publicUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(item.title)} in a new tab">Open / download \u2192</a></article>`;
   }).join(""));
