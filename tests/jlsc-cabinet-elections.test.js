@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const read = (path) => fs.readFileSync(path, "utf8");
-const migration = read("supabase/migrations/20261212160000_jlsc_cabinet_elections.sql");
+const migration = read("supabase/migrations/20261212192153_jlsc_cabinet_elections_20261212160000.sql");
 const edge = read("supabase/functions/jlsc-cabinet-elections/index.ts");
 const publicPage = read("central-cabinet-elections.html");
 const publicScript = read("scripts/jlsc-cabinet-elections.js");

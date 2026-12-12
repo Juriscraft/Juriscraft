@@ -1,34 +1,47 @@
-# JLSC Elections Edge Function — diagnosis and remediation plan
+# JLSC Central Cabinet elections: repair status and launch checklist
 
-## Confirmed cause
+**Updated:** 13 December 2026
 
-The live page calls `jlsc-cabinet-elections` through the Supabase client configured in `scripts/core/supabase-client.js`. That client points to project `uvldpkeomlzzhivfvkef`. A read-only `OPTIONS` preflight and a `POST` request to `/functions/v1/jlsc-cabinet-elections` both return HTTP 404 with `NOT_FOUND: Requested function was not found`. The current Vercel production deployment serves the elections page, so this is a missing Supabase Edge Function, not a missing frontend route.
+## Confirmed root cause
 
-The connected Supabase connector exposes only project `beqxitugfvasrdlvugvo`. That project has no public tables, no migrations, and no Edge Functions. The JurisCraft app itself is configured for `uvldpkeomlzzhivfvkef`, where the existing `jlsc_directory_units` and `profiles` tables are present. The connector denied access when asked to inspect the `uvld` project. Do not point the site at the empty `beq` project or deploy the JLSC migration there as a shortcut.
+The public elections page called `jlsc-cabinet-elections` through the Supabase client in `scripts/core/supabase-client.js`. That client targets project `uvldpkeomlzzhivfvkef`. The project did not have the Edge Function or elections tables, so the function URL returned HTTP 404.
 
-The production domain `https://juriscraft.vercel.app` is already in the function's default CORS allowlist. No CORS code change is required for that domain. A different custom or preview domain would need its exact origin added through `JLSC_ALLOWED_ORIGINS`.
+The correct JurisCraft project is `uvldpkeomlzzhivfvkef` (`ACTIVE_HEALTHY`). Do not use the separate empty project `beqxitugfvasrdlvugvo` or change the browser client to point at it.
 
-## Code and configuration locations
+## Repair completed in production
 
-- `scripts/core/supabase-client.js`: canonical browser Supabase URL and public anon key. Leave these pointing at `uvld` unless the owner explicitly chooses a different complete app database. Update both values together only when changing the app's Supabase project.
-- `supabase/functions/jlsc-cabinet-elections/index.ts`: public bootstrap/options/submission handlers and authenticated Admin phase/review/export handlers. Deploy this function to the same project used by the browser client.
-- `supabase/config.toml`: sets `verify_jwt = false` for this function because the handler verifies Admin sessions itself. Keep the function-level JWT setting aligned with the Edge Function auth implementation.
-- `supabase/migrations/20261212160000_jlsc_cabinet_elections.sql`: creates the election tables and policies. It references the existing `public.jlsc_directory_units` and `public.profiles` tables, so the target must first be confirmed as the existing JurisCraft database.
-- Supabase Function Secrets: configure `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` for the production site. The Supabase runtime also needs its project URL, anon key, and service-role key. Never place the service-role key in browser code or Git.
-- `scripts/jlsc-cabinet-elections.js` and `scripts/jlsc-cabinet-admin.js`: call the function through the shared client. They now report missing-function and fetch/CORS diagnostics instead of swallowing the gateway's `message` field.
-- `build.mjs`: regenerate `scripts/jlsc-cabinet-elections.bundle.js` and the main app bundle after source changes. Vercel deploys the frontend from the repository's `main` branch.
+- Applied the elections migration to `uvldpkeomlzzhivfvkef`. Supabase recorded version `20261212192153` with name `jlsc_cabinet_elections_20261212160000`.
+- Synced the repository migration filename to that exact remote version so future Supabase CLI migration checks do not try to apply the same schema again.
+- Created the private stage, application, and audit-event tables. RLS is enabled, and direct access is revoked from `anon` and `authenticated`; the function uses the server-side service role.
+- Deployed `jlsc-cabinet-elections` to the same project as active function version 1. Gateway JWT verification is disabled because the handler verifies Admin identity and role for Admin actions.
+- The production origin `https://juriscraft.vercel.app` is in the function CORS allowlist.
+- Verified production `OPTIONS` returns HTTP 204 with the correct origin, POST/OPTIONS methods, and allowed request headers.
+- Verified production `POST {"action":"bootstrap"}` returns HTTP 200 and all nine seeded phases.
+- Verified production `POST {"action":"options"}` returns HTTP 200 and seven approved public provinces.
+- `npm test` passed (52/52), `npm run build` passed, and `git diff --check` passed.
 
-## Required sequence
+No application was submitted and no phase was opened during the repair.
 
-1. Authorize the Supabase connector for project `uvldpkeomlzzhivfvkef`, or have the owner identify and authorize the correct project. Verify the project name and reference before making database changes.
-2. Confirm that the target has the current JurisCraft baseline schema, including `profiles` and `jlsc_directory_units`. Do not migrate election tables into an empty project that is not the live app database.
-3. Check migration history. If `20261212160000_jlsc_cabinet_elections` is not applied, apply it to the confirmed app project. Validate that the RLS and service-role-only access policies are active.
-4. Deploy `jlsc-cabinet-elections` from `supabase/functions/jlsc-cabinet-elections/` to that same project. Confirm the deployment returns HTTP 200 for `POST {"action":"bootstrap"}` from `https://juriscraft.vercel.app`.
-5. Add the two Turnstile secrets in Supabase Function Secrets. Keep CAPTCHA fail-closed; do not open a phase until both keys work for the production hostname.
-6. Ensure at least one approved public district exists under an approved province or territory. The Admin endpoint correctly refuses to open an application phase without one.
-7. Test the public bootstrap and location options, a blocked closed-phase submission, a successful CAPTCHA-verified submission, and an authenticated Admin list/review/export request.
-8. If source files changed, run `npm test` and `npm run build`, commit to `main`, and verify the new Vercel production deployment. Then repeat the endpoint tests against the live app.
+## Remaining requirements before accepting applications
 
-## Current stopping point
+1. **Configure Turnstile.** Add `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` to the Supabase Edge Function secrets for `uvldpkeomlzzhivfvkef`. The public bootstrap currently reports CAPTCHA disabled because the runtime does not have both keys. The site key is returned to the form by bootstrap; never put the secret key in browser code or Git.
+2. **Approve district data.** The live directory currently has an approved national row and seven approved public province/territory rows, but no district rows. Add genuine districts under the correct province/territory and approve them with public visibility through the JLSC directory Admin workflow. Do not invent production geography data.
+3. **Open the first phase only after prerequisites.** An active Admin can then open the announced President and Senior National Vice President phase. The backend deliberately rejects opening any phase without both CAPTCHA secrets and at least one approved public district under an approved province.
+4. **Run the final workflow checks.** Test CAPTCHA-verified application submission, authenticated Admin phase controls, review/selection/rejection, and CSV export. Do this with a designated test application only after the owner approves the test data and production CAPTCHA is configured.
 
-The frontend now translates HTTP 404 responses into a clear “function is not deployed” message. The live backend is not repaired yet because the authorized Supabase connection cannot access the app's configured project. A Supabase owner must reconnect/authorize `uvldpkeomlzzhivfvkef` (or explicitly name the intended full app project) before the migration and function deployment can safely proceed.
+The phase and application endpoints remain protected by Admin identity/role checks. Public submissions remain fail-closed until CAPTCHA is configured.
+
+## Files and configuration locations
+
+- `scripts/core/supabase-client.js`: canonical browser Supabase project URL and public anon key. Keep it pointed at `uvldpkeomlzzhivfvkef`.
+- `supabase/migrations/20261212192153_jlsc_cabinet_elections_20261212160000.sql`: applied elections schema and nine seeded phases; filename matches the live migration history.
+- `supabase/functions/jlsc-cabinet-elections/index.ts`: public bootstrap, location options, application submission, Admin phase controls, review, and export.
+- `supabase/config.toml`: `verify_jwt = false` for this function. The handler performs its own Admin session and role checks.
+- Supabase Edge Function Secrets for `uvldpkeomlzzhivfvkef`: configure `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; keep all service credentials server-side.
+- `scripts/core/edge-function-error.js`: shared missing-function/network failure classifier.
+- `scripts/jlsc-cabinet-elections.js` and `scripts/jlsc-cabinet-admin.js`: public and Admin function calls and user-facing error handling.
+- `tests/edge-function-error.test.js`: regression tests for missing-function, network, and server-validation failures.
+- `JLSC-EDGE-FUNCTION-REMEDIATION.md`: this deployment record and launch checklist.
+- `CENTRAL-CABINET-PHASE-2-PLAN.md`: separate National General Secretary schema and frontend plan.
+
+The elections implementation and prior missing-function handling are already on GitHub `main` at commit `9601706`. This repair also requires syncing the migration filename and updating this deployment record on `main`.
