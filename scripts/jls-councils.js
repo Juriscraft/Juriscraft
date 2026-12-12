@@ -84,7 +84,7 @@ const loadPublicDocuments = async () => {
 
   const { data, error } = await supabase
     .from("jlsc_controlled_documents")
-    .select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,issued_at")
+    .select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,public_url,issued_at")
     .eq("is_public", true)
     .eq("lifecycle_status", "issued")
     .like("storage_path", "jlsc/governance/%")
@@ -104,7 +104,7 @@ const loadPublicDocuments = async () => {
   status.textContent = `${data.length} issued public document${data.length === 1 ? "" : "s"}.`;
   status.classList.remove("is-error");
   list.insertAdjacentHTML("beforeend", data.map((item) => {
-    const publicUrl = supabase.storage.from("site-assets").getPublicUrl(item.storage_path).data.publicUrl;
+    const publicUrl = item.public_url || supabase.storage.from("site-assets").getPublicUrl(item.storage_path).data.publicUrl;
     const fileLabel = item.file_name || "Open document";
     return `<article class="jlsc-document-card jlsc-uploaded-document"><span class="jlsc-doc-type">${escapeHtml(item.document_type.replaceAll("_", " "))} · ISSUED</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(fileLabel)} · ${escapeHtml(formatFileSize(item.file_size_bytes))}</p><a href="${escapeHtml(publicUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(item.title)} in a new tab">Open / download →</a></article>`;
   }).join(""));
