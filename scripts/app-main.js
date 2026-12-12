@@ -524,7 +524,9 @@ function route() {
   show(name);
   if (name === "login") jcShowPendingPanelNote();
   if (name === "dashboard") {
-    const requestedPanel = slashAt === -1 ? "overview" : h.slice(slashAt + 1);
+    // A bare #dashboard is a role-aware workspace entry; explicit routes such as
+    // #dashboard/overview and #dashboard/jlscportal remain exactly what the user asked for.
+    const requestedPanel = slashAt === -1 ? null : h.slice(slashAt + 1);
     // loadDash() (profile fetch, role load, sidebar/panel build) runs once per signed-in
     // session, not on every panel-level hashchange; after that, Back/Forward/direct-link
     // changes to #dashboard/<panel> are handled by setPanel() alone.
@@ -802,7 +804,7 @@ async function loadDash(requestedPanel) {
   await loadRolePermissions(role);
   jcApplyRoleSidebar(role);
   initPanels();
-  setPanel(requestedPanel || "overview"); // explicit default/deep-link selection — see setPanel() for the role/feature gate and hash sync
+  setPanel(requestedPanel || jcRoleLandingPanel(role)); // only a bare dashboard visit uses the role default; deep links are preserved
   loadStats();
 }
 // Which sidebar panels each account type is allowed to see. Admin bypasses this
@@ -844,6 +846,16 @@ const JC_ROLE_PANELS = {
   // that used to live only on My Profile, same as before.
   staff: ["overview", "notes", "coursenotes", "certmgr", "library", "myid", "mycourses", "webinars", "assignments", "results", "courses", "teachercoursenotes", "batches", "modqueue", "jlscportal"],
 };
+// Default landing pages reuse existing panels, so each workspace opens on a useful
+// task without introducing parallel dashboards or changing any underlying permissions.
+const JC_ROLE_LANDING = {
+  admin: "adminoverview", student: "myid", attendee: "myid", lawyer: "cases",
+  teacher: "courses", client: "mycase", coordinator: "batches", moderator: "modqueue", staff: "batches",
+};
+function jcRoleLandingPanel(role) {
+  const preferred = JC_ROLE_LANDING[role] || "overview";
+  return jcIsPanelAllowed(preferred) ? preferred : "overview";
+}
 // Maps a sidebar panel to the feature_key that governs it in feature_visibility
 // (every role, incl. student/lawyer/teacher) and, for staff-like roles only,
 // in staff_feature_permissions (admin-assignable, default-deny).

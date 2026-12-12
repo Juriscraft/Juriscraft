@@ -43668,7 +43668,7 @@ function route() {
   show(name);
   if (name === "login") jcShowPendingPanelNote();
   if (name === "dashboard") {
-    const requestedPanel = slashAt === -1 ? "overview" : h.slice(slashAt + 1);
+    const requestedPanel = slashAt === -1 ? null : h.slice(slashAt + 1);
     if (!window.__dashLoaded) {
       window.__dashLoaded = true;
       loadDash(requestedPanel);
@@ -43941,7 +43941,7 @@ async function loadDash(requestedPanel) {
   await loadRolePermissions(role);
   jcApplyRoleSidebar(role);
   initPanels();
-  setPanel(requestedPanel || "overview");
+  setPanel(requestedPanel || jcRoleLandingPanel(role));
   loadStats();
 }
 var JC_ROLE_PANELS = {
@@ -43971,6 +43971,21 @@ var JC_ROLE_PANELS = {
   // that used to live only on My Profile, same as before.
   staff: ["overview", "notes", "coursenotes", "certmgr", "library", "myid", "mycourses", "webinars", "assignments", "results", "courses", "teachercoursenotes", "batches", "modqueue", "jlscportal"]
 };
+var JC_ROLE_LANDING = {
+  admin: "adminoverview",
+  student: "myid",
+  attendee: "myid",
+  lawyer: "cases",
+  teacher: "courses",
+  client: "mycase",
+  coordinator: "batches",
+  moderator: "modqueue",
+  staff: "batches"
+};
+function jcRoleLandingPanel(role) {
+  const preferred = JC_ROLE_LANDING[role] || "overview";
+  return jcIsPanelAllowed(preferred) ? preferred : "overview";
+}
 var PANEL_FEATURE_KEY = {
   cases: "cases",
   succession: "succession",
