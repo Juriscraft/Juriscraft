@@ -2,6 +2,7 @@
   "outputDirectory": ".",
   "rewrites": [
     { "source": "/verify", "destination": "/index.html" },
+    { "source": "/central-cabinet", "destination": "/central-cabinet.html" },
     { "source": "/about", "destination": "/about.html" },
     { "source": "/services", "destination": "/services.html" },
     { "source": "/library", "destination": "/library.html" },
