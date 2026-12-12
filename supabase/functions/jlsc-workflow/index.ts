@@ -8,6 +8,21 @@ const ADMIN = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { autoRefresh
 const ALLOWED_ORIGINS = new Set(["https://juriscraft.vercel.app", "http://localhost:3000", "http://localhost:4173"]);
 
 type Json = Record<string, unknown>;
+type ApplicationType = "membership" | "unit";
+
+type ApplicationRow = {
+  id: string;
+  status: string;
+  target_unit_id?: string | null;
+  parent_unit_id?: string | null;
+};
+
+const TRANSITIONS: Record<string, Set<string>> = {
+  submitted: new Set(["identity_review", "changes_requested", "rejected"]),
+  identity_review: new Set(["unit_review", "changes_requested", "rejected"]),
+  unit_review: new Set(["approved", "changes_requested", "rejected"]),
+  changes_requested: new Set(["submitted", "rejected"]),
+};
 
 function headers(origin: string | null): HeadersInit {
   const allowed = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://juriscraft.vercel.app";
@@ -39,8 +54,26 @@ async function authenticatedUser(req: Request) {
   return data.user;
 }
 
+async function insertOrThrow(table: string, row: Json) {
+  const { error } = await ADMIN.from(table).insert(row);
+  if (error) throw new Error(error.message);
+}
+
 async function audit(actorId: string, eventType: string, entityType: string, entityId: string | null, unitId: string | null, payload: Json = {}) {
-  await ADMIN.from("jlsc_audit_events").insert({ actor_id: actorId, event_type: eventType, entity_type: entityType, entity_id: entityId, unit_id: unitId, payload });
+  await insertOrThrow("jlsc_audit_events", { actor_id: actorId, event_type: eventType, entity_type: entityType, entity_id: entityId, unit_id: unitId, payload });
+}
+
+async function recordSubmission(actorId: string, applicationType: ApplicationType, applicationId: string, unitId: string, note: string) {
+  await insertOrThrow("jlsc_approval_actions", {
+    application_type: applicationType,
+    application_id: applicationId,
+    target_unit_id: unitId,
+    actor_id: actorId,
+    from_status: "draft",
+    to_status: "submitted",
+    note,
+  });
+  await audit(actorId, `${applicationType}_submitted`, `${applicationType}_application`, applicationId, unitId);
 }
 
 async function submitMembership(userId: string, body: Json) {
@@ -62,8 +95,7 @@ async function submitMembership(userId: string, body: Json) {
   };
   const { data, error } = await ADMIN.from("jlsc_membership_applications").insert(row).select("id,target_unit_id,status,submitted_at").single();
   if (error) throw new Error(error.message);
-  await ADMIN.from("jlsc_approval_actions").insert({ application_type: "membership", application_id: data.id, target_unit_id: targetUnitId, actor_id: userId, from_status: "draft", to_status: "submitted", note: "Authenticated submission" });
-  await audit(userId, "membership_submitted", "membership_application", data.id, targetUnitId);
+  await recordSubmission(userId, "membership", data.id, targetUnitId, "Authenticated submission");
   return data;
 }
 
@@ -84,29 +116,58 @@ async function submitUnit(userId: string, body: Json) {
   };
   const { data, error } = await ADMIN.from("jlsc_unit_applications").insert(row).select("id,parent_unit_id,status,submitted_at").single();
   if (error) throw new Error(error.message);
-  await ADMIN.from("jlsc_approval_actions").insert({ application_type: "unit", application_id: data.id, target_unit_id: parentUnitId, actor_id: userId, from_status: "draft", to_status: "submitted", note: "Authenticated unit submission" });
-  await audit(userId, "unit_submitted", "unit_application", data.id, parentUnitId);
+  await recordSubmission(userId, "unit", data.id, parentUnitId, "Authenticated unit submission");
   return data;
 }
 
+function nextStatus(currentStatus: string, decision: string): string {
+  const requested = decision === "approve" ? "approved" : decision === "reject" ? "rejected" : decision;
+  if (!TRANSITIONS[currentStatus]?.has(requested)) {
+    throw new Error(`Invalid JLSC transition from ${currentStatus} to ${requested}`);
+  }
+  return requested;
+}
+
 async function review(userId: string, body: Json) {
-  const applicationType = text(body, "application_type");
+  const applicationType = text(body, "application_type") as ApplicationType;
   const applicationId = text(body, "application_id");
   const decision = text(body, "decision");
   if (!["membership", "unit"].includes(applicationType) || !applicationId || !["identity_review", "unit_review", "approve", "reject", "changes_requested"].includes(decision)) throw new Error("Invalid review request");
   const table = applicationType === "membership" ? "jlsc_membership_applications" : "jlsc_unit_applications";
-  const { data: application, error: readError } = await ADMIN.from(table).select("id,status,target_unit_id,parent_unit_id").eq("id", applicationId).single();
+  const { data: application, error: readError } = await ADMIN.from(table).select("id,status,target_unit_id,parent_unit_id").eq("id", applicationId).single() as { data: ApplicationRow | null; error: { message: string } | null };
   if (readError || !application) throw new Error("Application not found");
   const targetUnitId = applicationType === "membership" ? application.target_unit_id : application.parent_unit_id;
   if (!targetUnitId) throw new Error("Application has no review scope");
   const { data: canReview, error: scopeError } = await ADMIN.rpc("jlsc_can_review", { p_user_id: userId, p_unit_id: targetUnitId });
   if (scopeError || canReview !== true) throw new Error("Reviewer is outside the assigned JLSC scope");
-  const nextStatus = decision === "approve" ? "approved" : decision === "reject" ? "rejected" : decision;
-  const update = { status: nextStatus, decided_by: ["approved", "rejected"].includes(nextStatus) ? userId : null, decided_at: ["approved", "rejected"].includes(nextStatus) ? new Date().toISOString() : null, decision_note: text(body, "note") || null };
-  const { data, error } = await ADMIN.from(table).update(update).eq("id", applicationId).select("id,status").single();
+
+  const status = nextStatus(application.status, decision);
+  const terminal = status === "approved" || status === "rejected";
+  const update = {
+    status,
+    decided_by: terminal ? userId : null,
+    decided_at: terminal ? new Date().toISOString() : null,
+    decision_note: text(body, "note") || null,
+  };
+  const { data, error } = await ADMIN.from(table)
+    .update(update)
+    .eq("id", applicationId)
+    .eq("status", application.status)
+    .select("id,status")
+    .maybeSingle();
   if (error) throw new Error(error.message);
-  await ADMIN.from("jlsc_approval_actions").insert({ application_type: applicationType, application_id: applicationId, target_unit_id: targetUnitId, actor_id: userId, from_status: application.status, to_status: nextStatus, note: text(body, "note") || null });
-  await audit(userId, `application_${nextStatus}`, `${applicationType}_application`, applicationId, targetUnitId, { from_status: application.status });
+  if (!data) throw new Error("Application changed while being reviewed; reload the queue and try again");
+
+  await insertOrThrow("jlsc_approval_actions", {
+    application_type: applicationType,
+    application_id: applicationId,
+    target_unit_id: targetUnitId,
+    actor_id: userId,
+    from_status: application.status,
+    to_status: status,
+    note: text(body, "note") || null,
+  });
+  await audit(userId, `application_${status}`, `${applicationType}_application`, applicationId, targetUnitId, { from_status: application.status });
   return data;
 }
 
@@ -130,14 +191,18 @@ async function listReviewQueue(userId: string) {
   while (changed) {
     changed = false;
     for (const unit of allUnits ?? []) {
-      if (unit.parent_id && allowed.has(unit.parent_id) && !allowed.has(unit.id)) { allowed.add(unit.id); changed = true; }
+      if (unit.parent_id && allowed.has(unit.parent_id) && !allowed.has(unit.id)) {
+        allowed.add(unit.id);
+        changed = true;
+      }
     }
   }
   const scopeIds = [...allowed];
   if (!scopeIds.length) return { memberships: [], units: [] };
+  const reviewStatuses = ["submitted", "identity_review", "unit_review", "changes_requested"];
   const [memberships, units] = await Promise.all([
-    ADMIN.from("jlsc_membership_applications").select("id,target_unit_id,full_name,email,law_programme,institution_name,status,submitted_at").in("target_unit_id", scopeIds).in("status", ["submitted", "identity_review", "unit_review", "changes_requested"]).order("created_at", { ascending: true }).limit(100),
-    ADMIN.from("jlsc_unit_applications").select("id,parent_unit_id,proposed_name,proposed_level,province,description,status,submitted_at").in("parent_unit_id", scopeIds).in("status", ["submitted", "identity_review", "unit_review", "changes_requested"]).order("created_at", { ascending: true }).limit(100),
+    ADMIN.from("jlsc_membership_applications").select("id,target_unit_id,full_name,email,law_programme,institution_name,status,submitted_at").in("target_unit_id", scopeIds).in("status", reviewStatuses).order("created_at", { ascending: true }).limit(100),
+    ADMIN.from("jlsc_unit_applications").select("id,parent_unit_id,proposed_name,proposed_level,province,description,status,submitted_at").in("parent_unit_id", scopeIds).in("status", reviewStatuses).order("created_at", { ascending: true }).limit(100),
   ]);
   if (memberships.error) throw new Error(memberships.error.message);
   if (units.error) throw new Error(units.error.message);
