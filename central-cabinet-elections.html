@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central Cabinet Elections & Applications | JLSC</title>
+  <meta name="description" content="Read JLSC Central Cabinet election announcements and submit an application during an open selection phase.">
+  <link rel="canonical" href="https://juriscraft.vercel.app/central-cabinet-elections">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JLSC Central Cabinet Elections &amp; Applications">
+  <meta property="og:description" content="View the phased Central Cabinet selection announcements and apply when a phase opens.">
+  <meta property="og:url" content="https://juriscraft.vercel.app/central-cabinet-elections">
+  <meta property="og:site_name" content="JurisCraft AI · JLSC">
+  <meta property="og:image" content="https://juriscraft.vercel.app/icons/og-image.png">
+  <meta property="og:image:alt" content="JurisCraft Law Students Councils — Central Cabinet elections">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JLSC Central Cabinet Elections &amp; Applications">
+  <meta name="twitter:description" content="View the phased Central Cabinet selection announcements and apply when a phase opens.">
+  <meta name="twitter:image" content="https://juriscraft.vercel.app/icons/og-image.png">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="/styles/info-page.css">
+  <link rel="stylesheet" href="/styles/jc-global.css">
+  <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+  <link rel="stylesheet" href="/styles/nav.css">
+  <link rel="stylesheet" href="/styles/jls-councils.css">
+  <link rel="stylesheet" href="/styles/jlsc-office-pages.css">
+  <link rel="stylesheet" href="/styles/jlsc-cabinet-elections.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/scripts/nav-dropdown.js" defer></script>
+</head>
+<body class="jlsc-page jlsc-office-page jlsc-elections-page">
+  <header class="jlsc-site-header">
+    <div class="jlsc-shell">
+      <a class="jlsc-brand" href="/law-students-councils" aria-label="JurisCraft Law Students Councils home">
+        <span class="jlsc-brand-mark">JC</span><span><strong>JurisCraft</strong><small>Law Students Councils</small></span>
+      </a>
+      <nav class="mainnav jlsc-nav" aria-label="Primary navigation">
+        <a href="/law-students-councils">JLSC home</a>
+        <a href="/central-cabinet">Central Cabinet</a>
+        <a href="/central-cabinet-elections" aria-current="page">Elections &amp; applications</a>
+        <a href="/central-cabinet-terms">Terms</a>
+      </nav>
+      <div class="jlsc-header-actions"><a class="jlsc-primary-btn" href="#apply">Application form</a></div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="jlsc-election-hero">
+      <div class="jlsc-shell">
+        <nav class="jlsc-office-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">JurisCraft</a><span aria-hidden="true">/</span>
+          <a href="/law-students-councils">Law Students Councils</a><span aria-hidden="true">/</span>
+          <span aria-current="page">Central Cabinet elections</span>
+        </nav>
+        <div class="jlsc-election-hero-grid">
+          <div>
+            <p class="jlsc-kicker">National JLSC · Pakistan</p>
+            <h1>Central Cabinet selection, one phase at a time.</h1>
+            <p class="jlsc-election-lead">This shareable page publishes each selection announcement and receives applications only for phases opened by JLSC Administration. The first phase is planned for National President and Senior National Vice President.</p>
+            <div class="jlsc-hero-actions">
+              <a class="jlsc-primary-btn" href="#election-phases">View phase announcements</a>
+              <a class="jlsc-secondary-btn" href="/central-cabinet-terms">Read Central Cabinet terms</a>
+            </div>
+          </div>
+          <aside class="jlsc-election-callout">
+            <p class="jlsc-kicker">Applicant notice</p>
+            <h2>Non-profit student governance</h2>
+            <p>Central Cabinet service is intended to support legal education, student coordination and responsible representation. JLSC’s Constitution is being developed and will be published when approved.</p>
+            <a href="/central-cabinet-terms">Read the interim terms and duties →</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="jlsc-election-section" id="election-phases" aria-labelledby="election-phases-title">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading">
+          <div><p class="jlsc-kicker">Selection calendar</p><h2 id="election-phases-title">Public announcements and phases</h2></div>
+          <p>Each office has its own application phase. The first phase groups the President and Senior Vice President selections. Later offices are handled separately.</p>
+        </div>
+        <div id="election-stages-status" class="jlsc-selection-status" role="status" aria-live="polite">Loading approved election phases…</div>
+        <div id="election-stage-list" class="jlsc-election-stage-stack" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="jlsc-election-section jlsc-election-apply-section" id="apply" aria-labelledby="application-title">
+      <div class="jlsc-shell">
+        <div class="jlsc-election-form-heading">
+          <div><p class="jlsc-kicker">Central Cabinet application</p><h2 id="application-title">Apply for an open phase</h2></div>
+          <p>Applications are private and reviewed by JLSC Administration. Submitting a form does not guarantee selection or appointment.</p>
+        </div>
+        <div class="jlsc-election-application-grid">
+          <form class="jlsc-election-form" id="jlsc-cabinet-application-form" novalidate>
+            <div class="jlsc-election-form-fields">
+              <label>Selection phase<select id="election-phase" name="stage_id" required><option value="">Loading phases…</option></select></label>
+              <label>Office sought<select id="election-office" name="office_designation" required><option value="">Choose a phase first</option></select></label>
+              <label>Full name<input id="election-full-name" name="full_name" required autocomplete="name" maxlength="180" placeholder="Enter your full name"></label>
+              <label>Email address<input id="election-email" name="email" required type="email" autocomplete="email" maxlength="320" placeholder="name@example.com"></label>
+              <label>Province / territory<select id="election-province" name="province_unit_id" required><option value="">Loading approved locations…</option></select></label>
+              <label>District<select id="election-district" name="district_unit_id" required disabled><option value="">Choose a province first</option></select></label>
+              <label class="jlsc-election-field-wide">City<input id="election-city" name="city" required maxlength="120" autocomplete="address-level2" placeholder="Your city or town"></label>
+            </div>
+            <div class="jlsc-election-terms-check">
+              <label><input id="election-terms" type="checkbox" required><span>I have read and accept the <a href="/central-cabinet-terms" target="_blank" rel="noopener noreferrer">JLSC Central Cabinet Terms &amp; Conditions</a>, including the interim process and privacy information.</span></label>
+            </div>
+            <div class="jlsc-election-captcha-wrap">
+              <span class="jlsc-election-field-label">CAPTCHA security check</span>
+              <div id="jlsc-turnstile" class="jlsc-turnstile" aria-label="CAPTCHA"></div>
+              <p id="jlsc-captcha-status" class="jlsc-election-small-status" role="status" aria-live="polite">Checking CAPTCHA configuration…</p>
+            </div>
+            <button class="jlsc-primary-btn" id="jlsc-election-submit" type="submit" disabled>Submit application</button>
+            <p class="jlsc-form-status" id="election-form-status" role="status" aria-live="polite">Applications are private until a decision is published through the authorised process.</p>
+          </form>
+          <aside class="jlsc-election-review-card">
+            <p class="jlsc-kicker">What happens next</p>
+            <h3>Review before selection</h3>
+            <ol class="jlsc-election-steps">
+              <li><span>01</span><div><strong>Check the announcement</strong><small>Confirm that the phase is open and review its office duties.</small></div></li>
+              <li><span>02</span><div><strong>Submit accurate details</strong><small>Choose your approved province and district, then complete CAPTCHA and terms acceptance.</small></div></li>
+              <li><span>03</span><div><strong>Admin review</strong><small>JLSC Administration checks applications and records a review or decision.</small></div></li>
+              <li><span>04</span><div><strong>Decision notice</strong><small>Selection is recorded for the relevant phase and office. A JLSC designation does not grant JurisCraft platform access.</small></div></li>
+            </ol>
+            <div class="jlsc-election-privacy-note"><strong>Privacy:</strong> applicant contact and location details are stored in the protected JLSC backend. They are not shown in the public office directory.</div>
+            <a href="/privacy">Read JurisCraft Privacy Policy →</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="jlsc-election-bottom-note">
+      <div class="jlsc-shell">
+        <p>Questions about the published selection process may be directed to JLSC Administration through the <a href="/contact">JurisCraft contact page</a>. Do not submit sensitive identity documents through this form.</p>
+        <a class="jlsc-secondary-btn" href="/central-cabinet">View Central Cabinet offices and duties</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© <span id="jlsc-election-year"></span> JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/central-cabinet-terms">Central Cabinet terms</a><a href="/privacy">Privacy</a></div></footer>
+  <script type="module" src="/scripts/jlsc-cabinet-elections.bundle.js"></script>
+</body>
+</html>

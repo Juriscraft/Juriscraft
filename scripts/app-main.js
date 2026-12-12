@@ -14,6 +14,7 @@ import { initMoot, mootGenerate, mootCopy, mootSaveSession, mootToggleSessionsLi
 import { initAppTemplatesAdmin, aptEditTemplate, aptToggleActive } from "./apptemplates-admin.js";
 import { initLibrary, initLibraryReaderModal, libReaderItem } from "./legal-library.js";
 import { SUCC_RELATIONS, SUCC_RELATION_LABEL, fmtPKR, calcMuslimIntestate, computeSuccessionEstate } from "./features/succession-calculator.js";
+import { initJlscCabinetElectionAdmin } from "./jlsc-cabinet-admin.js";
 // Pakistan Case Law Integration moved to /scripts/pcl-case-law.js (loaded as its
 // own <script type="module"> in index.html, same pattern as nav-groups.js etc).
 export { SUPABASE_URL, SUPABASE_ANON_KEY };
@@ -3748,7 +3749,7 @@ async function uploadJlscPublicDocument() {
     if (msg) msg.textContent = error.message || "Document upload failed.";
   } finally { if (button) button.disabled = false; }
 }
-function initJlscGovernanceControl() { if (jlscGovernanceInited) { loadJlscGovernanceContent(); loadJlscPublicDocuments(); return; } jlscGovernanceInited = true; clearJlscGovernanceForm(); loadJlscGovernanceContent(); loadJlscPublicDocuments(); }
+function initJlscGovernanceControl() { if (jlscGovernanceInited) { loadJlscGovernanceContent(); loadJlscPublicDocuments(); initJlscCabinetElectionAdmin(); return; } jlscGovernanceInited = true; clearJlscGovernanceForm(); loadJlscGovernanceContent(); loadJlscPublicDocuments(); initJlscCabinetElectionAdmin(); }
 document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-act='jlsc-gc-save']")) { await saveJlscGovernanceContent(); return; }
   if (event.target.closest("[data-act='jlsc-gc-new']")) { clearJlscGovernanceForm(); return; }

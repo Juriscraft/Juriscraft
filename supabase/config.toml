@@ -1,0 +1,2 @@
+[functions.jlsc-cabinet-elections]
+verify_jwt = false

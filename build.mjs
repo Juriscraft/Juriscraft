@@ -37,6 +37,14 @@ await esbuild.build({
 
 await esbuild.build({
   ...shared,
+  entryPoints: ["scripts/jlsc-cabinet-elections.js"],
+  outfile: "scripts/jlsc-cabinet-elections.bundle.js",
+});
+const electionsBundle = await readFile("scripts/jlsc-cabinet-elections.bundle.js", "utf8");
+await writeFile("scripts/jlsc-cabinet-elections.bundle.js", electionsBundle.replace(/[\t ]+$/gm, ""));
+
+await esbuild.build({
+  ...shared,
   minify: true,
   entryPoints: ["scripts/jlsc-office-detail.js"],
   outfile: "scripts/jlsc-office-detail.bundle.js",
