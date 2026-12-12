@@ -1,121 +1,208 @@
-(() => {
-  const year = document.getElementById('jlsc-year');
-  if (year) year.textContent = String(new Date().getFullYear());
+import { createJurisCraftClient } from "./core/supabase-client.js";
 
-  const province = document.getElementById('jlsc-province');
-  const division = document.getElementById('jlsc-division');
-  const district = document.getElementById('jlsc-district');
-  const tehsil = document.getElementById('jlsc-tehsil');
-  const institution = document.getElementById('jlsc-institution');
-  const society = document.getElementById('jlsc-society');
-  const status = document.getElementById('jlsc-selection-status');
+const supabase = createJurisCraftClient();
+const WORKFLOW_FUNCTION = "jlsc-workflow";
+
+const provinceNames = [
+  "Punjab",
+  "Sindh",
+  "Khyber Pakhtunkhwa",
+  "Balochistan",
+  "Islamabad Capital Territory",
+  "Azad Jammu & Kashmir",
+  "Gilgit-Baltistan",
+];
+
+const organizationLevels = new Map([
+  ["Institution", "institution"],
+  ["Society / Chapter", "society"],
+  ["District / Division", "district"],
+]);
+
+const membershipCategories = new Map([
+  ["Registered Student", "registered_student"],
+  ["Society Member", "society_member"],
+  ["Executive Volunteer", "executive_volunteer"],
+]);
+
+const setOptions = (select, options, placeholder, disabled = false) => {
+  if (!select) return;
+  select.innerHTML = [
+    `<option value="">${placeholder}</option>`,
+    ...options.map(({ label, value }) => `<option value="${value}">${label}</option>`),
+  ].join("");
+  select.disabled = disabled;
+};
+
+const setStatus = (message, type = "") => {
+  if (!message) return;
+  message.classList.toggle("is-error", type === "error");
+  message.classList.toggle("is-success", type === "success");
+};
+
+const getUser = async () => {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+  return data.user;
+};
+
+const submitWorkflow = async (body) => {
+  const user = await getUser();
+  if (!user) {
+    throw new Error("Please sign in to JurisCraft before submitting a JLSC application.");
+  }
+  const requestBody = body.action === "submit_membership" && user.email
+    ? { ...body, email: user.email }
+    : body;
+  const { data, error } = await supabase.functions.invoke(WORKFLOW_FUNCTION, { body: requestBody });
+  if (error) {
+    let message = error.message || "The JLSC workflow could not be reached.";
+    if (error.context) {
+      try {
+        const payload = await error.context.json();
+        if (payload?.error) message = payload.error;
+      } catch {
+        // Keep the SDK error when the response is not JSON.
+      }
+    }
+    throw new Error(message);
+  }
+  if (!data?.ok) throw new Error(data?.error || "The JLSC workflow rejected this submission.");
+  return data.data;
+};
+
+const initialiseDirectory = async () => {
+  const province = document.getElementById("jlsc-province");
+  const division = document.getElementById("jlsc-division");
+  const district = document.getElementById("jlsc-district");
+  const tehsil = document.getElementById("jlsc-tehsil");
+  const institution = document.getElementById("jlsc-institution");
+  const society = document.getElementById("jlsc-society");
+  const status = document.getElementById("jlsc-selection-status");
   if (!province || !division || !district || !tehsil || !institution || !society || !status) return;
 
-  const directory = {
-    Punjab: { division: 'Lahore Division', district: 'Lahore District', tehsil: 'Lahore City Tehsil' },
-    Sindh: { division: 'Karachi Division', district: 'Karachi Central District', tehsil: 'Gulberg Town / local unit' },
-    'Khyber Pakhtunkhwa': { division: 'Peshawar Division', district: 'Peshawar District', tehsil: 'Peshawar Tehsil' },
-    Balochistan: { division: 'Quetta Division', district: 'Quetta District', tehsil: 'Quetta City Tehsil' },
-    'Islamabad Capital Territory': { division: 'Islamabad Capital Territory', district: 'Islamabad District', tehsil: 'Islamabad local unit' },
-    'Azad Jammu & Kashmir': { division: 'Muzaffarabad Division', district: 'Muzaffarabad District', tehsil: 'Muzaffarabad Tehsil' },
-    'Gilgit-Baltistan': { division: 'Gilgit Division', district: 'Gilgit District', tehsil: 'Gilgit Tehsil' }
+  const { data: roots, error } = await supabase
+    .from("jlsc_directory_units")
+    .select("id,name,slug,unit_level,status,is_public")
+    .eq("unit_level", "province")
+    .eq("status", "approved")
+    .eq("is_public", true)
+    .order("name")
+    .limit(20);
+
+  const rootByName = new Map((roots || []).map((root) => [root.name, root]));
+  setOptions(province, provinceNames.map((name) => ({
+    label: name,
+    value: rootByName.get(name)?.id || "",
+  })), "Select a province or territory", false);
+
+  const resetDescendants = () => {
+    setOptions(division, [], "No approved divisions seeded yet", true);
+    setOptions(district, [], "No approved districts seeded yet", true);
+    setOptions(tehsil, [], "No approved tehsils seeded yet", true);
+    setOptions(institution, [], "No approved institutions seeded yet", true);
+    setOptions(society, [], "No approved societies seeded yet", true);
   };
+  resetDescendants();
 
-  const reset = (select, label) => {
-    select.innerHTML = `<option value="">${label}</option>`;
-    select.disabled = true;
-  };
-  const setOptions = (select, options, label) => {
-    select.innerHTML = `<option value="">${label}</option>${options.map((item) => `<option>${item}</option>`).join('')}`;
-    select.disabled = false;
-  };
-  const selectedScope = () => [province, division, district, tehsil, institution, society].map((item) => item.value).filter(Boolean).join(' / ');
-
-  province.addEventListener('change', () => {
-    reset(district, 'Select a division first');
-    reset(tehsil, 'Select a district first');
-    reset(institution, 'Select a tehsil first');
-    reset(society, 'Select an institution first');
-    if (!province.value) {
-      reset(division, 'Select a province first');
-      status.textContent = 'Select a level to view its approved public scope.';
-      return;
-    }
-    const entry = directory[province.value];
-    setOptions(division, [entry.division], 'Select division');
-    status.textContent = `${province.value} selected. Choose the approved division row to continue through district and tehsil scope.`;
+  province.addEventListener("change", () => {
+    resetDescendants();
+    const selected = [...rootByName.values()].find((root) => root.id === province.value);
+    status.textContent = selected
+      ? `${selected.name} is an approved public root. Deeper units are added only through reviewed applications.`
+      : "Select an approved province or territory root.";
   });
 
-  division.addEventListener('change', () => {
-    reset(tehsil, 'Select a district first');
-    reset(institution, 'Select a tehsil first');
-    reset(society, 'Select an institution first');
-    if (!division.value) {
-      reset(district, 'Select a division first');
-      status.textContent = `${province.value} selected. Choose an approved division to continue.`;
-      return;
-    }
-    const entry = directory[province.value];
-    setOptions(district, [entry.district], 'Select district');
-    status.textContent = `${division.value} selected. District councils remain scoped to this division.`;
-  });
+  if (error || !roots?.length) {
+    setOptions(province, [], "Directory temporarily unavailable", true);
+    status.textContent = "The approved JLSC directory could not be loaded. Please try again later.";
+  }
 
-  district.addEventListener('change', () => {
-    reset(institution, 'Select a tehsil first');
-    reset(society, 'Select an institution first');
-    if (!district.value) {
-      reset(tehsil, 'Select a district first');
-      status.textContent = `${division.value} selected. Choose an approved district to continue.`;
-      return;
-    }
-    const entry = directory[province.value];
-    setOptions(tehsil, [entry.tehsil], 'Select tehsil / sub-tehsil');
-    status.textContent = `${district.value} selected. Choose the approved tehsil or sub-tehsil row.`;
-  });
+  return rootByName;
+};
 
-  tehsil.addEventListener('change', () => {
-    reset(society, 'Select an institution first');
-    if (!tehsil.value) {
-      reset(institution, 'Select a tehsil first');
-      status.textContent = `${district.value} selected. Choose an approved tehsil or sub-tehsil to continue.`;
-      return;
-    }
-    setOptions(institution, ['Approved law school / institution record'], 'Select institution');
-    status.textContent = `${tehsil.value} selected. Institution records will remain limited to this local scope.`;
-  });
-
-  institution.addEventListener('change', () => {
-    if (!institution.value) {
-      reset(society, 'Select an institution first');
-      status.textContent = 'Choose an approved law school or institution to continue.';
-      return;
-    }
-    setOptions(society, ['Approved legal society / chapter record'], 'Select society / chapter');
-    status.textContent = 'Institution selected. Public society details are limited to approved, non-sensitive records.';
-  });
-
-  society.addEventListener('change', () => {
-    status.textContent = society.value
-      ? `Approved public scope: ${selectedScope()}. Private member and complaint records remain restricted.`
-      : 'Choose an approved society or chapter to continue.';
-  });
-
-  const registrationTabs = [...document.querySelectorAll('[data-reg-tab]')];
-  const registrationPanels = [...document.querySelectorAll('[data-reg-panel]')];
-  registrationTabs.forEach((tab) => tab.addEventListener('click', () => {
+const setupRegistrationTabs = () => {
+  const registrationTabs = [...document.querySelectorAll("[data-reg-tab]")];
+  const registrationPanels = [...document.querySelectorAll("[data-reg-panel]")];
+  registrationTabs.forEach((tab) => tab.addEventListener("click", () => {
     const target = tab.dataset.regTab;
     registrationTabs.forEach((item) => {
       const active = item === tab;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-selected', String(active));
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-selected", String(active));
     });
     registrationPanels.forEach((panel) => { panel.hidden = panel.dataset.regPanel !== target; });
   }));
+};
 
-  document.querySelectorAll('.jlsc-form-card').forEach((form) => form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const kind = form.dataset.regPanel === 'organization' ? 'unit' : 'membership';
-    const message = form.querySelector('[data-reg-status]');
-    if (message) message.textContent = `Your ${kind} application is prepared for the authenticated JLSC workflow. Nothing has been saved yet because council registration storage and approval APIs are not enabled.`;
-  }));
-})();
+const setupForms = (rootByName) => {
+  document.querySelectorAll(".jlsc-form-card").forEach((form) => {
+    const message = form.querySelector("[data-reg-status]");
+    const submitButton = form.querySelector("button[type=submit]");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const formData = new FormData(form);
+      const provinceName = String(formData.get("province") || "").trim();
+      const targetRoot = rootByName?.get(provinceName);
+      if (!targetRoot) {
+        setStatus(message, "error");
+        if (message) message.textContent = "Select an approved province or territory before submitting.";
+        return;
+      }
+
+      const kind = form.dataset.regPanel === "organization" ? "unit" : "membership";
+      const body = kind === "membership"
+        ? {
+            action: "submit_membership",
+            target_unit_id: targetRoot.id,
+            full_name: String(formData.get("full_name") || "").trim(),
+            email: String(formData.get("email") || "").trim(),
+            law_programme: String(formData.get("programme") || "").trim(),
+            province: provinceName,
+            institution_name: String(formData.get("institution") || "").trim(),
+            membership_category: membershipCategories.get(String(formData.get("category") || "")) || "registered_student",
+          }
+        : {
+            action: "submit_unit",
+            parent_unit_id: targetRoot.id,
+            proposed_name: String(formData.get("unit_name") || "").trim(),
+            proposed_level: organizationLevels.get(String(formData.get("level") || "")) || "",
+            province: provinceName,
+            description: String(formData.get("description") || "").trim(),
+          };
+
+      if (!body.proposed_level && kind === "unit") {
+        if (message) message.textContent = "Select a supported unit level.";
+        setStatus(message, "error");
+        return;
+      }
+
+      if (submitButton) submitButton.disabled = true;
+      if (message) message.textContent = "Submitting securely…";
+      setStatus(message);
+      try {
+        const result = await submitWorkflow(body);
+        if (message) message.textContent = `Submitted successfully. Reference: ${result.id}`;
+        setStatus(message, "success");
+        form.reset();
+      } catch (error) {
+        if (message) message.textContent = error.message || "Submission failed. Please try again.";
+        setStatus(message, "error");
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
+    });
+  });
+};
+
+const boot = async () => {
+  const year = document.getElementById("jlsc-year");
+  if (year) year.textContent = String(new Date().getFullYear());
+  setupRegistrationTabs();
+  const rootByName = await initialiseDirectory();
+  setupForms(rootByName);
+};
+
+boot();

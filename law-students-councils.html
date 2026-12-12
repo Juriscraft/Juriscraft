@@ -184,7 +184,7 @@
 
     <section class="jlsc-section" id="registration">
       <div class="jlsc-shell">
-        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Phase 2 · registration</p><h2>Join or register a law-student unit</h2></div><p>This intake screen captures the approved workflow shape. It does not save a registration until the JLSC tables and server-side approvals are enabled.</p></div>
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Phase 4 · registration</p><h2>Join or register a law-student unit</h2></div><p>Authenticated submissions enter the scoped JLSC workflow. A submission is not public until the required identity and unit reviews are complete.</p></div>
         <div class="jlsc-registration-tabs" role="tablist" aria-label="Registration type">
           <button type="button" class="jlsc-reg-tab is-active" role="tab" aria-selected="true" aria-controls="jlsc-member-form" data-reg-tab="member">Law student membership</button>
           <button type="button" class="jlsc-reg-tab" role="tab" aria-selected="false" aria-controls="jlsc-organization-form" data-reg-tab="organization">Society / institution registration</button>
@@ -205,7 +205,7 @@
             <p class="jlsc-form-status" data-reg-status="organization" role="status" aria-live="polite"></p>
           </form>
           <aside class="jlsc-approval-card">
-            <p class="jlsc-kicker">Approval path</p><h3>Every application stays scoped.</h3><p>The future server workflow will preserve a review boundary before a member or unit becomes public.</p>
+            <p class="jlsc-kicker">Approval path</p><h3>Every application stays scoped.</h3><p>The JWT-protected server workflow records the submission and preserves a review boundary before a member or unit becomes public.</p>
             <ol class="jlsc-stepper"><li class="is-current"><span>1</span><div><strong>Draft</strong><small>Applicant completes the form.</small></div></li><li><span>2</span><div><strong>Submitted</strong><small>Authenticated account submits once.</small></div></li><li><span>3</span><div><strong>Identity review</strong><small>Account and student status are reviewed.</small></div></li><li><span>4</span><div><strong>Unit review</strong><small>Parent council checks the scope.</small></div></li><li><span>5</span><div><strong>Approved / active</strong><small>Only approved public fields are published.</small></div></li></ol>
           </aside>
         </div>
@@ -231,6 +231,6 @@
   </main>
 
   <footer class="jlsc-footer"><div class="jlsc-shell"><span>© <span id="jlsc-year"></span> JurisCraft AI · JLSC — JurisCraft Law Students Councils</span><a href="/privacy">Privacy</a><a href="/terms">Platform Terms</a></div></footer>
-  <script src="/scripts/jls-councils.js" defer></script>
+  <script type="module" src="/scripts/jls-councils.js"></script>
 </body>
 </html>
