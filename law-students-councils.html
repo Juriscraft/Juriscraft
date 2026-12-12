@@ -64,6 +64,7 @@
           <div class="jlsc-hero-actions">
             <a class="jlsc-primary-btn" href="#directory">Explore the structure</a>
             <a class="jlsc-secondary-btn" href="#documents">Read governance documents</a>
+            <a class="jlsc-secondary-btn" href="#architecture-brief">Phase 5 brief</a>
           </div>
           <p class="jlsc-note"><strong>Scope:</strong> JLSC supports student governance and legal education. It is not a Bar Council, court or statutory regulator.</p>
         </div>
@@ -179,6 +180,38 @@
         <div class="jlsc-document-detail" id="constitution"><h3>Constitution</h3><p>The published Constitution will define the JLSC identity, objectives, national and provincial councils, district and institution units, cabinet designations, elections, meetings, finance, conduct, privacy and amendments.</p></div>
         <div class="jlsc-document-detail" id="terms"><h3>Terms</h3><p>Every cabinet and society will have a recorded term with a start date, end date, appointment method, approval authority and historical status. An expired term will not silently make an office bearer active again.</p></div>
         <div class="jlsc-document-detail" id="policies"><h3>Policies and SOPs</h3><p>Policies will cover member registration, society approval, training links, dual finance approval, complaints referral, data access and audit logging. Publication status will be visible before a document is treated as public.</p></div>
+      </div>
+    </section>
+
+    <section class="jlsc-section" id="architecture-brief">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading">
+          <div><p class="jlsc-kicker">Phase 5 · architecture brief</p><h2>How the JLSC workflow is built and verified</h2></div>
+          <p>An eight-page brief for reviewers and governance stakeholders: the Phase 4 baseline, the hardened review state machine, audit and concurrency controls, least-privilege access, verification evidence and deferred milestones.</p>
+        </div>
+        <div class="jlsc-resource-panel">
+          <div class="jlsc-resource-copy">
+            <span class="jlsc-doc-type">STATUS BRIEF · DECEMBER 2026</span>
+            <h3>JLSC Phase 5 — Architecture &amp; Status</h3>
+            <p>Every claim in the brief maps to a migration, a trigger, an index or a test that exists in the repository. Nothing is projected beyond what Phase 5 delivered.</p>
+            <ul class="jlsc-resource-list">
+              <li>Phase 4 baseline: additive schema, eight governance roots, JWT workflow boundary</li>
+              <li>Explicit review state machine with terminal rejected and changes-requested paths</li>
+              <li>Append-only approval actions and audit events</li>
+              <li>Concurrent-review protection through conditional status writes</li>
+              <li>Least-privilege scope helper and bounded review queues</li>
+              <li>Acceptance criteria, verification commands and the P0 release gate</li>
+            </ul>
+          </div>
+          <aside class="jlsc-resource-actions" aria-label="Download the Phase 5 architecture brief">
+            <div class="jlsc-resource-meta"><span>8 slides</span><span>16:9</span><span>PDF · PPTX</span></div>
+            <a class="jlsc-primary-btn" href="/resources/JLSC-Phase-5-Architecture-and-Status.pdf" target="_blank" rel="noopener">View the brief (PDF)</a>
+            <a class="jlsc-secondary-btn" href="/resources/JLSC-Phase-5-Architecture-and-Status.pdf" download>Download PDF</a>
+            <a class="jlsc-secondary-btn" href="/resources/JLSC-Phase-5-Architecture-and-Status.pptx" download>Download editable PPTX</a>
+            <p class="jlsc-note">Public-safe summary only. No member, identity, appointment or private review record is included.</p>
+          </aside>
+        </div>
+        <div class="jlsc-boundary-note"><strong>Status:</strong> Phase 5 hardening is complete in the repository against the Phase 4 baseline of <strong>a5950e1</strong>. Operational features — directory import, reviewer dashboard, membership records, appointments, cards and finance — remain deferred behind the governance and privacy sign-off described on the final page.</div>
       </div>
     </section>
 

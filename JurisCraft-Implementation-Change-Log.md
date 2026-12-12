@@ -37,3 +37,13 @@ The existing `v-verify` view now provides a public no-login unique verification 
 Changed source files: `index.html`, `scripts/app-main.js`, `vercel.json`; generated output: `scripts/app-bundle.js`; documentation: this log, `JurisCraft-Certificate-Verification-Change-Report.md`, `JurisCraft-Certificate-Verification-Checkpoint.txt`, and `JurisCraft-Final-QA-Report.md`.
 
 Automated evidence: `npm test` passed 4/4; `npm run build` returned `Juriscraft bundles built`; `node --check scripts/app-main.js` passed; `git diff --check` passed. Browser preview and responsive screenshots were blocked by the forwarded sandbox returning “This page is currently unavailable”.
+
+## JLSC Phase 5 architecture brief — public resource
+
+Added a public, download-ready Phase 5 architecture and status brief to the existing JLSC page.
+
+Changed source files: `law-students-councils.html` (new `#architecture-brief` section and one hero link), `styles/jls-councils.css` (resource-panel styles and anchor offset), `sw.js` (`CACHE_VERSION` `jc-v5` → `jc-v6`). New assets: `resources/JLSC-Phase-5-Architecture-and-Status.pdf`, `resources/JLSC-Phase-5-Architecture-and-Status.pptx`, responsive screenshots under `qa/jlsc/`. Documentation: `JurisCraft-JLSC-Phase-5-Architecture-Brief-Report.md` and this entry.
+
+No schema, migration, Edge Function, RLS policy, grant, role, course, payment, certificate or quiz behavior changed. No Supabase write or deployment was performed.
+
+Automated evidence: `npm test` passed 19/19; `npm run build` returned `Juriscraft bundles built`; `node --check scripts/jls-councils.js` passed; `git diff --check` passed. Browser evidence: local static server returned 200 for the page and both resources; headless Chromium captures at 1440 px, 768 px and 390 px; no horizontal overflow at 390 px.

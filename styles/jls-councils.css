@@ -30,3 +30,19 @@ nav.mainnav.jlsc-nav{display:flex;flex-wrap:nowrap;font-size:13px;gap:2px}.jlsc-
 @media(max-width:1100px){.jlsc-selector-panel{grid-template-columns:repeat(3,minmax(0,1fr))}.jlsc-scope-row{grid-template-columns:1fr 1.25fr 1.7fr 1.3fr}.jlsc-duty-row{grid-template-columns:38px 1.1fr 1.8fr 1.2fr}}
 @media(max-width:760px){.jlsc-selector-panel{grid-template-columns:1fr 1fr}.jlsc-scope-row,.jlsc-duty-row{grid-template-columns:1fr 1fr;gap:7px 14px}.jlsc-scope-head,.jlsc-duty-row-head{display:none}.jlsc-scope-row span:nth-child(3)::before,.jlsc-scope-row span:nth-child(4)::before,.jlsc-duty-row span:nth-child(3)::before,.jlsc-duty-row span:nth-child(4)::before{display:block;color:var(--accent);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}.jlsc-scope-row span:nth-child(3)::before{content:'Public responsibility'}.jlsc-scope-row span:nth-child(4)::before{content:'Private boundary'}.jlsc-duty-row span:nth-child(3)::before{content:'Core duties'}.jlsc-duty-row span:nth-child(4)::before{content:'Reports / hand-off'}.jlsc-duty-heading{display:block}.jlsc-duty-heading small{display:block;margin-top:5px}}
 @media(max-width:460px){.jlsc-selector-panel{grid-template-columns:1fr}.jlsc-scope-row,.jlsc-duty-row{grid-template-columns:1fr}.jlsc-scope-row span:nth-child(3)::before,.jlsc-scope-row span:nth-child(4)::before,.jlsc-duty-row span:nth-child(3)::before,.jlsc-duty-row span:nth-child(4)::before{margin-top:6px}.jlsc-duty-heading span{font-size:16px}}
+
+/* Phase 5 architecture brief resource */
+#architecture-brief{scroll-margin-top:92px}
+.jlsc-resource-panel{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.75fr);gap:16px;align-items:start}
+.jlsc-resource-copy{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--jlsc-deep);border-radius:14px;padding:26px;box-shadow:var(--shadow-1)}
+.jlsc-resource-copy h3{font:600 26px var(--font-head);color:var(--jlsc-ink);margin:10px 0 8px;letter-spacing:-.01em}
+.jlsc-resource-copy>p{font-size:13.5px;line-height:1.7;color:var(--muted);margin:0 0 18px;max-width:66ch}
+.jlsc-resource-list{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.jlsc-resource-list li{position:relative;padding-left:20px;font-size:13px;line-height:1.55;color:var(--ink-soft)}
+.jlsc-resource-list li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:2px;background:var(--jlsc-deep)}
+.jlsc-resource-actions{background:#f8fbf8;border:1px solid var(--border);border-radius:14px;padding:22px;display:grid;gap:10px;box-shadow:var(--shadow-1)}
+.jlsc-resource-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.jlsc-resource-meta span{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--jlsc-deep);background:var(--jlsc-soft);border-radius:99px;padding:4px 9px}
+.jlsc-resource-actions .jlsc-primary-btn,.jlsc-resource-actions .jlsc-secondary-btn{width:100%}
+.jlsc-resource-actions .jlsc-note{margin:4px 0 0;font-size:11.5px}
+@media(max-width:900px){.jlsc-resource-panel{grid-template-columns:1fr}}
