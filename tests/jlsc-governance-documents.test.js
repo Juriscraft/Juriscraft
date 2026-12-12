@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const page = fs.readFileSync("law-students-councils.html", "utf8");
+const appShell = fs.readFileSync("index.html", "utf8");
 const publicScript = fs.readFileSync("scripts/jls-councils.js", "utf8");
 const adminScript = fs.readFileSync("scripts/app-main.js", "utf8");
 const adminMigration = fs.readFileSync("supabase/migrations/20261212113000_jlsc_public_governance_documents.sql", "utf8");
+const portalMigration = fs.readFileSync("supabase/migrations/20261212130000_jlsc_admin_portal_workflow.sql", "utf8");
 
 test("JLSC public page links cabinet roles to matching detailed duty rows", () => {
   assert.match(page, /href="#jlsc-office-national-president"/);
@@ -48,4 +50,23 @@ test("Anonymous document access is row-filtered and column-limited", () => {
   assert.match(adminMigration, /revoke all privileges on table public\.jlsc_controlled_documents from anon/);
   assert.match(adminMigration, /grant select \([\s\S]*storage_path[\s\S]*\) on public\.jlsc_controlled_documents to anon/);
   assert.doesNotMatch(adminMigration, /grant select \([\s\S]*created_by[\s\S]*\) on public\.jlsc_controlled_documents to anon/);
+});
+
+test("JLSC portals are assigned and activated only through platform-Admin RPCs", () => {
+  assert.match(appShell, /data-panel="jlscaccounts"/);
+  assert.match(appShell, /data-panel="jlscportal"/);
+  assert.match(adminScript, /jlsc_admin_create_assignment/);
+  assert.match(adminScript, /jlsc_admin_decide_assignment/);
+  assert.match(portalMigration, /if not private\.is_admin\(\) then raise exception 'Platform Admin authorization required'/);
+  assert.match(portalMigration, /'pending'/);
+  assert.match(portalMigration, /'active'/);
+  assert.match(portalMigration, /notifications\(owner_id,type,title,body,severity/);
+});
+
+test("Portal documents use a private bucket and require a matching active assignment", () => {
+  assert.match(portalMigration, /'jlsc-private-documents', 'jlsc-private-documents', false/);
+  assert.match(portalMigration, /r\.user_id=auth\.uid\(\) and r\.status='active'/);
+  assert.match(portalMigration, /d\.is_public=false and d\.lifecycle_status='issued'/);
+  assert.match(adminScript, /createSignedUrl\(d\.storage_path,300\)/);
+  assert.match(adminScript, /jlsc_admin_notify_assignment_document/);
 });
