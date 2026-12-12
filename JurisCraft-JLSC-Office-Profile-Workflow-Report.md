@@ -1,25 +1,34 @@
-# JLSC Central Cabinet office-profile workflow report
+# JLSC Central Cabinet profile workflow
 
-## Implemented on this branch
+## Field consent aur public display
 
-The Central Cabinet office pages now use stable designation codes (`JLSC-01` through `JLSC-10`) and can render only fields returned by a dedicated public profile endpoint. Public values are inserted as text, not HTML. Portraits stay in a private Storage bucket; public profile photo URLs expire after five minutes and are issued only for a currently active, uniquely assigned Central Cabinet office with a published photo field. The endpoint omits account IDs, assignment IDs, field-version IDs, consent records, assignment-sourced titles and internal review metadata. If an office has no current unique assignment, or duplicate active assignments, the page keeps its no-profile message.
+Central Cabinet ke 10 office pages stable designation codes (`JLSC-01` se `JLSC-10`) use karte hain. Admin har public field ka alag private draft bana sakta hai. Office-holder consent deta hai. Drafting Admin se mukhtalif Admin review karta hai. Publication ke liye alag explicit action hai.
 
-The Admin panel supports one field per version: display name, institution, biography, public commitments or portrait. The workflow is `private draft → holder consent → independent Admin review → explicit publish`. A later draft supersedes earlier unreviewed versions, so stale consent or approval cannot be published. Holders can decline or withdraw consent; publication is withdrawn with that field. No value is copied from a JurisCraft account profile.
+Public page sirf ek current, unique national assignment ka published profile dikhata hai. Text HTML ke bajaye text nodes se render hota hai. Public response mein account IDs, assignment IDs, field-version IDs, assignment-sourced titles, consent records ya review metadata nahi aata. Duplicate ya non-current assignment par profile chhupa rehta hai.
 
-The migration is additive and creates no assignments, profile values, people or photos. Row-level security permits Admins to review workflow records, shows holders only live consent requests and versions they personally consented to, and keeps unsent drafts and unrelated history private. A prior consent-giver retains access to their own approved/published record so they can withdraw consent even after the appointment ends. Authenticated security-definer RPCs serialize changes by locking the assignment before field versions. Public reads are handled by the narrowly scoped Edge Function. Existing JurisCraft roles and unrelated tables are unchanged.
+Portrait private Storage bucket mein rehta hai. Public endpoint sirf published portrait ke liye signed URL deta hai. Site ke portrait links 5 minute mein expire hote hain. Pehle dekha ya download kiya hua content wapas nahi liya ja sakta.
+
+## Data access aur controls
+
+Migration additive hai. Koi person, assignment, profile value ya photo seed nahi hoti. Admin workflow records dekh sakta hai. Holder ko sirf current consent request aur wahi versions dikhte hain jin par usne khud consent diya. Unsent drafts aur unrelated historical versions hidden rehte hain. Consent dene wala appointment khatam hone ke baad bhi apna record dekh aur consent withdraw kar sakta hai.
+
+Authenticated RPCs assignment row ko field-version row se pehle lock karte hain. Is se concurrent consent, review aur draft updates ka lock order ek jaisa rehta hai. New draft purane unreviewed version ki consent/approval carry forward nahi karta.
 
 ## Validation
 
-- `npm run build` completed and regenerated the JLSC office pages and bundles.
-- `npm test` passed: 52 tests, 0 failures.
-- `node --check scripts/app-main.js`, `node --check scripts/jlsc-office-detail.js`, `node --check tests/jlsc-office-profile-workflow.test.js`, and `git diff --check` passed.
-- The Edge Function passed strict TypeScript checking; the migration's 38 top-level statements passed PostgreSQL grammar parsing. This is not a substitute for executing the migration against the intended database.
-- No real-person data was inserted, and no database migration or Edge Function was applied/deployed.
+- `npm run build` successful raha.
+- `npm test`: 52 tests pass, 0 fail.
+- Edge Function strict TypeScript check pass hua.
+- Migration ke 38 top-level SQL statements grammar parser se pass hue.
+- JavaScript syntax checks aur `git diff --check` pass hue.
+- Supabase par migration ya Edge Function deploy nahi ki gayi.
 
-## Deployment gate
+## Supabase deployment gate
 
-The repository's application Supabase URL in `scripts/core/supabase-client.js` points to project ref `uvldpkeomlzzhivfvkef`. The connected Supabase project list currently exposes `beqxitugfvasrdlvugvo` instead. To avoid applying the migration or deploying the function to the wrong project, those remote writes were not performed. Confirm/reconnect the intended Supabase project so its ref matches the application configuration before deployment. The repository's existing JLSC policy note also keeps formal governance/privacy policy sign-off as a separate release gate; the technical consent workflow does not replace that approval.
+Application config mein Supabase ref `uvldpkeomlzzhivfvkef` hai. Connected Supabase project list mein ref `beqxitugfvasrdlvugvo` aaya. Ghalat project par changes rokne ke liye remote deployment nahi ki.
 
-## Branch
+Deployment se pehle intended project ko reconnect karein aur ref match karein. JLSC governance/privacy policy ki formal sign-off bhi release se pehle alag se darkar hai.
+
+## Git branch
 
 `feature/jlsc-office-profiles-20261212`
