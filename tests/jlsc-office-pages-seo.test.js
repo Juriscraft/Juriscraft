@@ -4,6 +4,7 @@ import fs from "node:fs";
 
 const offices = JSON.parse(fs.readFileSync("data/jlsc-national-offices.json", "utf8"));
 const cabinet = fs.readFileSync("law-students-councils.html", "utf8");
+const directory = fs.readFileSync("central-cabinet.html", "utf8");
 const vercel = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
 const sitemap = fs.readFileSync("sitemap.xml", "utf8");
 const updater = fs.readFileSync("scripts/jlsc-office-detail.js", "utf8");
@@ -44,10 +45,35 @@ test("every designation has its own static, indexable detail page with complete 
     assert.ok(html.includes(office.title));
     assert.ok(html.includes(office.duties.split(";")[0]));
     assert.match(html, /<h1>/);
-    assert.match(html, /Return to all 10 national designations/);
+    assert.match(html, /Return to the Central Cabinet directory/);
     assert.match(html, /Related national offices/);
     assert.match(html, /JLSC designation is not a platform role/);
+    assert.match(html, /Current public office-holder/);
+    assert.match(html, /No public profile is published for this office/);
+    assert.match(html, /Student portal records, account identifiers, private contact details and review materials remain in authenticated systems/);
   }
+});
+
+test("Central Cabinet has a distinct, indexable directory page with role links and publication-safe profile states", () => {
+  const canonical = `${origin}/central-cabinet`;
+  assert.match(directory, /<title>JLSC Central Cabinet Directory \| Pakistan<\/title>/);
+  assert.ok(directory.includes(`<link rel="canonical" href="${canonical}">`));
+  assert.ok(directory.includes(`<meta property="og:url" content="${canonical}">`));
+  assert.match(directory, /<meta name="robots" content="index, follow/);
+  assert.match(directory, /<meta name="description" content=".{50,160}">/);
+  assert.match(directory, /Central Cabinet directory/);
+  assert.match(directory, /separately approved and published/);
+  assert.match(directory, /Portal account identifiers, private student records and internal review notes/);
+  for (const office of offices) {
+    assert.ok(directory.includes(`href="/jlsc/${office.slug}"`), `${office.title} must link to its office page`);
+    assert.ok(directory.includes(office.title), `${office.title} must be visible in the directory`);
+  }
+  const itemListText = directory.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  const itemListSchema = JSON.parse(itemListText || "null");
+  assert.ok(itemListSchema?.["@graph"]?.some((entry) => entry["@type"] === "ItemList" && entry.numberOfItems === 10));
+  assert.ok(vercel.rewrites.some((item) => item.source === "/central-cabinet" && item.destination === "/central-cabinet.html"));
+  assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
+  assert.ok(cabinet.includes('href="/central-cabinet"'));
 });
 
 test("every office slug routes to a static page and appears in the XML sitemap", () => {
