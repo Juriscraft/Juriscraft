@@ -1,0 +1,18 @@
+JurisCraft JLSC Phase 3 Frontend Checkpoint
+
+Starting commit: a6fd7d8
+Scope: duties, scoped role rows, and deeper public hierarchy visualization only.
+
+This batch may add:
+- National and provincial/district/institution/society duty definitions
+- Full-width role-duty rows for readable desktop, tablet and mobile presentation
+- Division, district, tehsil/sub-tehsil and institution hierarchy labels
+- Frontend-only representative directory controls and safe empty states
+
+Protected and untouched:
+- Supabase schema, migrations, records, RLS, RPCs and storage
+- Authentication, existing platform roles and verification restrictions
+- Payment, course access, quiz security, scoring and certificate logic
+- Existing JurisCraft business logic and backend APIs
+
+The JLSC registration UI remains non-persistent until dedicated server-side JLSC tables, approval workflow and scoped policies are approved.

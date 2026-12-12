@@ -88,11 +88,29 @@
         </div>
         <div class="jlsc-selector-panel">
           <div class="jlsc-select-field"><label for="jlsc-province">Province / territory</label><select id="jlsc-province"><option value="">Select a province or territory</option><option>Punjab</option><option>Sindh</option><option>Khyber Pakhtunkhwa</option><option>Balochistan</option><option>Islamabad Capital Territory</option><option>Azad Jammu &amp; Kashmir</option><option>Gilgit-Baltistan</option></select></div>
-          <div class="jlsc-select-field"><label for="jlsc-district">District / division</label><select id="jlsc-district" disabled><option>Select a province first</option></select></div>
-          <div class="jlsc-select-field"><label for="jlsc-institution">Law school / institution</label><select id="jlsc-institution" disabled><option>Select a district first</option></select></div>
+          <div class="jlsc-select-field"><label for="jlsc-division">Division</label><select id="jlsc-division" disabled><option>Select a province first</option></select></div>
+          <div class="jlsc-select-field"><label for="jlsc-district">District</label><select id="jlsc-district" disabled><option>Select a division first</option></select></div>
+          <div class="jlsc-select-field"><label for="jlsc-tehsil">Tehsil / sub-tehsil</label><select id="jlsc-tehsil" disabled><option>Select a district first</option></select></div>
+          <div class="jlsc-select-field"><label for="jlsc-institution">Law school / institution</label><select id="jlsc-institution" disabled><option>Select a tehsil first</option></select></div>
           <div class="jlsc-select-field"><label for="jlsc-society">Society / chapter</label><select id="jlsc-society" disabled><option>Select an institution first</option></select></div>
         </div>
         <div class="jlsc-selection-status" id="jlsc-selection-status" role="status" aria-live="polite">Select a level to view its approved public scope.</div>
+      </div>
+    </section>
+
+    <section class="jlsc-section jlsc-section-muted" id="scope-map">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Scope map · Phase 3</p><h2>Every unit has a clear reporting row</h2></div><p>National, provincial, division, district, tehsil/sub-tehsil, institution and society records remain separate scopes. A lower unit can report upward without receiving access to unrelated private records.</p></div>
+        <div class="jlsc-scope-table" role="table" aria-label="JLSC governance scope map">
+          <div class="jlsc-scope-row jlsc-scope-head" role="row"><span>Level</span><span>Unit / cabinet</span><span>Public responsibility</span><span>Private access boundary</span></div>
+          <div class="jlsc-scope-row" role="row"><span class="jlsc-level">01 · Pakistan</span><strong>National Council / Central Cabinet</strong><span>Constitution, national coordination and approved province summaries.</span><span>National aggregate and audited records only.</span></div>
+          <div class="jlsc-scope-row" role="row"><span class="jlsc-level">02 · Province</span><strong>Provincial Cabinet</strong><span>Province programmes, unit approvals and provincial representation.</span><span>Assigned province and approved descendants.</span></div>
+          <div class="jlsc-scope-row" role="row"><span class="jlsc-level">03 · Division</span><strong>Divisional coordination row</strong><span>Cross-district scheduling and escalation routing.</span><span>Assigned division; no peer-division access.</span></div>
+          <div class="jlsc-scope-row" role="row"><span class="jlsc-level">04 · District</span><strong>District Council / Cabinet</strong><span>District societies, student activities and local approvals.</span><span>Assigned district and approved child units.</span></div>
+          <div class="jlsc-scope-row" role="row"><span class="jlsc-level">05 · Tehsil / sub-tehsil</span><strong>Local coordination unit</strong><span>Local outreach, referrals and institution coordination.</span><span>Assigned tehsil/sub-tehsil only.</span></div>
+          <div class="jlsc-scope-row" role="row"><span class="jlsc-level">06 · Institution</span><strong>Law school council</strong><span>Campus membership, societies, training links and events.</span><span>Own institution and approved society records.</span></div>
+          <div class="jlsc-scope-row" role="row"><span class="jlsc-level">07 · Society / chapter</span><strong>Legal-education society cabinet</strong><span>Moot court, research, drafting and access-to-justice activities.</span><span>Own members, activities and submitted applications.</span></div>
+        </div>
       </div>
     </section>
 
@@ -110,6 +128,31 @@
           <article class="jlsc-role-card"><span>08</span><h3>Student Support &amp; Rights Secretary</h3><p>Support referral and rights information.</p></article>
           <article class="jlsc-role-card"><span>09</span><h3>Media &amp; Communications Secretary</h3><p>Verified notices and public communication.</p></article>
           <article class="jlsc-role-card"><span>10</span><h3>IT, Audit &amp; Compliance Secretary</h3><p>Access review, audit and data quality.</p></article>
+        </div>
+        <div class="jlsc-duty-panel" id="central-duties">
+          <div class="jlsc-duty-heading"><span>Central Cabinet duty register</span><small>Each designation is accountable for its own workstream and scope.</small></div>
+          <div class="jlsc-duty-row jlsc-duty-row-head"><span>No.</span><span>Designation</span><span>Core duties</span><span>Must report / hand off to</span></div>
+          <div class="jlsc-duty-row"><span>01</span><strong>National President</strong><span>Lead the national council, chair approved meetings, represent JLSC and protect constitutional boundaries.</span><span>National Council; audited public decisions.</span></div>
+          <div class="jlsc-duty-row"><span>02</span><strong>Senior National Vice President</strong><span>Support the President, coordinate provincial presidents and act only within a recorded delegation.</span><span>National President and assigned provinces.</span></div>
+          <div class="jlsc-duty-row"><span>03</span><strong>National General Secretary</strong><span>Maintain notices, minutes, agenda, resolutions, terms and the official governance register.</span><span>National Cabinet and authorised records team.</span></div>
+          <div class="jlsc-duty-row"><span>04</span><strong>National Joint Secretary</strong><span>Track action items, deadlines, inter-cabinet correspondence and implementation follow-up.</span><span>General Secretary and workstream leads.</span></div>
+          <div class="jlsc-duty-row"><span>05</span><strong>National Finance Secretary</strong><span>Prepare approved budgets, maintain receipts and submit every payment for dual approval and audit.</span><span>President plus independent audit/compliance review.</span></div>
+          <div class="jlsc-duty-row"><span>06</span><strong>Membership &amp; Registration Secretary</strong><span>Check applications, renewals, identity-review queues and card requests without publishing private data.</span><span>Assigned unit and authorised identity reviewers.</span></div>
+          <div class="jlsc-duty-row"><span>07</span><strong>Societies &amp; Training Secretary</strong><span>Connect approved societies to existing JurisCraft courses, webinars, workshops and attendance records.</span><span>Teaching Hub links and relevant councils.</span></div>
+          <div class="jlsc-duty-row"><span>08</span><strong>Student Support &amp; Rights Secretary</strong><span>Receive support referrals, publish rights information and route complaints to the authorised process.</span><span>Scoped council and designated referral channel.</span></div>
+          <div class="jlsc-duty-row"><span>09</span><strong>Media &amp; Communications Secretary</strong><span>Publish verified notices, event information and approved public updates; never expose private records.</span><span>President, General Secretary and privacy boundary.</span></div>
+          <div class="jlsc-duty-row"><span>10</span><strong>IT, Audit &amp; Compliance Secretary</strong><span>Review access scope, audit trails, data quality and policy compliance; cannot grant platform roles.</span><span>National Cabinet and platform administrators through approved channels.</span></div>
+        </div>
+        <div class="jlsc-duty-panel jlsc-local-duty-panel" id="scoped-duties">
+          <div class="jlsc-duty-heading"><span>Scoped cabinet duties</span><small>Local Presidents coordinate only their assigned unit and approved descendants.</small></div>
+          <div class="jlsc-duty-row jlsc-duty-row-head"><span>Scope</span><span>Lead designation</span><span>Established duty</span><span>Boundary</span></div>
+          <div class="jlsc-duty-row"><span>Province</span><strong>Provincial President</strong><span>Lead the provincial cabinet, submit unit proposals, coordinate province events and report approved outcomes nationally.</span><span>Own province and approved child units.</span></div>
+          <div class="jlsc-duty-row"><span>Division</span><strong>Divisional Coordinator</strong><span>Align district calendars, route escalations and prevent duplication across districts.</span><span>Own division; no peer-division access.</span></div>
+          <div class="jlsc-duty-row"><span>District</span><strong>District President</strong><span>Chair the district council, review institution or society proposals and coordinate local legal-education activity.</span><span>Own district and approved descendants.</span></div>
+          <div class="jlsc-duty-row"><span>Tehsil / sub-tehsil</span><strong>Tehsil Coordinator</strong><span>Maintain local outreach, student referrals and institution coordination records.</span><span>Assigned local unit only.</span></div>
+          <div class="jlsc-duty-row"><span>Institution</span><strong>Institution President</strong><span>Lead the law-school council, confirm society affiliation and connect campus activities to Teaching Hub records.</span><span>Own institution and linked societies.</span></div>
+          <div class="jlsc-duty-row"><span>Society / chapter</span><strong>Society President</strong><span>Plan moot court, research, drafting, debate, client interview and access-to-justice activities with the society cabinet.</span><span>Own society members and activities.</span></div>
+          <div class="jlsc-duty-row"><span>Member</span><strong>Registered Law Student</strong><span>Maintain an accurate application, follow the Constitution and Code of Conduct, and participate in approved activities.</span><span>Own account and published-safe fields only.</span></div>
         </div>
       </div>
     </section>

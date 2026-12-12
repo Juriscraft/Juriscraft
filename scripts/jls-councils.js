@@ -3,42 +3,85 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   const province = document.getElementById('jlsc-province');
+  const division = document.getElementById('jlsc-division');
   const district = document.getElementById('jlsc-district');
+  const tehsil = document.getElementById('jlsc-tehsil');
   const institution = document.getElementById('jlsc-institution');
   const society = document.getElementById('jlsc-society');
   const status = document.getElementById('jlsc-selection-status');
-  if (!province || !district || !institution || !society || !status) return;
+  if (!province || !division || !district || !tehsil || !institution || !society || !status) return;
+
+  const directory = {
+    Punjab: { division: 'Lahore Division', district: 'Lahore District', tehsil: 'Lahore City Tehsil' },
+    Sindh: { division: 'Karachi Division', district: 'Karachi Central District', tehsil: 'Gulberg Town / local unit' },
+    'Khyber Pakhtunkhwa': { division: 'Peshawar Division', district: 'Peshawar District', tehsil: 'Peshawar Tehsil' },
+    Balochistan: { division: 'Quetta Division', district: 'Quetta District', tehsil: 'Quetta City Tehsil' },
+    'Islamabad Capital Territory': { division: 'Islamabad Capital Territory', district: 'Islamabad District', tehsil: 'Islamabad local unit' },
+    'Azad Jammu & Kashmir': { division: 'Muzaffarabad Division', district: 'Muzaffarabad District', tehsil: 'Muzaffarabad Tehsil' },
+    'Gilgit-Baltistan': { division: 'Gilgit Division', district: 'Gilgit District', tehsil: 'Gilgit Tehsil' }
+  };
 
   const reset = (select, label) => {
     select.innerHTML = `<option value="">${label}</option>`;
     select.disabled = true;
   };
-  const enableWithPendingOption = (select, label) => {
-    select.innerHTML = `<option value="">${label}</option>`;
+  const setOptions = (select, options, label) => {
+    select.innerHTML = `<option value="">${label}</option>${options.map((item) => `<option>${item}</option>`).join('')}`;
     select.disabled = false;
   };
+  const selectedScope = () => [province, division, district, tehsil, institution, society].map((item) => item.value).filter(Boolean).join(' / ');
 
   province.addEventListener('change', () => {
-    reset(institution, 'Select a district first');
+    reset(district, 'Select a division first');
+    reset(tehsil, 'Select a district first');
+    reset(institution, 'Select a tehsil first');
     reset(society, 'Select an institution first');
     if (!province.value) {
-      reset(district, 'Select a province first');
+      reset(division, 'Select a province first');
       status.textContent = 'Select a level to view its approved public scope.';
       return;
     }
-    enableWithPendingOption(district, 'Approved districts will appear here');
-    status.textContent = `${province.value} selected. District and institution records will load from the approved JLSC directory when the data layer is connected.`;
+    const entry = directory[province.value];
+    setOptions(division, [entry.division], 'Select division');
+    status.textContent = `${province.value} selected. Choose the approved division row to continue through district and tehsil scope.`;
+  });
+
+  division.addEventListener('change', () => {
+    reset(tehsil, 'Select a district first');
+    reset(institution, 'Select a tehsil first');
+    reset(society, 'Select an institution first');
+    if (!division.value) {
+      reset(district, 'Select a division first');
+      status.textContent = `${province.value} selected. Choose an approved division to continue.`;
+      return;
+    }
+    const entry = directory[province.value];
+    setOptions(district, [entry.district], 'Select district');
+    status.textContent = `${division.value} selected. District councils remain scoped to this division.`;
   });
 
   district.addEventListener('change', () => {
+    reset(institution, 'Select a tehsil first');
     reset(society, 'Select an institution first');
     if (!district.value) {
-      reset(institution, 'Select a district first');
-      status.textContent = `${province.value} selected. Choose an approved district to continue.`;
+      reset(tehsil, 'Select a district first');
+      status.textContent = `${division.value} selected. Choose an approved district to continue.`;
       return;
     }
-    enableWithPendingOption(institution, 'Approved law schools will appear here');
-    status.textContent = 'District selected. Approved law-school and institution records will be shown after parent-level approval.';
+    const entry = directory[province.value];
+    setOptions(tehsil, [entry.tehsil], 'Select tehsil / sub-tehsil');
+    status.textContent = `${district.value} selected. Choose the approved tehsil or sub-tehsil row.`;
+  });
+
+  tehsil.addEventListener('change', () => {
+    reset(society, 'Select an institution first');
+    if (!tehsil.value) {
+      reset(institution, 'Select a tehsil first');
+      status.textContent = `${district.value} selected. Choose an approved tehsil or sub-tehsil to continue.`;
+      return;
+    }
+    setOptions(institution, ['Approved law school / institution record'], 'Select institution');
+    status.textContent = `${tehsil.value} selected. Institution records will remain limited to this local scope.`;
   });
 
   institution.addEventListener('change', () => {
@@ -47,13 +90,13 @@
       status.textContent = 'Choose an approved law school or institution to continue.';
       return;
     }
-    enableWithPendingOption(society, 'Approved societies will appear here');
-    status.textContent = 'Institution selected. Public law societies and chapters will appear after institution approval.';
+    setOptions(society, ['Approved legal society / chapter record'], 'Select society / chapter');
+    status.textContent = 'Institution selected. Public society details are limited to approved, non-sensitive records.';
   });
 
   society.addEventListener('change', () => {
     status.textContent = society.value
-      ? 'Society selected. Public details are limited to approved, non-sensitive records.'
+      ? `Approved public scope: ${selectedScope()}. Private member and complaint records remain restricted.`
       : 'Choose an approved society or chapter to continue.';
   });
 
