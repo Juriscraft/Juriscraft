@@ -139,6 +139,49 @@
       </div>
     </section>
 
+    <section class="jlsc-section" id="registration">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Phase 2 · registration</p><h2>Join or register a law-student unit</h2></div><p>This intake screen captures the approved workflow shape. It does not save a registration until the JLSC tables and server-side approvals are enabled.</p></div>
+        <div class="jlsc-registration-tabs" role="tablist" aria-label="Registration type">
+          <button type="button" class="jlsc-reg-tab is-active" role="tab" aria-selected="true" aria-controls="jlsc-member-form" data-reg-tab="member">Law student membership</button>
+          <button type="button" class="jlsc-reg-tab" role="tab" aria-selected="false" aria-controls="jlsc-organization-form" data-reg-tab="organization">Society / institution registration</button>
+        </div>
+        <div class="jlsc-registration-grid">
+          <form class="jlsc-form-card" id="jlsc-member-form" data-reg-panel="member">
+            <div class="jlsc-form-head"><span class="jlsc-step-number">01</span><div><h3>Member registration</h3><p>For law students joining an approved council, society or chapter.</p></div></div>
+            <div class="jlsc-form-fields"><label>Full name<input name="full_name" required autocomplete="name" placeholder="Your name"></label><label>Email<input name="email" required type="email" autocomplete="email" placeholder="Your verified account email"></label><label>Law programme / class<input name="programme" placeholder="LL.B, LL.M or class"></label><label>Province / territory<select name="province" required><option value="">Select province</option><option>Punjab</option><option>Sindh</option><option>Khyber Pakhtunkhwa</option><option>Balochistan</option><option>Islamabad Capital Territory</option><option>Azad Jammu &amp; Kashmir</option><option>Gilgit-Baltistan</option></select></label><label>Law school / institution<input name="institution" placeholder="Approved institution name"></label><label>Membership category<select name="category"><option>Registered Student</option><option>Society Member</option><option>Executive Volunteer</option></select></label></div>
+            <label class="jlsc-check"><input type="checkbox" required> I accept the JLSC Constitution and Code of Conduct.</label>
+            <button class="jlsc-primary-btn" type="submit">Prepare membership application</button>
+            <p class="jlsc-form-status" data-reg-status="member" role="status" aria-live="polite"></p>
+          </form>
+          <form class="jlsc-form-card" id="jlsc-organization-form" data-reg-panel="organization" hidden>
+            <div class="jlsc-form-head"><span class="jlsc-step-number">02</span><div><h3>Unit registration</h3><p>For a law society, institution council or approved district unit.</p></div></div>
+            <div class="jlsc-form-fields"><label>Official unit name<input name="unit_name" required placeholder="Official name"></label><label>Organization level<select name="level" required><option value="">Select level</option><option>Institution</option><option>Society / Chapter</option><option>District / Division</option></select></label><label>Parent unit<input name="parent_unit" placeholder="Parent council or institution"></label><label>Province / territory<select name="province" required><option value="">Select province</option><option>Punjab</option><option>Sindh</option><option>Khyber Pakhtunkhwa</option><option>Balochistan</option><option>Islamabad Capital Territory</option><option>Azad Jammu &amp; Kashmir</option><option>Gilgit-Baltistan</option></select></label><label class="jlsc-field-full">Mission and description<textarea name="description" rows="3" placeholder="What legal-education work will this unit coordinate?"></textarea></label></div>
+            <label class="jlsc-check"><input type="checkbox" required> I confirm that the proposed unit will follow the JLSC Constitution and policies.</label>
+            <button class="jlsc-primary-btn" type="submit">Prepare unit application</button>
+            <p class="jlsc-form-status" data-reg-status="organization" role="status" aria-live="polite"></p>
+          </form>
+          <aside class="jlsc-approval-card">
+            <p class="jlsc-kicker">Approval path</p><h3>Every application stays scoped.</h3><p>The future server workflow will preserve a review boundary before a member or unit becomes public.</p>
+            <ol class="jlsc-stepper"><li class="is-current"><span>1</span><div><strong>Draft</strong><small>Applicant completes the form.</small></div></li><li><span>2</span><div><strong>Submitted</strong><small>Authenticated account submits once.</small></div></li><li><span>3</span><div><strong>Identity review</strong><small>Account and student status are reviewed.</small></div></li><li><span>4</span><div><strong>Unit review</strong><small>Parent council checks the scope.</small></div></li><li><span>5</span><div><strong>Approved / active</strong><small>Only approved public fields are published.</small></div></li></ol>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="jlsc-section jlsc-section-muted" id="roles">
+      <div class="jlsc-shell">
+        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Phase 2 · roles</p><h2>Designation dashboards follow scope</h2></div><p>JLSC designations do not change an existing JurisCraft platform role. Each dashboard is limited to the assigned organizational unit.</p></div>
+        <div class="jlsc-role-dashboard-grid">
+          <article class="jlsc-dashboard-card"><div class="jlsc-dashboard-top"><span class="jlsc-scope-badge">Pakistan</span><span class="jlsc-dashboard-code">JLSC-01</span></div><h3>National President</h3><p>National cabinet, approved policy coordination and province summaries.</p><div class="jlsc-dashboard-footer"><span>Private records: scoped</span><span>Audit: enabled</span></div></article>
+          <article class="jlsc-dashboard-card"><div class="jlsc-dashboard-top"><span class="jlsc-scope-badge">Province</span><span class="jlsc-dashboard-code">JLSC-02</span></div><h3>Provincial President</h3><p>Provincial cabinet, approved unit proposals and province-level events.</p><div class="jlsc-dashboard-footer"><span>Descendants only</span><span>Audit: enabled</span></div></article>
+          <article class="jlsc-dashboard-card"><div class="jlsc-dashboard-top"><span class="jlsc-scope-badge">Assigned unit</span><span class="jlsc-dashboard-code">JLSC-03</span></div><h3>Membership Secretary</h3><p>Registration queue, renewals, approved memberships and card requests.</p><div class="jlsc-dashboard-footer"><span>No platform Admin access</span><span>Audit: enabled</span></div></article>
+          <article class="jlsc-dashboard-card"><div class="jlsc-dashboard-top"><span class="jlsc-scope-badge">Own account</span><span class="jlsc-dashboard-code">JLSC-04</span></div><h3>Registered Law Student</h3><p>Own application, events, approved membership card and eligible certificates.</p><div class="jlsc-dashboard-footer"><span>Own records only</span><span>Public data safe</span></div></article>
+        </div>
+        <div class="jlsc-boundary-note"><strong>Permission boundary:</strong> a council designation never promotes a user to JurisCraft Admin, Teacher, Lawyer or any other existing platform role.</div>
+      </div>
+    </section>
+
     <section class="jlsc-cta-section">
       <div class="jlsc-shell jlsc-cta-inner"><div><p class="jlsc-kicker">JurisCraft workspace</p><h2>Build your law-student council on the same platform.</h2><p>Registration, cards and certificates will use approved workflows after the council data layer and access policies are reviewed.</p></div><a class="jlsc-primary-btn" href="/#signup">Enter JurisCraft</a></div>
     </section>

@@ -56,4 +56,23 @@
       ? 'Society selected. Public details are limited to approved, non-sensitive records.'
       : 'Choose an approved society or chapter to continue.';
   });
+
+  const registrationTabs = [...document.querySelectorAll('[data-reg-tab]')];
+  const registrationPanels = [...document.querySelectorAll('[data-reg-panel]')];
+  registrationTabs.forEach((tab) => tab.addEventListener('click', () => {
+    const target = tab.dataset.regTab;
+    registrationTabs.forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-selected', String(active));
+    });
+    registrationPanels.forEach((panel) => { panel.hidden = panel.dataset.regPanel !== target; });
+  }));
+
+  document.querySelectorAll('.jlsc-form-card').forEach((form) => form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const kind = form.dataset.regPanel === 'organization' ? 'unit' : 'membership';
+    const message = form.querySelector('[data-reg-status]');
+    if (message) message.textContent = `Your ${kind} application is prepared for the authenticated JLSC workflow. Nothing has been saved yet because council registration storage and approval APIs are not enabled.`;
+  }));
 })();
