@@ -95,3 +95,11 @@ table.dtable tbody tr:last-child td, .data-table tbody tr:last-child td, .jc-gra
 }
 .list-row{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);gap:10px}
 .list-row:last-child{border-bottom:none}
+.jlsc-admin-profile-row{display:grid;gap:10px;padding:16px;margin:12px 0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.jlsc-admin-profile-value{max-width:80ch;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:13px;line-height:1.6}
+.jlsc-holder-profile-panel{padding:16px}
+.jlsc-holder-profile-item{padding:14px 0;border-top:1px solid var(--border)}
+.jlsc-holder-profile-item:first-of-type{margin-top:12px}
+.jlsc-holder-profile-value{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.jlsc-holder-profile-photo{display:block;width:96px;height:96px;margin:10px 0;border-radius:50%;object-fit:cover;border:1px solid var(--border)}
+@media(max-width:560px){.jlsc-admin-profile-row{padding:12px}.jlsc-holder-profile-panel{padding:12px}}

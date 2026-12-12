@@ -3,7 +3,7 @@
 // with an offline fallback page. Bump CACHE_VERSION on every static-asset change
 // to invalidate old caches.
 
-const CACHE_VERSION = "jc-v6";
+const CACHE_VERSION = "jc-v7";
 const STATIC_CACHE = `juriscraft-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -25,6 +25,7 @@ const PRECACHE_URLS = [
   "/manifest.json",
   "/scripts/app-bundle.js",
   "/scripts/jc-supabase.js",
+  "/scripts/jlsc-office-detail.bundle.js",
   "/scripts/publications-listing.bundle.js",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

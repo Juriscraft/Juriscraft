@@ -64,6 +64,13 @@
 .jlsc-profile-empty { padding: 16px; border: 1px dashed #d7cba9; border-radius: 10px; background: #fffefa; }
 .jlsc-profile-empty .jlsc-profile-status { margin-bottom: 4px; }
 .jlsc-profile-empty p { margin: 9px 0 0; }
+.jlsc-profile-card { display: grid; gap: 14px; padding: 18px; border: 1px solid #dce6df; border-radius: 12px; background: #fff; }
+.jlsc-profile-identity { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.jlsc-profile-photo { width: 88px; height: 88px; flex: 0 0 88px; border: 1px solid #dce6df; border-radius: 50%; object-fit: cover; background: #f1f5f1; }
+.jlsc-profile-name { margin: 0; color: #20342d; font: 600 22px/1.25 "Source Serif 4", Georgia, serif; overflow-wrap: anywhere; }
+.jlsc-profile-field { padding-top: 12px; border-top: 1px solid #e7ece7; }
+.jlsc-profile-field h3 { margin: 0 0 5px; color: #62716a; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.jlsc-profile-field p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .jlsc-cabinet-policy-section { padding: 0 0 58px; }
 .jlsc-cabinet-policy-card { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); gap: 8px 30px; padding: 25px; border: 1px solid #dce6df; border-left: 4px solid #b18b4c; border-radius: 13px; background: #f8fbf8; }
 .jlsc-cabinet-policy-card .jlsc-kicker { grid-column: 1 / -1; margin-bottom: 0; }

@@ -2419,6 +2419,7 @@ function initPanels() {
     <div class="field-group"><label class="field-label">Office / designation</label><select class="input" id="jlsc-admin-code"><option value="">Loading designations…</option></select><input class="input" id="jlsc-admin-title" placeholder="Scoped office title, e.g. Society President" style="margin-top:7px"></div>
    </div><div class="field-row" style="grid-template-columns:1fr 1fr 2fr"><div class="field-group"><label class="field-label">Term starts</label><input class="input" id="jlsc-admin-starts" type="date"></div><div class="field-group"><label class="field-label">Term ends</label><input class="input" id="jlsc-admin-ends" type="date"></div><div class="form-actions" style="align-items:end"><button class="btn btn-primary btn-sm" data-act="jlsc-admin-appoint">Create pending appointment</button><span id="jlsc-admin-msg" class="field-msg" role="status" aria-live="polite"></span></div></div><p class="panel-sub">Every appointment remains pending until a second Admin approves it. National designations are restricted by the backend to the Pakistan / National Council unit.</p></div>
    <div class="card detail-card"><h3>Appointments</h3><div id="jlsc-admin-assignments"><div class="state-msg">Loading…</div></div></div>
+   <div class="card detail-card" style="margin-top:14px"><h3>Central Cabinet public profile fields</h3><p class="panel-sub">Each field is versioned independently. Save a private draft, request the office-holder’s field-level consent, obtain review from a different Admin, then publish explicitly. Photos remain in private storage and receive a short-lived public URL only after publication.</p><div class="field-row" style="grid-template-columns:1fr 1fr"><div class="field-group"><label class="field-label" for="jlsc-admin-profile-assignment">Active Central Cabinet assignment</label><select class="input" id="jlsc-admin-profile-assignment"><option value="">Loading assignments…</option></select></div><div class="field-group"><label class="field-label" for="jlsc-admin-profile-field">Profile field</label><select class="input" id="jlsc-admin-profile-field"><option value="display_name">Display name</option><option value="institution">Institution</option><option value="biography">Short biography</option><option value="public_commitments">Public commitments</option><option value="photo">Portrait photo</option></select></div></div><div class="field-group" id="jlsc-admin-profile-text-wrap"><label class="field-label" for="jlsc-admin-profile-value">Proposed value</label><textarea class="input" id="jlsc-admin-profile-value" rows="4" maxlength="2000" placeholder="Enter only the approved public field value"></textarea></div><div class="field-group" id="jlsc-admin-profile-photo-wrap" style="display:none"><label class="field-label" for="jlsc-admin-profile-photo">Portrait photo (JPG, PNG or WebP; maximum 5 MB)</label><input class="input" id="jlsc-admin-profile-photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></div><div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-admin-profile-draft">Save private draft</button><span id="jlsc-admin-profile-msg" class="field-msg" role="status" aria-live="polite"></span></div><div id="jlsc-admin-profile-list"><div class="state-msg">Loading profile fields…</div></div></div>
    <div class="card detail-card" style="margin-top:14px"><h3>Admin document desk — appointment, oath, membership or certificate</h3><p class="panel-sub">Uploads stay in private storage; select an active assignment. Issuing a private file notifies the account owner.</p><div class="field-row" style="grid-template-columns:1fr 1fr 1fr"><div class="field-group"><label class="field-label">Portal assignment</label><select class="input" id="jlsc-admin-doc-assignment"><option value="">Select assignment</option></select></div><div class="field-group"><label class="field-label">Document type</label><select class="input" id="jlsc-admin-doc-type"><option value="appointment">Appointment letter</option><option value="oath">Oath</option><option value="membership">Membership record</option><option value="certificate">Certificate</option></select></div><div class="field-group"><label class="field-label">Document title</label><input class="input" id="jlsc-admin-doc-title" placeholder="Approved appointment letter"></div></div><div class="field-group"><label class="field-label">PDF, DOC, DOCX or TXT (max 25 MB)</label><input class="input" id="jlsc-admin-doc-file" type="file" accept=".pdf,.doc,.docx,.txt"></div><div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-admin-doc-issue">Upload, issue &amp; notify</button><span id="jlsc-admin-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div><div id="jlsc-admin-doc-list"></div></div>`);
 
   mk("pn-jlscportal", `<div class="panel-head"><div><h2>My JLSC Portal</h2><p class="panel-sub">Your authenticated account is linked to JLSC applications, active unit designations, private issued documents and account notifications. Access is limited to your own records and approved assignments.</p></div></div><div id="jlsc-portal-assignments"></div>`);
@@ -11567,6 +11568,8 @@ async function loadJlscAdminAssignments() {
   const people=new Map((profiles.data||[]).map(x=>[x.id,x.full_name])), unitMap=new Map((units.data||[]).map(x=>[x.id,x.name]));
   list.innerHTML=rows.length?`<div class="table-scroll"><table class="table"><thead><tr><th>Account</th><th>Designation / unit</th><th>Portal state</th><th>Term</th><th>Approval</th><th>Documents</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(people.get(r.user_id)||r.user_id)}</td><td>${esc(r.designation_title)}<div class="row-sub">${esc(unitMap.get(r.unit_id)||"Unit")}</div></td><td>${statusBadge(r.status)}</td><td>${esc(r.starts_at||"Open")} – ${esc(r.ends_at||"Open")}</td><td>${r.approved_at?esc(new Date(r.approved_at).toLocaleDateString()):"Pending Admin"}</td><td>${(documents.data||[]).filter(d=>d.role_assignment_id===r.id).length}</td><td>${r.status==="pending"?`<button class="btn btn-primary btn-sm" data-act="jlsc-admin-approve" data-id="${esc(r.id)}">Approve / activate</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-admin-reject" data-id="${esc(r.id)}">Reject</button>`:"Active"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty-box">No JLSC appointments yet.</div>`;
   if(sel) sel.innerHTML=`<option value="">Select assignment</option>${rows.filter(x=>x.status==="active").map(r=>`<option value="${esc(r.id)}">${esc(people.get(r.user_id)||"Account")} · ${esc(r.designation_title)} · ${esc(unitMap.get(r.unit_id)||"Unit")}</option>`).join("")}`;
+  const profileSel=$("#jlsc-admin-profile-assignment"),today=new Date().toISOString().slice(0,10);
+  if(profileSel) profileSel.innerHTML=`<option value="">Select active Central Cabinet assignment</option>${rows.filter(r=>r.status==="active"&&/^JLSC-(0[1-9]|10)$/.test(r.designation_code)&&(!r.starts_at||r.starts_at<=today)&&(!r.ends_at||r.ends_at>=today)).map(r=>`<option value="${esc(r.id)}">${esc(people.get(r.user_id)||"Account")} · ${esc(r.designation_title)}</option>`).join("")}`;
   if(docs) docs.innerHTML="";
 }
 async function initJlscAdminAccounts(){
@@ -11574,7 +11577,7 @@ async function initJlscAdminAccounts(){
   const {data:units,error}=await supabase.from("jlsc_directory_units").select("id,name,slug,unit_level").eq("status","approved").order("name").limit(200);
   if(error){jlscAdminApprovedUnits=[];const us=$("#jlsc-admin-unit");if(us)us.innerHTML=`<option>Unable to load approved units</option>`;}else jlscAdminApprovedUnits=units||[];
   updateJlscAppointmentChoices();
-  await loadJlscAdminAssignments(); jlscAdminPortalReady=true;
+  await loadJlscAdminAssignments(); await loadJlscAdminProfileFields(); jlscAdminPortalReady=true;
 }
 async function createJlscAssignment(){
   const userId=$("#jlsc-admin-user")?.value, unitId=$("#jlsc-admin-unit")?.value, code=$("#jlsc-admin-code")?.value, central=$("#jlsc-admin-scope")?.value==="central";
@@ -11606,12 +11609,97 @@ async function issueJlscPortalDocument(){
 async function initJlscMemberPortal(){
  const box=$("#jlsc-portal-assignments");if(!box)return;box.innerHTML=`<div class="state-msg">Loading your JLSC portal…</div>`;
  const {data:{user}}=await supabase.auth.getUser();if(!user){box.innerHTML=`<div class="empty-box">Sign in to open your JLSC portal.</div>`;return;}
- const [ra,apps,notifs]=await Promise.all([supabase.from("jlsc_role_assignments").select("id,unit_id,designation_title,status,starts_at,ends_at,approved_at").eq("user_id",user.id).limit(50),supabase.from("jlsc_membership_applications").select("id,target_unit_id,status,submitted_at,decided_at").eq("applicant_id",user.id).limit(50),supabase.from("notifications").select("id,title,body,is_read,created_at").eq("owner_id",user.id).eq("type","jlsc_portal").order("created_at",{ascending:false}).limit(20)]);
+ const [ra,apps,notifs]=await Promise.all([supabase.from("jlsc_role_assignments").select("id,unit_id,designation_code,designation_title,status,starts_at,ends_at,approved_at").eq("user_id",user.id).limit(50),supabase.from("jlsc_membership_applications").select("id,target_unit_id,status,submitted_at,decided_at").eq("applicant_id",user.id).limit(50),supabase.from("notifications").select("id,title,body,is_read,created_at").eq("owner_id",user.id).eq("type","jlsc_portal").order("created_at",{ascending:false}).limit(20)]);
  const roles=ra.data||[], units=[...new Set(roles.map(x=>x.unit_id))], names=units.length?(await supabase.from("jlsc_directory_units").select("id,name").in("id",units)).data||[]:[], nm=new Map(names.map(x=>[x.id,x.name]));
  const docIds=roles.filter(x=>x.status==="active").map(x=>x.id);let docs=[];if(docIds.length){const d=await supabase.from("jlsc_controlled_documents").select("id,role_assignment_id,title,file_name,storage_path,issued_at").in("role_assignment_id",docIds).eq("is_public",false).eq("lifecycle_status","issued").limit(100);docs=d.data||[];}
  const links=await Promise.all(docs.map(async d=>{const {data}=await supabase.storage.from("jlsc-private-documents").createSignedUrl(d.storage_path,300);return data?.signedUrl?`<a class="btn btn-ghost btn-sm" href="${esc(data.signedUrl)}" target="_blank" rel="noopener noreferrer">Open securely</a>`:"Access pending"}));
  box.innerHTML=`<div class="card detail-card"><h3>Your JLSC roles / portal access</h3>${roles.length?`<table class="table"><tbody>${roles.map(r=>`<tr><td>${esc(r.designation_title)} · ${esc(nm.get(r.unit_id)||"JLSC unit")}</td><td>${statusBadge(r.status)}</td><td>${r.status==="active"?"Portal active":"Waiting for Admin approval"}</td></tr>`).join("")}</tbody></table>`:`<p>No JLSC role is assigned yet. Apply to join an approved society or unit.</p>`}</div><div class="card detail-card"><h3>Your approved portal documents</h3>${docs.length?docs.map((d,i)=>`<p><strong>${esc(d.title)}</strong> · ${esc(d.file_name)} ${links[i]}</p>`).join(""):`<p>No issued private documents are linked to your active JLSC assignments yet.</p>`}</div><div class="card detail-card"><h3>Membership / society applications</h3>${apps.data?.length?apps.data.map(a=>`<p>Application ${esc(a.id.slice(0,8))} · ${statusBadge(a.status)}</p>`).join(""):`<p>No applications yet.</p>`}<a class="btn btn-ghost btn-sm" href="/law-students-councils.html#registration">Join a society / submit application</a></div><div class="card detail-card"><h3>JLSC notifications</h3>${notifs.data?.length?notifs.data.map(n=>`<p>${n.is_read?"":"<strong>New · </strong>"}<strong>${esc(n.title)}</strong> · ${esc(n.body)}</p>`).join(""):`<p>No JLSC notifications.</p>`}</div>`;
+ await loadJlscHolderProfileControls(user,roles,box);
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="jlsc-admin-appoint")await createJlscAssignment();if(b.dataset.act==="jlsc-admin-doc-issue")await issueJlscPortalDocument();if(b.dataset.act==="jlsc-admin-approve")await decideJlscAssignment(b.dataset.id,true);if(b.dataset.act==="jlsc-admin-reject")await decideJlscAssignment(b.dataset.id,false);});
 document.addEventListener("input",e=>{if(e.target.id==="jlsc-admin-user-search")jlscAdminSearchUsers();});
 document.addEventListener("change",e=>{if(e.target.id==="jlsc-admin-scope")updateJlscAppointmentChoices();});
+
+const jlscProfileFieldLabels={display_name:"Display name",institution:"Institution",biography:"Short biography",public_commitments:"Public commitments",photo:"Portrait photo"};
+const jlscProfileStateLabels={draft:"Private draft",awaiting_consent:"Waiting for holder consent",consented:"Consent recorded · Admin review required",approved:"Approved · publication not yet authorized",published:"Published",declined:"Holder declined",rejected:"Admin rejected",withdrawn:"Consent withdrawn",superseded:"Superseded; consent does not carry over"};
+async function loadJlscAdminProfileFields(){
+ const list=$("#jlsc-admin-profile-list");if(!list)return;
+ const {data,error}=await supabase.from("jlsc_office_profile_field_versions").select("id,role_assignment_id,field_key,field_value,version_no,status,created_at,created_by,reviewed_by,published_at").order("created_at",{ascending:false}).limit(100);
+ if(error){list.innerHTML=`<div class="state-msg">${esc(error.message)}</div>`;return;}
+ const rows=data||[],assignmentIds=[...new Set(rows.map(x=>x.role_assignment_id))];
+ const assignments=assignmentIds.length?(await supabase.from("jlsc_role_assignments").select("id,user_id,designation_title").in("id",assignmentIds)).data||[]:[];
+ const userIds=[...new Set(assignments.map(x=>x.user_id))];
+ const profiles=userIds.length?(await supabase.from("profiles").select("id,full_name").in("id",userIds)).data||[]:[];
+ const assignmentMap=new Map(assignments.map(x=>[x.id,x])),people=new Map(profiles.map(x=>[x.id,x.full_name||"Office-holder"]));
+ if(!rows.length){list.innerHTML=`<div class="empty-box">No Central Cabinet profile fields have been drafted.</div>`;return;}
+ const cards=await Promise.all(rows.map(async r=>{
+  const a=assignmentMap.get(r.role_assignment_id),holder=a?people.get(a.user_id)||"Office-holder":"Office-holder";
+  let value=r.field_key==="photo"?`<p class="panel-sub">Private portrait photo (not public unless published)</p>`:`<p>${esc(r.field_value)}</p>`;
+  if(r.field_key==="photo"){const {data:signed}=await supabase.storage.from("jlsc-office-profile-private").createSignedUrl(r.field_value,300);if(signed?.signedUrl)value=`<img src="${esc(signed.signedUrl)}" alt="Private proposed office-holder portrait" style="max-width:110px;max-height:110px;border-radius:50%;object-fit:cover">`+value;}
+  let actions="";
+  if(r.status==="draft")actions=`<button class="btn btn-ghost btn-sm" data-act="jlsc-admin-profile-request-consent" data-id="${esc(r.id)}">Request holder consent</button>`;
+  if(r.status==="consented")actions=`<button class="btn btn-primary btn-sm" data-act="jlsc-admin-profile-review" data-approve="true" data-id="${esc(r.id)}">Approve for publication</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-admin-profile-review" data-approve="false" data-id="${esc(r.id)}">Reject</button>`;
+  if(r.status==="approved")actions=`<button class="btn btn-primary btn-sm" data-act="jlsc-admin-profile-publish" data-id="${esc(r.id)}">Publish explicitly</button>`;
+  return `<article class="card detail-card jlsc-admin-profile-row"><div><strong>${esc(a?.designation_title||"Central Cabinet office")}</strong><div class="row-sub">${esc(holder)} · ${esc(jlscProfileFieldLabels[r.field_key]||r.field_key)} · v${esc(r.version_no)}</div></div><div>${statusBadge(r.status)} <span class="row-sub">${esc(jlscProfileStateLabels[r.status]||r.status)}</span></div><div class="jlsc-admin-profile-value">${value}</div><div class="form-actions">${actions||`<span class="panel-sub">No action required at this stage.</span>`}</div></article>`;
+ }));
+ list.innerHTML=cards.join("");
+}
+async function createJlscAdminProfileDraft(){
+ const msg=$("#jlsc-admin-profile-msg"),assignment=$("#jlsc-admin-profile-assignment")?.value,key=$("#jlsc-admin-profile-field")?.value;
+ if(!msg)return;
+ let value="",uploadedPath=null;
+ if(!assignment||!key){msg.textContent="Select an active Central Cabinet assignment and profile field.";return;}
+ if(key==="photo"){
+  const file=$("#jlsc-admin-profile-photo")?.files?.[0];if(!file){msg.textContent="Choose a portrait photo to upload privately.";return;}
+  const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"},ext=extensions[file.type];
+  if(!ext||file.size>5*1024*1024){msg.textContent="Use a JPG, PNG or WebP image no larger than 5 MB.";return;}
+  uploadedPath=`office-profiles/${crypto.randomUUID()}.${ext}`;
+  msg.textContent="Uploading the photo to private storage…";
+  const {error}=await supabase.storage.from("jlsc-office-profile-private").upload(uploadedPath,file,{upsert:false,contentType:file.type});
+  if(error){msg.textContent=error.message;return;}
+  value=uploadedPath;
+ }else{
+  value=$("#jlsc-admin-profile-value")?.value.trim()||"";
+  if(!value){msg.textContent="Enter a proposed value for this field.";return;}
+ }
+ msg.textContent="Saving a private field draft…";
+ const {error}=await supabase.rpc("jlsc_admin_create_office_profile_field",{p_role_assignment_id:assignment,p_field_key:key,p_field_value:value});
+ if(error){if(uploadedPath)await supabase.storage.from("jlsc-office-profile-private").remove([uploadedPath]);msg.textContent=error.message;return;}
+ if($("#jlsc-admin-profile-value"))$("#jlsc-admin-profile-value").value="";
+ if($("#jlsc-admin-profile-photo"))$("#jlsc-admin-profile-photo").value="";
+ msg.textContent="Private draft saved. Request office-holder consent when it is ready.";
+ await loadJlscAdminProfileFields();
+}
+async function requestJlscProfileConsent(id){const {error}=await supabase.rpc("jlsc_admin_request_office_profile_consent",{p_version_id:id});if(error)toast(error.message,true);else{toast("Consent requested; the field remains private.");await loadJlscAdminProfileFields();}}
+async function reviewJlscProfileField(id,approve){const {error}=await supabase.rpc("jlsc_admin_review_office_profile_field",{p_version_id:id,p_approve:approve});if(error)toast(error.message,true);else{toast(approve?"Field approved; it remains unpublished until a separate publish action.":"Field rejected.");await loadJlscAdminProfileFields();}}
+async function publishJlscProfileField(id){const {error}=await supabase.rpc("jlsc_admin_publish_office_profile_field",{p_version_id:id});if(error)toast(error.message,true);else{toast("Approved field explicitly published.");await loadJlscAdminProfileFields();}}
+async function loadJlscHolderProfileControls(user,roles,box){
+ const assignmentIds=roles.filter(r=>/^JLSC-(0[1-9]|10)$/.test(r.designation_code||"")).map(r=>r.id);
+ const panel=document.createElement("div");panel.className="card detail-card jlsc-holder-profile-panel";
+ const heading=document.createElement("h3");heading.textContent="Your Central Cabinet public-profile consent";panel.append(heading);
+ const note=document.createElement("p");note.className="panel-sub";note.textContent="Each proposed public field is separate. Your consent is followed by review from a different Admin and explicit publication. You can withdraw consent at any time; withdrawal stops new public responses, but previously seen or downloaded content cannot be recalled. Portrait links issued by the public profile site expire after five minutes.";panel.append(note);
+ if(!assignmentIds.length){const empty=document.createElement("p");empty.textContent="No Central Cabinet assignment is linked to this account.";panel.append(empty);box.append(panel);return;}
+ const {data,error}=await supabase.from("jlsc_office_profile_field_versions").select("id,role_assignment_id,field_key,field_value,version_no,status,created_at").in("role_assignment_id",assignmentIds).in("status",["awaiting_consent","consented","approved","published"]).order("created_at",{ascending:false}).limit(100);
+ if(error){const fail=document.createElement("p");fail.textContent="Could not load consent requests. Please retry later.";panel.append(fail);box.append(panel);return;}
+ const assignmentMap=new Map(roles.map(r=>[r.id,r]));
+ for(const row of data||[]){
+  const assignment=assignmentMap.get(row.role_assignment_id),item=document.createElement("article");item.className="jlsc-holder-profile-item";
+  const title=document.createElement("strong");title.textContent=`${assignment?.designation_title||"Central Cabinet"} · ${jlscProfileFieldLabels[row.field_key]||row.field_key} · v${row.version_no}`;item.append(title);
+  const state=document.createElement("p");state.className="row-sub";state.textContent=jlscProfileStateLabels[row.status]||row.status;item.append(state);
+  if(row.field_key==="photo"){
+   const {data:signed}=await supabase.storage.from("jlsc-office-profile-private").createSignedUrl(row.field_value,300);
+   if(signed?.signedUrl){const image=document.createElement("img");image.src=signed.signedUrl;image.alt="Proposed portrait photo for your consent review";image.className="jlsc-holder-profile-photo";item.append(image);}
+   const explanation=document.createElement("p");explanation.textContent="A portrait photo is proposed for public display.";item.append(explanation);
+  }else{const value=document.createElement("p");value.className="jlsc-holder-profile-value";value.textContent=row.field_value;item.append(value);}
+  const actions=document.createElement("div");actions.className="form-actions";
+  if(row.status==="awaiting_consent")actions.innerHTML=`<button class="btn btn-primary btn-sm" data-act="jlsc-holder-profile-consent" data-consent="true" data-id="${esc(row.id)}">I consent to this field</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-holder-profile-consent" data-consent="false" data-id="${esc(row.id)}">Decline</button>`;
+  else if(["consented","approved","published"].includes(row.status))actions.innerHTML=`<button class="btn btn-ghost btn-sm" data-act="jlsc-holder-profile-withdraw" data-id="${esc(row.id)}">Withdraw consent</button>`;
+  item.append(actions);panel.append(item);
+ }
+ if(!(data||[]).length){const empty=document.createElement("p");empty.textContent="No profile fields are awaiting consent or currently published for this assignment.";panel.append(empty);}
+ box.append(panel);
+}
+async function decideJlscHolderProfileField(id,consent){const {error}=await supabase.rpc("jlsc_office_holder_decide_profile_field",{p_version_id:id,p_consent:consent});if(error){toast(error.message,true);return;}toast(consent?"Your field-level consent has been recorded.":"You declined this field; it remains private.");await initJlscMemberPortal();}
+async function withdrawJlscHolderProfileField(id){const {error}=await supabase.rpc("jlsc_office_holder_withdraw_profile_field",{p_version_id:id});if(error){toast(error.message,true);return;}toast("Consent withdrawn. New public responses will omit this field; previously seen or copied content cannot be recalled.");await initJlscMemberPortal();}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const id=b.dataset.id;if(b.dataset.act==="jlsc-admin-profile-draft")await createJlscAdminProfileDraft();if(b.dataset.act==="jlsc-admin-profile-request-consent")await requestJlscProfileConsent(id);if(b.dataset.act==="jlsc-admin-profile-review")await reviewJlscProfileField(id,b.dataset.approve==="true");if(b.dataset.act==="jlsc-admin-profile-publish")await publishJlscProfileField(id);if(b.dataset.act==="jlsc-holder-profile-consent")await decideJlscHolderProfileField(id,b.dataset.consent==="true");if(b.dataset.act==="jlsc-holder-profile-withdraw")await withdrawJlscHolderProfileField(id);});
+document.addEventListener("change",e=>{if(e.target.id==="jlsc-admin-profile-field"){const photo=e.target.value==="photo";const textWrap=$("#jlsc-admin-profile-text-wrap"),photoWrap=$("#jlsc-admin-profile-photo-wrap");if(textWrap)textWrap.style.display=photo?"none":"";if(photoWrap)photoWrap.style.display=photo?"":"none";}});

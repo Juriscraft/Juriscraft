@@ -1,4 +1,4 @@
-import { createJurisCraftClient } from "./core/supabase-client.js";
+import { createJurisCraftClient, SUPABASE_ANON_KEY, SUPABASE_URL } from "./core/supabase-client.js";
 
 async function refreshPublishedOfficeDuties() {
   const office = document.querySelector("[data-office-title]");
@@ -41,4 +41,76 @@ async function refreshPublishedOfficeDuties() {
   }
 }
 
+function appendProfileText(container, label, value) {
+  if (typeof value !== "string" || !value.trim()) return;
+  const section = document.createElement("div");
+  section.className = "jlsc-profile-field";
+  const heading = document.createElement("h3");
+  heading.textContent = label;
+  const paragraph = document.createElement("p");
+  paragraph.textContent = value;
+  section.append(heading, paragraph);
+  container.append(section);
+}
+
+async function refreshPublishedOfficeProfile() {
+  const office = document.querySelector("[data-office-title][data-office-code]");
+  const content = document.getElementById("office-profile-content");
+  if (!office || !content) return;
+  const designationCode = office.dataset.officeCode;
+  if (!/^JLSC-(0[1-9]|10)$/.test(designationCode || "")) return;
+
+  try {
+    const url = new URL(`${SUPABASE_URL}/functions/v1/jlsc-office-profile`);
+    url.searchParams.set("designation_code", designationCode);
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+    });
+    if (!response.ok) return;
+    const payload = await response.json();
+    const profile = payload?.profile;
+    const fields = profile?.fields;
+    if (!profile || profile.designationCode !== designationCode || !fields || typeof fields !== "object") return;
+
+    const card = document.createElement("div");
+    card.className = "jlsc-profile-card";
+    const identity = document.createElement("div");
+    identity.className = "jlsc-profile-identity";
+    if (typeof fields.photoUrl === "string") {
+      try {
+        const photoUrl = new URL(fields.photoUrl);
+        const expectedHost = new URL(SUPABASE_URL).host;
+        if (photoUrl.protocol === "https:" && photoUrl.host === expectedHost && photoUrl.pathname.includes("/storage/v1/object/sign/jlsc-office-profile-private/")) {
+          const image = document.createElement("img");
+          image.className = "jlsc-profile-photo";
+          image.src = photoUrl.href;
+          image.alt = fields.displayName ? `${fields.displayName} — ${office.dataset.officeTitle}` : `Approved photo for ${office.dataset.officeTitle}`;
+          image.referrerPolicy = "no-referrer";
+          identity.append(image);
+        }
+      } catch {
+        // Ignore malformed or cross-origin photo URLs.
+      }
+    }
+    const name = document.createElement("h3");
+    name.className = "jlsc-profile-name";
+    name.textContent = typeof fields.displayName === "string" && fields.displayName.trim()
+      ? fields.displayName
+      : office.dataset.officeTitle;
+    identity.append(name);
+    card.append(identity);
+    appendProfileText(card, "Institution", fields.institution);
+    appendProfileText(card, "Biography", fields.biography);
+    appendProfileText(card, "Public commitments", fields.publicCommitments);
+    content.replaceChildren(card);
+  } catch {
+    // Leave the crawler-visible no-profile message intact if the public endpoint is unavailable.
+  }
+}
+
 refreshPublishedOfficeDuties();
+refreshPublishedOfficeProfile();

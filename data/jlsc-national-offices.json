@@ -1,6 +1,7 @@
 [
   {
     "number": "01",
+    "designationCode": "JLSC-01",
     "slug": "national-president",
     "title": "National President",
     "short": "National leadership and approved representation.",
@@ -14,6 +15,7 @@
   },
   {
     "number": "02",
+    "designationCode": "JLSC-02",
     "slug": "senior-national-vice-president",
     "title": "Senior National Vice President",
     "short": "Continuity and provincial coordination.",
@@ -27,6 +29,7 @@
   },
   {
     "number": "03",
+    "designationCode": "JLSC-03",
     "slug": "national-general-secretary",
     "title": "National General Secretary",
     "short": "Constitution records, meetings and notices.",
@@ -40,6 +43,7 @@
   },
   {
     "number": "04",
+    "designationCode": "JLSC-04",
     "slug": "national-joint-secretary",
     "title": "National Joint Secretary",
     "short": "Task follow-up and cabinet coordination.",
@@ -53,6 +57,7 @@
   },
   {
     "number": "05",
+    "designationCode": "JLSC-05",
     "slug": "national-finance-secretary-treasurer",
     "title": "National Finance Secretary / Treasurer",
     "short": "Approved budgets, receipts and reports.",
@@ -66,6 +71,7 @@
   },
   {
     "number": "06",
+    "designationCode": "JLSC-06",
     "slug": "national-membership-registration-secretary",
     "title": "National Membership & Registration Secretary",
     "short": "Verification, renewals and member records.",
@@ -79,6 +85,7 @@
   },
   {
     "number": "07",
+    "designationCode": "JLSC-07",
     "slug": "national-societies-training-secretary",
     "title": "National Societies & Training Secretary",
     "short": "Legal societies, webinars and training links.",
@@ -92,6 +99,7 @@
   },
   {
     "number": "08",
+    "designationCode": "JLSC-08",
     "slug": "national-student-support-rights-secretary",
     "title": "National Student Support & Rights Secretary",
     "short": "Support referral and rights information.",
@@ -105,6 +113,7 @@
   },
   {
     "number": "09",
+    "designationCode": "JLSC-09",
     "slug": "national-media-communications-secretary",
     "title": "National Media & Communications Secretary",
     "short": "Verified notices and public communication.",
@@ -118,6 +127,7 @@
   },
   {
     "number": "10",
+    "designationCode": "JLSC-10",
     "slug": "national-it-audit-compliance-secretary",
     "title": "National IT, Audit & Compliance Secretary",
     "short": "Access review, audit and data quality.",
