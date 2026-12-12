@@ -1,4 +1,5 @@
 import { createJurisCraftClient } from "./core/supabase-client.js";
+import { edgeFunctionErrorMessage } from "./core/edge-function-error.js";
 
 const supabase = createJurisCraftClient();
 const FUNCTION_NAME = "jlsc-cabinet-elections";
@@ -12,13 +13,7 @@ let applicationHasMore = false;
 
 async function callAdmin(payload) {
   const { data, error } = await supabase.functions.invoke(FUNCTION_NAME, { body: payload });
-  if (error) {
-    let message = error.message || "Cabinet election Admin request failed.";
-    if (error.context) {
-      try { const response = await error.context.json(); if (response?.error) message = response.error; } catch { /* Keep SDK error. */ }
-    }
-    throw new Error(message);
-  }
+  if (error) throw new Error(await edgeFunctionErrorMessage(error, FUNCTION_NAME, "Cabinet election Admin request failed."));
   if (!data?.ok) throw new Error(data?.error || "Cabinet election Admin request failed.");
   return data.data;
 }

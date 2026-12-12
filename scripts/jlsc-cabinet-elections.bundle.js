@@ -21030,6 +21030,29 @@ function createJurisCraftClient(anonymousId = null) {
   });
 }
 
+// scripts/core/edge-function-error.js
+async function edgeFunctionErrorMessage(error, functionName, fallback) {
+  const context = error?.context;
+  let responseBody = null;
+  if (context && typeof context.json === "function") {
+    try {
+      const readableResponse = typeof context.clone === "function" ? context.clone() : context;
+      responseBody = await readableResponse.json();
+    } catch {
+    }
+  }
+  const status = Number(context?.status || error?.status);
+  const serverMessage = typeof responseBody?.error === "string" ? responseBody.error : typeof responseBody?.message === "string" ? responseBody.message : "";
+  if (status === 404 || responseBody?.code === "NOT_FOUND") {
+    return `The ${functionName} Edge Function is not deployed to the Supabase project configured for this website.`;
+  }
+  const sdkMessage = String(error?.message || "");
+  if (error?.name === "FunctionsFetchError" || /^Failed to send a request to the Edge Function/i.test(sdkMessage)) {
+    return `The ${functionName} Edge Function could not be reached. Check its deployment, the Supabase project URL, and the allowed website origin.`;
+  }
+  return serverMessage || sdkMessage || fallback;
+}
+
 // scripts/jlsc-cabinet-elections.js
 var supabase = createJurisCraftClient();
 var FUNCTION_NAME = "jlsc-cabinet-elections";
@@ -21041,17 +21064,7 @@ var captchaWidgetId = null;
 var captchaScriptReady = false;
 var callElection = async (payload) => {
   const { data, error } = await supabase.functions.invoke(FUNCTION_NAME, { body: payload });
-  if (error) {
-    let message = error.message || "The Central Cabinet service could not be reached.";
-    if (error.context) {
-      try {
-        const result = await error.context.json();
-        if (result?.error) message = result.error;
-      } catch {
-      }
-    }
-    throw new Error(message);
-  }
+  if (error) throw new Error(await edgeFunctionErrorMessage(error, FUNCTION_NAME, "The Central Cabinet service could not be reached."));
   if (!data?.ok) throw new Error(data?.error || "The Central Cabinet service rejected this request.");
   return data.data;
 };

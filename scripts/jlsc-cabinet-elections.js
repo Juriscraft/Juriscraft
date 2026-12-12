@@ -1,4 +1,5 @@
 import { createJurisCraftClient } from "./core/supabase-client.js";
+import { edgeFunctionErrorMessage } from "./core/edge-function-error.js";
 
 const supabase = createJurisCraftClient();
 const FUNCTION_NAME = "jlsc-cabinet-elections";
@@ -13,13 +14,7 @@ let captchaScriptReady = false;
 
 const callElection = async (payload) => {
   const { data, error } = await supabase.functions.invoke(FUNCTION_NAME, { body: payload });
-  if (error) {
-    let message = error.message || "The Central Cabinet service could not be reached.";
-    if (error.context) {
-      try { const result = await error.context.json(); if (result?.error) message = result.error; } catch { /* Use the SDK message. */ }
-    }
-    throw new Error(message);
-  }
+  if (error) throw new Error(await edgeFunctionErrorMessage(error, FUNCTION_NAME, "The Central Cabinet service could not be reached."));
   if (!data?.ok) throw new Error(data?.error || "The Central Cabinet service rejected this request.");
   return data.data;
 };
