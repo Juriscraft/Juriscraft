@@ -2134,6 +2134,8 @@ function initPanels() {
           <option value="left">Left-aligned</option>
          </select>
         </div>
+        <div class="field-group"><label>Logo height (px)</label><input class="input" id="ss-idcard-logo-height" type="number" min="20" max="100" step="1"></div>
+        <div class="field-group"><label>Logo max width (px)</label><input class="input" id="ss-idcard-logo-width" type="number" min="60" max="320" step="1"></div>
        </div>
        <p class="ss-note">Director/CEO signature and official seal are set once under General &amp; Branding → Signature &amp; seal, and are reused automatically here.</p>
       </div>
@@ -2152,6 +2154,7 @@ function initPanels() {
       <div class="ss-card">
        <h4>Shared branding</h4>
        <p class="panel-sub" style="margin-top:-4px">Every certificate automatically uses the logo, website name, Director/CEO signature and official seal configured under General &amp; Branding → Logos &amp; icons and Signature &amp; seal. Update those once and every certificate — issued and future — reflects the change.</p>
+       <div class="field-row" style="margin-top:12px"><div class="field-group"><label>Certificate logo height (px)</label><input class="input" id="ss-cert-logo-height" type="number" min="20" max="100" step="1"></div><div class="field-group"><label>Certificate logo max width (px)</label><input class="input" id="ss-cert-logo-width" type="number" min="60" max="320" step="1"></div></div>
        <p class="ss-note">A global background/watermark image and a fixed QR-code position for certificates aren't part of the current certificate template — today, the certificate picture, title and description are set per certificate when it is issued, and the verification QR code is placed automatically. If you'd like a sitewide default background or a configurable QR position added here, that needs a small schema change — let me know and I'll wire it up.</p>
       </div>
 
@@ -5928,7 +5931,7 @@ function renderPanel(name) {
 let SID_BRANDING = null;
 async function getBranding() {
   if (SID_BRANDING) return SID_BRANDING;
-  const { data } = await supabase.from("site_settings").select("logo_url, ceo_signature_url, official_seal_url, site_title, student_id_card_layout").eq("id", 1).maybeSingle();
+  const { data } = await supabase.from("site_settings").select("logo_url, ceo_signature_url, official_seal_url, site_title, student_id_card_layout, certificate_layout").eq("id", 1).maybeSingle();
   SID_BRANDING = data || {};
   return SID_BRANDING;
 }
@@ -5963,20 +5966,24 @@ function jcPrintCard(btn) {
 // Admin can override navy/gold/logo_position live from Site Settings → Student ID
 // Card layout (site_settings.student_id_card_layout); this is just the fallback
 // when that column is empty, so the card never breaks if settings are missing.
-const JC_IDCARD_LAYOUT_DEFAULT = { navy: "#102A52", gold: "#C9A24B", logo_position: "center" };
+const JC_IDCARD_LAYOUT_DEFAULT = { navy: "#102A52", gold: "#C9A24B", logo_position: "center", logo_height: 38, logo_max_width: 150 };
+function jcLogoHeight(value, fallback) { const n = Number(value); return Number.isFinite(n) ? Math.max(20, Math.min(100, n)) : fallback; }
+function jcLogoWidth(value, fallback) { const n = Number(value); return Number.isFinite(n) ? Math.max(60, Math.min(320, n)) : fallback; }
 function jcIdCardLayout(branding) {
   const l = (branding && branding.student_id_card_layout) || {};
   return {
     navy: l.navy || JC_IDCARD_LAYOUT_DEFAULT.navy,
     gold: l.gold || JC_IDCARD_LAYOUT_DEFAULT.gold,
     logo_position: l.logo_position === "left" ? "left" : "center",
+    logo_height: jcLogoHeight(l.logo_height, JC_IDCARD_LAYOUT_DEFAULT.logo_height),
+    logo_max_width: jcLogoWidth(l.logo_max_width, JC_IDCARD_LAYOUT_DEFAULT.logo_max_width),
   };
 }
 function cardHtml(rec, branding, photoUrl) {
   const typeLabel = { llb_student: "LL.B Student", judiciary_prep: "Judiciary Prep", verified_lawyer: "Verified Lawyer", teacher_staff: "Teacher / Staff", individual: "Individual / General Member" }[rec.card_type] || rec.card_type;
   const L = jcIdCardLayout(branding);
   const logoMark = branding.logo_url
-    ? `<img src="${esc(branding.logo_url)}" style="height:30px;object-fit:contain">`
+    ? `<img src="${esc(branding.logo_url)}" style="height:${L.logo_height}px;max-width:${L.logo_max_width}px;width:auto;display:block;object-fit:contain;background:transparent">`
     : `<div style="width:30px;height:30px;border-radius:8px;background:${esc(L.gold)};display:flex;align-items:center;justify-content:center;font-weight:800;color:${esc(L.navy)};font-size:15px">${esc((branding.site_title || "J").trim()[0] || "J")}</div>`;
   const headerInner = `
        <div style="display:flex;align-items:center;gap:10px">
@@ -6024,9 +6031,12 @@ function cardHtml(rec, branding, photoUrl) {
 // without stretching, and the QR sits in a fixed footer slot in both markups —
 // the same markup is reused for screen, print and PDF so all three stay identical.
 function certificateHtml(rec, branding) {
-  const navy = "#102A52", gold = "#C9A24B";
+  const certLayout = branding.certificate_layout || {};
+  const navy = certLayout.navy || "#102A52", gold = certLayout.gold || "#C9A24B";
+  const certLogoHeight = jcLogoHeight(certLayout.logo_height, 34);
+  const certLogoWidth = jcLogoWidth(certLayout.logo_max_width, 170);
   const logoMark = branding.logo_url
-    ? `<img src="${esc(branding.logo_url)}" style="height:26px;object-fit:contain">`
+    ? `<img src="${esc(branding.logo_url)}" style="height:${certLogoHeight}px;max-width:${certLogoWidth}px;width:auto;display:block;object-fit:contain;background:transparent">`
     : `<div style="width:26px;height:26px;border-radius:6px;background:${gold};display:flex;align-items:center;justify-content:center;font-weight:800;color:${navy};font-size:13px;flex:0 0 auto">${esc((branding.site_title || "J").trim()[0] || "J")}</div>`;
   return `
    <div class="cert-sheet" style="width:100%;max-width:820px;aspect-ratio:1.414/1;margin:0 auto;border:2px solid ${gold};border-radius:10px;background:var(--surface);position:relative;overflow:hidden;display:flex;flex-direction:column">
@@ -9641,6 +9651,7 @@ async function jcApplyMaintenanceGate(s) {
 async function initSiteSettingsAdmin() {
   const msg = $("#ss-save-msg"); if (msg) msg.textContent = "";
   const s = (await fetchSiteSettings()) || {};
+  SID_BRANDING = { ...(SID_BRANDING || {}), certificate_layout: s.certificate_layout || {} };
   $("#ss-title").value = s.site_title || "";
   $("#ss-description").value = s.site_description || "";
   $("#ss-hero-eyebrow").value = s.hero_eyebrow || "";
@@ -9678,8 +9689,12 @@ async function initSiteSettingsAdmin() {
   if ($("#ss-idcard-navy")) $("#ss-idcard-navy").value = idl.navy;
   if ($("#ss-idcard-gold")) $("#ss-idcard-gold").value = idl.gold;
   if ($("#ss-idcard-logo-pos")) $("#ss-idcard-logo-pos").value = idl.logo_position;
+  if ($("#ss-idcard-logo-height")) $("#ss-idcard-logo-height").value = idl.logo_height;
+  if ($("#ss-idcard-logo-width")) $("#ss-idcard-logo-width").value = idl.logo_max_width;
+  if ($("#ss-cert-logo-height")) $("#ss-cert-logo-height").value = jcLogoHeight(s.certificate_layout?.logo_height, 34);
+  if ($("#ss-cert-logo-width")) $("#ss-cert-logo-width").value = jcLogoWidth(s.certificate_layout?.logo_max_width, 170);
   renderSSIdCardPreview(s);
-  ["#ss-idcard-navy", "#ss-idcard-gold", "#ss-idcard-logo-pos"].forEach(sel => {
+  ["#ss-idcard-navy", "#ss-idcard-gold", "#ss-idcard-logo-pos", "#ss-idcard-logo-height", "#ss-idcard-logo-width"].forEach(sel => {
     $(sel)?.addEventListener("input", () => renderSSIdCardPreview());
   });
 
@@ -9703,6 +9718,8 @@ function renderSSIdCardPreview(settingsOverride) {
       navy: $("#ss-idcard-navy")?.value || undefined,
       gold: $("#ss-idcard-gold")?.value || undefined,
       logo_position: $("#ss-idcard-logo-pos")?.value || undefined,
+      logo_height: jcLogoHeight($("#ss-idcard-logo-height")?.value, 38),
+      logo_max_width: jcLogoWidth($("#ss-idcard-logo-width")?.value, 150),
     },
   };
   const rec = { id: "preview", name: "Muhammad Junaid", card_type: "llb_student", id_number: "JC-LLB-2026-56244", valid_until: "2027-11-25" };
@@ -9871,7 +9888,10 @@ async function saveSiteSettings() {
         navy: $("#ss-idcard-navy")?.value || JC_IDCARD_LAYOUT_DEFAULT.navy,
         gold: $("#ss-idcard-gold")?.value || JC_IDCARD_LAYOUT_DEFAULT.gold,
         logo_position: $("#ss-idcard-logo-pos")?.value === "left" ? "left" : "center",
+        logo_height: jcLogoHeight($("#ss-idcard-logo-height")?.value, 38),
+        logo_max_width: jcLogoWidth($("#ss-idcard-logo-width")?.value, 150),
       },
+      certificate_layout: { ...(SID_BRANDING?.certificate_layout || {}), logo_height: jcLogoHeight($("#ss-cert-logo-height")?.value, 34), logo_max_width: jcLogoWidth($("#ss-cert-logo-width")?.value, 170) },
       updated_at: new Date().toISOString(),
     };
 

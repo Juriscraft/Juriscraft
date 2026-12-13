@@ -16,33 +16,36 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="My Teams | JurisCraft Pakistan">
   <meta name="twitter:description" content="Meet the published teams and people behind JurisCraft Pakistan's legal learning, research and professional community.">
+  <link rel="stylesheet" href="/styles/main/01-base-tokens.css">
+  <link rel="stylesheet" href="/styles/main/02-marketing-auth.css">
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/info-page.css">
   <link rel="stylesheet" href="/styles/my-teams.css">
   <script type="module" src="/scripts/jc-supabase.js"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"My Teams | JurisCraft Pakistan","url":"https://juriscraftpakistan.com/my-teams","description":"Published teams and people behind JurisCraft Pakistan."}</script>
 </head>
-<body>
+<body class="my-teams-site>
   <nav class="jc-nav" aria-label="Primary navigation">
     <div class="container jc-nav-inner">
-      <a class="jc-brand" href="/" aria-label="JurisCraft Pakistan home"><span class="jc-brand-mark">JC</span><span>JurisCraft <small>Pakistan</small></span></a>
-      <button class="my-teams-menu-toggle" type="button" aria-expanded="false" aria-controls="my-teams-navlinks">Menu</button>
-      <div class="jc-navlinks" id="my-teams-navlinks">
+      <a class="jc-wordmark" href="/" aria-label="JurisCraft Pakistan home"><img id="site-logo-img" src="" alt="" style="display:none;height:32px;width:auto;max-width:180px;object-fit:contain;vertical-align:middle"><span id="site-wordmark-text">JurisCraft <em>Pakistan</em></span></a>
+      <div class="jc-navlinks" id="site-navlinks">
         <a href="/about">About</a>
-        <a href="/my-teams" aria-current="page">My Teams</a>
-        <div class="dd-wrap">
-          <a href="/articles">Publications ▾</a>
-          <div class="dd-menu" style="left:0;right:auto">
-            <a class="dd-item" href="/my-teams">My Teams</a>
-            <a class="dd-item" href="/blog">Blog</a>
-            <a class="dd-item" href="/articles">Articles</a>
-            <a class="dd-item" href="/events">Events</a>
-            <a class="dd-item" href="/notices">Notices &amp; Announcements</a>
+        <div class="dd-wrap"><a href="/services">Services in Practice ▾</a></div>
+        <div class="dd-wrap"><a href="/courses">Teaching &amp; Training ▾</a></div>
+        <a href="/law-students-councils">Law Students Councils</a>
+        <div class="dd-wrap" id="pub-nav-wrap-my-teams">
+          <a href="#publications">Publications ▾</a>
+          <div class="dd-menu" id="pub-nav-menu" style="left:0;right:auto">
+            <a class="dd-item" href="/my-teams" aria-current="page">My Teams</a>
+            <a class="dd-item" href="/blog">Blog</a><a class="dd-item" href="/articles">Articles</a>
+            <a class="dd-item" href="/events">Events</a><a class="dd-item" href="/notices">Notices &amp; Announcements</a>
+            <a class="dd-item" href="#gallery">Gallery</a>
           </div>
         </div>
-        <a href="/legal-tools-hub">Library</a>
+        <div class="dd-wrap"><a href="/legal-tools-hub">Library ▾</a></div>
         <a href="/contact">Contact</a>
       </div>
+      <div style="display:flex;gap:8px;align-items:center"><a href="/login" class="btn btn-ghost">Sign in</a><a href="/signup" class="btn btn-primary">Enter workspace</a><button type="button" class="jc-mobile-toggle" onclick="return toggleMobileNav(event)" aria-label="Toggle menu"><span></span></button></div>
     </div>
   </nav>
 
@@ -69,12 +72,6 @@
   <script type="module" src="/scripts/my-teams.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
-    document.querySelector('.my-teams-menu-toggle')?.addEventListener('click', () => {
-      const button = document.querySelector('.my-teams-menu-toggle');
-      const nav = document.getElementById('my-teams-navlinks');
-      const open = nav.classList.toggle('is-open');
-      button.setAttribute('aria-expanded', String(open));
-    });
   </script>
 </body>
 </html>

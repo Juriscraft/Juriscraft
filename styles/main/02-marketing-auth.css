@@ -162,3 +162,8 @@
 .dd-item.danger{color:var(--danger)}
 .dd-div{height:1px;background:var(--border);margin:5px 2px}
 
+
+#site-logo-img,#app-logo-img,#li-logo-img,#su-logo-img{display:block;background:transparent!important;object-fit:contain;object-position:center;mix-blend-mode:normal}
+#site-logo-img{height:36px;max-width:190px}
+#app-logo-img{height:34px;max-width:190px}
+.auth-logo-big img{display:block;width:auto;max-width:260px;height:104px;object-fit:contain;background:transparent!important;margin:0 auto}

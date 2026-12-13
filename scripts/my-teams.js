@@ -6,6 +6,33 @@ let teams = [];
 let activeTeam = 0;
 let activeMember = 0;
 
+function setSiteBranding(settings = {}) {
+  const image = document.getElementById('site-logo-img');
+  const fallback = document.getElementById('site-wordmark-text');
+  const url = settings.logo_url || settings.logo_dark_url;
+  if (fallback && settings.site_title) fallback.innerHTML = escapeHtml(settings.site_title);
+  if (image && url) { image.src = url; image.alt = settings.site_title || 'JurisCraft Pakistan'; image.style.display = 'block'; if (fallback) fallback.style.display = 'none'; }
+}
+
+function initNavigation() {
+  const nav = document.getElementById('site-navlinks');
+  document.querySelectorAll('.jc-nav .dd-wrap > a').forEach((link) => link.addEventListener('click', (event) => {
+    const menu = link.parentElement.querySelector('.dd-menu');
+    if (!menu) return;
+    event.preventDefault();
+    document.querySelectorAll('.jc-nav .dd-menu.show').forEach((item) => { if (item !== menu) item.classList.remove('show'); });
+    menu.classList.toggle('show');
+  }));
+  document.addEventListener('click', (event) => { if (!event.target.closest('.jc-nav')) document.querySelectorAll('.jc-nav .dd-menu.show').forEach((item) => item.classList.remove('show')); });
+  window.toggleMobileNav = (event) => { event?.preventDefault(); nav?.classList.toggle('show'); return false; };
+}
+
+async function loadSiteBranding() {
+  if (!supabase) return;
+  const { data, error } = await supabase.from('site_settings').select('logo_url,logo_dark_url,site_title').eq('id', 1).maybeSingle();
+  if (!error) setSiteBranding(data || {});
+}
+
 const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
 const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'JC';
 
@@ -55,4 +82,5 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowRight') { activeMember = (activeMember + 1) % members.length; renderTeam(); }
 });
 
-loadTeams();
+initNavigation();
+Promise.all([loadSiteBranding(), loadTeams()]);
