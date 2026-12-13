@@ -23,6 +23,7 @@ await fs.mkdir(OUT, { recursive: true });
 
 function officePage(office) {
   const canonical = `${ORIGIN}/jlsc/${office.slug}`;
+  const designationCode = `JLSC-${String(office.number).padStart(2, "0")}`;
   const related = office.related.map((slug) => offices.find((item) => item.slug === slug)).filter(Boolean);
   const duties = office.duties.split(/;\s*/).filter(Boolean);
   const crumbs = [
@@ -113,7 +114,7 @@ function officePage(office) {
       </div>
     </section>
     <div class="jlsc-shell jlsc-office-layout">
-      <article class="jlsc-office-content" data-office-title="${escapeHtml(office.title)}">
+      <article class="jlsc-office-content" data-office-title="${escapeHtml(office.title)}" data-designation-code="${designationCode}">
         <section aria-labelledby="office-overview-heading">
           <p class="jlsc-kicker">Office mandate</p>
           <h2 id="office-overview-heading">What this office is responsible for</h2>
@@ -136,7 +137,7 @@ function officePage(office) {
         <section class="jlsc-office-profile" aria-labelledby="office-profile-heading">
           <p class="jlsc-kicker">Current public office-holder</p>
           <h2 id="office-profile-heading">Profile and public record</h2>
-          <div class="jlsc-profile-empty" role="status">
+          <div class="jlsc-profile-empty" id="jlsc-role-profile" data-designation-code="${designationCode}" role="status">
             <span class="jlsc-profile-status">No public profile is published for this office</span>
             <p>JLSC administration has not published approved person-level profile fields for this designation. An approved profile may include a biography, institution, photograph, public commitments, appointment orders and issued public documents.</p>
             <p>Student portal records, account identifiers, private contact details and review materials remain in authenticated systems.</p>
