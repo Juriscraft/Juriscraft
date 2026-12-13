@@ -54709,22 +54709,18 @@ async function applyPublicSiteSettings() {
       contactEl.style.display = "none";
     }
   }
-  if (s.footer_contact_email) {
-    const emailLink = $("#jc-contact-email-link");
-    if (emailLink) {
-      emailLink.href = "mailto:" + s.footer_contact_email;
-      emailLink.textContent = s.footer_contact_email;
-    }
+  const emailLink = $("#jc-contact-email-link");
+  if (emailLink) {
+    const email = s.footer_contact_email || "info@juriscraftpakistan.com";
+    emailLink.href = "mailto:" + email;
+    emailLink.textContent = email;
   }
   const waRow = $("#jc-contact-whatsapp-row"), waLink = $("#jc-contact-whatsapp-link");
   if (waRow && waLink) {
-    if (s.admin_whatsapp_number) {
-      waRow.style.display = "";
-      waLink.href = jcWaLink(s.admin_whatsapp_number, "Assalam o Alaikum, I have a question.");
-      waLink.textContent = "+" + s.admin_whatsapp_number;
-    } else {
-      waRow.style.display = "none";
-    }
+    const whatsapp = s.admin_whatsapp_number || "923106603523";
+    waRow.style.display = "";
+    waLink.href = jcWaLink(whatsapp, "Assalam o Alaikum, I have a question.");
+    waLink.textContent = "+" + whatsapp;
   }
   if (s.ga_measurement_id && !document.getElementById("jc-ga-script")) {
     const s1 = document.createElement("script");

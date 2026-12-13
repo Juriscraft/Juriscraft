@@ -8,7 +8,7 @@ const directory = fs.readFileSync("central-cabinet.html", "utf8");
 const vercel = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
 const sitemap = fs.readFileSync("sitemap.xml", "utf8");
 const updater = fs.readFileSync("scripts/jlsc-office-detail.js", "utf8");
-const origin = "https://juriscraft.vercel.app";
+const origin = "https://juriscraftpakistan.com";
 
 test("source data contains exactly the ten National Cabinet offices requested", () => {
   assert.equal(offices.length, 10);
@@ -31,7 +31,7 @@ test("every designation has its own static, indexable detail page with complete 
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`));
     assert.ok(html.includes(`<meta property="og:url" content="${canonical}">`));
     assert.match(html, /<meta property="og:type" content="article">/);
-    assert.match(html, /<meta property="og:image" content="https:\/\/juriscraft\.vercel\.app\/icons\/og-image\.png">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/juriscraftpakistan\.com\/icons\/og-image\.png">/);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
     assert.match(html, /<meta name="twitter:title"/);
     assert.match(html, /<meta name="twitter:description"/);

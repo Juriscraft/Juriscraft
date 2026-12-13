@@ -883,3 +883,18 @@
 .jc-gallery-upload label{cursor:pointer}
 
 
+
+/* Production layout guard: keep the lamp and auth card in separate flex columns.
+   The previous percentage padding plus flex-basis could squeeze the card and make
+   the login controls overlap at laptop widths. */
+.lamp-login, .lamp-login .room { width: 100%; max-width: 100%; box-sizing: border-box; }
+.lamp-login .room { min-height: 100dvh; height: auto; align-items: stretch; }
+.lamp-login .lamp-side, .lamp-login .login-side { min-width: 0; box-sizing: border-box; }
+.lamp-login .lamp-side { flex: 1 1 50%; }
+.lamp-login .login-side { flex: 1 1 50%; padding: 32px clamp(24px, 5vw, 72px); }
+.lamp-login .login-card { box-sizing: border-box; width: min(100%, 440px); min-width: 0; }
+@media (max-width: 900px) {
+  .lamp-login .room { width: 100%; min-height: 100dvh; }
+  .lamp-login .login-side { width: 100%; padding: 30px 20px 50px; }
+  .lamp-login .login-card { width: min(100%, 440px); }
+}

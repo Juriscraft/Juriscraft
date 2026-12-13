@@ -9567,18 +9567,15 @@ async function applyPublicSiteSettings() {
   // Contact page email — single source of truth. If the admin has set a Contact
   // Email in Site Settings, that one replaces the fallback address on the Contact
   // page too, so the footer and the Contact page never show two different emails.
-  if (s.footer_contact_email) {
-    const emailLink = $("#jc-contact-email-link");
-    if (emailLink) { emailLink.href = "mailto:" + s.footer_contact_email; emailLink.textContent = s.footer_contact_email; }
-  }
+  const emailLink = $("#jc-contact-email-link");
+  if (emailLink) { const email = s.footer_contact_email || "info@juriscraftpakistan.com"; emailLink.href = "mailto:" + email; emailLink.textContent = email; }
 
   // Contact page WhatsApp row — same admin-set number used for "Message Admin" above.
   const waRow = $("#jc-contact-whatsapp-row"), waLink = $("#jc-contact-whatsapp-link");
   if (waRow && waLink) {
-    if (s.admin_whatsapp_number) {
-      waRow.style.display = ""; waLink.href = jcWaLink(s.admin_whatsapp_number, "Assalam o Alaikum, I have a question.");
-      waLink.textContent = "+" + s.admin_whatsapp_number;
-    } else { waRow.style.display = "none"; }
+    const whatsapp = s.admin_whatsapp_number || "923106603523";
+    waRow.style.display = ""; waLink.href = jcWaLink(whatsapp, "Assalam o Alaikum, I have a question.");
+    waLink.textContent = "+" + whatsapp;
   }
 
   // Google Analytics — only loaded if the admin has set a Measurement ID. Injected

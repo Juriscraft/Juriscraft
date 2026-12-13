@@ -6,7 +6,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const ALLOWED_HOSTS = new Set(["pakistancode.gov.pk", "www.pakistancode.gov.pk"]);
 const MAX_REDIRECTS = 2;
 const MAX_PDF_BYTES = 40 * 1024 * 1024;
-const ALLOWED_ORIGIN = "https://juriscraft.vercel.app";
+const ALLOWED_ORIGIN = "https://juriscraftpakistan.com";
 
 function corsHeaders(origin: string | null): Record<string, string> {
   return {

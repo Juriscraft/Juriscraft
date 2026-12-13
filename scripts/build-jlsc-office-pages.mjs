@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import offices from "../data/jlsc-national-offices.json" with { type: "json" };
 
-const ORIGIN = "https://juriscraft.vercel.app";
+const ORIGIN = "https://juriscraftpakistan.com";
 const OUT = new URL("../jlsc/offices/", import.meta.url);
 const escapeHtml = (value) => String(value ?? "")
   .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")

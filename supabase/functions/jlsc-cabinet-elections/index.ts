@@ -6,7 +6,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const TURNSTILE_SITE_KEY = Deno.env.get("TURNSTILE_SITE_KEY") || "";
 const TURNSTILE_SECRET_KEY = Deno.env.get("TURNSTILE_SECRET_KEY") || "";
-const DEFAULT_ORIGINS = ["https://juriscraft.vercel.app", "http://localhost:3000", "http://localhost:4173"];
+const DEFAULT_ORIGINS = ["https://juriscraftpakistan.com", "http://localhost:3000", "http://localhost:4173"];
 const ALLOWED_ORIGINS = new Set([
   ...DEFAULT_ORIGINS,
   ...(Deno.env.get("JLSC_ALLOWED_ORIGINS") || "").split(",").map((item) => item.trim()).filter(Boolean),
@@ -31,7 +31,7 @@ const TERMS_VERSION = "jlsc-central-cabinet-interim-2026-12-12";
 type Json = Record<string, unknown>;
 
 function response(body: Json, status: number, origin: string | null): Response {
-  const safeOrigin = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://juriscraft.vercel.app";
+  const safeOrigin = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://juriscraftpakistan.com";
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -46,7 +46,7 @@ function response(body: Json, status: number, origin: string | null): Response {
 }
 function corsHeaders(origin: string | null): HeadersInit {
   return {
-    "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://juriscraft.vercel.app",
+    "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://juriscraftpakistan.com",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Cache-Control": "no-store",

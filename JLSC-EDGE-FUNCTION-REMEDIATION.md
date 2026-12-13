@@ -14,7 +14,7 @@ The correct JurisCraft project is `uvldpkeomlzzhivfvkef` (`ACTIVE_HEALTHY`). Do 
 - Synced the repository migration filename to that exact remote version so future Supabase CLI migration checks do not try to apply the same schema again.
 - Created the private stage, application, and audit-event tables. RLS is enabled, and direct access is revoked from `anon` and `authenticated`; the function uses the server-side service role.
 - Deployed `jlsc-cabinet-elections` to the same project as active function version 1. Gateway JWT verification is disabled because the handler verifies Admin identity and role for Admin actions.
-- The production origin `https://juriscraft.vercel.app` is in the function CORS allowlist.
+- The production origin `https://juriscraftpakistan.com` is in the function CORS allowlist.
 - Verified production `OPTIONS` returns HTTP 204 with the correct origin, POST/OPTIONS methods, and allowed request headers.
 - Verified production `POST {"action":"bootstrap"}` returns HTTP 200 and all nine seeded phases.
 - Verified production `POST {"action":"options"}` returns HTTP 200 and seven approved public provinces.

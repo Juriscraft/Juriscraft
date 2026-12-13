@@ -76,8 +76,8 @@ test("Admin decision is server-validated, single-select constrained, paginated, 
 test("Public routes, directory entry points, Control Panel wording, terms and privacy disclosure are connected", () => {
   assert.match(vercel, /"source": "\/central-cabinet-elections"/);
   assert.match(vercel, /"source": "\/central-cabinet-terms"/);
-  assert.match(sitemap, /<loc>https:\/\/juriscraft\.vercel\.app\/central-cabinet-elections<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/juriscraft\.vercel\.app\/central-cabinet-terms<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/juriscraftpakistan\.com\/central-cabinet-elections<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/juriscraftpakistan\.com\/central-cabinet-terms<\/loc>/);
   assert.match(publicDirectory, /href="\/central-cabinet-elections"/);
   assert.match(directoryGenerator, /href="\/central-cabinet-elections"/);
   assert.match(publicPage, /property="og:title" content="JLSC Central Cabinet Elections &amp; Applications"/);

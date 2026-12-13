@@ -5,7 +5,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const ADMIN = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
-const ALLOWED_ORIGINS = new Set(["https://juriscraft.vercel.app", "http://localhost:3000", "http://localhost:4173"]);
+const ALLOWED_ORIGINS = new Set(["https://juriscraftpakistan.com", "http://localhost:3000", "http://localhost:4173"]);
 
 type Json = Record<string, unknown>;
 type ApplicationType = "membership" | "unit";
@@ -25,7 +25,7 @@ const TRANSITIONS: Record<string, Set<string>> = {
 };
 
 function headers(origin: string | null): HeadersInit {
-  const allowed = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://juriscraft.vercel.app";
+  const allowed = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://juriscraftpakistan.com";
   return {
     "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type",

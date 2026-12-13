@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://juriscraft.vercel.app/sitemap.xml
+Sitemap: https://juriscraftpakistan.com/sitemap.xml
