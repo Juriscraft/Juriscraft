@@ -679,21 +679,22 @@
 .lamp-login .terms-check a:hover {
   color: #ffd600;
 }
-/* Step 2: Big Logo — the sign-up page's logo reads clearly larger than the small
-   mark the Sign In page doesn't even show. */
+/* Auth branding: keep the original uploaded JurisCraft logo prominent on both
+   sign-in and sign-up screens without changing the artwork. */
 .lamp-login .auth-logo-big {
   display: flex;
   justify-content: center;
 }
 .lamp-login .auth-logo-big img {
-  height: 46px;
+  height: 88px;
   width: auto;
-  max-width: 100%;
+  max-width: 220px;
   object-fit: contain;
 }
 @media (max-width: 900px) {
   .lamp-login .auth-logo-big img {
-    height: 40px;
+    height: 72px;
+    max-width: 190px;
   }
 }
 .lamp-login .divider {
