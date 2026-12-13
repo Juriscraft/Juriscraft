@@ -274,6 +274,10 @@
       "destination": "/notices.html"
     },
     {
+      "source": "/my-teams",
+      "destination": "/my-teams.html"
+    },
+    {
       "source": "/features/phase2/quick-references.html",
       "destination": "/quick-references.html"
     },

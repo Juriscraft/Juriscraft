@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Teams | JurisCraft Pakistan</title>
+  <meta name="description" content="Meet the published teams and people behind JurisCraft Pakistan's legal learning, research and professional community.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://juriscraftpakistan.com/my-teams">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JurisCraft Pakistan">
+  <meta property="og:title" content="My Teams | JurisCraft Pakistan">
+  <meta property="og:description" content="Meet the published teams and people behind JurisCraft Pakistan's legal learning, research and professional community.">
+  <meta property="og:url" content="https://juriscraftpakistan.com/my-teams">
+  <meta property="og:image" content="https://juriscraftpakistan.com/icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="My Teams | JurisCraft Pakistan">
+  <meta name="twitter:description" content="Meet the published teams and people behind JurisCraft Pakistan's legal learning, research and professional community.">
+  <link rel="stylesheet" href="/styles/jc-global.css">
+  <link rel="stylesheet" href="/styles/info-page.css">
+  <link rel="stylesheet" href="/styles/my-teams.css">
+  <script type="module" src="/scripts/jc-supabase.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"My Teams | JurisCraft Pakistan","url":"https://juriscraftpakistan.com/my-teams","description":"Published teams and people behind JurisCraft Pakistan."}</script>
+</head>
+<body>
+  <nav class="jc-nav" aria-label="Primary navigation">
+    <div class="container jc-nav-inner">
+      <a class="jc-brand" href="/" aria-label="JurisCraft Pakistan home"><span class="jc-brand-mark">JC</span><span>JurisCraft <small>Pakistan</small></span></a>
+      <button class="my-teams-menu-toggle" type="button" aria-expanded="false" aria-controls="my-teams-navlinks">Menu</button>
+      <div class="jc-navlinks" id="my-teams-navlinks">
+        <a href="/about">About</a>
+        <a href="/my-teams" aria-current="page">My Teams</a>
+        <div class="dd-wrap">
+          <a href="/articles">Publications ▾</a>
+          <div class="dd-menu" style="left:0;right:auto">
+            <a class="dd-item" href="/my-teams">My Teams</a>
+            <a class="dd-item" href="/blog">Blog</a>
+            <a class="dd-item" href="/articles">Articles</a>
+            <a class="dd-item" href="/events">Events</a>
+            <a class="dd-item" href="/notices">Notices &amp; Announcements</a>
+          </div>
+        </div>
+        <a href="/legal-tools-hub">Library</a>
+        <a href="/contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="my-teams-page">
+    <section class="my-teams-hero" aria-labelledby="my-teams-title">
+      <p class="eyebrow">JURISCRAFT PAKISTAN · OUR PEOPLE</p>
+      <h1 id="my-teams-title">My Teams</h1>
+      <p class="lead">Meet the published teams working across legal learning, research, technology and community. Each profile is managed from our connected backend and shown only after publication.</p>
+    </section>
+
+    <section class="my-teams-panel" aria-labelledby="team-selector-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">TEAMS</p><h2 id="team-selector-title">People behind the work</h2></div>
+        <p id="my-teams-status" class="my-teams-status" role="status" aria-live="polite">Loading published teams…</p>
+      </div>
+      <div id="team-tabs" class="team-tabs" role="tablist" aria-label="Published teams"></div>
+      <div id="team-content" class="team-content">
+        <div class="team-empty">Published team profiles will appear here as they are approved.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="my-teams-footer"><div class="container"><span>© <span id="year"></span> JurisCraft Pakistan.</span><span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a></span></div></footer>
+  <script type="module" src="/scripts/my-teams.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.querySelector('.my-teams-menu-toggle')?.addEventListener('click', () => {
+      const button = document.querySelector('.my-teams-menu-toggle');
+      const nav = document.getElementById('my-teams-navlinks');
+      const open = nav.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', String(open));
+    });
+  </script>
+</body>
+</html>

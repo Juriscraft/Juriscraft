@@ -1,0 +1,58 @@
+const supabase = window.jcSupabase;
+const tabs = document.getElementById('team-tabs');
+const content = document.getElementById('team-content');
+const status = document.getElementById('my-teams-status');
+let teams = [];
+let activeTeam = 0;
+let activeMember = 0;
+
+const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
+const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'JC';
+
+function renderTabs() {
+  tabs.innerHTML = teams.map((team, index) => `<button class="team-tab${index === activeTeam ? ' is-active' : ''}" type="button" role="tab" aria-selected="${index === activeTeam}" aria-controls="team-panel-${escapeHtml(team.slug)}" data-team-index="${index}">${escapeHtml(team.name)}</button>`).join('');
+  tabs.querySelectorAll('[data-team-index]').forEach((button) => button.addEventListener('click', () => {
+    activeTeam = Number(button.dataset.teamIndex);
+    activeMember = 0;
+    renderTabs();
+    renderTeam();
+  }));
+}
+
+function renderTeam() {
+  const team = teams[activeTeam];
+  if (!team) {
+    content.innerHTML = '<div class="team-empty">Published team profiles will appear here as they are approved.</div>';
+    return;
+  }
+  const members = team.members || [];
+  const member = members[activeMember] || members[0];
+  if (!member) {
+    content.innerHTML = `<article class="team-intro" id="team-panel-${escapeHtml(team.slug)}"><div><p class="eyebrow">${escapeHtml(team.title || 'JurisCraft team')}</p><h3>${escapeHtml(team.name)}</h3><p>${escapeHtml(team.description || 'This team profile is being prepared.')}</p></div></article>`;
+    return;
+  }
+  const cards = members.map((item, index) => `<button class="team-card${index === activeMember ? ' is-active' : ''}" type="button" data-member-index="${index}" aria-label="View ${escapeHtml(item.name)}"><span class="team-photo">${item.image_url ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.alt_text || item.name)}" loading="${index === activeMember ? 'eager' : 'lazy'}">` : `<span class="team-initials">${escapeHtml(initials(item.name))}</span>`}</span><span class="team-card-label">${escapeHtml(item.name)}</span></button>`).join('');
+  content.innerHTML = `<article class="team-carousel" id="team-panel-${escapeHtml(team.slug)}"><div class="team-intro"><p class="eyebrow">${escapeHtml(team.title || 'JurisCraft team')}</p><h3>${escapeHtml(team.name)}</h3><p>${escapeHtml(team.description || '')}</p></div><div class="team-stage"><button class="team-arrow" type="button" data-direction="-1" aria-label="Previous team member">‹</button><div class="team-cards">${cards}</div><button class="team-arrow" type="button" data-direction="1" aria-label="Next team member">›</button></div><div class="team-detail"><p class="team-role">${escapeHtml(member.role)}</p><h3>${escapeHtml(member.name)}</h3><p class="team-member-title">${escapeHtml(member.title)}</p><p>${escapeHtml(member.description)}</p></div><div class="team-dots" aria-label="Team member navigation">${members.map((item, index) => `<button type="button" class="team-dot${index === activeMember ? ' is-active' : ''}" data-member-index="${index}" aria-label="Show ${escapeHtml(item.name)}" aria-current="${index === activeMember ? 'true' : 'false'}"></button>`).join('')}</div></article>`;
+  content.querySelectorAll('[data-member-index]').forEach((button) => button.addEventListener('click', () => { activeMember = Number(button.dataset.memberIndex); renderTeam(); }));
+  content.querySelectorAll('[data-direction]').forEach((button) => button.addEventListener('click', () => { activeMember = (activeMember + Number(button.dataset.direction) + members.length) % members.length; renderTeam(); }));
+}
+
+async function loadTeams() {
+  if (!supabase) { status.textContent = 'The team directory is temporarily unavailable.'; return; }
+  const { data, error } = await supabase.from('site_teams').select('id,name,slug,title,description,image_url,alt_text,sort_order,site_team_members(id,name,slug,role,title,description,image_url,alt_text,sort_order,is_published)').eq('is_published', true).order('sort_order', { ascending: true }).order('name', { ascending: true }).limit(50);
+  if (error) { console.warn('site_teams load', error); status.textContent = 'The team directory is temporarily unavailable.'; return; }
+  teams = (data || []).map((team) => ({ ...team, members: (team.site_team_members || []).filter((member) => member.is_published !== false).sort((a, b) => (a.sort_order - b.sort_order) || a.name.localeCompare(b.name)) }));
+  status.textContent = teams.length ? `${teams.length} published team${teams.length === 1 ? '' : 's'}` : 'Profiles are being prepared';
+  renderTabs();
+  renderTeam();
+}
+
+document.addEventListener('keydown', (event) => {
+  if (!teams.length || !content.contains(document.activeElement)) return;
+  const members = teams[activeTeam]?.members || [];
+  if (!members.length) return;
+  if (event.key === 'ArrowLeft') { activeMember = (activeMember - 1 + members.length) % members.length; renderTeam(); }
+  if (event.key === 'ArrowRight') { activeMember = (activeMember + 1) % members.length; renderTeam(); }
+});
+
+loadTeams();

@@ -43891,7 +43891,7 @@ async function jcGalleryCheckAdmin() {
   }
 }
 async function jcGalleryFetch() {
-  const { data, error } = await supabase.from("homepage_gallery").select("id, storage_path, image_url, caption").order("sort_order", { ascending: true }).order("created_at", { ascending: true });
+  const { data, error } = await supabase.from("homepage_gallery").select("id, storage_path, image_url, title, description, source_url, alt_text, caption").order("sort_order", { ascending: true }).order("created_at", { ascending: true });
   if (error) {
     console.warn("homepage_gallery load", error);
     return [];
@@ -43909,12 +43909,14 @@ function jcGalleryRenderFromCache() {
     return;
   }
   if (jcGalleryActive >= jcGalleryImages.length) jcGalleryActive = 0;
-  main.innerHTML = jcGalleryImages.map(
-    (img, i) => `<img src="${esc(img.image_url)}" class="${i === jcGalleryActive ? "active" : ""}" alt="${esc(img.caption || `JurisCraft AI workspace photo ${i + 1}`)}">`
-  ).join("");
+  main.innerHTML = jcGalleryImages.map((img, i) => {
+    const label = img.title || img.caption || `JurisCraft AI workspace photo ${i + 1}`;
+    const source = img.source_url ? `<a href="${esc(img.source_url)}" target="_blank" rel="noopener noreferrer">Source</a>` : "";
+    return `<figure class="jc-gallery-frame"><img src="${esc(img.image_url)}" class="${i === jcGalleryActive ? "active" : ""}" alt="${esc(img.alt_text || label)}"><figcaption class="jc-gallery-caption"><strong>${esc(label)}</strong>${img.description ? `<span>${esc(img.description)}</span>` : ""}${source ? `<span>${source}</span>` : ""}</figcaption></figure>`;
+  }).join("");
   thumbs.innerHTML = jcGalleryImages.map((img, i) => `
     <div style="position:relative">
-      <img src="${esc(img.image_url)}" class="${i === jcGalleryActive ? "sel" : ""}" onclick="jcGallerySelect(${i})" alt="${esc(img.caption || `JurisCraft AI workspace thumbnail ${i + 1}`)}">
+      <img src="${esc(img.image_url)}" class="${i === jcGalleryActive ? "sel" : ""}" onclick="jcGallerySelect(${i})" alt="${esc(img.alt_text || img.title || img.caption || `JurisCraft AI workspace thumbnail ${i + 1}`)}">
       ${jcGalleryIsAdmin ? `<button type="button" onclick="jcGalleryRemove('${img.id}')" title="Remove"
         style="position:absolute;top:2px;right:2px;width:18px;height:18px;line-height:16px;padding:0;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:12px;cursor:pointer">\xD7</button>` : ""}
     </div>
@@ -43967,9 +43969,17 @@ async function jcGalleryAdd(files) {
       continue;
     }
     const { data: pub } = supabase.storage.from(JC_GALLERY_BUCKET).getPublicUrl(path);
+    const title = window.prompt("Gallery title", file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ")) || file.name;
+    const description = window.prompt("Short description (optional)", "") || "";
+    const sourceUrl = window.prompt("Source/reference URL (optional)", "") || null;
     const { error: insErr } = await supabase.from("homepage_gallery").insert({
       storage_path: path,
       image_url: pub?.publicUrl || "",
+      title,
+      description,
+      source_url: sourceUrl,
+      alt_text: title,
+      caption: title,
       sort_order: jcGalleryImages.length + uploaded
     });
     if (insErr) {

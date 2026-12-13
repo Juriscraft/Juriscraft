@@ -884,10 +884,14 @@
 
 /* ---- Homepage gallery ---- */
 .jc-gallery-wrap{display:grid;grid-template-columns:1fr 112px;gap:14px}
-.jc-gallery-main{position:relative;height:320px;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-2);border:1px solid var(--border)}
+.jc-gallery-main{position:relative;height:clamp(280px,38vw,440px);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-2);border:1px solid var(--border);isolation:isolate}
+.jc-gallery-frame{position:absolute;inset:0;margin:0}
 .jc-gallery-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
 .jc-gallery-main img.active{opacity:1;animation:jcGalleryKenBurns 9s ease-in-out forwards}
 @keyframes jcGalleryKenBurns{from{transform:scale(1.06)}to{transform:scale(1)}}
+.jc-gallery-caption{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:10px;background:linear-gradient(180deg,rgba(12,24,38,0),rgba(12,24,38,.88) 35%);color:#fff;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.jc-gallery-frame:has(img.active) .jc-gallery-caption{opacity:1;transform:translateY(0);pointer-events:auto}
+.jc-gallery-caption strong{font-size:15px}.jc-gallery-caption span{font-size:12px;line-height:1.45}.jc-gallery-caption a{color:#fff;text-decoration:underline}
 .jc-gallery-main .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:20px}
 .jc-gallery-thumbs{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
 .jc-gallery-thumbs img{width:100%;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:transform .2s ease, border-color .2s ease;opacity:.75}
