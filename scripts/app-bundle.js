@@ -43558,6 +43558,7 @@ var Placeholder = Extension.create({
 });
 
 // scripts/app-main.js
+var JC_PUBLIC_ORIGIN = "https://juriscraftpakistan.com";
 window.JC_ANON_ID = getAnonymousLibraryId();
 var supabase = createJurisCraftClient(window.JC_ANON_ID);
 (function() {
@@ -44678,7 +44679,7 @@ async function saveMyProfile() {
 }
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
   const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
-  const emailRedirectTo = window.location.origin + "/login";
+  const emailRedirectTo = JC_PUBLIC_ORIGIN + "/login";
   try {
     const { data, error } = await supabase.auth.signUp({
       email: $("#su-email").value.trim(),
@@ -44714,7 +44715,7 @@ async function signInWithGoogle() {
   const pending = jcTakePendingPanel();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: window.location.origin + "/" + (pending || "dashboard") }
+    options: { redirectTo: JC_PUBLIC_ORIGIN + "/" + (pending || "dashboard") }
   });
   if (error) {
     const m = $("#form-msg");
@@ -50426,7 +50427,7 @@ async function getBranding() {
   return SID_BRANDING;
 }
 function verifyUrl(token) {
-  return location.origin + "/verify?id=" + encodeURIComponent(token);
+  return JC_PUBLIC_ORIGIN + "/verify?id=" + encodeURIComponent(token);
 }
 function renderQrInto(el, text, size) {
   if (!el) return;
@@ -50550,7 +50551,7 @@ function certificateHtml(rec, branding) {
        <p style="color:var(--muted);font-size:13px;margin:0">This is to certify that</p>
        <p style="font-size:22px;font-weight:700;margin:4px 0 4px;color:${navy}">${esc(rec.name || "")}</p>
        <p style="font-size:13.5px;color:var(--text);margin:0 0 10px">has successfully completed <strong>${esc(rec.title)}</strong></p>
-       <p style="font-size:11px;color:var(--muted);margin:0">Verify at ${esc(location.origin + location.pathname)}#verify/${esc(rec.verify_token || "")}</p>
+       <p style="font-size:11px;color:var(--muted);margin:0">Verify at ${esc(JC_PUBLIC_ORIGIN + location.pathname)}#verify/${esc(rec.verify_token || "")}</p>
      </div>
      <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:10px 40px 20px;gap:10px;flex:0 0 auto">
        <div style="text-align:center;flex:1;font-size:10.5px;color:var(--muted)">${branding.ceo_signature_url ? `<img src="${esc(branding.ceo_signature_url)}" style="height:30px;object-fit:contain">` : "<div style='height:30px'></div>"}<div style="border-top:1px solid var(--border);padding-top:3px;margin-top:4px">Director / CEO</div></div>
