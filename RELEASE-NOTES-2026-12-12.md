@@ -21,5 +21,5 @@ The automated test suite passed all 33 tests, and the production bundle build co
 ### Release status
 
 - **GitHub:** `main`, commit `088faae` (`Build global role-aware JurisCraft app shell`)
-- **Vercel:** Production deployment confirmed **Ready** for that commit
-- **Production URL:** https://juriscraft-ca1464s1c-juriscraft.vercel.app
+- **Production deployment:** Confirmed **Ready** for that commit
+- **Production URL:** https://juriscraftpakistan.com
