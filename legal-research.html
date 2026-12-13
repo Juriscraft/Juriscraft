@@ -6,13 +6,13 @@
   <title>Legal Research Library | JurisCraft</title>
   <meta name="description" content="Search JurisCraft's verified Pakistan legal references, judgments, statute versions, and glossary records with source links.">
   <meta name="keywords" content="Pakistan legal research, Pakistan statutes, case law, legal glossary, JurisCraft">
-  <link rel="canonical" href="https://juriscraftpakistan.com/legal-research.html">
+  <link rel="canonical" href="https://juriscraftpakistan.com/legal-research">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="JurisCraft">
+  <meta property="og:site_name" content="JurisCraft AI">
   <meta property="og:title" content="Pakistan Legal Research Library | JurisCraft">
   <meta property="og:description" content="Search verified Pakistan legal references and follow source links to check current law.">
-  <meta property="og:url" content="https://juriscraftpakistan.com/legal-research.html">
+  <meta property="og:url" content="https://juriscraftpakistan.com/legal-research">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Pakistan Legal Research Library | JurisCraft">
   <meta name="twitter:description" content="Search verified Pakistan legal references and follow source links to check current law.">
@@ -71,12 +71,18 @@
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
   <script src="/scripts/jc-motion.js" defer></script>
+<meta property="og:image" content="https://juriscraftpakistan.com/icons/og-image.png">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JurisCraft AI | JurisCraft Pakistan">
+<meta name="twitter:description" content="JurisCraft AI — Pakistan legal practice, learning, research and workspace tools.">
+<meta name="twitter:image" content="https://juriscraftpakistan.com/icons/og-image.png">
 </head>
 <body>
 <header>
   <nav class="mainnav" aria-label="Main navigation">
     <a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a>
-    <a href="/library">Library</a><a href="/legal-research.html" aria-current="page">Research</a><a href="/quick-references.html">References</a><a href="/legal-tools-hub.html">Legal tools</a><div class="dropdown contact-dropdown">
+    <a href="/library">Library</a><a href="/legal-research" aria-current="page">Research</a><a href="/quick-references">References</a><a href="/legal-tools-hub">Legal tools</a><div class="dropdown contact-dropdown">
   <a href="/contact">Contact</a>
   <div class="dropdown-menu">
     <a href="/pricing">Pricing</a>
@@ -352,7 +358,7 @@
   document.getElementById('search-form').addEventListener('submit', event => { event.preventDefault(); load(); });
   languageSelect.addEventListener('change', () => { if (kind === 'glossary') load(); });
   jurisdictionSelect.addEventListener('change', () => { selectedJurisdiction = jurisdictionSelect.value; load(); });
-  // Nav dropdown links (e.g. /legal-research.html#judgments) select the matching tab on load.
+  // Nav dropdown links (e.g. /legal-research#judgments) select the matching tab on load.
   (function applyHashTab() {
     const want = (location.hash || '').replace('#', '').toLowerCase();
     const match = Array.from(tabButtons).find(b => b.dataset.kind === want);

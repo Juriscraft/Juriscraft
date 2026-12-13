@@ -7,7 +7,7 @@ import "./jc-supabase.js";
 const supabase = window.jcSupabase;
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const params = new URLSearchParams(location.search);
-const LOGIN_HREF = "/index.html#login";
+const LOGIN_HREF = "/login";
 
 function badge(isFree) {
   return isFree
@@ -97,7 +97,7 @@ function moduleCard(course, module, free) {
     <div class="jc-row-action">
       ${badge(free)}
       ${free
-        ? `<a class="cta jc-row-btn" href="/module-detail.html?module=${module.id}&course=${course.id}">View module →</a>`
+        ? `<a class="cta jc-row-btn" href="/module-detail?module=${module.id}&course=${course.id}">View module →</a>`
         : loginBtn("Login to unlock", "margin-top:8px")}
     </div>
   </article>`;
@@ -105,7 +105,7 @@ function moduleCard(course, module, free) {
 function lectureRow(lecture, free) {
   return `<div class="jc-sub-row">
     <div>▶ ${esc(lecture.title)}${lecture.duration_minutes ? ` <span class="jc-muted-sm">· ${lecture.duration_minutes} min</span>` : ""}</div>
-    ${free ? `<a class="cta jc-row-btn-sm" href="/lecture.html?lecture=${lecture.id}">Watch →</a>` : loginBtn("Login", "")}
+    ${free ? `<a class="cta jc-row-btn-sm" href="/lecture?lecture=${lecture.id}">Watch →</a>` : loginBtn("Login", "")}
   </div>`;
 }
 function quizRow(quiz) {
@@ -135,7 +135,7 @@ async function renderCourseDetail() {
     const titleEl = document.querySelector("#course-detail-title"); if (titleEl) titleEl.textContent = course.title;
     const descEl = document.querySelector("#course-detail-desc"); if (descEl) descEl.textContent = course.description || "";
     const backEl = document.querySelector("#course-detail-back");
-    if (backEl) backEl.outerHTML = backLink(`/course-track.html?track=${encodeURIComponent(course.track || "")}`, "Back to track");
+    if (backEl) backEl.outerHTML = backLink(`/course-track?track=${encodeURIComponent(course.track || "")}`, "Back to track");
     const [modules, rules] = await Promise.all([loadModules(courseId), loadAccessRules(courseId)]);
     box.innerHTML = modules.length
       ? modules.map((m) => moduleCard(course, m, isModuleFree(rules[m.id]))).join("")
@@ -158,7 +158,7 @@ async function renderModuleDetail() {
     document.title = `${module.title} | JurisCraft AI`;
     const titleEl = document.querySelector("#module-detail-title"); if (titleEl) titleEl.textContent = module.title;
     const backEl = document.querySelector("#module-detail-back");
-    if (backEl) backEl.outerHTML = backLink(`/course-detail.html?course=${module.course_id}`, "Back to course");
+    if (backEl) backEl.outerHTML = backLink(`/course-detail?course=${module.course_id}`, "Back to course");
     const units = await loadUnits(moduleId);
     const unitIds = units.map((u) => u.id);
     const [lectures, quizzes] = await Promise.all([loadLectures(unitIds), loadQuizzes(module.course_id)]);

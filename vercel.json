@@ -1,66 +1,312 @@
 {
   "outputDirectory": ".",
   "rewrites": [
-    { "source": "/verify", "destination": "/index.html" },
-    { "source": "/central-cabinet", "destination": "/central-cabinet.html" },
-    { "source": "/central-cabinet-elections", "destination": "/central-cabinet-elections.html" },
-    { "source": "/central-cabinet-terms", "destination": "/central-cabinet-terms.html" },
-    { "source": "/about", "destination": "/about.html" },
-    { "source": "/services", "destination": "/services.html" },
-    { "source": "/library", "destination": "/library.html" },
-    { "source": "/courses", "destination": "/courses.html" },
-    { "source": "/jlsc/national-president", "destination": "/jlsc/offices/national-president.html" },
-    { "source": "/jlsc/senior-national-vice-president", "destination": "/jlsc/offices/senior-national-vice-president.html" },
-    { "source": "/jlsc/national-general-secretary", "destination": "/jlsc/offices/national-general-secretary.html" },
-    { "source": "/jlsc/national-joint-secretary", "destination": "/jlsc/offices/national-joint-secretary.html" },
-    { "source": "/jlsc/national-finance-secretary-treasurer", "destination": "/jlsc/offices/national-finance-secretary-treasurer.html" },
-    { "source": "/jlsc/national-membership-registration-secretary", "destination": "/jlsc/offices/national-membership-registration-secretary.html" },
-    { "source": "/jlsc/national-societies-training-secretary", "destination": "/jlsc/offices/national-societies-training-secretary.html" },
-    { "source": "/jlsc/national-student-support-rights-secretary", "destination": "/jlsc/offices/national-student-support-rights-secretary.html" },
-    { "source": "/jlsc/national-media-communications-secretary", "destination": "/jlsc/offices/national-media-communications-secretary.html" },
-    { "source": "/jlsc/national-it-audit-compliance-secretary", "destination": "/jlsc/offices/national-it-audit-compliance-secretary.html" },
-    { "source": "/law-students-councils", "destination": "/law-students-councils.html" },
-    { "source": "/law-students-councils/:path*", "destination": "/law-students-councils.html" },
-    { "source": "/contact", "destination": "/contact.html" },
-    { "source": "/privacy", "destination": "/privacy.html" },
-    { "source": "/terms", "destination": "/terms.html" },
-    { "source": "/training", "destination": "/training.html" },
-    { "source": "/pricing", "destination": "/pricing.html" },
-    { "source": "/faqs", "destination": "/faqs.html" },
-    { "source": "/case-management", "destination": "/case-management.html" },
-    { "source": "/drafting", "destination": "/drafting.html" },
-    { "source": "/succession", "destination": "/succession.html" },
-    { "source": "/practice-area", "destination": "/practice-area.html" },
-    { "source": "/legal-research", "destination": "/legal-research.html" },
-    { "source": "/quick-references", "destination": "/quick-references.html" },
-    { "source": "/ict-tools", "destination": "/ict-tools.html" },
-    { "source": "/legal-tools-hub", "destination": "/legal-tools-hub.html" },
-    { "source": "/legal-calculators", "destination": "/legal-calculators.html" },
-    { "source": "/workflows", "destination": "/workflows.html" },
-    { "source": "/community", "destination": "/community.html" },
-    { "source": "/desk", "destination": "/desk.html" },
-    { "source": "/member-settings", "destination": "/member-settings.html" },
-    { "source": "/admin-enquiries", "destination": "/admin-enquiries.html" },
-    { "source": "/lawyer-profile", "destination": "/lawyer-profile.html" },
-    { "source": "/publication", "destination": "/publication.html" },
-    { "source": "/course-detail", "destination": "/course-detail.html" },
-    { "source": "/module-detail", "destination": "/module-detail.html" },
-    { "source": "/lecture", "destination": "/lecture.html" },
-    { "source": "/quiz", "destination": "/quiz.html" },
-    { "source": "/course-track", "destination": "/course-track.html" },
-    { "source": "/syllabus-overview", "destination": "/syllabus-overview.html" },
-    { "source": "/syllabus-lat", "destination": "/syllabus-lat.html" },
-    { "source": "/syllabus-gat", "destination": "/syllabus-gat.html" },
-    { "source": "/syllabus-llb", "destination": "/syllabus-llb.html" },
-    { "source": "/syllabus-llm", "destination": "/syllabus-llm.html" },
-    { "source": "/syllabus-adsj", "destination": "/syllabus-adsj.html" },
-    { "source": "/syllabus-civil-judge", "destination": "/syllabus-civil-judge.html" },
-    { "source": "/publications/:slug", "destination": "/publication.html?slug=:slug" },
-    { "source": "/blog", "destination": "/blog.html" },
-    { "source": "/articles", "destination": "/articles.html" },
-    { "source": "/events", "destination": "/events.html" },
-    { "source": "/notices", "destination": "/notices.html" },
-    { "source": "/features/phase2/quick-references.html", "destination": "/quick-references.html" },
-    { "source": "/features/phase5/ict-tools.html", "destination": "/ict-tools.html" }
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/signup",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard/:panel",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses/training",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses/webinar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses/workshop",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses/seminar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses/track/:key",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/verify",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/central-cabinet",
+      "destination": "/central-cabinet.html"
+    },
+    {
+      "source": "/central-cabinet-elections",
+      "destination": "/central-cabinet-elections.html"
+    },
+    {
+      "source": "/central-cabinet-terms",
+      "destination": "/central-cabinet-terms.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/services.html"
+    },
+    {
+      "source": "/library",
+      "destination": "/library.html"
+    },
+    {
+      "source": "/courses",
+      "destination": "/courses.html"
+    },
+    {
+      "source": "/jlsc/national-president",
+      "destination": "/jlsc/offices/national-president.html"
+    },
+    {
+      "source": "/jlsc/senior-national-vice-president",
+      "destination": "/jlsc/offices/senior-national-vice-president.html"
+    },
+    {
+      "source": "/jlsc/national-general-secretary",
+      "destination": "/jlsc/offices/national-general-secretary.html"
+    },
+    {
+      "source": "/jlsc/national-joint-secretary",
+      "destination": "/jlsc/offices/national-joint-secretary.html"
+    },
+    {
+      "source": "/jlsc/national-finance-secretary-treasurer",
+      "destination": "/jlsc/offices/national-finance-secretary-treasurer.html"
+    },
+    {
+      "source": "/jlsc/national-membership-registration-secretary",
+      "destination": "/jlsc/offices/national-membership-registration-secretary.html"
+    },
+    {
+      "source": "/jlsc/national-societies-training-secretary",
+      "destination": "/jlsc/offices/national-societies-training-secretary.html"
+    },
+    {
+      "source": "/jlsc/national-student-support-rights-secretary",
+      "destination": "/jlsc/offices/national-student-support-rights-secretary.html"
+    },
+    {
+      "source": "/jlsc/national-media-communications-secretary",
+      "destination": "/jlsc/offices/national-media-communications-secretary.html"
+    },
+    {
+      "source": "/jlsc/national-it-audit-compliance-secretary",
+      "destination": "/jlsc/offices/national-it-audit-compliance-secretary.html"
+    },
+    {
+      "source": "/law-students-councils",
+      "destination": "/law-students-councils.html"
+    },
+    {
+      "source": "/law-students-councils/:path*",
+      "destination": "/law-students-councils.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/training",
+      "destination": "/training.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/faqs",
+      "destination": "/faqs.html"
+    },
+    {
+      "source": "/case-management",
+      "destination": "/case-management.html"
+    },
+    {
+      "source": "/drafting",
+      "destination": "/drafting.html"
+    },
+    {
+      "source": "/succession",
+      "destination": "/succession.html"
+    },
+    {
+      "source": "/practice-area",
+      "destination": "/practice-area.html"
+    },
+    {
+      "source": "/legal-research",
+      "destination": "/legal-research.html"
+    },
+    {
+      "source": "/quick-references",
+      "destination": "/quick-references.html"
+    },
+    {
+      "source": "/ict-tools",
+      "destination": "/ict-tools.html"
+    },
+    {
+      "source": "/legal-tools-hub",
+      "destination": "/legal-tools-hub.html"
+    },
+    {
+      "source": "/legal-calculators",
+      "destination": "/legal-calculators.html"
+    },
+    {
+      "source": "/workflows",
+      "destination": "/workflows.html"
+    },
+    {
+      "source": "/community",
+      "destination": "/community.html"
+    },
+    {
+      "source": "/desk",
+      "destination": "/desk.html"
+    },
+    {
+      "source": "/member-settings",
+      "destination": "/member-settings.html"
+    },
+    {
+      "source": "/admin-enquiries",
+      "destination": "/admin-enquiries.html"
+    },
+    {
+      "source": "/lawyer-profile",
+      "destination": "/lawyer-profile.html"
+    },
+    {
+      "source": "/publication",
+      "destination": "/publication.html"
+    },
+    {
+      "source": "/course-detail",
+      "destination": "/course-detail.html"
+    },
+    {
+      "source": "/module-detail",
+      "destination": "/module-detail.html"
+    },
+    {
+      "source": "/lecture",
+      "destination": "/lecture.html"
+    },
+    {
+      "source": "/quiz",
+      "destination": "/quiz.html"
+    },
+    {
+      "source": "/course-track",
+      "destination": "/course-track.html"
+    },
+    {
+      "source": "/syllabus-overview",
+      "destination": "/syllabus-overview.html"
+    },
+    {
+      "source": "/syllabus-lat",
+      "destination": "/syllabus-lat.html"
+    },
+    {
+      "source": "/syllabus-gat",
+      "destination": "/syllabus-gat.html"
+    },
+    {
+      "source": "/syllabus-llb",
+      "destination": "/syllabus-llb.html"
+    },
+    {
+      "source": "/syllabus-llm",
+      "destination": "/syllabus-llm.html"
+    },
+    {
+      "source": "/syllabus-adsj",
+      "destination": "/syllabus-adsj.html"
+    },
+    {
+      "source": "/syllabus-civil-judge",
+      "destination": "/syllabus-civil-judge.html"
+    },
+    {
+      "source": "/publications/:slug",
+      "destination": "/publication.html?slug=:slug"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/articles",
+      "destination": "/articles.html"
+    },
+    {
+      "source": "/events",
+      "destination": "/events.html"
+    },
+    {
+      "source": "/notices",
+      "destination": "/notices.html"
+    },
+    {
+      "source": "/features/phase2/quick-references.html",
+      "destination": "/quick-references.html"
+    },
+    {
+      "source": "/features/phase5/ict-tools.html",
+      "destination": "/ict-tools.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/legal-research.html",
+      "destination": "/legal-research",
+      "permanent": true
+    },
+    {
+      "source": "/quick-references.html",
+      "destination": "/quick-references",
+      "permanent": true
+    },
+    {
+      "source": "/ict-tools.html",
+      "destination": "/ict-tools",
+      "permanent": true
+    },
+    {
+      "source": "/legal-tools-hub.html",
+      "destination": "/legal-tools-hub",
+      "permanent": true
+    },
+    {
+      "source": "/community.html",
+      "destination": "/community",
+      "permanent": true
+    }
   ]
 }

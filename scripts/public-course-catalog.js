@@ -54,8 +54,8 @@ function card(course, opts) {
   // On the course-index page, link through to the track listing; on a track
   // page (opts.inTrack), link straight to this course's own module list.
   const href = opts && opts.inTrack
-    ? `/course-detail.html?course=${course.id}`
-    : `/course-track.html?track=${encodeURIComponent(course.track || "")}`;
+    ? `/course-detail?course=${course.id}`
+    : `/course-track?track=${encodeURIComponent(course.track || "")}`;
   const label = opts && opts.inTrack ? "View modules →" : "View track";
   return `<article class="card" style="padding:16px;margin:10px 0">
     ${course.poster_url ? `<img src="${esc(course.poster_url)}" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px">` : ""}

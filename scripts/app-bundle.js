@@ -43989,7 +43989,25 @@ async function jcGalleryAdd(files) {
 }
 function show(name) {
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = k === name ? k === "verify" ? "flex" : "block" : "none";
+  if (name === "login") loginLamp?.setLamp(true);
   if (name === "signup") activateSignupLamp();
+  const fab = $("#jk-fab");
+  if (fab) fab.style.display = name === "login" || name === "signup" ? "none" : "";
+}
+function jcCleanRoute() {
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/login") return "login";
+  if (path === "/signup") return "signup";
+  if (path === "/dashboard" || path.startsWith("/dashboard/")) return path.slice(1);
+  if (/^\/courses\/(training|webinar|workshop|seminar)$/.test(path)) return "courses-public/" + path.split("/").pop();
+  if (/^\/courses\/track\/(lat|llb|gat|bar-vocational|llm|phd-law)$/.test(path)) return "track/" + path.split("/").pop();
+  return null;
+}
+function jcNavigate(path, opts = {}) {
+  const clean = path.startsWith("/") ? path : "/" + path;
+  const method = opts.replace ? "replaceState" : "pushState";
+  window.history[method]({}, "", clean);
+  route();
 }
 var JC_PANEL_LABELS = {
   cases: "Case Management",
@@ -44035,15 +44053,17 @@ function jcShowPendingPanelNote() {
   }
 }
 function route() {
-  const h = location.hash.slice(1);
-  if (h.startsWith("verify/")) {
+  const legacyHash = location.hash.slice(1);
+  const cleanRoute = jcCleanRoute();
+  const h = cleanRoute || legacyHash;
+  if (legacyHash.startsWith("verify/")) {
     show("verify");
-    renderVerify(h.slice(7));
+    renderVerify(legacyHash.slice(7));
     scrollTo(0, 0);
     return;
   }
   const publicVerifyPath = location.pathname === "/verify" || location.pathname === "/verify.html";
-  if (publicVerifyPath && (!h || h === "verify")) {
+  if (publicVerifyPath && (!legacyHash || legacyHash === "verify")) {
     show("verify");
     renderVerify(new URLSearchParams(location.search).get("id") || "");
     scrollTo(0, 0);
@@ -44067,11 +44087,11 @@ function route() {
   if (base2 === "dashboard" && !session) {
     if (h !== "dashboard") jcSetPendingPanel(h);
     else jcTakePendingPanel();
-    location.replace("#login");
+    jcNavigate("/login", { replace: true });
     return;
   }
   if ((h === "login" || h === "signup") && session) {
-    location.replace("#dashboard");
+    jcNavigate("/dashboard", { replace: true });
     return;
   }
   const name = Object.hasOwn(VIEWS, base2) ? base2 : "home";
@@ -44094,8 +44114,7 @@ function route() {
   }
   if (name === "track") {
     initPublicCoursesSync();
-    const requestedTrack = slashAt === -1 ? TRACK_KEYS[0] : h.slice(slashAt + 1);
-    trkShow(requestedTrack);
+    trkShow(slashAt === -1 ? TRACK_KEYS[0] : h.slice(slashAt + 1));
   }
   if (name !== "home") scrollTo(0, 0);
 }
@@ -44162,7 +44181,7 @@ document.addEventListener("submit", (event) => {
     $("#verify-id")?.focus();
     return;
   }
-  location.hash = `#verify/${encodeURIComponent(value)}`;
+  jcNavigate(`/verify?id=${encodeURIComponent(value)}`);
 });
 async function renderPublicCourses(format) {
   const el = $("#pub-courses-list");
@@ -44491,8 +44510,7 @@ async function signOut() {
   await supabase.auth.signOut();
   session = null;
   window.__dashLoaded = false;
-  location.hash = "";
-  route();
+  jcNavigate("/", { replace: true });
 }
 $("#menu-signout").addEventListener("click", (e) => {
   e.preventDefault();
@@ -44543,7 +44561,7 @@ wire("#login-form", "#form-msg", "#submit-btn", async () => {
     if (error) throw error;
     session = data.session;
     const pending = jcTakePendingPanel();
-    location.hash = pending ? "#" + pending : "#dashboard";
+    jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
   } finally {
     resetAuthCaptcha("jc-login-turnstile");
   }
@@ -44650,7 +44668,7 @@ async function saveMyProfile() {
 }
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
   const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
-  const emailRedirectTo = window.location.origin + window.location.pathname + "#login";
+  const emailRedirectTo = window.location.origin + "/login";
   try {
     const { data, error } = await supabase.auth.signUp({
       email: $("#su-email").value.trim(),
@@ -44667,7 +44685,7 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
       const avatarUrl = await jcUploadAvatar(data.user.id);
       if (avatarUrl) await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
       const pending = jcTakePendingPanel();
-      location.hash = pending ? "#" + pending : "#dashboard";
+      jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
       return;
     }
     msg.style.color = "var(--ok)";
@@ -44686,7 +44704,7 @@ async function signInWithGoogle() {
   const pending = jcTakePendingPanel();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: window.location.origin + window.location.pathname + "#" + (pending || "dashboard") }
+    options: { redirectTo: window.location.origin + "/" + (pending || "dashboard") }
   });
   if (error) {
     const m = $("#form-msg");
@@ -44766,7 +44784,7 @@ function setupLamp(ids, opts) {
   setLamp(!!opts.startOn);
   return { setLamp };
 }
-var loginLamp = setupLamp({ room: "room", handle: "stringHandle", path: "stringPath", fireflies: "fireflies" });
+var loginLamp = setupLamp({ room: "room", handle: "stringHandle", path: "stringPath", fireflies: "fireflies" }, { startOn: true });
 var SIGNUP_LAMP_MEDIA = { type: "image", src: null, fallback: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MzAgMzAwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzEzMjYxZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwZDFhMTUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI0MzAiIGhlaWdodD0iMzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxnIHN0cm9rZT0iIzZGQjg5NCIgc3Ryb2tlLXdpZHRoPSIyLjIiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuOSI+CiAgICA8bGluZSB4MT0iMjE1IiB5MT0iNjAiIHgyPSIyMTUiIHkyPSIyMjAiLz4KICAgIDxsaW5lIHgxPSIxNDAiIHkxPSI5NSIgeDI9IjI5MCIgeTI9Ijk1Ii8+CiAgICA8cGF0aCBkPSJNMTQwIDk1IEwxMTUgMTQ1IFExNDAgMTY1IDE2NSAxNDUgWiIvPgogICAgPHBhdGggZD0iTTI5MCA5NSBMMjY1IDE0NSBRMjkwIDE2NSAzMTUgMTQ1IFoiLz4KICAgIDxjaXJjbGUgY3g9IjIxNSIgY3k9IjU1IiByPSI3Ii8+CiAgICA8bGluZSB4MT0iMTc1IiB5MT0iMjI1IiB4Mj0iMjU1IiB5Mj0iMjI1Ii8+CiAgICA8bGluZSB4MT0iMjE1IiB5MT0iMjIwIiB4Mj0iMjE1IiB5Mj0iMjI1Ii8+CiAgPC9nPgogIDx0ZXh0IHg9IjIxNSIgeT0iMjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1NvdXJjZSBTZXJpZiA0Jywgc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiM5RkU2QzIiIG9wYWNpdHk9IjAuODUiPkp1cmlzQ3JhZnQgQUk8L3RleHQ+Cjwvc3ZnPg==" };
 function renderLampMedia(containerId, media) {
   const el = document.getElementById(containerId);
@@ -50300,9 +50318,10 @@ function jcIsPanelAllowed(name) {
 function setPanel(name) {
   const known = name === "overview" || ALL_PANELS.includes(name);
   const target = known && jcIsPanelAllowed(name) ? name : "overview";
-  const newHash = target === "overview" ? "#dashboard" : "#dashboard/" + target;
-  if (location.hash === newHash) renderPanel(target);
-  else location.hash = newHash;
+  const newPath = target === "overview" ? "/dashboard" : "/dashboard/" + target;
+  const currentPath = location.pathname.replace(/\/+$/, "") || "/";
+  if (currentPath === newPath && !location.hash) renderPanel(target);
+  else jcNavigate(newPath);
 }
 function renderPanel(name) {
   window.JC_CURRENT_PANEL = name;
@@ -50394,7 +50413,7 @@ async function getBranding() {
   return SID_BRANDING;
 }
 function verifyUrl(token) {
-  return location.origin + location.pathname + "#verify/" + token;
+  return location.origin + "/verify?id=" + encodeURIComponent(token);
 }
 function renderQrInto(el, text, size) {
   if (!el) return;
@@ -57354,7 +57373,9 @@ supabase.auth.onAuthStateChange((_e, s) => {
   }
 });
 window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
 window.addEventListener("hashchange", jcMountVisibleAuthCaptcha);
+window.addEventListener("popstate", jcMountVisibleAuthCaptcha);
 applyPublicSiteSettings();
 supabase.auth.getSession().then(({ data }) => {
   session = data.session;

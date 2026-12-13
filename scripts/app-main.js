@@ -449,7 +449,28 @@ async function jcGalleryAdd(files) {
   if (uploaded) { jcGalleryActive = jcGalleryImages.length + uploaded - 1; await jcGalleryRender(); }
   if (skipped && !uploaded) return;
 }
-function show(name) { for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = (k === name) ? (k === "verify" ? "flex" : "block") : "none"; if (name === "signup") activateSignupLamp(); }
+function show(name) {
+  for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = (k === name) ? (k === "verify" ? "flex" : "block") : "none";
+  if (name === "login") loginLamp?.setLamp(true);
+  if (name === "signup") activateSignupLamp();
+  const fab = $("#jk-fab");
+  if (fab) fab.style.display = (name === "login" || name === "signup") ? "none" : "";
+}
+function jcCleanRoute() {
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/login") return "login";
+  if (path === "/signup") return "signup";
+  if (path === "/dashboard" || path.startsWith("/dashboard/")) return path.slice(1);
+  if (/^\/courses\/(training|webinar|workshop|seminar)$/.test(path)) return "courses-public/" + path.split("/").pop();
+  if (/^\/courses\/track\/(lat|llb|gat|bar-vocational|llm|phd-law)$/.test(path)) return "track/" + path.split("/").pop();
+  return null;
+}
+function jcNavigate(path, opts = {}) {
+  const clean = path.startsWith("/") ? path : "/" + path;
+  const method = opts.replace ? "replaceState" : "pushState";
+  window.history[method]({}, "", clean);
+  route();
+}
 // ---- Remember which dashboard panel a signed-out visitor was trying to open ----
 // Homepage capability cards (#dashboard/cases, #dashboard/library, ...) used to bounce
 // a signed-out visitor straight to a bare #login with no memory of what they clicked;
@@ -477,37 +498,25 @@ function jcShowPendingPanelNote() {
   else { note.style.display = "none"; }
 }
 function route() {
-  const h = location.hash.slice(1);
-  if (h.startsWith("verify/")) { show("verify"); renderVerify(h.slice(7)); scrollTo(0, 0); return; }
-  // Manual verification also has a crawlable HTML entry point. QR links keep
-  // using #verify/<token>, while /verify?id=<token> opens the same public view.
+  const legacyHash = location.hash.slice(1);
+  const cleanRoute = jcCleanRoute();
+  const h = cleanRoute || legacyHash;
+  if (legacyHash.startsWith("verify/")) { show("verify"); renderVerify(legacyHash.slice(7)); scrollTo(0, 0); return; }
+  // /verify?id=<token> is the canonical public verification URL; old QR hashes remain supported.
   const publicVerifyPath = location.pathname === "/verify" || location.pathname === "/verify.html";
-  if (publicVerifyPath && (!h || h === "verify")) {
+  if (publicVerifyPath && (!legacyHash || legacyHash === "verify")) {
     show("verify");
     renderVerify(new URLSearchParams(location.search).get("id") || "");
     scrollTo(0, 0);
     return;
   }
-  // "dashboard" or "dashboard/<panel>" both count as the dashboard view for session-gating
-  // and for the VIEWS lookup below — only the part before "/" is the view name.
   const slashAt = h.indexOf("/");
   const base = slashAt === -1 ? h : h.slice(0, slashAt);
-  // ---- In-page anchor guard (fixes: TOC/prep-tip links like #lat-overview, #gat-types,
-  // #llb-sem3 sending the user to the homepage) ----
-  // Every syllabus/track page has its own Table of Contents whose links are plain
-  // same-page anchors (#lat-overview, #gat-marks, #llb-sem3, ...), NOT routes. Because
-  // `base` is not a key in VIEWS, those used to fall through to "home" above, yanking the
-  // reader off the very page they were reading. If `base` isn't a known view AND an
-  // element with that id actually exists in the document, this is a same-page jump, not a
-  // navigation: let the browser's native anchor scroll handle it and return without
-  // touching the visible view or re-running any view-load side effects.
+  // Same-page anchors remain native anchors and are never treated as SPA routes.
   if (!Object.hasOwn(VIEWS, base) && base && document.getElementById(base)) {
     const target = document.getElementById(base);
     const hostPanel = target.closest(".trk-panel");
     if (hostPanel && hostPanel.style.display === "none") {
-      // Direct/bookmarked link straight to a section anchor (e.g. shared link to
-      // "#lat-english") without first visiting its track page: open the track view and
-      // the right tab first, then scroll, so the anchor's content is actually on screen.
       show("track");
       const key = hostPanel.id.replace("trk-panel-", "");
       trkShow(key);
@@ -518,32 +527,24 @@ function route() {
     return;
   }
   if (base === "dashboard" && !session) {
-    if (h !== "dashboard") jcSetPendingPanel(h); else jcTakePendingPanel(); // clear any stale one for a bare #dashboard visit
-    location.replace("#login"); return;
+    if (h !== "dashboard") jcSetPendingPanel(h); else jcTakePendingPanel();
+    jcNavigate("/login", { replace: true }); return;
   }
-  if ((h === "login" || h === "signup") && session) { location.replace("#dashboard"); return; }
+  if ((h === "login" || h === "signup") && session) { jcNavigate("/dashboard", { replace: true }); return; }
   const name = Object.hasOwn(VIEWS, base) ? base : "home";
   show(name);
   if (name === "login") jcShowPendingPanelNote();
   if (name === "dashboard") {
-    // A bare #dashboard is a role-aware workspace entry; explicit routes such as
-    // #dashboard/overview and #dashboard/jlscportal remain exactly what the user asked for.
     const requestedPanel = slashAt === -1 ? null : h.slice(slashAt + 1);
-    // loadDash() (profile fetch, role load, sidebar/panel build) runs once per signed-in
-    // session, not on every panel-level hashchange; after that, Back/Forward/direct-link
-    // changes to #dashboard/<panel> are handled by setPanel() alone.
     if (!window.__dashLoaded) { window.__dashLoaded = true; loadDash(requestedPanel); }
     else setPanel(requestedPanel);
   }
   if (name === "home") { jcGalleryRender(); loadPublicPublications(); }
   if (name === "courses-public") { initPublicCoursesSync(); renderPublicCourses(slashAt === -1 ? "course" : h.slice(slashAt + 1)); }
-  if (name === "track") {
-    initPublicCoursesSync();
-    const requestedTrack = slashAt === -1 ? TRACK_KEYS[0] : h.slice(slashAt + 1);
-    trkShow(requestedTrack);
-  }
+  if (name === "track") { initPublicCoursesSync(); trkShow(slashAt === -1 ? TRACK_KEYS[0] : h.slice(slashAt + 1)); }
   if (name !== "home") scrollTo(0, 0);
 }
+
 // Public verification — reads ONLY the SECURITY DEFINER RPCs (verify_student_id / verify_certificate),
 // which expose name/status/dates by token and nothing sensitive (no phone, no CNIC, no email).
 async function renderVerify(token) {
@@ -609,7 +610,7 @@ document.addEventListener("submit", (event) => {
     $("#verify-id")?.focus();
     return;
   }
-  location.hash = `#verify/${encodeURIComponent(value)}`;
+  jcNavigate(`/verify?id=${encodeURIComponent(value)}`);
 });
 // Public Courses — courses.status='published' is already publicly SELECT-able via RLS
 // (courses_read_published), so this runs on the anon client, no session required.
@@ -985,7 +986,7 @@ function jcHideEmptyNavGroups() {
     section.style.display = anyVisible ? "" : "none";
   });
 }
-async function signOut() { await supabase.auth.signOut(); session = null; window.__dashLoaded = false; location.hash = ""; route(); }
+async function signOut() { await supabase.auth.signOut(); session = null; window.__dashLoaded = false; jcNavigate("/", { replace: true }); }
 $("#menu-signout").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
 $("#side-signout").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
 function wire(formId, msgId, btnId, run) {
@@ -1017,7 +1018,7 @@ wire("#login-form", "#form-msg", "#submit-btn", async () => {
       options: { captchaToken },
     });
     if (error) throw error; session = data.session;
-    const pending = jcTakePendingPanel(); location.hash = pending ? "#" + pending : "#dashboard";
+    const pending = jcTakePendingPanel(); jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
   } finally {
     resetAuthCaptcha("jc-login-turnstile");
   }
@@ -1093,7 +1094,7 @@ async function saveMyProfile() {
 }
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
   const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
-  const emailRedirectTo = window.location.origin + window.location.pathname + "#login";
+  const emailRedirectTo = window.location.origin + "/login";
   try {
     const { data, error } = await supabase.auth.signUp({
       email: $("#su-email").value.trim(),
@@ -1109,7 +1110,7 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
       session = data.session;
       const avatarUrl = await jcUploadAvatar(data.user.id);
       if (avatarUrl) await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
-      const pending = jcTakePendingPanel(); location.hash = pending ? "#" + pending : "#dashboard"; return;
+      const pending = jcTakePendingPanel(); jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true }); return;
     }
     msg.style.color = "var(--ok)"; msg.textContent = "Account created. Check your email to confirm, then sign in.";
   } finally {
@@ -1134,7 +1135,7 @@ async function signInWithGoogle() {
   const pending = jcTakePendingPanel();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: window.location.origin + window.location.pathname + "#" + (pending || "dashboard") }
+    options: { redirectTo: window.location.origin + "/" + (pending || "dashboard") }
   });
   if (error) { const m = $("#form-msg"); if (m) { m.style.color = "var(--danger)"; m.textContent = error.message; } }
 }
@@ -1184,7 +1185,7 @@ function setupLamp(ids, opts) {
   setLamp(!!opts.startOn);
   return { setLamp };
 }
-const loginLamp = setupLamp({ room: "room", handle: "stringHandle", path: "stringPath", fireflies: "fireflies" });
+const loginLamp = setupLamp({ room: "room", handle: "stringHandle", path: "stringPath", fireflies: "fireflies" }, { startOn: true });
 
 // Step 1: Sign-up lamp media — loaded from a path rather than hard-coded into the
 // markup, so pointing it at an Admin-uploaded file later (once that upload feature
@@ -5860,9 +5861,10 @@ function jcIsPanelAllowed(name) {
 function setPanel(name) {
   const known = name === "overview" || ALL_PANELS.includes(name);
   const target = (known && jcIsPanelAllowed(name)) ? name : "overview";
-  const newHash = target === "overview" ? "#dashboard" : ("#dashboard/" + target);
-  if (location.hash === newHash) renderPanel(target);
-  else location.hash = newHash; // triggers "hashchange" -> route() -> setPanel() -> (hash now matches) -> renderPanel()
+  const newPath = target === "overview" ? "/dashboard" : ("/dashboard/" + target);
+  const currentPath = location.pathname.replace(/\/+$/, "") || "/";
+  if (currentPath === newPath && !location.hash) renderPanel(target);
+  else jcNavigate(newPath);
 }
 function renderPanel(name) {
   window.JC_CURRENT_PANEL = name;
@@ -5920,7 +5922,7 @@ async function getBranding() {
   SID_BRANDING = data || {};
   return SID_BRANDING;
 }
-function verifyUrl(token) { return location.origin + location.pathname + "#verify/" + token; }
+function verifyUrl(token) { return location.origin + "/verify?id=" + encodeURIComponent(token); }
 function renderQrInto(el, text, size) {
   if (!el) return;
   el.innerHTML = "";
@@ -11453,7 +11455,9 @@ document.addEventListener("change", (e) => { if (e.target.id === "moot-writ") MO
 let __realtimeStarted = false;
 supabase.auth.onAuthStateChange((_e, s) => { session = s; if (s && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); } });
 window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
 window.addEventListener("hashchange", jcMountVisibleAuthCaptcha);
+window.addEventListener("popstate", jcMountVisibleAuthCaptcha);
 applyPublicSiteSettings();
 supabase.auth.getSession().then(({ data }) => { session = data.session; if (session && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); } route(); jcMountVisibleAuthCaptcha(); });
 
