@@ -2461,8 +2461,8 @@
   </div>
 </div>
 
-<!-- Junaid AI Assistant — global entry point, present on every page -->
-<button id="jk-fab" type="button" aria-label="Junaid AI Assistant" onclick="jkOpenAssistant()">
+<!-- Juris Craft Pakistan Assistant — verified-library-only global entry point -->
+<button id="jk-fab" type="button" aria-label="Juris Craft Pakistan Assistant" onclick="jkOpenAssistant()">
   <span class="jk-fab-icon" aria-hidden="true">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M12 2L13.6 8.4L20 10L13.6 11.6L12 18L10.4 11.6L4 10L10.4 8.4L12 2Z" fill="currentColor"/>
@@ -2470,7 +2470,7 @@
       <circle cx="5" cy="17" r="1.2" fill="currentColor"/>
     </svg>
   </span>
-  <span class="jk-fab-label">Junaid AI Assistant</span>
+  <span class="jk-fab-label">Juris Craft Pakistan Assistant</span>
 </button>
 
 <!-- Admin: Note Editor Modal (manual Tiptap note OR file upload) -->
@@ -2554,64 +2554,29 @@
 </div>
 
 <div id="jk-assistant-modal" class="jk-modal-overlay" style="display:none" onclick="if(event.target===this) jkCloseAssistant()">
-  <div class="jk-modal-box" role="dialog" aria-modal="true" aria-label="Junaid AI Assistant">
+  <div class="jk-modal-box" role="dialog" aria-modal="true" aria-label="Juris Craft Pakistan Assistant">
     <div class="jk-modal-head">
       <div style="display:flex;align-items:center;gap:8px">
         <span class="jk-fab-icon" aria-hidden="true" style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--accent)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L13.6 8.4L20 10L13.6 11.6L12 18L10.4 11.6L4 10L10.4 8.4L12 2Z" fill="#fff"/></svg>
         </span>
-        <b style="font-family:var(--font-head);font-size:15px">Junaid AI Assistant</b>
+        <b style="font-family:var(--font-head);font-size:15px">Juris Craft Pakistan Assistant</b>
       </div>
       <button class="btn btn-ghost btn-sm" type="button" onclick="jkCloseAssistant()" aria-label="Close">✕</button>
     </div>
     <div class="jk-modal-tabs">
-      <button class="jk-modal-tab active" data-jk-tab="grammar" onclick="jkSwitchTab('grammar')">Grammar Correction — گرامر درستگی</button>
-      <button class="jk-modal-tab" data-jk-tab="drafting" onclick="jkSwitchTab('drafting')">Drafting Assistant — مسودہ اسسٹنٹ</button>
-      <button class="jk-modal-tab" data-jk-tab="studio" onclick="jkSwitchTab('studio')">Drafting Studio</button>
+      <button class="jk-modal-tab active" data-jk-tab="verified" onclick="jkSwitchTab('verified')">Verified Library</button>
+      <button class="jk-modal-tab" data-jk-tab="workspace" onclick="jkSwitchTab('workspace')">Workspace Tools</button>
     </div>
     <div class="jk-modal-body">
-      <div data-jk-panel="grammar">
-        <p style="font-size:12px;color:var(--muted);margin:0 0 8px">اردو یا انگریزی میں کچھ بھی لکھیں — صرف گرامر، ہجے اور رموز اوقاف درست کیے جائیں گے، مطلب اور لہجہ نہیں بدلا جائے گا۔ یہ قانونی حقائق یا ڈرافٹنگ سے الگ، آزادانہ طور پر کام کرتا ہے۔</p>
-        <textarea class="input" id="jk-gr-input" dir="auto" rows="7" placeholder="یہاں اپنا متن لکھیں یا پیسٹ کریں… / Type or paste your text here…"></textarea>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
-          <button class="btn btn-primary btn-sm" type="button" onclick="jkCorrectGrammar()">Correct Grammar</button>
-          <button class="btn btn-ghost btn-sm" type="button" id="jk-gr-copy-btn" style="display:none" onclick="jkCopyGrammar()">Copy Corrected Text</button>
-          <span id="jk-gr-msg" class="field-msg"></span>
-        </div>
-        <div id="jk-gr-result" style="margin-top:10px"></div>
+      <div data-jk-panel="verified">
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Searches only verified Supabase records. It does not use open-ended AI or external general knowledge.</p>
+        <form onsubmit="jkSearchVerified(event)"><input class="input" id="jk-verified-query" dir="auto" maxlength="100" placeholder="Search a verified section or legal term…"><button class="btn btn-primary btn-sm" type="submit" style="margin-top:8px">Search Verified Library</button></form>
+        <div id="jk-verified-msg" class="field-msg" style="margin-top:8px"></div><div id="jk-verified-results" style="margin-top:10px"></div>
       </div>
-      <div data-jk-panel="drafting" style="display:none">
-        <div id="jk-draft-link-area"></div>
-      </div>
-      <div data-jk-panel="studio" style="display:none">
-        <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Describe what you want written — a letter, class notes, a short request, anything. This is a general-purpose drafter, independent of the legal forms. Once a draft is ready, download it as a Word (.docx) file, or save it straight to your Tasks or Notes.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <button class="jk-chip" type="button" onclick="jkStudioStarter('Write a formal letter about: ')">Formal letter</button>
-          <button class="jk-chip" type="button" onclick="jkStudioStarter('Prepare class/lecture notes on: ')">Class notes</button>
-          <button class="jk-chip" type="button" onclick="jkStudioStarter('Write a short request/application about: ')">Short request</button>
-          <button class="jk-chip" type="button" onclick="jkStudioStarter('Write a plan/reminder for: ')">Plan / reminder</button>
-        </div>
-        <div style="position:relative">
-          <textarea class="input" id="jk-st-input" dir="auto" rows="6" placeholder="Describe what to write here… (type, or use the mic)" style="padding-right:46px"></textarea>
-          <button class="btn-icon" type="button" id="jk-st-mic" title="Dictate with your microphone" onclick="jkStudioToggleMic()" style="position:absolute;top:8px;right:8px;border:1px solid var(--border);background:var(--surface)">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 19v3"/></svg>
-          </button>
-        </div>
-        <span id="jk-st-mic-status" class="field-msg" style="display:block;margin-top:4px"></span>
-        <div style="margin-top:8px">
-          <span style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Draft language — the whole draft, every heading included, will be written only in this language:</span>
-          <div class="ds-lang-toggle" id="jk-st-lang-toggle">
-            <button class="active" data-ds-lang="en" type="button">English</button>
-            <button data-ds-lang="ur" type="button">اردو (Nastaliq)</button>
-            <button data-ds-lang="ur-rm" type="button">Roman Urdu</button>
-            <button data-ds-lang="hi" type="button">हिन्दी</button>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
-          <button class="btn btn-primary btn-sm" type="button" onclick="jkStudioGenerate()">Generate Draft</button>
-          <span id="jk-st-msg" class="field-msg"></span>
-        </div>
-        <div id="jk-st-result" style="margin-top:12px"></div>
+      <div data-jk-panel="workspace" style="display:none">
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Generative drafting and research tools are isolated inside the authenticated workspace and require independent review.</p>
+        <a class="btn btn-primary btn-sm" href="/login">Log in / Sign up to Access Workspace</a>
       </div>
     </div>
   </div>

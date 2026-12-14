@@ -16,7 +16,7 @@ export async function renderPublicationsListing({ types, gridId, emptyText, isEv
   const { data, error } = await supabase.from("news_articles")
     .select("id,title,slug,excerpt,cover_image,published_at,event_date,event_location")
     .in("content_type", types)
-    .order(isEvents ? "event_date" : "published_at", { ascending: !!isEvents })
+    .order(isEvents ? "event_date" : "published_at", { ascending: !!isEvents, nullsFirst: false })
     .limit(60);
   if (error) { grid.innerHTML = `<div class="pl-empty">${esc(emptyText)}</div>`; return; }
   if (!data || !data.length) { grid.innerHTML = `<div class="pl-empty">${esc(emptyText)}</div>`; return; }

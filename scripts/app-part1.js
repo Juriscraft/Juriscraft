@@ -1,11 +1,6 @@
 function jkOpenAssistant() {
   document.getElementById("jk-assistant-modal").style.display = "flex";
-  const linkArea = document.getElementById("jk-draft-link-area");
-  const panel = document.querySelector('[data-vs-shell]');
-  linkArea.innerHTML = panel
-    ? `<p style="font-size:12.5px;color:var(--ink-soft)">اس صفحے پر مکمل Drafting Assistant (گرامر درستگی → حقائق کی تقسیم → مکمل مسودہ) پہلے سے موجود ہے۔</p>
-       <button class="btn btn-primary btn-sm" type="button" onclick="jkCloseAssistant(); document.querySelector('[data-vs-shell]').scrollIntoView({behavior:'smooth', block:'start'})">Open drafting assistant on this page</button>`
-    : `<p style="font-size:12.5px;color:var(--ink-soft)">یہ مکمل مسودہ تیار کرنے والا اسسٹنٹ صرف درخواست/مسودہ تیار کرنے والے صفحات پر دستیاب ہے۔ پہلے کسی درخواست کی قسم منتخب کریں، پھر یہاں سے کھولیں۔</p>`;
+  jkSwitchTab("verified");
 }
 function jkCloseAssistant() { document.getElementById("jk-assistant-modal").style.display = "none"; }
 function jkSwitchTab(tab) {
@@ -13,26 +8,31 @@ function jkSwitchTab(tab) {
   document.querySelectorAll("[data-jk-panel]").forEach(p => p.style.display = p.dataset.jkPanel === tab ? "" : "none");
 }
 function jkEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
-async function jkCorrectGrammar() {
-  const ta = document.getElementById("jk-gr-input"), msg = document.getElementById("jk-gr-msg"),
-        box = document.getElementById("jk-gr-result"), copyBtn = document.getElementById("jk-gr-copy-btn");
-  const text = ta.value.trim();
-  copyBtn.style.display = "none"; box.innerHTML = "";
-  if (!text) { msg.style.color = "var(--danger)"; msg.textContent = "پہلے کچھ متن لکھیں — Please enter some text first."; return; }
-  msg.style.color = "var(--muted)"; msg.textContent = "درست کیا جا رہا ہے… (correcting)";
+async function jkSearchVerified(event) {
+  if (event) event.preventDefault();
+  const query = (document.getElementById("jk-verified-query")?.value || "").trim();
+  const msg = document.getElementById("jk-verified-msg");
+  const results = document.getElementById("jk-verified-results");
+  results.innerHTML = "";
+  if (!query) { msg.style.color = "var(--danger)"; msg.textContent = "Enter a section, heading, or legal term."; return; }
+  msg.style.color = "var(--muted)"; msg.textContent = "Searching verified records…";
   try {
-    const r = await fetch("/api/correct-grammar", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text })
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) { msg.style.color = "var(--danger)"; msg.textContent = ((data.error || "") + (Array.isArray(data.attempts) && data.attempts.length ? " — " + data.attempts.join(" | ") : "")) || ("Request failed (" + r.status + ")."); return; }
-    msg.style.color = "var(--ok)"; msg.textContent = "آپ کا متن درست کر دیا گیا ہے۔ — Your text has been corrected.";
-    box.innerHTML = `<div class="field-group" style="border:1px solid var(--border);border-radius:var(--radius);padding:10px;background:var(--surface)"><div dir="auto" style="white-space:pre-wrap;font-size:14px">${jkEsc(data.correctedText || "")}</div></div>`;
-    window.__jkLastCorrected = data.correctedText || "";
-    copyBtn.style.display = "";
+    const { createJurisCraftClient, getAnonymousLibraryId } = await import("/scripts/core/supabase-client.js");
+    const db = createJurisCraftClient(getAnonymousLibraryId());
+    const pattern = `%${query.replace(/[%_,]/g, " ")}%`;
+    const [sections, terms] = await Promise.all([
+      db.from("statute_sections").select("id,section_number,heading,text,statute_id").eq("verification_status", "verified").or(`section_number.ilike.${pattern},heading.ilike.${pattern},text.ilike.${pattern}`).limit(12),
+      db.from("legal_glossary_terms").select("id,term,definition").eq("verification_status", "verified").or(`term.ilike.${pattern},definition.ilike.${pattern}`).limit(12)
+    ]);
+    if (sections.error) throw sections.error;
+    if (terms.error) throw terms.error;
+    const sectionRows = (sections.data || []).map(row => `<article style="padding:10px 0;border-bottom:1px solid var(--border)"><b>Verified statute section ${jkEsc(row.section_number || "")}${row.heading ? ` — ${jkEsc(row.heading)}` : ""}</b><div dir="auto" style="white-space:pre-wrap;margin-top:4px">${jkEsc(row.text || "")}</div></article>`);
+    const termRows = (terms.data || []).map(row => `<article style="padding:10px 0;border-bottom:1px solid var(--border)"><b>Verified glossary term: ${jkEsc(row.term)}</b><div dir="auto" style="white-space:pre-wrap;margin-top:4px">${jkEsc(row.definition || "")}</div></article>`);
+    const rows = sectionRows.concat(termRows);
+    msg.style.color = "var(--ok)"; msg.textContent = rows.length ? `${rows.length} verified record${rows.length === 1 ? "" : "s"} found.` : "No verified record matched that search.";
+    results.innerHTML = rows.length ? rows.join("") : `<p style="color:var(--muted)">No answer is available from the verified library for this query.</p>`;
   } catch (err) {
-    msg.style.color = "var(--danger)"; msg.textContent = "سرور تک رسائی ممکن نہیں — Could not reach the server. (" + (err && err.message || err) + ")"; console.error(err);
+    msg.style.color = "var(--danger)"; msg.textContent = "Verified library unavailable. Please try again."; console.error(err);
   }
 }
 let __jkStudioLang = "en";

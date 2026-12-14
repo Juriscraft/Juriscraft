@@ -21049,7 +21049,7 @@ async function renderPublicationsListing({ types, gridId, emptyText, isEvents })
   const grid = document.getElementById(gridId);
   if (!grid) return;
   grid.innerHTML = `<div class="pl-state">Loading\u2026</div>`;
-  const { data, error } = await supabase.from("news_articles").select("id,title,slug,excerpt,cover_image,published_at,event_date,event_location").in("content_type", types).order(isEvents ? "event_date" : "published_at", { ascending: !!isEvents }).limit(60);
+  const { data, error } = await supabase.from("news_articles").select("id,title,slug,excerpt,cover_image,published_at,event_date,event_location").in("content_type", types).order(isEvents ? "event_date" : "published_at", { ascending: !!isEvents, nullsFirst: false }).limit(60);
   if (error) {
     grid.innerHTML = `<div class="pl-empty">${esc(emptyText)}</div>`;
     return;
