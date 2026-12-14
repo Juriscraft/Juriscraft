@@ -6410,7 +6410,7 @@ async function jcToggleCourseTimeline(courseId) {
   if (box.style.display !== "none") { box.style.display = "none"; return; }
   box.style.display = ""; box.innerHTML = `<div class="state-msg">Loading…</div>`;
   const { data: modules, error } = await supabase.from("course_modules")
-    .select("id,title,sort_order,course_units(id,title,sort_order,status,lecture_notes(id,title,note_type,body_html,file_name,status))")
+    .select("id,title,sort_order,course_units(id,title,sort_order,status,lecture_notes(id,title,note_type,body_html,file_name,storage_path,status))")
     .eq("course_id", courseId).eq("status", "published").order("sort_order");
   if (error) { box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(jcErrMsg(error))}</div>`; return; }
   if (!modules || !modules.length) { box.innerHTML = `<div class="state-msg">No modules published for this course yet.</div>`; return; }
@@ -6432,6 +6432,7 @@ async function jcToggleCourseTimeline(courseId) {
             ${notes.length ? notes.map(n => n.note_type === "file"
               ? `<div style="font-size:12px;margin:3px 0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                    <span>${esc(n.title)}${n.file_name ? ` <span class="panel-sub">(${esc(n.file_name)})</span>` : ""}</span>
+                   <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:2px 8px" onclick="jcDownloadNoteFile('${n.id}')">Download</button>
                  </div>`
               : `<div style="font-size:12px;margin:3px 0 0 10px">
                    <details><summary style="cursor:pointer">${esc(n.title)} <span class="panel-sub">(Read)</span></summary><div style="margin-top:4px">${n.body_html || '<span class="panel-sub">No content yet.</span>'}</div></details>

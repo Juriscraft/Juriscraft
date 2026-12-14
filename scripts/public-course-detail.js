@@ -24,7 +24,7 @@ function backLink(href, label) {
 // ---- data access -----------------------------------------------------
 async function loadCourse(courseId) {
   const { data, error } = await supabase.from("courses")
-    .select("id,title,title_ur,track,semester_number,description,poster_url")
+    .select("id,title,title_ur,track,semester_number,description,poster_url,format")
     .eq("id", courseId).eq("status", "published").single();
   if (error) throw error;
   return data;
@@ -133,9 +133,11 @@ async function renderCourseDetail() {
     const course = await loadCourse(courseId);
     document.title = `${course.title} | JurisCraft AI`;
     const titleEl = document.querySelector("#course-detail-title"); if (titleEl) titleEl.textContent = course.title;
+    const eyebrowEl = document.querySelector("#course-detail-kind");
+    if (eyebrowEl) eyebrowEl.textContent = course.format === "webinar" ? "Webinar / Live Session" : "Course";
     const descEl = document.querySelector("#course-detail-desc"); if (descEl) descEl.textContent = course.description || "";
     const backEl = document.querySelector("#course-detail-back");
-    if (backEl) backEl.outerHTML = backLink(`/course-track?track=${encodeURIComponent(course.track || "")}`, "Back to track");
+    if (backEl) backEl.outerHTML = backLink(course.format === "webinar" ? "/courses" : `/course-track?track=${encodeURIComponent(course.track || "")}`, course.format === "webinar" ? "Back to courses and webinars" : "Back to track");
     const [modules, rules] = await Promise.all([loadModules(courseId), loadAccessRules(courseId)]);
     box.innerHTML = modules.length
       ? modules.map((m) => moduleCard(course, m, isModuleFree(rules[m.id]))).join("")

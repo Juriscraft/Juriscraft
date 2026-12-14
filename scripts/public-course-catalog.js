@@ -29,6 +29,15 @@ async function loadPublishedCourses() {
   return data || [];
 }
 
+async function loadPublishedWebinars() {
+  const { data, error } = await supabase.from("courses")
+    .select("id,title,track,description,poster_url,format,status")
+    .eq("status", "published").eq("format", "webinar")
+    .order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
 // Sort within a track: by semester number first (nulls/Open-track last), then title.
 function sortWithinTrack(courses) {
   return [...courses].sort((a, b) => {
@@ -56,13 +65,14 @@ function card(course, opts) {
   const href = opts && opts.inTrack
     ? `/course-detail?course=${course.id}`
     : `/course-track?track=${encodeURIComponent(course.track || "")}`;
-  const label = opts && opts.inTrack ? "View modules →" : "View track";
+  const label = opts && opts.inTrack ? "View modules →" : opts && opts.webinar ? "View details →" : "View track";
+  const publicHref = opts && opts.webinar ? `/course-detail?course=${course.id}` : href;
   return `<article class="card" style="padding:16px;margin:10px 0">
     ${course.poster_url ? `<img src="${esc(course.poster_url)}" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px">` : ""}
     <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">${esc(track)} · ${esc(semester)}</div>
     <h2 style="font-size:19px;margin:5px 0 6px">${esc(course.title)}</h2>
     ${course.description ? `<p style="margin:0;color:var(--muted)">${esc(course.description)}</p>` : ""}
-    <p style="margin:12px 0 0"><a class="cta" href="${href}">${label}</a></p>
+    <p style="margin:12px 0 0"><a class="cta" href="${publicHref}">${label}</a></p>
   </article>`;
 }
 
@@ -73,17 +83,21 @@ function sectionHeading(label) {
 async function renderCourseIndex() {
   const box = document.querySelector("#public-course-catalog"); if (!box) return;
   try {
-    const courses = await loadPublishedCourses();
-    if (!courses.length) { box.innerHTML = `<p>No published courses are available yet.</p>`; return; }
+    const [courses, webinars] = await Promise.all([loadPublishedCourses(), loadPublishedWebinars()]);
+    if (!courses.length && !webinars.length) { box.innerHTML = `<p>No published courses or webinars are available yet.</p>`; return; }
     const groups = groupByTrack(courses);
     const orderedKeys = [...TRACK_ORDER, ...Object.keys(groups).filter((k) => !TRACK_ORDER.includes(k))];
-    box.innerHTML = orderedKeys
+    const courseHtml = orderedKeys
       .filter((key) => groups[key] && groups[key].length)
       .map((key) => {
         const label = TRACK_SECTION_LABEL[key] || trackNames[key] || key;
         const sorted = sortWithinTrack(groups[key]);
         return sectionHeading(label) + sorted.map((c) => card(c, { inTrack: false })).join("");
       }).join("");
+    const webinarHtml = webinars.length
+      ? sectionHeading("Webinars & Live Sessions") + webinars.map((w) => card(w, { webinar: true })).join("")
+      : "";
+    box.innerHTML = courseHtml + webinarHtml;
   } catch (error) {
     box.innerHTML = `<p role="alert">Courses are temporarily unavailable. Please try again later.</p>`;
     console.error("Public course catalog failed", error);
