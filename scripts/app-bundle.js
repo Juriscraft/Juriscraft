@@ -41091,30 +41091,30 @@ var HistoryState = class {
   }
 };
 var DEPTH_OVERFLOW = 20;
-function applyTransaction(history2, state, tr2, options) {
+function applyTransaction(history3, state, tr2, options) {
   let historyTr = tr2.getMeta(historyKey), rebased;
   if (historyTr)
     return historyTr.historyState;
   if (tr2.getMeta(closeHistoryKey))
-    history2 = new HistoryState(history2.done, history2.undone, null, 0, -1, history2.selectionMoved);
+    history3 = new HistoryState(history3.done, history3.undone, null, 0, -1, history3.selectionMoved);
   let appended = tr2.getMeta("appendedTransaction");
   if (tr2.steps.length == 0) {
-    return history2.selectionMoved || !tr2.selectionSet ? history2 : new HistoryState(history2.done, history2.undone, history2.prevRanges, history2.prevTime, history2.prevComposition, true);
+    return history3.selectionMoved || !tr2.selectionSet ? history3 : new HistoryState(history3.done, history3.undone, history3.prevRanges, history3.prevTime, history3.prevComposition, true);
   } else if (appended && appended.getMeta(historyKey)) {
     if (appended.getMeta(historyKey).redo)
-      return new HistoryState(history2.done.addTransform(tr2, void 0, options, mustPreserveItems(state)), history2.undone, rangesFor(tr2.mapping.maps), history2.prevTime, history2.prevComposition, history2.selectionMoved);
+      return new HistoryState(history3.done.addTransform(tr2, void 0, options, mustPreserveItems(state)), history3.undone, rangesFor(tr2.mapping.maps), history3.prevTime, history3.prevComposition, history3.selectionMoved);
     else
-      return new HistoryState(history2.done, history2.undone.addTransform(tr2, void 0, options, mustPreserveItems(state)), null, history2.prevTime, history2.prevComposition, history2.selectionMoved);
+      return new HistoryState(history3.done, history3.undone.addTransform(tr2, void 0, options, mustPreserveItems(state)), null, history3.prevTime, history3.prevComposition, history3.selectionMoved);
   } else if (tr2.getMeta("addToHistory") !== false && !(appended && appended.getMeta("addToHistory") === false)) {
     let composition = tr2.getMeta("composition");
-    let newGroup = history2.prevTime == 0 || !appended && history2.prevComposition != composition && (history2.prevTime < (tr2.time || 0) - options.newGroupDelay || !isAdjacentTo(tr2, history2.prevRanges));
-    let prevRanges = appended ? mapRanges(history2.prevRanges, tr2.mapping) : rangesFor(tr2.mapping.maps);
-    let done = history2.done.addTransform(tr2, newGroup ? state.selection.getBookmark() : void 0, options, mustPreserveItems(state));
-    return new HistoryState(done, Branch.empty, prevRanges, tr2.time, composition == null ? history2.prevComposition : composition, false);
+    let newGroup = history3.prevTime == 0 || !appended && history3.prevComposition != composition && (history3.prevTime < (tr2.time || 0) - options.newGroupDelay || !isAdjacentTo(tr2, history3.prevRanges));
+    let prevRanges = appended ? mapRanges(history3.prevRanges, tr2.mapping) : rangesFor(tr2.mapping.maps);
+    let done = history3.done.addTransform(tr2, newGroup ? state.selection.getBookmark() : void 0, options, mustPreserveItems(state));
+    return new HistoryState(done, Branch.empty, prevRanges, tr2.time, composition == null ? history3.prevComposition : composition, false);
   } else if (rebased = tr2.getMeta("rebased")) {
-    return new HistoryState(history2.done.rebased(tr2, rebased), history2.undone.rebased(tr2, rebased), mapRanges(history2.prevRanges, tr2.mapping), history2.prevTime, history2.prevComposition, history2.selectionMoved);
+    return new HistoryState(history3.done.rebased(tr2, rebased), history3.undone.rebased(tr2, rebased), mapRanges(history3.prevRanges, tr2.mapping), history3.prevTime, history3.prevComposition, history3.selectionMoved);
   } else {
-    return new HistoryState(history2.done.addMaps(tr2.mapping.maps), history2.undone.addMaps(tr2.mapping.maps), mapRanges(history2.prevRanges, tr2.mapping), history2.prevTime, history2.prevComposition, history2.selectionMoved);
+    return new HistoryState(history3.done.addMaps(tr2.mapping.maps), history3.undone.addMaps(tr2.mapping.maps), mapRanges(history3.prevRanges, tr2.mapping), history3.prevTime, history3.prevComposition, history3.selectionMoved);
   }
 }
 function isAdjacentTo(transform, prevRanges) {
@@ -41161,14 +41161,14 @@ function selectionFromChanges(state, tr2) {
   }
   return state.selection;
 }
-function histTransaction(history2, state, redo2) {
+function histTransaction(history3, state, redo2) {
   let preserveItems = mustPreserveItems(state);
   let histOptions = historyKey.get(state).spec.config;
-  let pop = (redo2 ? history2.undone : history2.done).popEvent(state, preserveItems);
+  let pop = (redo2 ? history3.undone : history3.done).popEvent(state, preserveItems);
   if (!pop)
     return null;
   let selection = pop.selection.resolve(pop.transform.doc);
-  let added = (redo2 ? history2.done : history2.undone).addTransform(pop.transform, (history2.selectionMoved ? selectionFromChanges(state, pop.transform) : state.selection).getBookmark(), histOptions, preserveItems);
+  let added = (redo2 ? history3.done : history3.undone).addTransform(pop.transform, (history3.selectionMoved ? selectionFromChanges(state, pop.transform) : state.selection).getBookmark(), histOptions, preserveItems);
   let newHist = new HistoryState(redo2 ? added : pop.remaining, redo2 ? pop.remaining : added, null, 0, -1, true);
   return pop.transform.setSelection(selection).setMeta(historyKey, { redo: redo2, historyState: newHist });
 }
@@ -41189,7 +41189,7 @@ function mustPreserveItems(state) {
 }
 var historyKey = new PluginKey("history");
 var closeHistoryKey = new PluginKey("closeHistory");
-function history(config = {}) {
+function history2(config = {}) {
   config = {
     depth: config.depth || 100,
     newGroupDelay: config.newGroupDelay || 500
@@ -41258,7 +41258,7 @@ var History = Extension.create({
   },
   addProseMirrorPlugins() {
     return [
-      history(this.options)
+      history2(this.options)
     ];
   },
   addKeyboardShortcuts() {
@@ -43561,6 +43561,7 @@ var Placeholder = Extension.create({
 var JC_PUBLIC_ORIGIN = "https://juriscraftpakistan.com";
 window.JC_ANON_ID = getAnonymousLibraryId();
 var supabase = createJurisCraftClient(window.JC_ANON_ID);
+var sb = supabase;
 (function() {
   const AI_SERVICES_ACTIONS = /* @__PURE__ */ new Set(["extract-facts", "research-citations", "generate-draft", "verify-citation", "import-legal-content", "ingest-notes"]);
   const LEGAL_TOOLS_URL = SUPABASE_URL + "/functions/v1/legal-tools";
@@ -43752,7 +43753,7 @@ async function fixGrammarFor(ta2, btn, status) {
 }
 window.attachMicButtons = attachMicButtons;
 document.querySelectorAll(".yr").forEach((e) => e.textContent = (/* @__PURE__ */ new Date()).getFullYear());
-var VIEWS = { home: "#v-home", login: "#v-login", signup: "#v-signup", dashboard: "#v-app", privacy: "#v-privacy", terms: "#v-terms", verify: "#v-verify", about: "#v-about", services: "#v-services", contact: "#v-contact", "courses-public": "#v-courses-public", track: "#v-track" };
+var VIEWS = { home: "#v-home", login: "#v-auth", signup: "#v-auth", dashboard: "#v-app", privacy: "#v-privacy", terms: "#v-terms", verify: "#v-verify", about: "#v-about", services: "#v-services", contact: "#v-contact", "courses-public": "#v-courses-public", track: "#v-track" };
 var TRACK_LABELS = {
   llb_course: "LL.B Course",
   judiciary_prep: "Bar Vocational Course",
@@ -43999,11 +44000,29 @@ async function jcGalleryAdd(files) {
   if (skipped && !uploaded) return;
 }
 function show(name) {
-  for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = k === name ? k === "verify" ? "flex" : "block" : "none";
-  if (name === "login") loginLamp?.setLamp(true);
-  if (name === "signup") activateSignupLamp();
+  const isAuth = name === "login" || name === "signup";
+  for (const [k, sel] of Object.entries(VIEWS)) {
+    if (sel === "#v-auth") continue;
+    const view = $(sel);
+    if (view) view.style.display = k === name ? k === "verify" ? "flex" : "block" : "none";
+  }
+  const auth = $("#v-auth");
+  if (auth) {
+    auth.style.display = isAuth ? "block" : "none";
+    auth.dataset.authRoute = isAuth ? name : "login";
+    if (jcIsPasswordRecoveryFlow() && name === "login") auth.dataset.recovery = "true";
+    else delete auth.dataset.recovery;
+    const card = $("#authCard");
+    if (card) card.classList.toggle("flipped", name === "signup");
+    auth.querySelectorAll("[data-auth-face]").forEach((face) => {
+      const active = face.dataset.authFace === name;
+      face.setAttribute("aria-hidden", active ? "false" : "true");
+      face.inert = !active;
+    });
+  }
   const fab = $("#jk-fab");
-  if (fab) fab.style.display = name === "login" || name === "signup" ? "none" : "";
+  if (fab) fab.style.display = isAuth ? "none" : "";
+  if (isAuth) jcMountVisibleAuthCaptcha();
 }
 function jcCleanRoute() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -44063,6 +44082,10 @@ function jcShowPendingPanelNote() {
     note.style.display = "none";
   }
 }
+var jcRecoveryActive = new URLSearchParams(location.search).get("mode") === "recovery" || new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
+function jcIsPasswordRecoveryFlow() {
+  return jcRecoveryActive;
+}
 function route() {
   const legacyHash = location.hash.slice(1);
   const cleanRoute = jcCleanRoute();
@@ -44101,7 +44124,7 @@ function route() {
     jcNavigate("/login", { replace: true });
     return;
   }
-  if ((h === "login" || h === "signup") && session) {
+  if ((h === "login" || h === "signup") && session && !jcIsPasswordRecoveryFlow()) {
     jcNavigate("/dashboard", { replace: true });
     return;
   }
@@ -44518,7 +44541,7 @@ function jcHideEmptyNavGroups() {
   });
 }
 async function signOut() {
-  await supabase.auth.signOut();
+  await sb.auth.signOut();
   session = null;
   window.__dashLoaded = false;
   jcNavigate("/", { replace: true });
@@ -44552,19 +44575,23 @@ function wire(formId, msgId, btnId, run3) {
 }
 function jcMountVisibleAuthCaptcha() {
   requestAnimationFrame(() => {
-    for (const [viewId, containerId] of [["v-login", "jc-login-turnstile"], ["v-signup", "jc-signup-turnstile"]]) {
-      const view = document.getElementById(viewId), container = document.getElementById(containerId);
-      if (!view || !container || view.getClientRects().length === 0) continue;
-      mountAuthCaptcha(containerId).catch((error) => {
-        container.textContent = error.message || "The security check could not load. Refresh the page and try again.";
-      });
-    }
+    const root = document.getElementById("v-auth");
+    if (!root || root.style.display === "none" || root.getClientRects().length === 0) return;
+    const face = root.querySelector("[data-auth-face]:not([inert])");
+    const containerId = face?.dataset.authFace === "signup" ? "jc-signup-turnstile" : "jc-login-turnstile";
+    const container = document.getElementById(containerId);
+    if (!container || container.dataset.authCaptchaMounted === "true") return;
+    container.dataset.authCaptchaMounted = "true";
+    mountAuthCaptcha(containerId).catch((error) => {
+      container.dataset.authCaptchaMounted = "false";
+      container.textContent = error.message || "The security check could not load. Refresh the page and try again.";
+    });
   });
 }
 wire("#login-form", "#form-msg", "#submit-btn", async () => {
   const captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await sb.auth.signInWithPassword({
       email: $("#email").value.trim(),
       password: $("#password").value,
       options: { captchaToken }
@@ -44576,6 +44603,56 @@ wire("#login-form", "#form-msg", "#submit-btn", async () => {
   } finally {
     resetAuthCaptcha("jc-login-turnstile");
   }
+});
+$("#jc-reset-password-request")?.addEventListener("click", async (event) => {
+  const button = event.currentTarget, msg = $("#form-msg"), email = $("#email").value.trim();
+  msg.textContent = "";
+  msg.style.color = "";
+  if (!email || !$("#email").checkValidity()) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Enter a valid email address first.";
+    $("#email").focus();
+    return;
+  }
+  button.disabled = true;
+  let captchaToken;
+  try {
+    captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: JC_PUBLIC_ORIGIN + "/login?mode=recovery",
+      captchaToken
+    });
+    if (error) throw error;
+    msg.style.color = "var(--ok)";
+    msg.textContent = "If an account uses this email, a password reset link will arrive shortly.";
+  } catch (error) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = error.message || "Could not send a reset link. Please try again.";
+  } finally {
+    if (captchaToken) resetAuthCaptcha("jc-login-turnstile");
+    button.disabled = false;
+  }
+});
+wire("#password-recovery-form", "#jc-recovery-msg", "#jc-recovery-btn", async (msg) => {
+  const password = $("#jc-recovery-password").value;
+  if (password !== $("#jc-recovery-password-confirm").value) throw new Error("The passwords do not match.");
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) throw error;
+  msg.style.color = "var(--ok)";
+  msg.textContent = "Password updated. Taking you to your workspace\u2026";
+  jcRecoveryActive = false;
+  setTimeout(() => jcNavigate("/dashboard", { replace: true }), 800);
+});
+document.addEventListener("click", async (event) => {
+  const routeLink = event.target.closest("[data-auth-route-link]");
+  if (routeLink) {
+    event.preventDefault();
+    jcRecoveryActive = false;
+    jcNavigate("/" + routeLink.dataset.authRouteLink);
+    return;
+  }
+  const oauthButton = event.target.closest("[data-oauth-provider]");
+  if (oauthButton) await signInWithProvider(oauthButton.dataset.oauthProvider);
 });
 function jcPasswordStrength(pw) {
   const wrap2 = $("#su-pw-meter"), bar = $("#su-pw-meter-bar"), label = $("#su-pw-meter-label");
@@ -44607,9 +44684,9 @@ async function jcUploadAvatar(userId) {
   const file = $("#su-photo-file")?.files?.[0];
   if (!file) return null;
   const path = `${userId}/${Date.now()}-${file.name}`;
-  const up = await supabase.storage.from("student-photos").upload(path, file, { upsert: true });
+  const up = await sb.storage.from("student-photos").upload(path, file, { upsert: true });
   if (up.error) return null;
-  return supabase.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+  return sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
 }
 var JC_DOC_MAX_BYTES = 10 * 1024 * 1024;
 var JC_IMG_MAX_BYTES = 5 * 1024 * 1024;
@@ -44681,7 +44758,7 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
   const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
   const emailRedirectTo = JC_PUBLIC_ORIGIN + "/login";
   try {
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await sb.auth.signUp({
       email: $("#su-email").value.trim(),
       password: $("#su-password").value,
       options: {
@@ -44694,7 +44771,7 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
     if (data.session) {
       session = data.session;
       const avatarUrl = await jcUploadAvatar(data.user.id);
-      if (avatarUrl) await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
+      if (avatarUrl) await sb.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
       const pending = jcTakePendingPanel();
       jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
       return;
@@ -44711,142 +44788,21 @@ $("#su-role")?.addEventListener("change", (e) => {
   const cnote = $("#su-role-note-client");
   if (cnote) cnote.style.display = e.target.value === "client" ? "" : "none";
 });
-async function signInWithGoogle() {
+async function signInWithProvider(provider) {
+  if (!["google", "facebook", "github"].includes(provider)) return;
   const pending = jcTakePendingPanel();
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
+  const { error } = await sb.auth.signInWithOAuth({
+    provider,
     options: { redirectTo: JC_PUBLIC_ORIGIN + "/" + (pending || "dashboard") }
   });
   if (error) {
-    const m = $("#form-msg");
+    const active = document.querySelector("#v-auth [data-auth-face]:not([inert])");
+    const m = active?.querySelector(".auth-message") || $("#form-msg");
     if (m) {
       m.style.color = "var(--danger)";
       m.textContent = error.message;
     }
   }
-}
-function setupLamp(ids, opts) {
-  opts = opts || {};
-  const room = document.getElementById(ids.room);
-  const handle = document.getElementById(ids.handle);
-  const path = document.getElementById(ids.path);
-  const fireflies = document.getElementById(ids.fireflies);
-  if (!room || !handle || !path || !fireflies) return null;
-  let isOn = false, dragging = false, startX = 0, startY = 0;
-  function setLamp(on) {
-    isOn = on;
-    room.classList.toggle("on", isOn);
-    fireflies.innerHTML = "";
-    if (isOn) createFireflies();
-  }
-  function updateString(x, y) {
-    path.setAttribute("d", `M 0 0 L ${x} ${80 + y}`);
-  }
-  function resetHandle() {
-    handle.style.transform = "translate(0px, 0px)";
-    updateString(0, 0);
-  }
-  function pointerDown(e) {
-    dragging = true;
-    handle.classList.add("dragging");
-    startX = e.clientX;
-    startY = e.clientY;
-    handle.setPointerCapture?.(e.pointerId);
-  }
-  function pointerMove(e) {
-    if (!dragging) return;
-    let dragX = Math.max(-35, Math.min(35, (e.clientX - startX) * 0.3));
-    let dragY = Math.min(180, Math.max(0, e.clientY - startY) * 0.6);
-    handle.style.transform = `translate(${dragX}px, ${dragY}px)`;
-    updateString(dragX, dragY);
-  }
-  function pointerUp(e) {
-    if (!dragging) return;
-    dragging = false;
-    handle.classList.remove("dragging");
-    const dragY = Math.min(180, Math.max(0, (e.clientY || 0) - startY) * 0.6);
-    resetHandle();
-    if (dragY > 30) setLamp(!isOn);
-  }
-  handle.addEventListener("pointerdown", pointerDown);
-  handle.addEventListener("pointermove", pointerMove);
-  handle.addEventListener("pointerup", pointerUp);
-  handle.addEventListener("pointercancel", pointerUp);
-  function rnd(a, b) {
-    return Math.random() * (b - a) + a;
-  }
-  function createFireflies() {
-    fireflies.innerHTML = "";
-    for (let i = 0; i < 18; i++) {
-      const dot = document.createElement("span");
-      dot.className = "firefly";
-      const size = rnd(3, 7);
-      dot.style.width = size + "px";
-      dot.style.height = size + "px";
-      dot.style.setProperty("--duration", rnd(35, 65) + "s");
-      dot.style.setProperty("--delay", rnd(0, 3) + "s");
-      for (let n = 1; n <= 5; n++) {
-        dot.style.setProperty(`--x${n}`, rnd(0, 100) + "vw");
-        dot.style.setProperty(`--y${n}`, rnd(0, 100) + "vh");
-      }
-      fireflies.appendChild(dot);
-    }
-  }
-  setLamp(!!opts.startOn);
-  return { setLamp };
-}
-var loginLamp = setupLamp({ room: "room", handle: "stringHandle", path: "stringPath", fireflies: "fireflies" }, { startOn: true });
-var SIGNUP_LAMP_MEDIA = { type: "image", src: null, fallback: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MzAgMzAwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzEzMjYxZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwZDFhMTUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI0MzAiIGhlaWdodD0iMzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxnIHN0cm9rZT0iIzZGQjg5NCIgc3Ryb2tlLXdpZHRoPSIyLjIiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuOSI+CiAgICA8bGluZSB4MT0iMjE1IiB5MT0iNjAiIHgyPSIyMTUiIHkyPSIyMjAiLz4KICAgIDxsaW5lIHgxPSIxNDAiIHkxPSI5NSIgeDI9IjI5MCIgeTI9Ijk1Ii8+CiAgICA8cGF0aCBkPSJNMTQwIDk1IEwxMTUgMTQ1IFExNDAgMTY1IDE2NSAxNDUgWiIvPgogICAgPHBhdGggZD0iTTI5MCA5NSBMMjY1IDE0NSBRMjkwIDE2NSAzMTUgMTQ1IFoiLz4KICAgIDxjaXJjbGUgY3g9IjIxNSIgY3k9IjU1IiByPSI3Ii8+CiAgICA8bGluZSB4MT0iMTc1IiB5MT0iMjI1IiB4Mj0iMjU1IiB5Mj0iMjI1Ii8+CiAgICA8bGluZSB4MT0iMjE1IiB5MT0iMjIwIiB4Mj0iMjE1IiB5Mj0iMjI1Ii8+CiAgPC9nPgogIDx0ZXh0IHg9IjIxNSIgeT0iMjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1NvdXJjZSBTZXJpZiA0Jywgc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiM5RkU2QzIiIG9wYWNpdHk9IjAuODUiPkp1cmlzQ3JhZnQgQUk8L3RleHQ+Cjwvc3ZnPg==" };
-function renderLampMedia(containerId, media) {
-  const el = document.getElementById(containerId);
-  if (!el || !media) return;
-  if (!media.src) {
-    if (!media.fallback) return;
-    el.innerHTML = "";
-    const img = document.createElement("img");
-    img.alt = media.alt || "";
-    img.src = media.fallback;
-    el.appendChild(img);
-    return;
-  }
-  el.innerHTML = "";
-  let node;
-  if (media.type === "video") {
-    node = document.createElement("video");
-    node.muted = true;
-    node.autoplay = true;
-    node.loop = true;
-    node.playsInline = true;
-    node.onerror = () => {
-      if (media.fallback && node.src !== media.fallback) {
-        node = document.createElement("img");
-        node.alt = media.alt || "";
-        node.src = media.fallback;
-        el.innerHTML = "";
-        el.appendChild(node);
-      } else {
-        el.style.visibility = "hidden";
-      }
-    };
-    node.src = media.src;
-  } else {
-    node = document.createElement("img");
-    node.alt = media.alt || "";
-    node.onerror = () => {
-      if (media.fallback && node.src !== media.fallback) {
-        node.src = media.fallback;
-      } else {
-        el.style.visibility = "hidden";
-      }
-    };
-    node.src = media.src;
-  }
-  el.appendChild(node);
-}
-renderLampMedia("lampMedia-su", SIGNUP_LAMP_MEDIA);
-var signupLamp = setupLamp({ room: "room-su", handle: "stringHandle-su", path: "stringPath-su", fireflies: "fireflies-su" });
-function activateSignupLamp() {
-  signupLamp && signupLamp.setLamp(true);
 }
 (function() {
   const terms = document.getElementById("su-terms");
@@ -46551,8 +46507,8 @@ function initPanels() {
       $("#hd-purpose").value = d.hpurpose || "";
       $("#hd-proc").value = d.hproc || "";
       $("#hd-next").value = d.hnext || "";
-      const sb = $("#hd-save-btn");
-      if (sb) sb.textContent = "Update hearing";
+      const sb2 = $("#hd-save-btn");
+      if (sb2) sb2.textContent = "Update hearing";
       $("#hd-date").scrollIntoView({ behavior: "smooth", block: "center" });
     } else if (d.hdel) {
       const r = await supabase.from("case_hearings").delete().eq("id", d.hdel);
@@ -54693,19 +54649,6 @@ async function applyPublicSiteSettings() {
     }
     const mark = $("#app-logo-mark");
     if (mark) mark.style.display = "none";
-    const suImg = $("#su-logo-img");
-    if (suImg) {
-      suImg.src = sidebarLogo;
-      suImg.alt = s.site_title || "Logo";
-    }
-    const liImg = $("#li-logo-img");
-    if (liImg) {
-      liImg.src = sidebarLogo;
-      liImg.alt = s.site_title || "Logo";
-      liImg.style.display = "";
-      const liMark = $("#li-logo-mark");
-      if (liMark) liMark.style.display = "none";
-    }
   }
   if (s.favicon_url) {
     document.querySelectorAll("link[rel='icon'], link[rel='apple-touch-icon']").forEach((l) => l.href = s.favicon_url);
@@ -57402,8 +57345,13 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "moot-writ") MOOT.writ = e.target.value;
 });
 var __realtimeStarted = false;
-supabase.auth.onAuthStateChange((_e, s) => {
+sb.auth.onAuthStateChange((event, s) => {
   session = s;
+  if (event === "PASSWORD_RECOVERY") {
+    jcRecoveryActive = true;
+    if (location.pathname !== "/login") history.replaceState({}, "", "/login?mode=recovery");
+    route();
+  }
   if (s && !__realtimeStarted) {
     __realtimeStarted = true;
     initRealtimeSync();
@@ -57414,7 +57362,7 @@ window.addEventListener("popstate", route);
 window.addEventListener("hashchange", jcMountVisibleAuthCaptcha);
 window.addEventListener("popstate", jcMountVisibleAuthCaptcha);
 applyPublicSiteSettings();
-supabase.auth.getSession().then(({ data }) => {
+sb.auth.getSession().then(({ data }) => {
   session = data.session;
   if (session && !__realtimeStarted) {
     __realtimeStarted = true;
@@ -57423,7 +57371,8 @@ supabase.auth.getSession().then(({ data }) => {
   route();
   jcMountVisibleAuthCaptcha();
 });
-window.signInWithGoogle = signInWithGoogle;
+window.signInWithProvider = signInWithProvider;
+window.signInWithGoogle = () => signInWithProvider("google");
 window.jcGalleryAdd = jcGalleryAdd;
 window.jcGalleryRemove = jcGalleryRemove;
 window.jcGallerySelect = jcGallerySelect;

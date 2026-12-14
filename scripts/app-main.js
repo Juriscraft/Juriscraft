@@ -27,6 +27,9 @@ export const JC_PUBLIC_ORIGIN = "https://juriscraftpakistan.com";
 // any id; the header is checked against the row by Postgres, not by the client.
 window.JC_ANON_ID = getAnonymousLibraryId();
 export const supabase = createJurisCraftClient(window.JC_ANON_ID);
+// Keep auth-specific Supabase calls under the requested `sb` client name; the rest
+// of the app continues to use its existing shared `supabase` binding.
+const sb = supabase;
 
 // ---- /api/* compatibility shim ----
 // This app used to be served by Vercel with a Node api/ folder (api/generate-draft.js,
@@ -208,7 +211,7 @@ async function fixGrammarFor(ta, btn, status) {
 window.attachMicButtons = attachMicButtons;
 
 document.querySelectorAll(".yr").forEach(e => e.textContent = new Date().getFullYear());
-const VIEWS = { home: "#v-home", login: "#v-login", signup: "#v-signup", dashboard: "#v-app", privacy: "#v-privacy", terms: "#v-terms", verify: "#v-verify", about: "#v-about", services: "#v-services", contact: "#v-contact", "courses-public": "#v-courses-public", track: "#v-track" };
+const VIEWS = { home: "#v-home", login: "#v-auth", signup: "#v-auth", dashboard: "#v-app", privacy: "#v-privacy", terms: "#v-terms", verify: "#v-verify", about: "#v-about", services: "#v-services", contact: "#v-contact", "courses-public": "#v-courses-public", track: "#v-track" };
 
 // ---- Course tracks — single source of truth, verified directly against Supabase's
 // public.courses.track column, which is a Postgres enum (track_type) with exactly these
@@ -462,11 +465,27 @@ async function jcGalleryAdd(files) {
   if (skipped && !uploaded) return;
 }
 function show(name) {
-  for (const [k, sel] of Object.entries(VIEWS)) $(sel).style.display = (k === name) ? (k === "verify" ? "flex" : "block") : "none";
-  if (name === "login") loginLamp?.setLamp(true);
-  if (name === "signup") activateSignupLamp();
+  const isAuth = name === "login" || name === "signup";
+  for (const [k, sel] of Object.entries(VIEWS)) {
+    if (sel === "#v-auth") continue;
+    const view = $(sel); if (view) view.style.display = (k === name) ? (k === "verify" ? "flex" : "block") : "none";
+  }
+  const auth = $("#v-auth");
+  if (auth) {
+    auth.style.display = isAuth ? "block" : "none";
+    auth.dataset.authRoute = isAuth ? name : "login";
+    if (jcIsPasswordRecoveryFlow() && name === "login") auth.dataset.recovery = "true";
+    else delete auth.dataset.recovery;
+    const card = $("#authCard"); if (card) card.classList.toggle("flipped", name === "signup");
+    auth.querySelectorAll("[data-auth-face]").forEach(face => {
+      const active = face.dataset.authFace === name;
+      face.setAttribute("aria-hidden", active ? "false" : "true");
+      face.inert = !active;
+    });
+  }
   const fab = $("#jk-fab");
-  if (fab) fab.style.display = (name === "login" || name === "signup") ? "none" : "";
+  if (fab) fab.style.display = isAuth ? "none" : "";
+  if (isAuth) jcMountVisibleAuthCaptcha();
 }
 function jcCleanRoute() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -509,6 +528,9 @@ function jcShowPendingPanelNote() {
   if (label) { note.textContent = `Sign in to continue to ${label}.`; note.style.display = ""; }
   else { note.style.display = "none"; }
 }
+let jcRecoveryActive = new URLSearchParams(location.search).get("mode") === "recovery"
+  || new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
+function jcIsPasswordRecoveryFlow() { return jcRecoveryActive; }
 function route() {
   const legacyHash = location.hash.slice(1);
   const cleanRoute = jcCleanRoute();
@@ -542,7 +564,7 @@ function route() {
     if (h !== "dashboard") jcSetPendingPanel(h); else jcTakePendingPanel();
     jcNavigate("/login", { replace: true }); return;
   }
-  if ((h === "login" || h === "signup") && session) { jcNavigate("/dashboard", { replace: true }); return; }
+  if ((h === "login" || h === "signup") && session && !jcIsPasswordRecoveryFlow()) { jcNavigate("/dashboard", { replace: true }); return; }
   const name = Object.hasOwn(VIEWS, base) ? base : "home";
   show(name);
   if (name === "login") jcShowPendingPanelNote();
@@ -998,7 +1020,7 @@ function jcHideEmptyNavGroups() {
     section.style.display = anyVisible ? "" : "none";
   });
 }
-async function signOut() { await supabase.auth.signOut(); session = null; window.__dashLoaded = false; jcNavigate("/", { replace: true }); }
+async function signOut() { await sb.auth.signOut(); session = null; window.__dashLoaded = false; jcNavigate("/", { replace: true }); }
 $("#menu-signout").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
 $("#side-signout").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
 function wire(formId, msgId, btnId, run) {
@@ -1012,19 +1034,23 @@ function wire(formId, msgId, btnId, run) {
 }
 function jcMountVisibleAuthCaptcha() {
   requestAnimationFrame(() => {
-    for (const [viewId, containerId] of [["v-login", "jc-login-turnstile"], ["v-signup", "jc-signup-turnstile"]]) {
-      const view = document.getElementById(viewId), container = document.getElementById(containerId);
-      if (!view || !container || view.getClientRects().length === 0) continue;
-      mountAuthCaptcha(containerId).catch((error) => {
-        container.textContent = error.message || "The security check could not load. Refresh the page and try again.";
-      });
-    }
+    const root = document.getElementById("v-auth");
+    if (!root || root.style.display === "none" || root.getClientRects().length === 0) return;
+    const face = root.querySelector("[data-auth-face]:not([inert])");
+    const containerId = face?.dataset.authFace === "signup" ? "jc-signup-turnstile" : "jc-login-turnstile";
+    const container = document.getElementById(containerId);
+    if (!container || container.dataset.authCaptchaMounted === "true") return;
+    container.dataset.authCaptchaMounted = "true";
+    mountAuthCaptcha(containerId).catch((error) => {
+      container.dataset.authCaptchaMounted = "false";
+      container.textContent = error.message || "The security check could not load. Refresh the page and try again.";
+    });
   });
 }
 wire("#login-form", "#form-msg", "#submit-btn", async () => {
   const captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await sb.auth.signInWithPassword({
       email: $("#email").value.trim(),
       password: $("#password").value,
       options: { captchaToken },
@@ -1034,6 +1060,48 @@ wire("#login-form", "#form-msg", "#submit-btn", async () => {
   } finally {
     resetAuthCaptcha("jc-login-turnstile");
   }
+});
+$("#jc-reset-password-request")?.addEventListener("click", async (event) => {
+  const button = event.currentTarget, msg = $("#form-msg"), email = $("#email").value.trim();
+  msg.textContent = ""; msg.style.color = "";
+  if (!email || !$("#email").checkValidity()) {
+    msg.style.color = "var(--danger)"; msg.textContent = "Enter a valid email address first."; $("#email").focus(); return;
+  }
+  button.disabled = true;
+  let captchaToken;
+  try {
+    captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: JC_PUBLIC_ORIGIN + "/login?mode=recovery",
+      captchaToken,
+    });
+    if (error) throw error;
+    msg.style.color = "var(--ok)";
+    msg.textContent = "If an account uses this email, a password reset link will arrive shortly.";
+  } catch (error) {
+    msg.style.color = "var(--danger)"; msg.textContent = error.message || "Could not send a reset link. Please try again.";
+  } finally {
+    if (captchaToken) resetAuthCaptcha("jc-login-turnstile");
+    button.disabled = false;
+  }
+});
+wire("#password-recovery-form", "#jc-recovery-msg", "#jc-recovery-btn", async (msg) => {
+  const password = $("#jc-recovery-password").value;
+  if (password !== $("#jc-recovery-password-confirm").value) throw new Error("The passwords do not match.");
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) throw error;
+  msg.style.color = "var(--ok)"; msg.textContent = "Password updated. Taking you to your workspace…";
+  jcRecoveryActive = false;
+  setTimeout(() => jcNavigate("/dashboard", { replace: true }), 800);
+});
+document.addEventListener("click", async (event) => {
+  const routeLink = event.target.closest("[data-auth-route-link]");
+  if (routeLink) {
+    event.preventDefault(); jcRecoveryActive = false;
+    jcNavigate("/" + routeLink.dataset.authRouteLink); return;
+  }
+  const oauthButton = event.target.closest("[data-oauth-provider]");
+  if (oauthButton) await signInWithProvider(oauthButton.dataset.oauthProvider);
 });
 function jcPasswordStrength(pw) {
   const wrap = $("#su-pw-meter"), bar = $("#su-pw-meter-bar"), label = $("#su-pw-meter-label");
@@ -1061,9 +1129,9 @@ async function jcUploadAvatar(userId) {
   const file = $("#su-photo-file")?.files?.[0];
   if (!file) return null;
   const path = `${userId}/${Date.now()}-${file.name}`;
-  const up = await supabase.storage.from("student-photos").upload(path, file, { upsert: true });
+  const up = await sb.storage.from("student-photos").upload(path, file, { upsert: true });
   if (up.error) return null;
-  return supabase.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+  return sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
 }
 // ---- Shared file-size/type limits for assignment uploads and profile photos ----
 // Documents (PDF / Word / plain text): 10MB. Images: 5MB.
@@ -1108,7 +1176,7 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
   const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
   const emailRedirectTo = JC_PUBLIC_ORIGIN + "/login";
   try {
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await sb.auth.signUp({
       email: $("#su-email").value.trim(),
       password: $("#su-password").value,
       options: {
@@ -1121,7 +1189,7 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
     if (data.session) {
       session = data.session;
       const avatarUrl = await jcUploadAvatar(data.user.id);
-      if (avatarUrl) await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
+      if (avatarUrl) await sb.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
       const pending = jcTakePendingPanel(); jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true }); return;
     }
     msg.style.color = "var(--ok)"; msg.textContent = "Account created. Check your email to confirm, then sign in.";
@@ -1136,113 +1204,20 @@ $("#su-role")?.addEventListener("change", (e) => {
   if (cnote) cnote.style.display = (e.target.value === "client") ? "" : "none";
 });
 
-// ---- Google sign-in (same button works for first-time sign-up too — Supabase creates
-// the auth user automatically on first OAuth login). Requires the Google provider to be
-// turned on in the Supabase dashboard (Authentication → Providers) with a Client ID/Secret
-// and this site's URL added under Authentication → URL Configuration — that's a one-time
-// setting on Supabase's side, not something this file can switch on by itself.
-async function signInWithGoogle() {
-  // Pending panel (if any) rides along in the redirect URL itself — sessionStorage doesn't
-  // reliably survive the full-page redirect through Google's OAuth consent screen and back.
+// OAuth buttons share this handler for sign-in and first-time account creation.
+async function signInWithProvider(provider) {
+  if (!['google', 'facebook', 'github'].includes(provider)) return;
   const pending = jcTakePendingPanel();
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
+  const { error } = await sb.auth.signInWithOAuth({
+    provider,
     options: { redirectTo: JC_PUBLIC_ORIGIN + "/" + (pending || "dashboard") }
   });
-  if (error) { const m = $("#form-msg"); if (m) { m.style.color = "var(--danger)"; m.textContent = error.message; } }
+  if (error) {
+    const active = document.querySelector("#v-auth [data-auth-face]:not([inert])");
+    const m = active?.querySelector(".auth-message") || $("#form-msg");
+    if (m) { m.style.color = "var(--danger)"; m.textContent = error.message; }
+  }
 }
-
-// ---- Animated lamp (pull the string to toggle the room light; purely decorative).
-// Shared setup for both the Sign In lamp and the Sign Up lamp — each gets its own
-// element ids (both views sit in the DOM at once, just hidden), so one factory
-// function below is reused for both instead of duplicating this logic.
-function setupLamp(ids, opts) {
-  opts = opts || {};
-  const room = document.getElementById(ids.room);
-  const handle = document.getElementById(ids.handle);
-  const path = document.getElementById(ids.path);
-  const fireflies = document.getElementById(ids.fireflies);
-  if (!room || !handle || !path || !fireflies) return null; // markup not present on this page load
-  let isOn = false, dragging = false, startX = 0, startY = 0;
-  function setLamp(on) { isOn = on; room.classList.toggle("on", isOn); fireflies.innerHTML = ""; if (isOn) createFireflies(); }
-  function updateString(x, y) { path.setAttribute("d", `M 0 0 L ${x} ${80 + y}`); }
-  function resetHandle() { handle.style.transform = "translate(0px, 0px)"; updateString(0, 0); }
-  function pointerDown(e) { dragging = true; handle.classList.add("dragging"); startX = e.clientX; startY = e.clientY; handle.setPointerCapture?.(e.pointerId); }
-  function pointerMove(e) {
-    if (!dragging) return;
-    let dragX = Math.max(-35, Math.min(35, (e.clientX - startX) * 0.3));
-    let dragY = Math.min(180, Math.max(0, e.clientY - startY) * 0.6);
-    handle.style.transform = `translate(${dragX}px, ${dragY}px)`; updateString(dragX, dragY);
-  }
-  function pointerUp(e) {
-    if (!dragging) return; dragging = false; handle.classList.remove("dragging");
-    const dragY = Math.min(180, Math.max(0, (e.clientY || 0) - startY) * 0.6);
-    resetHandle(); if (dragY > 30) setLamp(!isOn);
-  }
-  handle.addEventListener("pointerdown", pointerDown);
-  handle.addEventListener("pointermove", pointerMove);
-  handle.addEventListener("pointerup", pointerUp);
-  handle.addEventListener("pointercancel", pointerUp);
-  function rnd(a, b) { return Math.random() * (b - a) + a; }
-  function createFireflies() {
-    fireflies.innerHTML = "";
-    for (let i = 0; i < 18; i++) {
-      const dot = document.createElement("span"); dot.className = "firefly";
-      const size = rnd(3, 7); dot.style.width = size + "px"; dot.style.height = size + "px";
-      dot.style.setProperty("--duration", rnd(35, 65) + "s"); dot.style.setProperty("--delay", rnd(0, 3) + "s");
-      for (let n = 1; n <= 5; n++) { dot.style.setProperty(`--x${n}`, rnd(0, 100) + "vw"); dot.style.setProperty(`--y${n}`, rnd(0, 100) + "vh"); }
-      fireflies.appendChild(dot);
-    }
-  }
-  setLamp(!!opts.startOn);
-  return { setLamp };
-}
-const loginLamp = setupLamp({ room: "room", handle: "stringHandle", path: "stringPath", fireflies: "fireflies" }, { startOn: true });
-
-// Step 1: Sign-up lamp media — loaded from a path rather than hard-coded into the
-// markup, so pointing it at an Admin-uploaded file later (once that upload feature
-// exists) is a one-line change here, not an HTML edit. No file has ever been uploaded
-// to /assets/auth-media/signup-media.jpg, so `src` is left unset for now — pointing it
-// there would fire a doomed request and a console 404 on every page load for no benefit.
-// Set `src` to a real uploaded path once one exists; `fallback` is used as-is until then.
-const SIGNUP_LAMP_MEDIA = { type: "image", src: null, fallback: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MzAgMzAwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzEzMjYxZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwZDFhMTUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI0MzAiIGhlaWdodD0iMzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxnIHN0cm9rZT0iIzZGQjg5NCIgc3Ryb2tlLXdpZHRoPSIyLjIiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuOSI+CiAgICA8bGluZSB4MT0iMjE1IiB5MT0iNjAiIHgyPSIyMTUiIHkyPSIyMjAiLz4KICAgIDxsaW5lIHgxPSIxNDAiIHkxPSI5NSIgeDI9IjI5MCIgeTI9Ijk1Ii8+CiAgICA8cGF0aCBkPSJNMTQwIDk1IEwxMTUgMTQ1IFExNDAgMTY1IDE2NSAxNDUgWiIvPgogICAgPHBhdGggZD0iTTI5MCA5NSBMMjY1IDE0NSBRMjkwIDE2NSAzMTUgMTQ1IFoiLz4KICAgIDxjaXJjbGUgY3g9IjIxNSIgY3k9IjU1IiByPSI3Ii8+CiAgICA8bGluZSB4MT0iMTc1IiB5MT0iMjI1IiB4Mj0iMjU1IiB5Mj0iMjI1Ii8+CiAgICA8bGluZSB4MT0iMjE1IiB5MT0iMjIwIiB4Mj0iMjE1IiB5Mj0iMjI1Ii8+CiAgPC9nPgogIDx0ZXh0IHg9IjIxNSIgeT0iMjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1NvdXJjZSBTZXJpZiA0Jywgc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiM5RkU2QzIiIG9wYWNpdHk9IjAuODUiPkp1cmlzQ3JhZnQgQUk8L3RleHQ+Cjwvc3ZnPg==" };
-// type: "video" also works — set src to an .mp4 and it's rendered muted/autoplay/loop.
-function renderLampMedia(containerId, media) {
-  const el = document.getElementById(containerId);
-  if (!el || !media) return;
-  // No real upload yet → go straight to the brand placeholder instead of requesting
-  // a src that's known not to exist (avoids a pointless 404 on every page load).
-  if (!media.src) {
-    if (!media.fallback) return;
-    el.innerHTML = "";
-    const img = document.createElement("img");
-    img.alt = media.alt || ""; img.src = media.fallback;
-    el.appendChild(img);
-    return;
-  }
-  el.innerHTML = "";
-  let node;
-  if (media.type === "video") {
-    node = document.createElement("video");
-    node.muted = true; node.autoplay = true; node.loop = true; node.playsInline = true;
-    // Step: real upload missing (404) → fall back to the built-in brand placeholder
-    // instead of hiding the slot, so the lamp reveal always shows something.
-    node.onerror = () => { if (media.fallback && node.src !== media.fallback) { node = document.createElement("img"); node.alt = media.alt || ""; node.src = media.fallback; el.innerHTML = ""; el.appendChild(node); } else { el.style.visibility = "hidden"; } };
-    node.src = media.src;
-  } else {
-    node = document.createElement("img");
-    node.alt = media.alt || "";
-    node.onerror = () => { if (media.fallback && node.src !== media.fallback) { node.src = media.fallback; } else { el.style.visibility = "hidden"; } };
-    node.src = media.src;
-  }
-  el.appendChild(node);
-}
-renderLampMedia("lampMedia-su", SIGNUP_LAMP_MEDIA);
-const signupLamp = setupLamp({ room: "room-su", handle: "stringHandle-su", path: "stringPath-su", fireflies: "fireflies-su" });
-// Step 1: the sign-up lamp turns itself on as soon as the page/view loads, rather
-// than waiting for the string to be pulled — show() below calls this when the
-// sign-up view becomes visible.
-function activateSignupLamp() { signupLamp && signupLamp.setLamp(true); }
 
 // Step 4: Terms & Conditions — "Create account" stays disabled until the box is checked.
 (function () {
@@ -9528,10 +9503,6 @@ async function applyPublicSiteSettings() {
   if (sidebarLogo) {
     const img = $("#app-logo-img"); if (img) { img.src = sidebarLogo; img.alt = s.site_title || "Logo"; img.style.display = ""; }
     const mark = $("#app-logo-mark"); if (mark) mark.style.display = "none";
-    // Sign-up page's big logo sits on the same dark lamp background as the sidebar, so it
-    // uses the same light-text variant; falls back to the bundled default if none is set.
-    const suImg = $("#su-logo-img"); if (suImg) { suImg.src = sidebarLogo; suImg.alt = s.site_title || "Logo"; }
-    const liImg = $("#li-logo-img"); if (liImg) { liImg.src = sidebarLogo; liImg.alt = s.site_title || "Logo"; liImg.style.display = ""; const liMark = $("#li-logo-mark"); if (liMark) liMark.style.display = "none"; }
   }
   // Favicon (the small picture at the top of the browser tab).
   if (s.favicon_url) {
@@ -11485,21 +11456,26 @@ $("#moot-writ")?.addEventListener?.("change", (e) => { MOOT.writ = e.target.valu
 document.addEventListener("change", (e) => { if (e.target.id === "moot-writ") MOOT.writ = e.target.value; });
 
 let __realtimeStarted = false;
-supabase.auth.onAuthStateChange((_e, s) => { session = s; if (s && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); } });
+sb.auth.onAuthStateChange((event, s) => {
+  session = s;
+  if (event === "PASSWORD_RECOVERY") {
+    jcRecoveryActive = true;
+    if (location.pathname !== "/login") history.replaceState({}, "", "/login?mode=recovery");
+    route();
+  }
+  if (s && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); }
+});
 window.addEventListener("hashchange", route);
 window.addEventListener("popstate", route);
 window.addEventListener("hashchange", jcMountVisibleAuthCaptcha);
 window.addEventListener("popstate", jcMountVisibleAuthCaptcha);
 applyPublicSiteSettings();
-supabase.auth.getSession().then(({ data }) => { session = data.session; if (session && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); } route(); jcMountVisibleAuthCaptcha(); });
+sb.auth.getSession().then(({ data }) => { session = data.session; if (session && !__realtimeStarted) { __realtimeStarted = true; initRealtimeSync(); } route(); jcMountVisibleAuthCaptcha(); });
 
-// This <script> is a module (needed for the `import { createClient } from ...` line above),
-// and functions declared inside a module are scoped to that module only — they are NOT
-// automatically attached to `window`, unlike in a plain <script>. Inline HTML handlers like
-// onclick="signInWithGoogle()" always look the function up on `window`, so without these
-// explicit assignments every one of them throws "X is not defined" the moment it's clicked,
-// even though the function is defined correctly just a few lines above.
-window.signInWithGoogle = signInWithGoogle;
+// This is an ES module, so functions are not automatically attached to `window`.
+// Keep the OAuth handler available for existing integrations; auth-card controls use delegation.
+window.signInWithProvider = signInWithProvider;
+window.signInWithGoogle = () => signInWithProvider("google");
 window.jcGalleryAdd = jcGalleryAdd;
 window.jcGalleryRemove = jcGalleryRemove;
 window.jcGallerySelect = jcGallerySelect;

@@ -289,15 +289,25 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "juriscraft.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "^juriscraft\\.vercel\\.app$"
+        }
+      ],
       "destination": "https://juriscraftpakistan.com/:path*",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "juriscraft-juriscraft.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "^juriscraft-juriscraft\\.vercel\\.app$"
+        }
+      ],
       "destination": "https://juriscraftpakistan.com/:path*",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/legal-research.html",
