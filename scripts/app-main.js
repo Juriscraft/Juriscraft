@@ -12,7 +12,7 @@ import { getAuthCaptchaToken, mountAuthCaptcha, resetAuthCaptcha } from "./core/
 // other's bindings until an event actually fires, well after both modules
 // have finished loading.
 import { initMoot, mootGenerate, mootCopy, mootSaveSession, mootToggleSessionsList, mootOpenSession, mootDeleteSession } from "./moot-court.js";
-import { initAppTemplatesAdmin, aptEditTemplate, aptToggleActive } from "./apptemplates-admin.js";
+import { initAppTemplatesAdmin, initWordTemplatesAdmin, aptEditTemplate, aptToggleActive } from "./apptemplates-admin.js";
 import { initLibrary, initLibraryReaderModal, libReaderItem } from "./legal-library.js";
 import { SUCC_RELATIONS, SUCC_RELATION_LABEL, fmtPKR, calcMuslimIntestate, computeSuccessionEstate } from "./features/succession-calculator.js";
 import { initJlscCabinetElectionAdmin } from "./jlsc-cabinet-admin.js";
@@ -1518,6 +1518,19 @@ function initPanels() {
      <button class="btn btn-ghost btn-sm ds-preview-toggle" data-act="ds-toggle-preview">Preview</button>
    </div>
 
+   <div class="ds-section-block" id="block-ds-word-templates" style="margin-bottom:14px">
+     <div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap">
+       <div><h4 style="margin:0">Word draft templates</h4><p class="panel-sub" style="margin:4px 0 0">Choose a reviewed .doc or .docx template from your verified workspace library.</p></div>
+       <input class="input" id="ds-template-search" maxlength="100" placeholder="Search templates…" style="max-width:260px">
+     </div>
+     <div class="field-row" style="grid-template-columns:minmax(0,1fr) auto;margin-top:10px">
+       <select class="input" id="ds-template-select"><option value="">Loading templates…</option></select>
+       <button class="btn btn-ghost btn-sm" type="button" data-act="ds-template-open">Open selected Word file</button>
+     </div>
+     <div id="ds-template-msg" class="field-msg" style="margin-top:6px"></div>
+     <div id="ds-template-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px"></div>
+   </div>
+
    <div class="ds-section-block" id="block-ds-sessions" style="margin-bottom:14px">
      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
        <h4 style="margin:0">My Drafting Sessions</h4>
@@ -2713,7 +2726,19 @@ function initPanels() {
       <span id="apt-msg" class="field-msg"></span>
     </div>
    </div>
-   <div id="apt-list"><div class="state-msg">Loading…</div></div>`);
+   <div id="apt-list"><div class="state-msg">Loading…</div></div>
+   <div class="panel-head" style="margin-top:24px"><div><h3>Drafting Studio Word templates</h3><p class="panel-sub">Admin-only upload and organization for .doc and .docx files shown to verified Drafting Studio users.</p></div></div>
+   <div class="card form-card">
+    <div class="field-row" style="grid-template-columns:1fr 2fr 2fr">
+      <div class="field-group"><label class="field-label">Category *</label><input class="input" id="dt-category" placeholder="e.g. Bail, Family, Civil"></div>
+      <div class="field-group"><label class="field-label">Template title *</label><input class="input" id="dt-title" placeholder="e.g. Bail Application"></div>
+      <div class="field-group"><label class="field-label">Display order</label><input class="input" id="dt-sort" type="number" value="0"></div>
+    </div>
+    <div class="field-group"><label class="field-label">Description</label><input class="input" id="dt-description" placeholder="Short description shown on the template card"></div>
+    <div class="field-group"><label class="field-label">Word file (.doc or .docx) *</label><input class="input" id="dt-file" type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="padding:8px"><div style="font-size:11px;color:var(--muted);margin-top:4px">Private storage; maximum 25 MB. Only verified Drafting Studio users can read active files.</div></div>
+    <div class="form-actions"><button class="btn btn-primary btn-sm" data-act="dt-upload">Upload Word template</button><span id="dt-msg" class="field-msg"></span></div>
+   </div>
+   <div id="dt-list"><div class="state-msg">Loading Word templates…</div></div>`);
 
   mk("pn-studentids", `
    <div class="panel-head"><div><h2>Student IDs</h2><p class="panel-sub">Issue, renew or revoke student ID cards. Only admins can see this page.</p></div></div>
@@ -5892,7 +5917,7 @@ function renderPanel(name) {
     });
   }
 
-  if (name === "cases") loadCases(); else if (name === "succession") loadSuccessionCases(); else if (name === "useraccess") initUserAccess(); else if (name === "parties") loadParties(); else if (name === "schedule") loadSchedule(); else if (name === "ingest") initIngestHub(); else if (name === "tasks") loadTasks(); else if (name === "notes") loadNotes(); else if (name === "drafting") initDrafting(); else if (name === "admin") initAdmin(); else if (name === "jlsccontent") initJlscGovernanceControl(); else if (name === "jlscaccounts") initJlscAdminAccounts(); else if (name === "jlscportal") initJlscMemberPortal(); else if (name === "applications") initApplications(); else if (name === "moot") initMoot(); else if (name === "library") initLibrary(); else if (name === "site") initSiteSettingsAdmin(); else if (name === "myid") initMyId(); else if (name === "mycourses") initMyCourses(); else if (name === "studentids") initStudentIdsAdmin(); else if (name === "certmgr") openCertificatesHub(); else if (name === "coursehub") loadHubFormatCourses("course", "course"); else if (name === "traininghub") loadHubFormatCourses("training", "training"); else if (name === "workshophub") loadHubFormatCourses("workshop", "workshop"); else if (name === "webinars") initWebinars(); else if (name === "assignments") initAssignmentsHub(); else if (name === "results") loadResults(); else if (name === "courses") initCoursesAdmin(); else if (name === "mycase") loadMyCase(); else if (name === "batches") loadBatches(); else if (name === "modqueue") loadModQueue(); else if (name === "apptemplates") initAppTemplatesAdmin(); else if (name === "coursenotes") loadCourseNotesHub(); else if (name === "teachercoursenotes") initTeacherCourseNotes(); else if (ROLE_CONTROL_META.some(m => m.panel === name)) initRoleControlPanel(name); else if (name === "adminoverview") initAdminOverview(); else if (name === "reportslog") initReportsLog(); else if (name === "profilemgmt") initProfileMgmt(); else if (name === "coursebatchmgmt") initCourseBatchMgmt(); else if (name === "publications") initPublications(); else loadStats();
+  if (name === "cases") loadCases(); else if (name === "succession") loadSuccessionCases(); else if (name === "useraccess") initUserAccess(); else if (name === "parties") loadParties(); else if (name === "schedule") loadSchedule(); else if (name === "ingest") initIngestHub(); else if (name === "tasks") loadTasks(); else if (name === "notes") loadNotes(); else if (name === "drafting") initDrafting(); else if (name === "admin") initAdmin(); else if (name === "jlsccontent") initJlscGovernanceControl(); else if (name === "jlscaccounts") initJlscAdminAccounts(); else if (name === "jlscportal") initJlscMemberPortal(); else if (name === "applications") initApplications(); else if (name === "moot") initMoot(); else if (name === "library") initLibrary(); else if (name === "site") initSiteSettingsAdmin(); else if (name === "myid") initMyId(); else if (name === "mycourses") initMyCourses(); else if (name === "studentids") initStudentIdsAdmin(); else if (name === "certmgr") openCertificatesHub(); else if (name === "coursehub") loadHubFormatCourses("course", "course"); else if (name === "traininghub") loadHubFormatCourses("training", "training"); else if (name === "workshophub") loadHubFormatCourses("workshop", "workshop"); else if (name === "webinars") initWebinars(); else if (name === "assignments") initAssignmentsHub(); else if (name === "results") loadResults(); else if (name === "courses") initCoursesAdmin(); else if (name === "mycase") loadMyCase(); else if (name === "batches") loadBatches(); else if (name === "modqueue") loadModQueue(); else if (name === "apptemplates") { initAppTemplatesAdmin(); initWordTemplatesAdmin(); } else if (name === "coursenotes") loadCourseNotesHub(); else if (name === "teachercoursenotes") initTeacherCourseNotes(); else if (ROLE_CONTROL_META.some(m => m.panel === name)) initRoleControlPanel(name); else if (name === "adminoverview") initAdminOverview(); else if (name === "reportslog") initReportsLog(); else if (name === "profilemgmt") initProfileMgmt(); else if (name === "coursebatchmgmt") initCourseBatchMgmt(); else if (name === "publications") initPublications(); else loadStats();
   try { closeAppNav(); } catch (_) {}
   try { expandNavGroupForPanel(name); } catch (_) {}
 }
@@ -10111,9 +10136,57 @@ function makeSelect(selectId, opts) {
   };
 }
 
+let DS_WORD_TEMPLATES = [];
+function dsTemplateMatches(t, filter) {
+  const f = (filter || "").trim().toLowerCase();
+  return !f || [t.title, t.category, t.description, t.file_name].some(v => String(v || "").toLowerCase().includes(f));
+}
+function dsRenderWordTemplates(filter = "") {
+  const select = $("#ds-template-select"), cards = $("#ds-template-cards");
+  if (!select || !cards) return;
+  const rows = DS_WORD_TEMPLATES.filter(t => dsTemplateMatches(t, filter));
+  const groups = rows.reduce((m, t) => ((m[t.category] ||= []).push(t), m), {});
+  select.innerHTML = rows.length
+    ? `<option value="">Select a Word template…</option>${Object.entries(groups).map(([category, items]) => `<optgroup label="${esc(category)}">${items.map(t => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}`
+    : `<option value="">No templates match this search.</option>`;
+  cards.innerHTML = rows.length ? rows.map(t => `<article style="border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface)">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><div style="font-weight:700">${esc(t.title)}</div><div style="font-size:11px;color:var(--accent);margin-top:3px">${esc(t.category)} · ${esc(t.file_name)}</div></div><span class="vbadge verified">Word</span></div>
+    ${t.description ? `<p style="font-size:12px;color:var(--muted);margin:8px 0">${esc(t.description)}</p>` : ""}
+    <button class="btn btn-ghost btn-sm" type="button" data-ds-template-open="${esc(t.id)}">Open template</button>
+  </article>`).join("") : `<div class="state-msg">No active Word templates are available.</div>`;
+}
+async function dsOpenWordTemplate(id) {
+  const t = DS_WORD_TEMPLATES.find(x => x.id === id);
+  const msg = $("#ds-template-msg");
+  if (!t) { if (msg) msg.textContent = "Select a template first."; return; }
+  if (msg) { msg.style.color = "var(--muted)"; msg.textContent = "Preparing secure download…"; }
+  const { data, error } = await supabase.storage.from("drafting-templates").createSignedUrl(t.storage_path, 300);
+  if (error || !data?.signedUrl) { if (msg) { msg.style.color = "var(--danger)"; msg.textContent = "Could not open this template."; } return; }
+  if (msg) { msg.style.color = "var(--ok)"; msg.textContent = "Opening secure Word file…"; }
+  window.open(data.signedUrl, "_blank", "noopener");
+}
+async function dsLoadWordTemplates() {
+  const msg = $("#ds-template-msg");
+  const { data, error } = await supabase.from("drafting_templates")
+    .select("id,category,title,description,storage_path,file_name,sort_order")
+    .eq("is_active", true).order("category").order("sort_order").order("title").limit(200);
+  if (error) { if (msg) { msg.style.color = "var(--danger)"; msg.textContent = "Template library unavailable."; } return; }
+  DS_WORD_TEMPLATES = data || [];
+  dsRenderWordTemplates();
+}
+
 async function initDrafting() {
   renderDsSteps(); renderDsPreview();
   if (dsReady) return; dsReady = true;
+
+  dsLoadWordTemplates();
+  $("#ds-template-search")?.addEventListener("input", (e) => dsRenderWordTemplates(e.target.value));
+  $("#ds-template-select")?.addEventListener("change", (e) => { if (e.target.value) dsOpenWordTemplate(e.target.value); });
+  document.addEventListener("click", (e) => {
+    const cardButton = e.target.closest("[data-ds-template-open]");
+    if (cardButton) dsOpenWordTemplate(cardButton.dataset.dsTemplateOpen);
+    if (e.target.closest("[data-act='ds-template-open']")) dsOpenWordTemplate($("#ds-template-select")?.value);
+  });
 
   makeCombo("ds-area-input", "combo-area-panel", {
     fetchItems: async () => { const { data } = await supabase.from("practice_areas").select("id,name,name_ur,name_ur_rm,name_hi").order("sort_order"); return (data || []).map(a => ({ id: a.id, label: a.name, name: a.name, _t: { ur: a.name_ur, "ur-rm": a.name_ur_rm, hi: a.name_hi } })); },

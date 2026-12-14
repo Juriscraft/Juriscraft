@@ -10,6 +10,49 @@ export async function initAppTemplatesAdmin() {
   await aptLoadCategories();
   await aptLoadList();
 }
+export async function initWordTemplatesAdmin() {
+  await aptLoadWordTemplates();
+}
+async function aptLoadWordTemplates() {
+  const box = $("#dt-list"); if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading Word templates…</div>`;
+  const { data, error } = await supabase.from("drafting_templates")
+    .select("id,category,title,description,file_name,file_size,is_active,sort_order,created_at")
+    .order("category").order("sort_order").order("title").limit(200);
+  if (error) { box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(jcErrMsg(error))}</div>`; return; }
+  if (!data?.length) { box.innerHTML = `<div class="state-msg">No Word templates uploaded yet.</div>`; return; }
+  box.innerHTML = `<div class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>Template</th><th>Category</th><th>File</th><th>Status</th><th></th></tr></thead><tbody>${data.map(t => `
+    <tr><td><b>${esc(t.title)}</b>${t.description ? `<div class="row-sub">${esc(t.description)}</div>` : ""}</td><td>${esc(t.category)}</td><td>${esc(t.file_name)}<div class="row-sub">${Math.round((t.file_size || 0) / 1024)} KB</div></td><td>${t.is_active ? "active" : "retired"}</td><td><button class="btn btn-ghost btn-sm" type="button" data-dt-toggle="${esc(t.id)}" data-dt-active="${t.is_active}">${t.is_active ? "Retire" : "Reactivate"}</button></td></tr>`).join("")}</tbody></table></div></div>`;
+}
+async function aptUploadWordTemplate() {
+  const msg = $("#dt-msg");
+  const file = $("#dt-file")?.files?.[0];
+  const title = val("dt-title");
+  const category = val("dt-category");
+  if (!file || !title || !category) { if (msg) msg.textContent = "Category, title, and a Word file are required."; return; }
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!["doc", "docx"].includes(ext)) { if (msg) msg.textContent = "Only .doc and .docx files are accepted."; return; }
+  if (file.size > 25 * 1024 * 1024) { if (msg) msg.textContent = "The file must be 25 MB or smaller."; return; }
+  if (msg) { msg.style.color = "var(--muted)"; msg.textContent = "Uploading…"; }
+  const path = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+  const mime = file.type || (ext === "doc" ? "application/msword" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  const upload = await supabase.storage.from("drafting-templates").upload(path, file, { upsert: false, contentType: mime });
+  if (upload.error) { if (msg) msg.textContent = jcErrMsg(upload.error); return; }
+  const insert = await supabase.from("drafting_templates").insert({ category, title, description: val("dt-description") || null, storage_path: path, file_name: file.name, mime_type: mime, file_size: file.size, sort_order: Number(val("dt-sort") || 0), is_active: true }).select("id").single();
+  if (insert.error) {
+    await supabase.storage.from("drafting-templates").remove([path]);
+    if (msg) msg.textContent = jcErrMsg(insert.error);
+    return;
+  }
+  $("#dt-file").value = ""; $("#dt-title").value = ""; $("#dt-description").value = "";
+  if (msg) { msg.style.color = "var(--ok)"; msg.textContent = "Word template uploaded."; }
+  aptLoadWordTemplates();
+}
+async function aptToggleWordTemplate(id, isActive) {
+  const r = await supabase.from("drafting_templates").update({ is_active: !isActive }).eq("id", id);
+  if (r.error) { toast(jcErrMsg(r.error), true); return; }
+  aptLoadWordTemplates();
+}
 async function aptLoadCategories() {
   const sel = $("#apt-category"); if (!sel) return;
   const { data, error } = await supabase.from("application_categories").select("key,label").order("sort_order");
@@ -104,5 +147,7 @@ export async function aptToggleActive(id, isActive) {
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-act='apt-save']")) aptSaveTemplate();
   if (e.target.closest("[data-act='apt-cancel-edit']")) aptClearForm();
+  if (e.target.closest("[data-act='dt-upload']")) aptUploadWordTemplate();
+  const toggle = e.target.closest("[data-dt-toggle]");
+  if (toggle) aptToggleWordTemplate(toggle.dataset.dtToggle, toggle.dataset.dtActive === "true");
 });
-
