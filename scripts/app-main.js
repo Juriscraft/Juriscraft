@@ -16,6 +16,7 @@ import { initAppTemplatesAdmin, initWordTemplatesAdmin, aptEditTemplate, aptTogg
 import { initLibrary, initLibraryReaderModal, libReaderItem } from "./legal-library.js";
 import { SUCC_RELATIONS, SUCC_RELATION_LABEL, fmtPKR, calcMuslimIntestate, computeSuccessionEstate } from "./features/succession-calculator.js";
 import { initJlscCabinetElectionAdmin } from "./jlsc-cabinet-admin.js";
+import { initJlscRegistrationAdmin } from "./jlsc-registration-admin.js";
 // Pakistan Case Law Integration moved to /scripts/pcl-case-law.js (loaded as its
 // own <script type="module"> in index.html, same pattern as nav-groups.js etc).
 export { SUPABASE_URL, SUPABASE_ANON_KEY };
@@ -1056,7 +1057,9 @@ wire("#login-form", "#form-msg", "#submit-btn", async () => {
       options: { captchaToken },
     });
     if (error) throw error; session = data.session;
-    const pending = jcTakePendingPanel(); jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
+    const registrationReturn = sessionStorage.getItem("jc_registration_return");
+    if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
+    const pending = jcTakePendingPanel(); jcNavigate(registrationReturn || (pending ? "/" + pending : "/dashboard"), { replace: true });
   } finally {
     resetAuthCaptcha("jc-login-turnstile");
   }
@@ -1207,10 +1210,12 @@ $("#su-role")?.addEventListener("change", (e) => {
 // OAuth buttons share this handler for sign-in and first-time account creation.
 async function signInWithProvider(provider) {
   if (!['google', 'facebook', 'github'].includes(provider)) return;
+  const registrationReturn = sessionStorage.getItem("jc_registration_return");
+  if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
   const pending = jcTakePendingPanel();
   const { error } = await sb.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: JC_PUBLIC_ORIGIN + "/" + (pending || "dashboard") }
+    options: { redirectTo: JC_PUBLIC_ORIGIN + (registrationReturn || "/" + (pending || "dashboard")) }
   });
   if (error) {
     const active = document.querySelector("#v-auth [data-auth-face]:not([inert])");
@@ -11716,7 +11721,7 @@ async function initJlscAdminAccounts(){
   const {data:units,error}=await supabase.from("jlsc_directory_units").select("id,name,slug,unit_level").eq("status","approved").order("name").limit(200);
   if(error){jlscAdminApprovedUnits=[];const us=$("#jlsc-admin-unit");if(us)us.innerHTML=`<option>Unable to load approved units</option>`;}else jlscAdminApprovedUnits=units||[];
   updateJlscAppointmentChoices();
-  await loadJlscAdminAssignments(); jlscAdminPortalReady=true;
+  await loadJlscAdminAssignments(); jlscAdminPortalReady=true; await initJlscRegistrationAdmin();
 }
 async function createJlscAssignment(){
   const userId=$("#jlsc-admin-user")?.value, unitId=$("#jlsc-admin-unit")?.value, code=$("#jlsc-admin-code")?.value, central=$("#jlsc-admin-scope")?.value==="central";

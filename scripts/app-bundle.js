@@ -1299,9 +1299,9 @@ var PostgrestTransformBuilder = class extends PostgrestBuilder {
   * }
   * ```
   */
-  limit(rows, { foreignTable, referencedTable = foreignTable } = {}) {
+  limit(rows2, { foreignTable, referencedTable = foreignTable } = {}) {
     const key = typeof referencedTable === "undefined" ? "limit" : `${referencedTable}.limit`;
-    this.url.searchParams.set(key, `${rows}`);
+    this.url.searchParams.set(key, `${rows2}`);
     return this;
   }
   /**
@@ -1772,9 +1772,9 @@ var PostgrestTransformBuilder = class extends PostgrestBuilder {
   * @category Database
   * @subcategory Using modifiers
   */
-  maxAffected(rows) {
+  maxAffected(rows2) {
     this.headers.append("Prefer", "handling=strict");
-    this.headers.append("Prefer", `max-affected=${rows}`);
+    this.headers.append("Prefer", `max-affected=${rows2}`);
     return this;
   }
 };
@@ -22275,10 +22275,10 @@ async function libLoadCiteTables() {
 function libRenderCiteTables() {
   const catFilter = $("#lib-cite-category")?.value || "";
   const q = ($("#lib-cite-search")?.value || "").trim().toLowerCase();
-  let rows = libCiteAll;
-  if (q) rows = rows.filter((c) => `${c.case_title || ""} ${c.citation_text || ""} ${c.court || ""}`.toLowerCase().includes(q));
+  let rows2 = libCiteAll;
+  if (q) rows2 = rows2.filter((c) => `${c.case_title || ""} ${c.citation_text || ""} ${c.court || ""}`.toLowerCase().includes(q));
   const groups = {};
-  rows.forEach((c) => {
+  rows2.forEach((c) => {
     const cat = libCiteCategoryOf(c);
     (groups[cat] = groups[cat] || []).push(c);
   });
@@ -22896,10 +22896,10 @@ async function loadApplications({ append: append2 = false } = {}) {
     const stageId = document.querySelector("#jlsc-election-app-stage")?.value || "";
     const status = document.querySelector("#jlsc-election-app-status")?.value || "";
     const result = await callAdmin({ action: "admin_list_applications", stage_id: stageId, status, limit: 200, offset: applicationOffset });
-    const rows = result.rows || [];
-    applications = append2 ? [...applications, ...rows] : rows;
-    applicationOffset += rows.length;
-    applicationHasMore = rows.length === 200 && applicationOffset < 1e4;
+    const rows2 = result.rows || [];
+    applications = append2 ? [...applications, ...rows2] : rows2;
+    applicationOffset += rows2.length;
+    applicationHasMore = rows2.length === 200 && applicationOffset < 1e4;
     renderApplications();
   } catch (error) {
     list.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc2(error.message)}</div>`;
@@ -22988,15 +22988,15 @@ async function exportApplications() {
   if (button) button.disabled = true;
   if (message) message.textContent = "Preparing protected export\u2026";
   try {
-    const rows = [];
+    const rows2 = [];
     let offset = 0;
     while (offset < 1e4) {
       const result = await callAdmin({ action: "admin_export_applications", stage_id: stageId, status, offset, limit: 500 });
-      rows.push(...result.rows || []);
+      rows2.push(...result.rows || []);
       if (!result.rows?.length || result.rows.length < 500) break;
       offset += 500;
     }
-    if (rows.length >= 1e4) throw new Error("The export reached the 10,000-record safety limit. Apply a phase or status filter and export again.");
+    if (rows2.length >= 1e4) throw new Error("The export reached the 10,000-record safety limit. Apply a phase or status filter and export again.");
     const columns = [
       ["Reference", "id"],
       ["Phase", "stage_id"],
@@ -23013,7 +23013,7 @@ async function exportApplications() {
       ["Terms version", "terms_version"],
       ["Terms accepted at", "terms_accepted_at"]
     ];
-    const csv = [columns.map(([title]) => csvCell(title)).join(","), ...rows.map((row) => columns.map(([, key]) => csvCell(key === "stage_id" ? stages.find((stage) => stage.id === row.stage_id)?.title || row.stage_id : row[key])).join(","))].join("\r\n");
+    const csv = [columns.map(([title]) => csvCell(title)).join(","), ...rows2.map((row) => columns.map(([, key]) => csvCell(key === "stage_id" ? stages.find((stage) => stage.id === row.stage_id)?.title || row.stage_id : row[key])).join(","))].join("\r\n");
     const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -23021,7 +23021,7 @@ async function exportApplications() {
     link.download = `jlsc-central-cabinet-applications-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
-    if (message) message.textContent = `${rows.length} application record${rows.length === 1 ? "" : "s"} downloaded. Keep this file private.`;
+    if (message) message.textContent = `${rows2.length} application record${rows2.length === 1 ? "" : "s"} downloaded. Keep this file private.`;
   } catch (error) {
     if (message) message.textContent = error.message || "Export failed.";
     setAdminMessage(error.message, true);
@@ -23058,6 +23058,162 @@ async function initJlscCabinetElectionAdmin() {
   } catch (error) {
     setAdminMessage(error.message || "Could not load JLSC election administration.", true);
   }
+}
+
+// scripts/jlsc-registration-admin.js
+var supabase3 = createJurisCraftClient();
+var rows = [];
+var esc3 = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
+var $2 = (selector) => document.querySelector(selector);
+var statusLabels = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
+var csvCell2 = (value) => {
+  let text = String(value ?? "");
+  if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+};
+function mount() {
+  const panel = $2("#pn-jlscaccounts");
+  if (!panel || $2("#jlsc-registration-admin")) return panel;
+  const section = document.createElement("section");
+  section.id = "jlsc-registration-admin";
+  section.className = "card detail-card";
+  section.style.marginTop = "14px";
+  section.innerHTML = `<div class="panel-head"><div><p class="jlsc-admin-kicker">JLSC recruitment</p><h2>Registration submissions &amp; recruitment poster</h2><p class="panel-sub">Admin-only. Applicant records are private and remain subject to the existing account and review permissions.</p></div><span id="jlsc-registration-admin-identity" class="field-msg" role="status"></span></div>
+    <div class="card detail-card" style="margin-bottom:14px"><h3>Active recruitment poster</h3><p class="panel-sub">Upload a high-resolution JPG, PNG or WebP poster up to 20 MB. The active poster appears at the top of <a href="/jlsc-registration" target="_blank" rel="noopener noreferrer">the public registration page</a>.</p><div class="field-row" style="grid-template-columns:1fr 1fr"><div class="field-group"><label class="field-label">Poster title</label><input class="input" id="jlsc-reg-banner-title" maxlength="180" value="JLSC recruitment is open"></div><div class="field-group"><label class="field-label">Short subtitle</label><input class="input" id="jlsc-reg-banner-subtitle" maxlength="240" value="Apply for President and office-bearer selections."></div></div><div class="field-row" style="grid-template-columns:2fr 1fr"><div class="field-group"><label class="field-label">Poster image</label><input class="input" id="jlsc-reg-banner-file" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field-group"><label class="field-label">Alt text</label><input class="input" id="jlsc-reg-banner-alt" maxlength="240" value="JLSC recruitment and office-bearer selection poster"></div></div><div class="form-actions"><label><input type="checkbox" id="jlsc-reg-banner-active"> Show this poster publicly</label><button class="btn btn-primary btn-sm" data-act="jlsc-reg-banner-save">Upload / save poster</button><span id="jlsc-reg-banner-msg" class="field-msg" role="status"></span></div></div>
+    <div class="card detail-card"><div class="panel-head"><div><h3>Unified applicant submissions</h3><p class="panel-sub">Filter by tier, position and review status. Open a row for the complete proforma.</p></div><div class="form-actions"><button class="btn btn-ghost btn-sm" data-act="jlsc-reg-refresh">Refresh</button><button class="btn btn-ghost btn-sm" data-act="jlsc-reg-export">Export CSV</button></div></div><div class="field-row" style="grid-template-columns:1fr 1fr 1fr"><select class="input" id="jlsc-reg-filter-tier"><option value="">All tiers</option><option value="nationwide">Nationwide</option><option value="provincial">Provincial</option><option value="divisional">Divisional</option><option value="district">District</option><option value="tehsil">Tehsil</option><option value="institutional">Institutional</option></select><input class="input" id="jlsc-reg-filter-position" placeholder="Filter position"><select class="input" id="jlsc-reg-filter-status"><option value="">All statuses</option>${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></div><div class="table-scroll"><div id="jlsc-reg-submissions-list"><div class="state-msg">Loading\u2026</div></div></div></div>`;
+  panel.append(section);
+  return section;
+}
+function filteredRows() {
+  const tier = $2("#jlsc-reg-filter-tier")?.value || "";
+  const position = ($2("#jlsc-reg-filter-position")?.value || "").trim().toLowerCase();
+  const status = $2("#jlsc-reg-filter-status")?.value || "";
+  return rows.filter((row) => (!tier || row.tier_level === tier) && (!status || row.status === status) && (!position || row.applied_position.toLowerCase().includes(position)));
+}
+function renderRows() {
+  const box = $2("#jlsc-reg-submissions-list");
+  if (!box) return;
+  const visible = filteredRows();
+  if (!visible.length) {
+    box.innerHTML = `<div class="empty-box">No submissions match the selected filters.</div>`;
+    return;
+  }
+  box.innerHTML = `<table class="table"><thead><tr><th>Applicant</th><th>Tier / position</th><th>Category</th><th>Status</th><th>Submitted</th><th>Review</th></tr></thead><tbody>${visible.map((row) => `<tr><td><strong>${esc3(row.full_name)}</strong><div class="row-sub">${esc3(row.email)} \xB7 ${esc3(row.phone_whatsapp)}</div><details><summary>View proforma</summary><div class="row-sub" style="white-space:pre-line;margin-top:8px"><b>Father:</b> ${esc3(row.fathers_name)}
+<b>CNIC:</b> ${esc3(row.cnic)}
+<b>Address:</b> ${esc3(row.residential_address)}
+<b>University / Bar:</b> ${esc3(row.university_or_bar)}
+<b>Semester / practice:</b> ${esc3(row.semester_or_practice)}
+<b>Leadership:</b> ${esc3(row.leadership_experience || "\u2014")}
+<b>Vision:</b> ${esc3(row.statement_of_purpose)}
+<b>Source:</b> ${esc3(row.source_attribution)}${row.source_other ? ` (${esc3(row.source_other)})` : ""}</div></details></td><td>${esc3(row.tier_level)}<div class="row-sub">${esc3(row.applied_position)}</div></td><td>${esc3(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${esc3(statusLabels[row.status] || row.status)}</td><td>${esc3(new Date(row.created_at).toLocaleString())}</td><td><select class="input jlsc-reg-row-status" data-id="${esc3(row.id)}"><option value="${esc3(row.status)}">${esc3(statusLabels[row.status] || row.status)}</option>${Object.entries(statusLabels).filter(([value]) => value !== row.status).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select><textarea class="input jlsc-reg-row-note" data-id="${esc3(row.id)}" rows="2" placeholder="Review note">${esc3(row.review_note || "")}</textarea><button class="btn btn-primary btn-sm jlsc-reg-row-save" data-id="${esc3(row.id)}">Save review</button></td></tr>`).join("")}</tbody></table><p class="panel-sub">Showing ${visible.length} of ${rows.length} loaded submissions.</p>`;
+}
+async function load() {
+  const box = $2("#jlsc-reg-submissions-list");
+  if (box) box.innerHTML = `<div class="state-msg">Loading submissions\u2026</div>`;
+  const result = await supabase3.from("jlsc_registration_submissions").select("id,applicant_id,tier_level,applied_position,applicant_category,full_name,fathers_name,cnic,residential_address,email,phone_whatsapp,university_or_bar,semester_or_practice,leadership_experience,statement_of_purpose,source_attribution,source_other,status,review_note,created_at").order("created_at", { ascending: false }).limit(500);
+  if (result.error) {
+    if (box) box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc3(result.error.message)}</div>`;
+    return;
+  }
+  rows = result.data || [];
+  renderRows();
+}
+async function loadBanner() {
+  const result = await supabase3.from("jlsc_registration_banner_settings").select("title,subtitle,alt_text,is_active").eq("id", true).maybeSingle();
+  if (result.error || !result.data) return;
+  $2("#jlsc-reg-banner-title").value = result.data.title || "";
+  $2("#jlsc-reg-banner-subtitle").value = result.data.subtitle || "";
+  $2("#jlsc-reg-banner-alt").value = result.data.alt_text || "";
+  $2("#jlsc-reg-banner-active").checked = !!result.data.is_active;
+}
+async function saveBanner() {
+  const msg = $2("#jlsc-reg-banner-msg"), button = $2("[data-act='jlsc-reg-banner-save']"), file = $2("#jlsc-reg-banner-file")?.files?.[0];
+  if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 20 * 1024 * 1024)) {
+    msg.textContent = "Choose a JPG, PNG or WebP image up to 20 MB.";
+    return;
+  }
+  button.disabled = true;
+  let path = "";
+  try {
+    const { data: auth } = await supabase3.auth.getUser();
+    if (!auth.user) throw new Error("Please sign in as an authorised Admin.");
+    const { data: profile } = await supabase3.from("profiles").select("role,is_blocked").eq("id", auth.user.id).maybeSingle();
+    if (!profile || !["admin", "coordinator"].includes(profile.role) || profile.is_blocked) throw new Error("Only an active Admin or Coordinator can manage the recruitment poster.");
+    let imageUrl = null;
+    if (file) {
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
+      path = `jlsc/recruitment/${crypto.randomUUID()}-${safe}`;
+      const upload = await supabase3.storage.from("site-assets").upload(path, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
+      if (upload.error) throw upload.error;
+      imageUrl = supabase3.storage.from("site-assets").getPublicUrl(path).data.publicUrl;
+    }
+    const patch = { id: true, title: $2("#jlsc-reg-banner-title").value.trim(), subtitle: $2("#jlsc-reg-banner-subtitle").value.trim(), alt_text: $2("#jlsc-reg-banner-alt").value.trim(), is_active: $2("#jlsc-reg-banner-active").checked, updated_by: auth.user.id, ...imageUrl ? { storage_path: path, image_url: imageUrl } : {} };
+    const { error } = await supabase3.from("jlsc_registration_banner_settings").upsert(patch);
+    if (error) throw error;
+    msg.textContent = "Recruitment poster settings saved and live.";
+    path = "";
+  } catch (error) {
+    if (path) await supabase3.storage.from("site-assets").remove([path]);
+    msg.textContent = error.message || "Could not save the poster.";
+  } finally {
+    button.disabled = false;
+  }
+}
+async function saveReview(button) {
+  const row = rows.find((item) => item.id === button.dataset.id);
+  if (!row) return;
+  const status = document.querySelector(`.jlsc-reg-row-status[data-id="${CSS.escape(row.id)}"]`)?.value;
+  const note = document.querySelector(`.jlsc-reg-row-note[data-id="${CSS.escape(row.id)}"]`)?.value.trim() || null;
+  button.disabled = true;
+  const { data: auth } = await supabase3.auth.getUser();
+  const result = await supabase3.from("jlsc_registration_submissions").update({ status, review_note: note, reviewed_by: auth.user.id, reviewed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", row.id).select("id").single();
+  button.disabled = false;
+  if (result.error) {
+    button.textContent = "Retry";
+    return;
+  }
+  await load();
+}
+function exportCsv() {
+  const columns = [["Reference", "id"], ["Full name", "full_name"], ["Father's name", "fathers_name"], ["CNIC", "cnic"], ["Tier", "tier_level"], ["Position", "applied_position"], ["Category", "applicant_category"], ["Email", "email"], ["Phone / WhatsApp", "phone_whatsapp"], ["University / Bar", "university_or_bar"], ["Semester / practice", "semester_or_practice"], ["Status", "status"], ["Submitted", "created_at"]];
+  const csv = [columns.map(([label]) => csvCell2(label)).join(","), ...filteredRows().map((row) => columns.map(([, key]) => csvCell2(key === "id" ? row[key].slice(0, 8).toUpperCase() : row[key])).join(","))].join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `jlsc-registration-submissions-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+async function initJlscRegistrationAdmin() {
+  const root = mount();
+  if (!root) return;
+  const { data: auth } = await supabase3.auth.getUser();
+  if (!auth.user) return;
+  const { data: profile } = await supabase3.from("profiles").select("role,is_blocked").eq("id", auth.user.id).maybeSingle();
+  if (!profile || !["admin", "coordinator"].includes(profile.role) || profile.is_blocked) {
+    root.innerHTML = `<div class="empty-box">Authorised Admin access is required for JLSC recruitment controls.</div>`;
+    return;
+  }
+  $2("#jlsc-registration-admin-identity").textContent = auth.user.email?.toLowerCase().startsWith("j2443") ? `Verified admin account \xB7 ${auth.user.email}` : `Active ${profile.role} account \xB7 ${auth.user.email || "signed in"}`;
+  root.addEventListener("click", async (event) => {
+    const review = event.target.closest(".jlsc-reg-row-save");
+    if (review) {
+      await saveReview(review);
+      return;
+    }
+    const button = event.target.closest("[data-act]");
+    if (!button) return;
+    if (button.dataset.act === "jlsc-reg-banner-save") await saveBanner();
+    else if (button.dataset.act === "jlsc-reg-refresh") await load();
+    else if (button.dataset.act === "jlsc-reg-export") exportCsv();
+  });
+  root.addEventListener("input", (event) => {
+    if (event.target.id === "jlsc-reg-filter-position") renderRows();
+  });
+  root.addEventListener("change", (event) => {
+    if (event.target.matches("#jlsc-reg-filter-tier,#jlsc-reg-filter-status")) renderRows();
+  });
+  await Promise.all([loadBanner(), load()]);
 }
 
 // node_modules/orderedmap/dist/index.js
@@ -44672,8 +44828,10 @@ wire("#login-form", "#form-msg", "#submit-btn", async () => {
     });
     if (error) throw error;
     session = data.session;
+    const registrationReturn = sessionStorage.getItem("jc_registration_return");
+    if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
     const pending = jcTakePendingPanel();
-    jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
+    jcNavigate(registrationReturn || (pending ? "/" + pending : "/dashboard"), { replace: true });
   } finally {
     resetAuthCaptcha("jc-login-turnstile");
   }
@@ -44864,10 +45022,12 @@ $("#su-role")?.addEventListener("change", (e) => {
 });
 async function signInWithProvider(provider) {
   if (!["google", "facebook", "github"].includes(provider)) return;
+  const registrationReturn = sessionStorage.getItem("jc_registration_return");
+  if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
   const pending = jcTakePendingPanel();
   const { error } = await sb.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: JC_PUBLIC_ORIGIN + "/" + (pending || "dashboard") }
+    options: { redirectTo: JC_PUBLIC_ORIGIN + (registrationReturn || "/" + (pending || "dashboard")) }
   });
   if (error) {
     const active = document.querySelector("#v-auth [data-auth-face]:not([inert])");
@@ -47049,8 +47209,8 @@ async function loadAdminOverviewPending() {
     box.innerHTML = dim("Cannot load: " + jcErrMsg(error));
     return;
   }
-  const rows = data || [];
-  box.innerHTML = rows.length ? rows.map((u) => `
+  const rows2 = data || [];
+  box.innerHTML = rows2.length ? rows2.map((u) => `
     <div class="hearing-row"><div><div class="t">${esc(u.full_name || "\u2014")}</div><div class="d">${esc(u.role)} \xB7 ${fmtDate(u.created_at)}</div></div></div>`).join("") : `<div class="empty-box">Nothing pending.</div>`;
 }
 async function loadAdminOverviewActivity() {
@@ -47061,8 +47221,8 @@ async function loadAdminOverviewActivity() {
     box.innerHTML = dim("Cannot load: " + jcErrMsg(error));
     return;
   }
-  const rows = data || [];
-  box.innerHTML = rows.length ? rows.map((a) => `
+  const rows2 = data || [];
+  box.innerHTML = rows2.length ? rows2.map((a) => `
     <div class="hearing-row"><div><div class="t">${esc(a.action)} \u2014 ${esc(a.table_name)}</div><div class="d">${a.created_at ? fmtDate(a.created_at) : ""}${a.source_note ? " \xB7 " + esc(a.source_note) : ""}</div></div></div>`).join("") : `<div class="empty-box">No recent activity.</div>`;
 }
 var repLegalOffset = 0;
@@ -47078,9 +47238,9 @@ async function repResolveNames(ids) {
     if (!(id in repNameCache)) repNameCache[id] = null;
   });
 }
-function repRenderRows(rows, noteKey) {
-  if (!rows.length) return `<div class="empty-box">No matching entries.</div>`;
-  return `<table class="data-table"><thead><tr><th>When</th><th>Action</th><th>Table / Record</th><th>Performed by</th><th>Note</th></tr></thead><tbody>` + rows.map((r) => `<tr>
+function repRenderRows(rows2, noteKey) {
+  if (!rows2.length) return `<div class="empty-box">No matching entries.</div>`;
+  return `<table class="data-table"><thead><tr><th>When</th><th>Action</th><th>Table / Record</th><th>Performed by</th><th>Note</th></tr></thead><tbody>` + rows2.map((r) => `<tr>
       <td>${r.created_at ? fmtDateTime(r.created_at.slice(0, 10), r.created_at.slice(11, 19)) : "\u2014"}</td>
       <td>${esc(r.action || "\u2014")}</td>
       <td>${esc(r.table_name || "\u2014")}${r.record_id ? `<div style="font-size:11px;color:var(--faint)">${esc(String(r.record_id).slice(0, 8))}\u2026</div>` : ""}</td>
@@ -47109,12 +47269,12 @@ async function repLoadLegal(reset2) {
     box.innerHTML = dim("Cannot load: " + jcErrMsg(error));
     return;
   }
-  const rows = data || [];
-  await repResolveNames(rows.map((r) => r.performed_by));
-  const html = repRenderRows(rows, "source_note");
+  const rows2 = data || [];
+  await repResolveNames(rows2.map((r) => r.performed_by));
+  const html = repRenderRows(rows2, "source_note");
   box.innerHTML = reset2 ? html : box.innerHTML.replace("</tbody></table>", "") + html.replace(/^.*?<tbody>/s, "");
-  repLegalOffset += rows.length;
-  $("#rep-legal-more").style.display = rows.length === REP_PAGE ? "" : "none";
+  repLegalOffset += rows2.length;
+  $("#rep-legal-more").style.display = rows2.length === REP_PAGE ? "" : "none";
 }
 async function repLoadStudent(reset2) {
   const box = $("#rep-student-table");
@@ -47131,12 +47291,12 @@ async function repLoadStudent(reset2) {
     box.innerHTML = dim("Cannot load: " + jcErrMsg(error));
     return;
   }
-  const rows = data || [];
-  await repResolveNames(rows.map((r) => r.performed_by));
-  const html = repRenderRows(rows, "note");
+  const rows2 = data || [];
+  await repResolveNames(rows2.map((r) => r.performed_by));
+  const html = repRenderRows(rows2, "note");
   box.innerHTML = reset2 ? html : box.innerHTML.replace("</tbody></table>", "") + html.replace(/^.*?<tbody>/s, "");
-  repStudentOffset += rows.length;
-  $("#rep-student-more").style.display = rows.length === REP_PAGE ? "" : "none";
+  repStudentOffset += rows2.length;
+  $("#rep-student-more").style.display = rows2.length === REP_PAGE ? "" : "none";
 }
 async function initProfileMgmt() {
   await loadProfileMgmtList();
@@ -47153,12 +47313,12 @@ async function loadProfileMgmtList() {
     box.innerHTML = dim("Cannot load users: " + jcErrMsg(error));
     return;
   }
-  const rows = data || [];
-  if (!rows.length) {
+  const rows2 = data || [];
+  if (!rows2.length) {
     box.innerHTML = `<div class="empty-box">No users match.</div>`;
     return;
   }
-  box.innerHTML = rows.map((u) => `
+  box.innerHTML = rows2.map((u) => `
     <div class="card detail-card" style="padding:14px;margin-bottom:10px" data-uid="${esc(u.id)}">
       <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
         <div style="width:48px;height:48px;border-radius:999px;overflow:hidden;background:var(--surface-2);flex-shrink:0">
@@ -47290,12 +47450,12 @@ async function cbmLoadBatches() {
     box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="cbmLoadBatches()">Try again</button></div>`;
     return;
   }
-  const rows = data || [];
-  if (!rows.length) {
+  const rows2 = data || [];
+  if (!rows2.length) {
     box.innerHTML = `<div class="empty-box">No batches yet \u2014 create one above.</div>`;
     return;
   }
-  const batchIds = rows.map((b) => b.id);
+  const batchIds = rows2.map((b) => b.id);
   const { data: members, error: membersError } = await supabase.from("batch_members").select("id,batch_id,user_id,role_in_batch").in("batch_id", batchIds);
   if (membersError) {
     box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(membersError))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="cbmLoadBatches()">Try again</button></div>`;
@@ -47307,7 +47467,7 @@ async function cbmLoadBatches() {
   });
   const courseTitle = {};
   cbmCoursesCache.forEach((c) => courseTitle[c.id] = c.title);
-  box.innerHTML = rows.map((b) => `<div class="card detail-card jc-admin-card" style="padding:14px;margin-bottom:10px" data-bid="${esc(b.id)}">
+  box.innerHTML = rows2.map((b) => `<div class="card detail-card jc-admin-card" style="padding:14px;margin-bottom:10px" data-bid="${esc(b.id)}">
       <div class="field-row" style="grid-template-columns:2fr 2fr 1fr 1fr"><div class="field-group"><label class="field-label">Batch name</label><input class="input" id="cbm-name-${esc(b.id)}" value="${esc(b.name)}"></div><div class="field-group"><label class="field-label">Course</label><select class="input" id="cbm-course-${esc(b.id)}"><option value="">\u2014 none \u2014</option>${cbmCoursesCache.map((c) => `<option value="${esc(c.id)}" ${c.id === b.course_id ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select></div><div class="field-group"><label class="field-label">Starts on</label><input class="input" type="date" id="cbm-start-${esc(b.id)}" value="${b.starts_on || ""}"></div><div class="field-group"><label class="field-label">Ends on</label><input class="input" type="date" id="cbm-end-${esc(b.id)}" value="${b.ends_on || ""}"></div></div>
       <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="cbm-active-${esc(b.id)}" ${b.is_active ? "checked" : ""}> Active</label><button class="btn btn-primary btn-sm" data-act="cbm-save-batch" data-id="${esc(b.id)}">Save</button><button class="btn btn-ghost btn-sm" data-act="cbm-toggle-members" data-id="${esc(b.id)}">Members (${memberCount[b.id] || 0}) ${cbmOpenMembers.has(b.id) ? "\u25B2" : "\u25BC"}</button><button class="btn btn-danger-text btn-sm" data-act="cbm-delete-batch" data-id="${esc(b.id)}">Delete</button><span class="field-msg" id="cbm-msg-${esc(b.id)}"></span></div><div id="cbm-members-${esc(b.id)}" style="margin-top:10px;${cbmOpenMembers.has(b.id) ? "" : "display:none"}"></div></div>`).join("");
   cbmOpenMembers.forEach((id) => {
@@ -47389,9 +47549,9 @@ async function cbmRenderMembers(batchId) {
     box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="cbmRenderMembers('${String(batchId).replace(/'/g, "\\'")}')">Try again</button></div>`;
     return;
   }
-  const rows = data || [];
-  await repResolveNames(rows.map((r) => r.user_id));
-  box.innerHTML = `<div class="table-scroll">${rows.length ? `<table class="data-table"><thead><tr><th>Name</th><th>Role in batch</th><th></th></tr></thead><tbody>${rows.map((m) => `<tr><td>${esc(repNameCache[m.user_id] || "\u2014")}</td><td style="text-transform:capitalize">${esc(m.role_in_batch)}</td><td><button class="btn btn-sm btn-danger-text" data-act="cbm-remove-member" data-id="${esc(m.id)}" data-bid="${esc(batchId)}">Remove</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty-box">No members yet.</div>`}</div><div class="toolbar-row" style="margin-top:10px"><input class="input" id="cbm-adduser-${esc(batchId)}" placeholder="Search user by name\u2026"><select class="input" id="cbm-addrole-${esc(batchId)}" style="max-width:140px"><option value="student">Student</option><option value="coordinator">Coordinator</option></select><button class="btn btn-ghost btn-sm" data-act="cbm-search-user" data-bid="${esc(batchId)}">Search</button></div><div id="cbm-adduser-results-${esc(batchId)}"></div>`;
+  const rows2 = data || [];
+  await repResolveNames(rows2.map((r) => r.user_id));
+  box.innerHTML = `<div class="table-scroll">${rows2.length ? `<table class="data-table"><thead><tr><th>Name</th><th>Role in batch</th><th></th></tr></thead><tbody>${rows2.map((m) => `<tr><td>${esc(repNameCache[m.user_id] || "\u2014")}</td><td style="text-transform:capitalize">${esc(m.role_in_batch)}</td><td><button class="btn btn-sm btn-danger-text" data-act="cbm-remove-member" data-id="${esc(m.id)}" data-bid="${esc(batchId)}">Remove</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty-box">No members yet.</div>`}</div><div class="toolbar-row" style="margin-top:10px"><input class="input" id="cbm-adduser-${esc(batchId)}" placeholder="Search user by name\u2026"><select class="input" id="cbm-addrole-${esc(batchId)}" style="max-width:140px"><option value="student">Student</option><option value="coordinator">Coordinator</option></select><button class="btn btn-ghost btn-sm" data-act="cbm-search-user" data-bid="${esc(batchId)}">Search</button></div><div id="cbm-adduser-results-${esc(batchId)}"></div>`;
 }
 async function cbmSearchUserForBatch(batchId) {
   const q = ($("#cbm-adduser-" + batchId)?.value || "").trim();
@@ -47407,8 +47567,8 @@ async function cbmSearchUserForBatch(batchId) {
     box.innerHTML = dim("Search failed: " + jcErrMsg(error));
     return;
   }
-  const rows = data || [];
-  box.innerHTML = rows.length ? rows.map((u) => `
+  const rows2 = data || [];
+  box.innerHTML = rows2.length ? rows2.map((u) => `
     <div class="list-row"><div class="main"><div class="t">${esc(u.full_name || "\u2014")}</div><div class="d" style="text-transform:capitalize">${esc(u.role)}</div></div>
     <button class="btn btn-sm btn-primary" data-act="cbm-add-member" data-bid="${esc(batchId)}" data-uid="${esc(u.id)}">+ Add</button></div>`).join("") : `<div class="empty-box">No users match.</div>`;
 }
@@ -47458,13 +47618,13 @@ async function cbmLoadPayments() {
     box.innerHTML = `<div class="state-msg jc-state-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="cbmLoadPayments()">Try again</button></div>`;
     return;
   }
-  const rows = data || [];
-  await repResolveNames(rows.map((r) => r.user_id));
-  if (!rows.length) {
+  const rows2 = data || [];
+  await repResolveNames(rows2.map((r) => r.user_id));
+  if (!rows2.length) {
     box.innerHTML = `<div class="empty-box">No payment requests yet.</div>`;
     return;
   }
-  box.innerHTML = `<table class="data-table"><thead><tr><th>Student</th><th>Course</th><th>Amount</th><th>Method / reference</th><th>Status</th><th>Receipt</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr>
+  box.innerHTML = `<table class="data-table"><thead><tr><th>Student</th><th>Course</th><th>Amount</th><th>Method / reference</th><th>Status</th><th>Receipt</th><th></th></tr></thead><tbody>${rows2.map((r) => `<tr>
     <td>${esc(repNameCache[r.user_id] || "\u2014")}</td><td>${esc(r.courses?.title || "\u2014")}</td><td>${esc(r.currency || "PKR")} ${esc(r.amount)}</td>
     <td>${esc(r.payment_method)}<br><span class="panel-sub">${esc(r.transaction_reference || "\u2014")}</span></td><td>${jcPaymentStatusHtml(r.status, r.review_note)}</td>
     <td>${r.receipt_path ? `<button class="btn btn-ghost btn-sm" onclick="cbmOpenReceipt('${esc(r.receipt_path)}')">Open</button>` : "\u2014"}</td>
@@ -47548,15 +47708,15 @@ async function loadUserAccessList() {
     box.innerHTML = dim("Cannot load users: " + jcErrMsg(error));
     return;
   }
-  const rows = data || [];
-  if (!rows.length) {
+  const rows2 = data || [];
+  if (!rows2.length) {
     box.innerHTML = `<div class="empty-box">No users match.</div>`;
     return;
   }
   const orgOptions = (currentOrgId) => `<option value="">\u2014 none \u2014</option>` + uaOrgsCache.map((o) => `<option value="${esc(o.id)}" ${String(o.id) === String(currentOrgId) ? "selected" : ""}>${esc(o.name)}</option>`).join("");
   box.innerHTML = `<table class="data-table"><thead><tr>
       <th>Name</th><th>Role</th><th>Verification</th><th>Organization</th><th>Access</th><th></th>
-    </tr></thead><tbody>` + rows.map((u) => `
+    </tr></thead><tbody>` + rows2.map((u) => `
     <tr data-uid="${esc(u.id)}">
       <td>${esc(u.full_name || "\u2014")}<div style="font-size:11px;color:var(--faint)">${esc(String(u.id).slice(0, 8))}\u2026</div></td>
       <td><select class="input ua-role-select" data-uid="${esc(u.id)}" style="height:30px;min-width:130px">
@@ -48541,17 +48701,17 @@ async function admImportFileRun() {
   } catch (e) {
     return toast("Could not parse that file as JSON: " + e.message, true);
   }
-  const rows = admNormalizeActFile(raw);
-  if (!rows) return toast('Unrecognised file shape \u2014 expected a "sections" or "articles" array.', true);
-  if (!rows.length) return toast("No usable rows found in that file.", true);
+  const rows2 = admNormalizeActFile(raw);
+  if (!rows2) return toast('Unrecognised file shape \u2014 expected a "sections" or "articles" array.', true);
+  if (!rows2.length) return toast("No usable rows found in that file.", true);
   progressWrap.style.display = "";
   bar.style.width = "0%";
-  log.textContent = `Found ${rows.length} rows. Importing in batches of 40 (atomic per batch \u2014 a bad row only fails its own batch)\u2026
+  log.textContent = `Found ${rows2.length} rows. Importing in batches of 40 (atomic per batch \u2014 a bad row only fails its own batch)\u2026
 `;
   const BATCH = 40;
   let okCount = 0, failCount = 0;
-  for (let i = 0; i < rows.length; i += BATCH) {
-    const batch = rows.slice(i, i + BATCH).map((r) => ({ statute_id: statuteId, ...r }));
+  for (let i = 0; i < rows2.length; i += BATCH) {
+    const batch = rows2.slice(i, i + BATCH).map((r) => ({ statute_id: statuteId, ...r }));
     try {
       const r = await fetch("/api/import-legal-content", {
         method: "POST",
@@ -48577,7 +48737,7 @@ async function admImportFileRun() {
       log.textContent += `Rows ${i + 1}-${i + batch.length}: network error \u2014 ${esc(e.message)}
 `;
     }
-    bar.style.width = Math.round(Math.min(i + BATCH, rows.length) / rows.length * 100) + "%";
+    bar.style.width = Math.round(Math.min(i + BATCH, rows2.length) / rows2.length * 100) + "%";
     log.scrollTop = log.scrollHeight;
   }
   log.textContent += `
@@ -49921,8 +50081,8 @@ function renderPartyDirectory() {
   if (!box) return;
   const q = ($("#party-search")?.value || "").toLowerCase();
   const typeF = $("#party-filter-type")?.value || "";
-  const rows = allParties.filter((p) => (!q || (p.full_name || "").toLowerCase().includes(q) || (p.cnic || "").includes(q) || (p.phone || "").includes(q)) && (!typeF || p.party_type === typeF));
-  box.innerHTML = rows.length ? rows.map((p) => `
+  const rows2 = allParties.filter((p) => (!q || (p.full_name || "").toLowerCase().includes(q) || (p.cnic || "").includes(q) || (p.phone || "").includes(q)) && (!typeF || p.party_type === typeF));
+  box.innerHTML = rows2.length ? rows2.map((p) => `
     <div class="list-row-wrap">
     <div class="list-row">
       <div class="main"><div class="t">${esc(p.full_name || "Unnamed party")} <span class="tag" style="margin-left:4px">${esc(p.party_type)}</span></div>
@@ -50869,7 +51029,7 @@ async function loadMyCourses(userId) {
     } else if (!enrollments || !enrollments.length) {
       mineWrap.innerHTML = `<div class="state-msg">You are not enrolled in any course yet \u2014 pick one below.</div>`;
     } else {
-      const rows = await Promise.all(enrollments.map(async (en) => {
+      const rows2 = await Promise.all(enrollments.map(async (en) => {
         const title = en.courses?.title || "\u2014";
         const pct = !en.course_id ? null : await courseProgress(en.course_id);
         const pctNum = pct && pct.total ? Math.round(pct.done / pct.total * 100) : 0;
@@ -50902,7 +51062,7 @@ async function loadMyCourses(userId) {
           <div id="jc-quiz-list-${en.course_id}" style="display:none;margin-top:8px"></div>
         </div>`;
       }));
-      mineWrap.innerHTML = rows.join("");
+      mineWrap.innerHTML = rows2.join("");
     }
   }
   if (availWrap) {
@@ -51485,12 +51645,12 @@ function cnhApplyFilters() {
   const activeChip = $("#cnh-cat-chips [data-cnh-chip].is-active");
   const chipLabel = activeChip ? activeChip.dataset.cnhChip : "All Notes";
   const statusFilter = CNH_IS_ADMIN || CNH_IS_TEACHER ? val("cnh-status-filter") || "" : "";
-  let rows = CNH_ALL_NOTES.filter((n) => (!q || (n.title || "").toLowerCase().includes(q)) && (chipLabel === "All Notes" || n.categoryLabel === chipLabel) && (!statusFilter || n.status === statusFilter));
-  if (!rows.length) {
+  let rows2 = CNH_ALL_NOTES.filter((n) => (!q || (n.title || "").toLowerCase().includes(q)) && (chipLabel === "All Notes" || n.categoryLabel === chipLabel) && (!statusFilter || n.status === statusFilter));
+  if (!rows2.length) {
     listEl.innerHTML = `<div class="state-msg">No notes match.</div>`;
     return;
   }
-  listEl.innerHTML = rows.map((n) => {
+  listEl.innerHTML = rows2.map((n) => {
     const role = window.JC_CURRENT_ROLE || "student";
     const isOwner = CNH_IS_TEACHER && n.__mine;
     const canEdit = CNH_IS_ADMIN || isOwner && cnhCan("can_edit", n.category_id, role);
@@ -51940,7 +52100,7 @@ function crsRenderList() {
   const role = window.JC_CURRENT_ROLE;
   const myUid = session?.user?.id;
   const canManage = (c) => role === "admin" || role === "teacher" && c.created_by === myUid;
-  const rows = (c) => `
+  const rows2 = (c) => `
     <tr><td><b>${esc(c.title)}</b>${c.title_ur ? ` <span dir="rtl" style="color:var(--muted)">(${esc(c.title_ur)})</span>` : ""}</td>
     <td><span class="tag">${esc(FORMAT_LABELS[c.format] || c.format)}</span></td>
     <td>${c.semester_number || "\u2014"}</td>
@@ -51952,7 +52112,7 @@ function crsRenderList() {
   box.innerHTML = filterBar + visibleGroups.map((g) => `
     <h4 style="margin:14px 0 6px">${esc(g.label)} <span style="color:var(--muted);font-weight:400">(${g.items.length})</span></h4>
     <table class="data-table"><thead><tr><th>Title</th><th>Format</th><th>Semester</th><th>Status</th><th></th></tr></thead>
-    <tbody>${g.items.map(rows).join("")}</tbody></table>`).join("");
+    <tbody>${g.items.map(rows2).join("")}</tbody></table>`).join("");
 }
 async function crsCreateCourse() {
   if (window.JC_CRS_CREATING) return;
@@ -53618,7 +53778,7 @@ async function renderAssignmentSubBlock(a, el, isStaff, user) {
     const { data: profs } = await supabase.from("profiles").select("id, whatsapp_number").in("id", subs.map((s) => s.user_id));
     const waMap = {};
     (profs || []).forEach((p) => waMap[p.id] = p.whatsapp_number);
-    const rows = await Promise.all(subs.map(async (s) => {
+    const rows2 = await Promise.all(subs.map(async (s) => {
       const url = s.file_path ? await jcSignedAssignmentUrl(s.file_path) : null;
       const fileCell = s.file_path ? url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.file_name || "Download file")}</a>` : `<span title="Signed URL could not be created">${esc(s.file_name || "File unavailable")}</span>` : `<details><summary style="cursor:pointer;color:var(--accent)">Written answer</summary><div dir="auto" style="white-space:pre-wrap;max-width:260px;margin-top:4px">${esc(s.submission_text || "")}</div></details>`;
       return `<tr>
@@ -53630,7 +53790,7 @@ async function renderAssignmentSubBlock(a, el, isStaff, user) {
         <td><button class="btn btn-ghost btn-sm" data-act="grade-save" data-id="${s.id}">Save</button></td>
       </tr>`;
     }));
-    el.innerHTML = `<div class="table-scroll"><table class="data-table jc-grading-table" style="margin-top:6px"><thead><tr><th>Student</th><th>File</th><th>Submitted</th><th>Grade</th><th>Feedback</th><th>Public?</th><th></th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    el.innerHTML = `<div class="table-scroll"><table class="data-table jc-grading-table" style="margin-top:6px"><thead><tr><th>Student</th><th>File</th><th>Submitted</th><th>Grade</th><th>Feedback</th><th>Public?</th><th></th></tr></thead><tbody>${rows2.join("")}</tbody></table></div>`;
     return;
   }
   if (!user) {
@@ -53881,16 +54041,16 @@ function renderCasesFiltered() {
   if (!box) return;
   const q = (val("case-search") || "").toLowerCase();
   const statusF = val("case-filter-status");
-  let rows = allCases.filter((c) => {
+  let rows2 = allCases.filter((c) => {
     const matchQ = !q || (c.title || "").toLowerCase().includes(q) || (c.ref_number || "").toLowerCase().includes(q) || (c.court || "").toLowerCase().includes(q);
     const matchS = !statusF || c.status === statusF;
     return matchQ && matchS;
   });
-  if (!rows.length) {
+  if (!rows2.length) {
     box.innerHTML = `<div class="empty-box">No cases match. ${allCases.length ? "Try a different search." : "Use \u201CNew case\u201D to add your first."}</div>`;
     return;
   }
-  box.innerHTML = `<table class="dtable"><thead><tr><th>Case</th><th>Court</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>` + rows.map((c) => `<tr>
+  box.innerHTML = `<table class="dtable"><thead><tr><th>Case</th><th>Court</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>` + rows2.map((c) => `<tr>
       <td><div class="row-title">${esc(c.title)}</div><div class="row-sub">${esc(c.ref_number || "No reference")}</div></td>
       <td>${esc(c.court || "\u2014")}</td>
       <td>${esc(c.case_type || "\u2014")}</td>
@@ -53918,16 +54078,16 @@ function renderSuccessionFiltered() {
   if (!box) return;
   const q = (val("succession-search") || "").toLowerCase();
   const statusF = val("succession-filter-status");
-  let rows = allSuccessionCases.filter((c) => {
+  let rows2 = allSuccessionCases.filter((c) => {
     const matchQ = !q || (c.deceased_name || "").toLowerCase().includes(q);
     const matchS = !statusF || c.status === statusF;
     return matchQ && matchS;
   });
-  if (!rows.length) {
+  if (!rows2.length) {
     box.innerHTML = `<div class="empty-box">No succession cases match. ${allSuccessionCases.length ? "Try a different search." : "Use \u201CNew case\u201D to add your first."}</div>`;
     return;
   }
-  box.innerHTML = `<table class="dtable"><thead><tr><th>Deceased</th><th>Entry type</th><th>Personal law</th><th>Status</th><th></th></tr></thead><tbody>` + rows.map((c) => `<tr>
+  box.innerHTML = `<table class="dtable"><thead><tr><th>Deceased</th><th>Entry type</th><th>Personal law</th><th>Status</th><th></th></tr></thead><tbody>` + rows2.map((c) => `<tr>
       <td><div class="row-title">${esc(c.deceased_name || "Unnamed")}</div><div class="row-sub">${c.date_of_death ? "d. " + fmtDate(c.date_of_death) : ""}</div></td>
       <td>${esc(SUCC_ENTRY_LABEL[c.entry_type] || c.entry_type || "\u2014")}</td>
       <td style="text-transform:capitalize">${esc(c.personal_law || "\u2014")}</td>
@@ -53990,11 +54150,11 @@ function renderSuccessionDetail(k, heirs, items, calc) {
   let calcHtml = `<div class="empty-box">Not calculated yet.</div>`;
   if (calc) {
     const shares = calc.steps && calc.inputs && calc.inputs.shares ? calc.inputs.shares : {};
-    const rows = Object.entries(shares).map(([label, f]) => `<tr><td>${esc(label)}</td><td>${esc(f.n)}/${esc(f.d)}</td><td>${(f.n / f.d * 100).toFixed(2)}%</td>${netEstate ? `<td>${fmtPKR(f.n / f.d * netEstate)}</td>` : ""}</tr>`).join("");
+    const rows2 = Object.entries(shares).map(([label, f]) => `<tr><td>${esc(label)}</td><td>${esc(f.n)}/${esc(f.d)}</td><td>${(f.n / f.d * 100).toFixed(2)}%</td>${netEstate ? `<td>${fmtPKR(f.n / f.d * netEstate)}</td>` : ""}</tr>`).join("");
     calcHtml = `
       <div class="row-sub">Version ${esc(calc.version)} \u2014 ${calc.is_calculable ? "Calculable" : "Needs manual review"}</div>
       ${(calc.warnings || []).length ? `<div class="state-msg" style="color:var(--danger)">${(calc.warnings || []).map((w) => esc(w)).join("<br>")}</div>` : ""}
-      ${rows ? `<table class="data-table"><thead><tr><th>Heir</th><th>Share</th><th>%</th>${netEstate ? "<th>Amount</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>` : ""}
+      ${rows2 ? `<table class="data-table"><thead><tr><th>Heir</th><th>Share</th><th>%</th>${netEstate ? "<th>Amount</th>" : ""}</tr></thead><tbody>${rows2}</tbody></table>` : ""}
       ${(calc.steps || []).length ? `<details style="margin-top:8px"><summary>Calculation steps</summary><ol>${(calc.steps || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>` : ""}
     `;
   }
@@ -54272,13 +54432,13 @@ function renderMyNotes() {
   const q = (val("nf-search") || "").trim().toLowerCase();
   const tagFilter = val("nf-tag-filter") || "";
   const sortBy = val("nf-sort") || "newest";
-  let rows = NF_ALL_NOTES.filter((x) => (!q || (x.title || "").toLowerCase().includes(q) || (x.content_html || "").toLowerCase().includes(q)) && (!tagFilter || x.subject_tag === tagFilter));
-  rows = rows.slice().sort((a, b) => {
+  let rows2 = NF_ALL_NOTES.filter((x) => (!q || (x.title || "").toLowerCase().includes(q) || (x.content_html || "").toLowerCase().includes(q)) && (!tagFilter || x.subject_tag === tagFilter));
+  rows2 = rows2.slice().sort((a, b) => {
     if (sortBy === "title") return (a.title || "").localeCompare(b.title || "");
     if (sortBy === "oldest") return new Date(a.created_at) - new Date(b.created_at);
     return new Date(b.created_at) - new Date(a.created_at);
   });
-  box.innerHTML = rows.length ? rows.map((x) => `<div class="list-row">
+  box.innerHTML = rows2.length ? rows2.map((x) => `<div class="list-row">
     <div class="main"><div class="t">${esc(x.title)}${x.subject_tag ? ` <span style="color:var(--muted);font-size:11px">\xB7 ${esc(x.subject_tag)}</span>` : ""}</div><div class="d">${esc(x.content_html)}</div><div class="d" style="margin-top:2px">${new Date(x.created_at).toLocaleString()}</div></div>
     <div style="display:flex;gap:6px;align-items:flex-start">
       <button class="btn btn-ghost btn-sm" onclick="editNote('${x.id}', ${JSON.stringify(x.title)}, ${JSON.stringify(x.content_html)}, ${JSON.stringify(x.subject_tag || "")})">Edit</button>
@@ -54594,18 +54754,18 @@ function renderTasksFiltered() {
     if (t.due_date === todayStr) return "today";
     return "upcoming";
   };
-  const rows = allTasks.filter((t) => {
+  const rows2 = allTasks.filter((t) => {
     const matchQ = !q || (t.title || "").toLowerCase().includes(q) || (t.cases?.title || "").toLowerCase().includes(q);
     const matchS = !statusF || t.status === statusF;
     const matchP = !priF || t.priority === priF;
     const matchD = !dueF || dueBucket(t) === dueF;
     return matchQ && matchS && matchP && matchD;
   });
-  if (!rows.length) {
+  if (!rows2.length) {
     box.innerHTML = `<div class="empty-box">No tasks match. ${allTasks.length ? "Try a different search or filter." : "Add your first task above."}</div>`;
     return;
   }
-  box.innerHTML = rows.map((t) => {
+  box.innerHTML = rows2.map((t) => {
     const bucket = dueBucket(t);
     const overdue = bucket === "overdue" && t.status !== "done";
     return `<div class="task-row">
@@ -55537,18 +55697,18 @@ function makeSelect(selectId, opts) {
     const ph = esc(opts.placeholder || "Select\u2026");
     sel.innerHTML = `<option value="" disabled selected>${ph}</option>` + items.map((it) => `<option value="${esc(String(it.id))}">${esc(it.label)}${it.sub ? " \u2014 " + esc(it.sub) : ""}</option>`).join("");
   }
-  async function load() {
+  async function load2() {
     items = await opts.fetchItems() || [];
     paint();
   }
-  const ready = load();
+  const ready = load2();
   sel.onchange = () => {
     const item = items.find((it) => String(it.id) === sel.value);
     if (item) opts.onSelect(item);
   };
   return {
     ready,
-    reload: load,
+    reload: load2,
     clear() {
       sel.value = "";
     }
@@ -55562,13 +55722,13 @@ function dsTemplateMatches(t, filter) {
 function dsRenderWordTemplates(filter = "") {
   const select = $("#ds-template-select"), cards = $("#ds-template-cards");
   if (!select || !cards) return;
-  const rows = DS_WORD_TEMPLATES.filter((t) => dsTemplateMatches(t, filter));
-  const groups = rows.reduce((m, t) => {
+  const rows2 = DS_WORD_TEMPLATES.filter((t) => dsTemplateMatches(t, filter));
+  const groups = rows2.reduce((m, t) => {
     var _a;
     return (m[_a = t.category] || (m[_a] = [])).push(t), m;
   }, {});
-  select.innerHTML = rows.length ? `<option value="">Select a Word template\u2026</option>${Object.entries(groups).map(([category, items]) => `<optgroup label="${esc(category)}">${items.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}` : `<option value="">No templates match this search.</option>`;
-  cards.innerHTML = rows.length ? rows.map((t) => `<article class="ds-template-card">
+  select.innerHTML = rows2.length ? `<option value="">Select a Word template\u2026</option>${Object.entries(groups).map(([category, items]) => `<optgroup label="${esc(category)}">${items.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}` : `<option value="">No templates match this search.</option>`;
+  cards.innerHTML = rows2.length ? rows2.map((t) => `<article class="ds-template-card">
     <div class="ds-template-card-head"><div><div class="ds-template-card-title">${esc(t.title)}</div><div class="ds-template-card-meta">${esc(t.category)} \xB7 ${esc(t.file_name)}</div></div><span class="vbadge verified">Word</span></div>
     ${t.description ? `<p class="ds-template-card-description">${esc(t.description)}</p>` : ""}
     <button class="btn btn-ghost btn-sm" type="button" data-ds-template-open="${esc(t.id)}">Open template</button>
@@ -56640,7 +56800,7 @@ function acRenderBuilder() {
   const a = APP.ac, t = APP.type, box = $("#app-facts-form");
   const lab = (s) => `<label class="field-label">${esc(s)}</label>`;
   const inp = (k, v, ph) => `<input class="input" dir="auto" data-ac="${k}" value="${esc(v)}" placeholder="${esc(ph || "")}">`;
-  const ta2 = (k, v, rows, ph) => `<textarea class="input" dir="auto" data-mic="1" rows="${rows}" data-ac="${k}" placeholder="${esc(ph || "")}">${esc(v)}</textarea>`;
+  const ta2 = (k, v, rows2, ph) => `<textarea class="input" dir="auto" data-mic="1" rows="${rows2}" data-ac="${k}" placeholder="${esc(ph || "")}">${esc(v)}</textarea>`;
   const sec = (h, body) => {
     const m = h.match(/^(\w) · ([\s\S]*)$/);
     const L = m ? m[1] : "", Tt = m ? m[2] : h;
@@ -57680,13 +57840,13 @@ async function loadJlscAdminAssignments() {
     list.innerHTML = `<div class="state-msg">${esc(error.message)}</div>`;
     return;
   }
-  const rows = data || [], ids = [...new Set(rows.map((x) => x.user_id))], unitIds = [...new Set(rows.map((x) => x.unit_id))];
+  const rows2 = data || [], ids = [...new Set(rows2.map((x) => x.user_id))], unitIds = [...new Set(rows2.map((x) => x.unit_id))];
   const [profiles, units, documents] = await Promise.all([ids.length ? supabase.from("profiles").select("id,full_name,role").in("id", ids) : Promise.resolve({ data: [] }), unitIds.length ? supabase.from("jlsc_directory_units").select("id,name,unit_level").in("id", unitIds) : Promise.resolve({ data: [] }), supabase.from("jlsc_controlled_documents").select("id,role_assignment_id,title,lifecycle_status,created_at").not("role_assignment_id", "is", null).order("created_at", { ascending: false }).limit(100)]);
   const people = new Map((profiles.data || []).map((x) => [x.id, x.full_name])), unitMap = new Map((units.data || []).map((x) => [x.id, x.name]));
-  list.innerHTML = rows.length ? `<div class="table-scroll"><table class="table"><thead><tr><th>Account</th><th>Designation / unit</th><th>Portal state</th><th>Term</th><th>Approval</th><th>Documents</th><th>Action</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(people.get(r.user_id) || r.user_id)}</td><td>${esc(r.designation_title)}<div class="row-sub">${esc(unitMap.get(r.unit_id) || "Unit")}</div></td><td>${statusBadge(r.status)}</td><td>${esc(r.starts_at || "Open")} \u2013 ${esc(r.ends_at || "Open")}</td><td>${r.approved_at ? esc(new Date(r.approved_at).toLocaleDateString()) : "Pending Admin"}</td><td>${(documents.data || []).filter((d) => d.role_assignment_id === r.id).length}</td><td>${r.status === "pending" ? `<button class="btn btn-primary btn-sm" data-act="jlsc-admin-approve" data-id="${esc(r.id)}">Approve / activate</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-admin-reject" data-id="${esc(r.id)}">Reject</button>` : "Active"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-box">No JLSC appointments yet.</div>`;
-  if (sel) sel.innerHTML = `<option value="">Select assignment</option>${rows.filter((x) => x.status === "active").map((r) => `<option value="${esc(r.id)}">${esc(people.get(r.user_id) || "Account")} \xB7 ${esc(r.designation_title)} \xB7 ${esc(unitMap.get(r.unit_id) || "Unit")}</option>`).join("")}`;
+  list.innerHTML = rows2.length ? `<div class="table-scroll"><table class="table"><thead><tr><th>Account</th><th>Designation / unit</th><th>Portal state</th><th>Term</th><th>Approval</th><th>Documents</th><th>Action</th></tr></thead><tbody>${rows2.map((r) => `<tr><td>${esc(people.get(r.user_id) || r.user_id)}</td><td>${esc(r.designation_title)}<div class="row-sub">${esc(unitMap.get(r.unit_id) || "Unit")}</div></td><td>${statusBadge(r.status)}</td><td>${esc(r.starts_at || "Open")} \u2013 ${esc(r.ends_at || "Open")}</td><td>${r.approved_at ? esc(new Date(r.approved_at).toLocaleDateString()) : "Pending Admin"}</td><td>${(documents.data || []).filter((d) => d.role_assignment_id === r.id).length}</td><td>${r.status === "pending" ? `<button class="btn btn-primary btn-sm" data-act="jlsc-admin-approve" data-id="${esc(r.id)}">Approve / activate</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-admin-reject" data-id="${esc(r.id)}">Reject</button>` : "Active"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-box">No JLSC appointments yet.</div>`;
+  if (sel) sel.innerHTML = `<option value="">Select assignment</option>${rows2.filter((x) => x.status === "active").map((r) => `<option value="${esc(r.id)}">${esc(people.get(r.user_id) || "Account")} \xB7 ${esc(r.designation_title)} \xB7 ${esc(unitMap.get(r.unit_id) || "Unit")}</option>`).join("")}`;
   const profileSel = $("#jlsc-profile-assignment");
-  if (profileSel) profileSel.innerHTML = `<option value="">Select active assignment</option>${rows.filter((x) => x.status === "active").map((r) => `<option value="${esc(r.id)}">${esc(people.get(r.user_id) || "Account")} \xB7 ${esc(r.designation_title)}</option>`).join("")}`;
+  if (profileSel) profileSel.innerHTML = `<option value="">Select active assignment</option>${rows2.filter((x) => x.status === "active").map((r) => `<option value="${esc(r.id)}">${esc(people.get(r.user_id) || "Account")} \xB7 ${esc(r.designation_title)}</option>`).join("")}`;
   await loadJlscPendingDocuments();
   if (docs) docs.innerHTML = "";
 }
@@ -57735,15 +57895,15 @@ async function loadJlscPendingDocuments() {
     box.innerHTML = `<div class="state-msg">${esc(error.message)}</div>`;
     return;
   }
-  const rows = data || [];
-  if (!rows.length) {
+  const rows2 = data || [];
+  if (!rows2.length) {
     box.innerHTML = `<div class="empty-box">No President documents are waiting for review.</div>`;
     return;
   }
-  const ids = [...new Set(rows.map((x) => x.recipient_id))];
+  const ids = [...new Set(rows2.map((x) => x.recipient_id))];
   const people = ids.length ? (await supabase.from("profiles").select("id,full_name").in("id", ids)).data || [] : [];
   const names = new Map(people.map((x) => [x.id, x.full_name]));
-  box.innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>Reference / recipient</th><th>Type and title</th><th>Submitted</th><th>Action</th></tr></thead><tbody>${rows.map((d) => `<tr><td><strong>${esc(d.reference_number)}</strong><div class="row-sub">${esc(names.get(d.recipient_id) || "Officer")}</div></td><td>${esc(d.doc_type)}<div class="row-sub">${esc(d.title)}</div><div class="row-sub">${esc(d.description || "")}</div></td><td>${esc(new Date(d.created_at).toLocaleString())}</td><td><button class="btn btn-primary btn-sm" data-act="jlsc-doc-approve" data-id="${esc(d.id)}">Issue publicly</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-doc-changes" data-id="${esc(d.id)}">Request changes</button></td></tr>`).join("")}</tbody></table></div>`;
+  box.innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>Reference / recipient</th><th>Type and title</th><th>Submitted</th><th>Action</th></tr></thead><tbody>${rows2.map((d) => `<tr><td><strong>${esc(d.reference_number)}</strong><div class="row-sub">${esc(names.get(d.recipient_id) || "Officer")}</div></td><td>${esc(d.doc_type)}<div class="row-sub">${esc(d.title)}</div><div class="row-sub">${esc(d.description || "")}</div></td><td>${esc(new Date(d.created_at).toLocaleString())}</td><td><button class="btn btn-primary btn-sm" data-act="jlsc-doc-approve" data-id="${esc(d.id)}">Issue publicly</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-doc-changes" data-id="${esc(d.id)}">Request changes</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 async function reviewJlscDocument(id, approve) {
   const note = approve ? null : window.prompt("Tell the President what needs correction:", "");
@@ -57796,6 +57956,7 @@ async function initJlscAdminAccounts() {
   updateJlscAppointmentChoices();
   await loadJlscAdminAssignments();
   jlscAdminPortalReady = true;
+  await initJlscRegistrationAdmin();
 }
 async function createJlscAssignment() {
   const userId = $("#jlsc-admin-user")?.value, unitId = $("#jlsc-admin-unit")?.value, code = $("#jlsc-admin-code")?.value, central = $("#jlsc-admin-scope")?.value === "central";
