@@ -310,6 +310,28 @@
       "statusCode": 301
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^juriscraft\\.vercel\\.app$"
+        }
+      ],
+      "destination": "https://juriscraftpakistan.com/",
+      "statusCode": 301
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^juriscraft-juriscraft\\.vercel\\.app$"
+        }
+      ],
+      "destination": "https://juriscraftpakistan.com/",
+      "statusCode": 301
+    },
+    {
       "source": "/legal-research.html",
       "destination": "/legal-research",
       "permanent": true
