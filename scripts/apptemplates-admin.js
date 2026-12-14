@@ -18,7 +18,7 @@ async function aptLoadWordTemplates() {
   box.innerHTML = `<div class="state-msg">Loading Word templates…</div>`;
   const { data, error } = await supabase.from("drafting_templates")
     .select("id,category,title,description,file_name,file_size,is_active,sort_order,created_at")
-    .order("category").order("sort_order").order("title").limit(200);
+    .order("category").order("sort_order").order("title").limit(1000);
   if (error) { box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(jcErrMsg(error))}</div>`; return; }
   if (!data?.length) { box.innerHTML = `<div class="state-msg">No Word templates uploaded yet.</div>`; return; }
   box.innerHTML = `<div class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>Template</th><th>Category</th><th>File</th><th>Status</th><th></th></tr></thead><tbody>${data.map(t => `

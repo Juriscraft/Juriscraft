@@ -21571,7 +21571,7 @@ async function aptLoadWordTemplates() {
   const box = $("#dt-list");
   if (!box) return;
   box.innerHTML = `<div class="state-msg">Loading Word templates\u2026</div>`;
-  const { data, error } = await supabase.from("drafting_templates").select("id,category,title,description,file_name,file_size,is_active,sort_order,created_at").order("category").order("sort_order").order("title").limit(200);
+  const { data, error } = await supabase.from("drafting_templates").select("id,category,title,description,file_name,file_size,is_active,sort_order,created_at").order("category").order("sort_order").order("title").limit(1e3);
   if (error) {
     box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(jcErrMsg(error))}</div>`;
     return;
@@ -45184,17 +45184,19 @@ function initPanels() {
      <button class="btn btn-ghost btn-sm ds-preview-toggle" data-act="ds-toggle-preview">Preview</button>
    </div>
 
-   <div class="ds-section-block" id="block-ds-word-templates" style="margin-bottom:14px">
-     <div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap">
-       <div><h4 style="margin:0">Word draft templates</h4><p class="panel-sub" style="margin:4px 0 0">Choose a reviewed .doc or .docx template from your verified workspace library.</p></div>
-       <input class="input" id="ds-template-search" maxlength="100" placeholder="Search templates\u2026" style="max-width:260px">
+   <div class="ds-section-block ds-template-library" id="block-ds-word-templates">
+     <div class="ds-template-heading">
+       <div><h4>Word draft templates</h4><p class="panel-sub">Choose a reviewed .doc or .docx template from your verified workspace library.</p></div>
+       <label class="ds-template-search-label" for="ds-template-search">Search templates</label>
+       <input class="input ds-template-search" id="ds-template-search" maxlength="100" placeholder="Search by title, category or file name\u2026" aria-label="Search drafting templates">
      </div>
-     <div class="field-row" style="grid-template-columns:minmax(0,1fr) auto;margin-top:10px">
+     <div class="ds-template-controls">
+       <label class="sr-only" for="ds-template-select">Select a Word template</label>
        <select class="input" id="ds-template-select"><option value="">Loading templates\u2026</option></select>
        <button class="btn btn-ghost btn-sm" type="button" data-act="ds-template-open">Open selected Word file</button>
      </div>
-     <div id="ds-template-msg" class="field-msg" style="margin-top:6px"></div>
-     <div id="ds-template-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px"></div>
+     <div id="ds-template-msg" class="field-msg" style="margin-top:6px" role="status" aria-live="polite"></div>
+     <div id="ds-template-cards" class="ds-template-cards" aria-live="polite"></div>
    </div>
 
    <div class="ds-section-block" id="block-ds-sessions" style="margin-bottom:14px">
@@ -55563,9 +55565,9 @@ function dsRenderWordTemplates(filter = "") {
     return (m[_a = t.category] || (m[_a] = [])).push(t), m;
   }, {});
   select.innerHTML = rows.length ? `<option value="">Select a Word template\u2026</option>${Object.entries(groups).map(([category, items]) => `<optgroup label="${esc(category)}">${items.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}` : `<option value="">No templates match this search.</option>`;
-  cards.innerHTML = rows.length ? rows.map((t) => `<article style="border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface)">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><div style="font-weight:700">${esc(t.title)}</div><div style="font-size:11px;color:var(--accent);margin-top:3px">${esc(t.category)} \xB7 ${esc(t.file_name)}</div></div><span class="vbadge verified">Word</span></div>
-    ${t.description ? `<p style="font-size:12px;color:var(--muted);margin:8px 0">${esc(t.description)}</p>` : ""}
+  cards.innerHTML = rows.length ? rows.map((t) => `<article class="ds-template-card">
+    <div class="ds-template-card-head"><div><div class="ds-template-card-title">${esc(t.title)}</div><div class="ds-template-card-meta">${esc(t.category)} \xB7 ${esc(t.file_name)}</div></div><span class="vbadge verified">Word</span></div>
+    ${t.description ? `<p class="ds-template-card-description">${esc(t.description)}</p>` : ""}
     <button class="btn btn-ghost btn-sm" type="button" data-ds-template-open="${esc(t.id)}">Open template</button>
   </article>`).join("") : `<div class="state-msg">No active Word templates are available.</div>`;
 }
@@ -55596,7 +55598,7 @@ async function dsOpenWordTemplate(id) {
 }
 async function dsLoadWordTemplates() {
   const msg = $("#ds-template-msg");
-  const { data, error } = await supabase.from("drafting_templates").select("id,category,title,description,storage_path,file_name,sort_order").eq("is_active", true).order("category").order("sort_order").order("title").limit(200);
+  const { data, error } = await supabase.from("drafting_templates").select("id,category,title,description,storage_path,file_name,sort_order").eq("is_active", true).order("category").order("sort_order").order("title").limit(1e3);
   if (error) {
     if (msg) {
       msg.style.color = "var(--danger)";
