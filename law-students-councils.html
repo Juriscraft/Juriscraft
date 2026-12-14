@@ -156,8 +156,9 @@
       <div class="jlsc-shell">
         <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Public documents</p><h2>Constitution and governance files</h2></div><p>Read the published Constitution online or open documents formally issued by JLSC administration. Only records explicitly issued and marked public appear here.</p></div>
         <div class="jlsc-document-grid" id="jlsc-documents-list">
-          <article class="jlsc-document-card"><span class="jlsc-doc-type">CONSTITUTION</span><h3>JLSC Constitution</h3><p>The full public Constitution, including membership, council structure, offices, meetings, conduct, privacy and amendment provisions.</p><a href="#jlsc-constitution">Read the Constitution →</a></article>
+          <article class="jlsc-document-card"><span class="jlsc-doc-type">CONSTITUTION</span><h3>JLSC Constitution</h3><p>The full public Constitution, including membership, council structure, offices, meetings, conduct, privacy and amendment provisions.</p><a href="#jlsc-view-constitution" id="jlsc-view-constitution" aria-expanded="false">Read the Constitution →</a></article>
         </div>
+        <div id="jlsc-constitution-pages" class="jlsc-doc-viewer" hidden></div>
         <div id="jlsc-documents-status" class="jlsc-selection-status" role="status" aria-live="polite">Loading issued public JLSC documents…</div>
       </div>
     </section>
@@ -212,5 +213,9 @@
 
   <footer class="jlsc-footer"><div class="jlsc-shell"><span>© <span id="jlsc-year"></span> JurisCraft AI · JLSC — JurisCraft Law Students Councils</span><a href="/privacy">Privacy</a><a href="/terms">Platform Terms</a></div></footer>
   <script type="module" src="/scripts/jls-councils.bundle.js"></script>
+  <script type="module">
+    import { initConstitutionViewer } from "/scripts/jlsc-constitution-viewer.js";
+    initConstitutionViewer();
+  </script>
 </body>
 </html>
