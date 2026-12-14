@@ -54,6 +54,10 @@
       "destination": "/central-cabinet-terms.html"
     },
     {
+      "source": "/jlsc-registration",
+      "destination": "/jlsc-registration.html"
+    },
+    {
       "source": "/about",
       "destination": "/about.html"
     },
