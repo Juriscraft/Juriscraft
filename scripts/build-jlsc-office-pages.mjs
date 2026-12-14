@@ -162,7 +162,7 @@ function officePage(office) {
       </div>
     </section>
   </main>
-  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/privacy">Privacy</a><a href="/terms">Platform Terms</a></div></footer>
+  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
   <script type="module" src="/scripts/jlsc-office-detail.bundle.js"></script>
 </body>
   </html>
@@ -301,7 +301,7 @@ function cabinetDirectoryPage() {
       </div>
     </section>
   </main>
-  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/privacy">Privacy</a><a href="/terms">Platform Terms</a></div></footer>
+  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
 </body>
 </html>
 `;

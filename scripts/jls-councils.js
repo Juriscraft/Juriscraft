@@ -84,7 +84,7 @@ const loadPublicDocuments = async () => {
 
   const { data, error } = await supabase
     .from("jlsc_controlled_documents")
-    .select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,public_url,issued_at")
+    .select("id,document_type,title,file_name,mime_type,file_size_bytes,storage_path,issued_at")
     .eq("is_public", true)
     .eq("lifecycle_status", "issued")
     .like("storage_path", "jlsc/governance/%")
@@ -104,7 +104,9 @@ const loadPublicDocuments = async () => {
   status.textContent = `${data.length} issued public document${data.length === 1 ? "" : "s"}.`;
   status.classList.remove("is-error");
   list.insertAdjacentHTML("beforeend", data.map((item) => {
-    const publicUrl = item.public_url || supabase.storage.from("site-assets").getPublicUrl(item.storage_path).data.publicUrl;
+    const storagePath = String(item.storage_path || "");
+    if (!storagePath.startsWith("jlsc/governance/")) return "";
+    const publicUrl = supabase.storage.from("site-assets").getPublicUrl(item.storage_path).data.publicUrl;
     const fileLabel = item.file_name || "Open document";
     return `<article class="jlsc-document-card jlsc-uploaded-document"><span class="jlsc-doc-type">${escapeHtml(item.document_type.replaceAll("_", " "))} · ISSUED</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(fileLabel)} · ${escapeHtml(formatFileSize(item.file_size_bytes))}</p><a href="${escapeHtml(publicUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(item.title)} in a new tab">Open / download →</a></article>`;
   }).join(""));
@@ -197,10 +199,10 @@ const initialiseDirectory = async () => {
     .order("name")
     .limit(20);
 
-  const rootByName = new Map((roots || []).map((root) => [root.name, root]));
+  const rootById = new Map((roots || []).map((root) => [root.id, root]));
   setOptions(province, provinceNames.map((name) => ({
     label: name,
-    value: rootByName.get(name)?.id || "",
+    value: [...rootById.values()].find((root) => root.name === name)?.id || "",
   })), "Select a province or territory", false);
 
   const resetDescendants = () => {
@@ -214,7 +216,7 @@ const initialiseDirectory = async () => {
 
   province.addEventListener("change", () => {
     resetDescendants();
-    const selected = [...rootByName.values()].find((root) => root.id === province.value);
+    const selected = rootById.get(province.value);
     status.textContent = selected
       ? `${selected.name} is an approved public root. Deeper units are added only through reviewed applications.`
       : "Select an approved province or territory root.";
@@ -225,7 +227,7 @@ const initialiseDirectory = async () => {
     status.textContent = "The approved JLSC directory could not be loaded. Please try again later.";
   }
 
-  return rootByName;
+  return rootById;
 };
 
 const setupRegistrationTabs = () => {
@@ -242,7 +244,7 @@ const setupRegistrationTabs = () => {
   }));
 };
 
-const setupForms = (rootByName) => {
+const setupForms = (rootById) => {
   document.querySelectorAll(".jlsc-form-card").forEach((form) => {
     const message = form.querySelector("[data-reg-status]");
     const submitButton = form.querySelector("button[type=submit]");
@@ -251,8 +253,9 @@ const setupForms = (rootByName) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
       const formData = new FormData(form);
-      const provinceName = String(formData.get("province") || "").trim();
-      const targetRoot = rootByName?.get(provinceName);
+      const provinceId = String(formData.get("province") || "").trim();
+      const targetRoot = rootById?.get(provinceId);
+      const provinceName = targetRoot?.name || "";
       if (!targetRoot) {
         setStatus(message, "error");
         if (message) message.textContent = "Select an approved province or territory before submitting.";
@@ -310,8 +313,8 @@ const boot = async () => {
   setupRegistrationTabs();
   window.addEventListener("hashchange", openHashDetail);
   await Promise.all([loadGovernanceHub(), loadPublicDocuments()]);
-  const rootByName = await initialiseDirectory();
-  setupForms(rootByName);
+  const rootById = await initialiseDirectory();
+  setupForms(rootById);
 };
 
 boot();
