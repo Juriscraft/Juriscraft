@@ -278,6 +278,10 @@
       "destination": "/my-teams.html"
     },
     {
+      "source": "/gallery",
+      "destination": "/gallery.html"
+    },
+    {
       "source": "/features/phase2/quick-references.html",
       "destination": "/quick-references.html"
     },
