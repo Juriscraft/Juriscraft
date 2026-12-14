@@ -9562,9 +9562,9 @@ async function applyPublicSiteSettings() {
 
   // Footer social links — DB-backed (previously hardcoded href="#"). A link with
   // no URL set is hidden rather than left dead, so the footer stays clean.
-  jcSetFooterSocial("linkedin", s.footer_linkedin_url);
-  jcSetFooterSocial("whatsapp", s.footer_whatsapp_url);
-  jcSetFooterSocial("facebook", s.footer_facebook_url);
+  jcSetFooterSocial("linkedin", s.footer_linkedin_url || "https://www.linkedin.com/in/juriscraft-pakistan-81b035456/");
+  jcSetFooterSocial("whatsapp", s.footer_whatsapp_url || "https://wa.me/923106603523");
+  jcSetFooterSocial("facebook", s.footer_facebook_url || "https://www.facebook.com/share/1HFoED9qxm/");
   jcSetFooterSocial("youtube", s.footer_youtube_url);
 
   // Library & Tools Visibility — hide a tool's link in every "Library ▾" dropdown on the
@@ -9584,7 +9584,7 @@ async function applyPublicSiteSettings() {
   // Footer contact info — optional, hidden unless the admin has set at least one.
   const contactEl = $("#jc-foot-contact");
   if (contactEl) {
-    const bits = [s.footer_contact_email, s.footer_contact_phone, s.footer_contact_address].filter(Boolean).map(esc);
+    const bits = [s.footer_contact_email || "info@juriscraftpakistan.com", s.footer_contact_phone || "+92 310 6603523", s.footer_contact_address || "www.juriscraftpakistan.com"].filter(Boolean).map(esc);
     if (bits.length) { contactEl.textContent = bits.join(" · "); contactEl.style.display = ""; }
     else { contactEl.style.display = "none"; }
   }
@@ -9625,7 +9625,7 @@ async function applyPublicSiteSettings() {
 function jcSetFooterSocial(key, url) {
   const li = $(`#jc-foot-social-${key}`); if (!li) return;
   const a = li.querySelector("a"); if (!a) return;
-  if (url) { a.href = url; li.style.display = ""; }
+  if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.style.display = ""; }
   else { li.style.display = "none"; }
 }
 
