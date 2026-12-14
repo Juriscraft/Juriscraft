@@ -99,3 +99,4 @@
 .jlsc-admin-result-count{color:#65716b;font-size:11px}
 @media(max-width:1050px){.jlsc-admin-election-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.jlsc-admin-fields,.jlsc-admin-filters{grid-template-columns:1fr}.jlsc-admin-fields label.wide{grid-column:auto}.jlsc-admin-app-heading{align-items:flex-start;flex-direction:column}.jlsc-election-admin .panel-head{flex-direction:column}}
+.jlsc-reg-docs{display:grid;justify-items:start;gap:6px;min-width:190px;max-width:300px}.jlsc-reg-docs .jlsc-reg-document-open{max-width:100%;white-space:normal;text-align:left;line-height:1.35}.jlsc-reg-docs .jlsc-reg-project-link{font-size:11px;font-weight:700}.jlsc-reg-project-description{max-width:280px;white-space:pre-wrap;overflow-wrap:anywhere}.jlsc-reg-doc-status{font-size:10px;max-width:280px;overflow-wrap:anywhere}

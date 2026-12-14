@@ -23090,6 +23090,32 @@ function filteredRows() {
   const status = $2("#jlsc-reg-filter-status")?.value || "";
   return rows.filter((row) => (!tier || row.tier_level === tier) && (!status || row.status === status) && (!position || row.applied_position.toLowerCase().includes(position)));
 }
+function safeExternalUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+function documentButton(row, file, label) {
+  if (!file || typeof file.path !== "string") return "";
+  const filename = String(file.name || "document");
+  return `<button type="button" class="btn btn-ghost btn-sm jlsc-reg-document-open" data-id="${esc3(row.id)}" data-path="${esc3(file.path)}" data-name="${esc3(filename)}" aria-label="View or download ${esc3(label)} ${esc3(filename)}">${esc3(label)}${label === "View / Download CV" ? "" : `: ${esc3(filename)}`}</button>`;
+}
+function attachmentCell(row) {
+  const certificates = Array.isArray(row.certificates_files) ? row.certificates_files : [];
+  const projects = Array.isArray(row.projects_files) ? row.projects_files : [];
+  const projectUrl = safeExternalUrl(row.project_link);
+  const projectLink = projectUrl ? `<a class="jlsc-reg-project-link" href="${esc3(projectUrl)}" target="_blank" rel="noopener noreferrer">Open project link</a>` : "";
+  const projectDescription = row.project_description ? `<div class="row-sub jlsc-reg-project-description">${esc3(row.project_description)}</div>` : "";
+  const controls = [
+    documentButton(row, row.cv_file, "View / Download CV"),
+    ...certificates.map((file) => documentButton(row, file, "Certificates")),
+    ...projects.map((file) => documentButton(row, file, "Projects / Experience"))
+  ].filter(Boolean).join("");
+  return `<div class="jlsc-reg-docs">${controls || `<span class="row-sub">No files attached</span>`}${projectLink}${projectDescription}<span class="row-sub jlsc-reg-doc-status" role="status" aria-live="polite"></span></div>`;
+}
 function renderRows() {
   const box = $2("#jlsc-reg-submissions-list");
   if (!box) return;
@@ -23098,19 +23124,19 @@ function renderRows() {
     box.innerHTML = `<div class="empty-box">No submissions match the selected filters.</div>`;
     return;
   }
-  box.innerHTML = `<table class="table"><thead><tr><th>Applicant</th><th>Tier / position</th><th>Category</th><th>Status</th><th>Submitted</th><th>Review</th></tr></thead><tbody>${visible.map((row) => `<tr><td><strong>${esc3(row.full_name)}</strong><div class="row-sub">${esc3(row.email)} \xB7 ${esc3(row.phone_whatsapp)}</div><details><summary>View proforma</summary><div class="row-sub" style="white-space:pre-line;margin-top:8px"><b>Father:</b> ${esc3(row.fathers_name)}
+  box.innerHTML = `<table class="table"><thead><tr><th>Applicant</th><th>Tier / position</th><th>Category</th><th>Submitted files</th><th>Status</th><th>Submitted</th><th>Review</th></tr></thead><tbody>${visible.map((row) => `<tr><td><strong>${esc3(row.full_name)}</strong><div class="row-sub">${esc3(row.email)} \xB7 ${esc3(row.phone_whatsapp)}</div><details><summary>View proforma</summary><div class="row-sub" style="white-space:pre-line;margin-top:8px"><b>Father:</b> ${esc3(row.fathers_name)}
 <b>CNIC:</b> ${esc3(row.cnic)}
 <b>Address:</b> ${esc3(row.residential_address)}
 <b>University / Bar:</b> ${esc3(row.university_or_bar)}
 <b>Semester / practice:</b> ${esc3(row.semester_or_practice)}
 <b>Leadership:</b> ${esc3(row.leadership_experience || "\u2014")}
 <b>Vision:</b> ${esc3(row.statement_of_purpose)}
-<b>Source:</b> ${esc3(row.source_attribution)}${row.source_other ? ` (${esc3(row.source_other)})` : ""}</div></details></td><td>${esc3(row.tier_level)}<div class="row-sub">${esc3(row.applied_position)}</div></td><td>${esc3(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${esc3(statusLabels[row.status] || row.status)}</td><td>${esc3(new Date(row.created_at).toLocaleString())}</td><td><select class="input jlsc-reg-row-status" data-id="${esc3(row.id)}"><option value="${esc3(row.status)}">${esc3(statusLabels[row.status] || row.status)}</option>${Object.entries(statusLabels).filter(([value]) => value !== row.status).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select><textarea class="input jlsc-reg-row-note" data-id="${esc3(row.id)}" rows="2" placeholder="Review note">${esc3(row.review_note || "")}</textarea><button class="btn btn-primary btn-sm jlsc-reg-row-save" data-id="${esc3(row.id)}">Save review</button></td></tr>`).join("")}</tbody></table><p class="panel-sub">Showing ${visible.length} of ${rows.length} loaded submissions.</p>`;
+<b>Source:</b> ${esc3(row.source_attribution)}${row.source_other ? ` (${esc3(row.source_other)})` : ""}</div></details></td><td>${esc3(row.tier_level)}<div class="row-sub">${esc3(row.applied_position)}</div></td><td>${esc3(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${attachmentCell(row)}</td><td>${esc3(statusLabels[row.status] || row.status)}</td><td>${esc3(new Date(row.created_at).toLocaleString())}</td><td><select class="input jlsc-reg-row-status" data-id="${esc3(row.id)}"><option value="${esc3(row.status)}">${esc3(statusLabels[row.status] || row.status)}</option>${Object.entries(statusLabels).filter(([value]) => value !== row.status).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select><textarea class="input jlsc-reg-row-note" data-id="${esc3(row.id)}" rows="2" placeholder="Review note">${esc3(row.review_note || "")}</textarea><button class="btn btn-primary btn-sm jlsc-reg-row-save" data-id="${esc3(row.id)}">Save review</button></td></tr>`).join("")}</tbody></table><p class="panel-sub">Showing ${visible.length} of ${rows.length} loaded submissions.</p>`;
 }
 async function load() {
   const box = $2("#jlsc-reg-submissions-list");
   if (box) box.innerHTML = `<div class="state-msg">Loading submissions\u2026</div>`;
-  const result = await supabase3.from("jlsc_registration_submissions").select("id,applicant_id,tier_level,applied_position,applicant_category,full_name,fathers_name,cnic,residential_address,email,phone_whatsapp,university_or_bar,semester_or_practice,leadership_experience,statement_of_purpose,source_attribution,source_other,status,review_note,created_at").order("created_at", { ascending: false }).limit(500);
+  const result = await supabase3.from("jlsc_registration_submissions").select("id,applicant_id,tier_level,applied_position,applicant_category,full_name,fathers_name,cnic,residential_address,email,phone_whatsapp,university_or_bar,semester_or_practice,leadership_experience,statement_of_purpose,source_attribution,source_other,cv_file,certificates_files,projects_files,project_link,project_description,status,review_note,created_at").order("created_at", { ascending: false }).limit(500);
   if (result.error) {
     if (box) box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc3(result.error.message)}</div>`;
     return;
@@ -23159,6 +23185,46 @@ async function saveBanner() {
     button.disabled = false;
   }
 }
+async function openAttachment(button) {
+  const row = rows.find((item) => item.id === button.dataset.id);
+  const path = button.dataset.path || "";
+  const parts = path.split("/");
+  const status = button.closest(".jlsc-reg-docs")?.querySelector(".jlsc-reg-doc-status");
+  if (!row || parts.length !== 4 || parts[0] !== row.applicant_id || parts[1] !== row.id || !["cv", "certificates", "projects"].includes(parts[2])) {
+    if (status) status.textContent = "This attachment reference is invalid.";
+    return;
+  }
+  const tab = window.open("about:blank", "_blank");
+  if (tab) {
+    tab.opener = null;
+    tab.document.title = "Preparing secure document";
+    tab.document.body.textContent = "Preparing secure document\u2026";
+  }
+  button.disabled = true;
+  if (status) status.textContent = "Creating a secure, time-limited link\u2026";
+  try {
+    const { data, error } = await supabase3.storage.from("jlsc-applicant-documents").createSignedUrl(path, 300);
+    if (error) throw error;
+    if (!data?.signedUrl) throw new Error("A secure link could not be created.");
+    if (tab && !tab.closed) {
+      tab.location.replace(data.signedUrl);
+      if (status) status.textContent = "Secure link expires in 5 minutes.";
+    } else {
+      const link = document.createElement("a");
+      link.href = data.signedUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = `Open ${button.dataset.name || "document"}`;
+      button.insertAdjacentElement("afterend", link);
+      if (status) status.textContent = "Your browser blocked the new tab; use the link beside this button.";
+    }
+  } catch (error) {
+    if (tab && !tab.closed) tab.close();
+    if (status) status.textContent = error.message || "The attachment could not be opened.";
+  } finally {
+    button.disabled = false;
+  }
+}
 async function saveReview(button) {
   const row = rows.find((item) => item.id === button.dataset.id);
   if (!row) return;
@@ -23196,6 +23262,11 @@ async function initJlscRegistrationAdmin() {
   }
   $2("#jlsc-registration-admin-identity").textContent = auth.user.email?.toLowerCase().startsWith("j2443") ? `Verified admin account \xB7 ${auth.user.email}` : `Active ${profile.role} account \xB7 ${auth.user.email || "signed in"}`;
   root.addEventListener("click", async (event) => {
+    const docButton = event.target.closest(".jlsc-reg-document-open");
+    if (docButton) {
+      await openAttachment(docButton);
+      return;
+    }
     const review = event.target.closest(".jlsc-reg-row-save");
     if (review) {
       await saveReview(review);

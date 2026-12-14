@@ -1,15 +1,64 @@
-import { createJurisCraftClient } from "./core/supabase-client.js";
+import { createJurisCraftClient, SUPABASE_URL, SUPABASE_ANON_KEY } from "./core/supabase-client.js";
 
 const supabase = createJurisCraftClient();
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
 const statusLabel = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
+const DOCUMENT_BUCKET = "jlsc-applicant-documents";
+const MIB = 1024 * 1024;
+const TOTAL_UPLOAD_LIMIT = 50 * MIB;
+const MIME_BY_EXTENSION = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
+const UPLOAD_GROUPS = [
+  { key: "cv", input: "#jlsc-cv-file", output: "#jlsc-cv-selected", maxFiles: 1, maxSize: 10 * MIB, extensions: ["pdf", "doc", "docx"], label: "CV / Resume" },
+  { key: "certificates", input: "#jlsc-certificates-files", output: "#jlsc-certificates-selected", maxFiles: 8, maxSize: 10 * MIB, extensions: ["pdf", "jpg", "jpeg", "png", "webp"], label: "Certificates & achievements" },
+  { key: "projects", input: "#jlsc-project-files", output: "#jlsc-projects-selected", maxFiles: 5, maxSize: 25 * MIB, extensions: ["pdf", "doc", "docx", "jpg", "jpeg", "png", "webp"], label: "Related projects / experience proof" },
+];
 
 function setStatus(text, type = "") {
   const el = $("#jlsc-registration-status");
   if (!el) return;
   el.textContent = text;
   el.className = `jlsc-form-status${type ? ` is-${type}` : ""}`;
+}
+
+function formatBytes(bytes) {
+  if (bytes < MIB) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / MIB).toFixed(1)} MB`;
+}
+
+function validateGroup(group, files) {
+  const issues = [];
+  if (files.length > group.maxFiles) issues.push(`Choose up to ${group.maxFiles} file${group.maxFiles === 1 ? "" : "s"}.`);
+  for (const file of files) {
+    const extension = file.name.split(".").pop()?.toLowerCase() || "";
+    if (!group.extensions.includes(extension)) issues.push(`${file.name}: unsupported format.`);
+    if (file.size > group.maxSize) issues.push(`${file.name}: maximum size is ${formatBytes(group.maxSize)}.`);
+    if (file.size === 0) issues.push(`${file.name}: empty files are not allowed.`);
+  }
+  return issues;
+}
+
+function renderSelection(group) {
+  const files = Array.from($(group.input)?.files || []);
+  const output = $(group.output);
+  if (!output) return;
+  const issues = validateGroup(group, files);
+  if (!files.length) {
+    output.textContent = "No file selected";
+    output.classList.remove("is-error");
+    return;
+  }
+  const summary = files.map((file) => `${file.name} (${formatBytes(file.size)})`).join(" · ");
+  output.textContent = issues.length ? `${summary} — ${issues.join(" ")}` : `${summary} selected`;
+  output.classList.toggle("is-error", issues.length > 0);
 }
 
 async function loadBanner() {
@@ -40,27 +89,142 @@ async function loadSummary() {
   box.innerHTML = `<table class="jlsc-summary-table"><thead><tr><th>Reference</th><th>Tier</th><th>Position</th><th>Category</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody>${data.map((row) => `<tr><td><strong>${esc(row.id.slice(0, 8).toUpperCase())}</strong></td><td>${esc(row.tier_level)}</td><td>${esc(row.applied_position)}</td><td>${esc(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${esc(statusLabel[row.status] || row.status)}</td><td>${esc(new Date(row.created_at).toLocaleDateString())}</td><td>${esc(row.review_note || "—")}</td></tr>`).join("")}</tbody></table>`;
 }
 
+function uploadPath(userId, submissionId, group, file) {
+  const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-").slice(-100) || "document";
+  return `${userId}/${submissionId}/${group}/${crypto.randomUUID()}-${safeName}`;
+}
+
+function uploadWithProgress(path, file, contentType, accessToken, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    xhr.open("POST", `${SUPABASE_URL}/storage/v1/object/${DOCUMENT_BUCKET}/${encodedPath}`);
+    xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+    xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
+    xhr.setRequestHeader("Content-Type", contentType);
+    xhr.setRequestHeader("x-upsert", "false");
+    xhr.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) onProgress(event.loaded);
+    });
+    xhr.addEventListener("load", () => {
+      let body = {};
+      try { body = JSON.parse(xhr.responseText || "{}"); } catch { /* the status code remains authoritative */ }
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error(body.message || body.error || `Upload failed (${xhr.status}).`));
+    });
+    xhr.addEventListener("error", () => reject(new Error("Network error while uploading the file.")));
+    xhr.addEventListener("abort", () => reject(new Error("File upload was cancelled.")));
+    xhr.send(file);
+  });
+}
+
+function updateProgress(label, percent) {
+  const bar = $("#jlsc-upload-progress");
+  const text = $("#jlsc-upload-progress-label");
+  if (bar) { bar.hidden = false; bar.value = Math.max(0, Math.min(100, percent)); }
+  if (text) text.textContent = label;
+}
+
+async function wireAttachments(user, submissionId, fileGroups, payload) {
+  const allFiles = fileGroups.flatMap(({ group, files }) => files.map((file) => ({ group, file })));
+  const totalBytes = allFiles.reduce((sum, item) => sum + item.file.size, 0);
+  const attachmentData = { cv: null, certificates: [], projects: [] };
+  const failures = [];
+  let completedBytes = 0;
+  let uploadedCount = 0;
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  if (allFiles.length && !accessToken) throw new Error("Your sign-in session expired. Sign in again before uploading files.");
+
+  for (let index = 0; index < allFiles.length; index += 1) {
+    const { group, file } = allFiles[index];
+    const path = uploadPath(user.id, submissionId, group.key, file);
+    const contentType = MIME_BY_EXTENSION[file.name.split(".").pop()?.toLowerCase() || ""];
+    updateProgress(`Uploading ${group.label}: ${file.name} (${index + 1} of ${allFiles.length})`, totalBytes ? (completedBytes / totalBytes) * 100 : 0);
+    try {
+      await uploadWithProgress(path, file, contentType, accessToken, (loaded) => {
+        updateProgress(`Uploading ${group.label}: ${file.name} (${index + 1} of ${allFiles.length})`, totalBytes ? ((completedBytes + loaded) / totalBytes) * 100 : 0);
+      });
+      const metadata = { path, name: file.name, size: file.size, content_type: contentType };
+      if (group.key === "cv") attachmentData.cv = metadata;
+      else attachmentData[group.key].push(metadata);
+      uploadedCount += 1;
+    } catch (error) {
+      failures.push(`${file.name}: ${error.message || "upload failed"}`);
+    }
+    completedBytes += file.size;
+  }
+  if (allFiles.length) updateProgress(failures.length ? `Uploaded ${uploadedCount} of ${allFiles.length} file(s).` : "All files uploaded.", failures.length ? (completedBytes / totalBytes) * 100 : 100);
+
+  const { error } = await supabase.rpc("jlsc_registration_attach_documents", {
+    p_submission_id: submissionId,
+    p_cv_file: attachmentData.cv,
+    p_certificates_files: attachmentData.certificates,
+    p_projects_files: attachmentData.projects,
+    p_project_link: payload.project_link,
+    p_project_description: payload.project_description,
+  });
+  if (error) throw error;
+  return { uploadedCount, totalCount: allFiles.length, failures };
+}
+
 function wireForm() {
   const form = $("#jlsc-registration-form");
-  const source = form?.elements.source_attribution;
+  if (!form) return;
+  const source = form.elements.source_attribution;
   const otherWrap = $("#source-other-wrap");
   source?.addEventListener("change", () => { if (otherWrap) otherWrap.hidden = source.value !== "other"; });
-  form?.addEventListener("submit", async (event) => {
+  UPLOAD_GROUPS.forEach((group) => $(group.input)?.addEventListener("change", () => renderSelection(group)));
+  form.addEventListener("reset", () => setTimeout(() => UPLOAD_GROUPS.forEach(renderSelection), 0));
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
+    const fileGroups = UPLOAD_GROUPS.map((group) => ({ group, files: Array.from($(group.input)?.files || []) }));
+    const fileIssues = fileGroups.flatMap(({ group, files }) => validateGroup(group, files).map((issue) => `${group.label}: ${issue}`));
+    const totalBytes = fileGroups.flatMap(({ files }) => files).reduce((sum, file) => sum + file.size, 0);
+    if (fileIssues.length) { setStatus(fileIssues.join(" "), "error"); return; }
+    if (totalBytes > TOTAL_UPLOAD_LIMIT) { setStatus("Combined attachments must be 50 MB or less.", "error"); return; }
+
     const user = await currentUser();
     if (!user) { setStatus("Please sign in before submitting your registration.", "error"); sessionStorage.setItem("jc_registration_return", "/jlsc-registration"); window.location.href = "/login"; return; }
     const fd = new FormData(form);
     const payload = Object.fromEntries(["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "leadership_experience", "statement_of_purpose", "source_attribution", "source_other"].map((key) => [key, String(fd.get(key) || "").trim() || null]));
+    payload.project_link = String(fd.get("project_link") || "").trim() || null;
+    payload.project_description = String(fd.get("project_description") || "").trim();
+    if (payload.project_link) {
+      try {
+        const link = new URL(payload.project_link);
+        if (!["http:", "https:"].includes(link.protocol)) throw new Error();
+      } catch { setStatus("Project link must be a valid HTTP or HTTPS URL.", "error"); return; }
+    }
     payload.applicant_id = user.id;
     if (!payload.email) payload.email = user.email;
+
     const button = $("#jlsc-registration-submit");
-    button.disabled = true; setStatus("Submitting securely…");
-    const { data, error } = await supabase.from("jlsc_registration_submissions").insert(payload).select("id").single();
-    if (error) { setStatus(error.message || "Your registration could not be submitted.", "error"); button.disabled = false; return; }
-    form.reset(); if (otherWrap) otherWrap.hidden = true;
-    setStatus(`Submitted successfully. Your reference is ${data.id.slice(0, 8).toUpperCase()}.`, "success");
-    button.disabled = false; await loadSummary();
+    const progress = $("#jlsc-upload-progress");
+    if (progress) { progress.hidden = true; progress.value = 0; }
+    button.disabled = true;
+    setStatus("Saving your registration securely…");
+    try {
+      const { data: submission, error } = await supabase.from("jlsc_registration_submissions").insert(payload).select("id").single();
+      if (error) throw error;
+      setStatus(fileGroups.some(({ files }) => files.length) ? "Registration saved. Uploading your attachments…" : "Saving your project details…");
+      const result = await wireAttachments(user, submission.id, fileGroups, payload);
+      form.reset();
+      if (otherWrap) otherWrap.hidden = true;
+      const reference = submission.id.slice(0, 8).toUpperCase();
+      if (result.failures.length) {
+        setStatus(`Registration ${reference} was received. ${result.uploadedCount} of ${result.totalCount} attachments uploaded; ${result.failures.join(" ")} Please contact JLSC administration to add missing files.`, "error");
+      } else {
+        setStatus(`Submitted successfully. Your reference is ${reference}${result.uploadedCount ? `; ${result.uploadedCount} attachment(s) uploaded` : ""}.`, "success");
+      }
+      await loadSummary();
+    } catch (error) {
+      setStatus(error.message || "Your registration could not be submitted. Please try again.", "error");
+    } finally {
+      button.disabled = false;
+    }
   });
 }
 
