@@ -43,13 +43,8 @@ test("Public application enforces open phase, approved district hierarchy, terms
   assert.match(edge, /if \(!TURNSTILE_SITE_KEY \|\| !TURNSTILE_SECRET_KEY\) fail/);
   assert.match(edge, /!result\.hostname \|\| !ALLOWED_HOSTS\.has\(result\.hostname\)/);
   assert.match(edge, /captcha_token/);
-  assert.match(publicPage, /name="full_name"/);
-  assert.match(publicPage, /name="email"/);
-  assert.match(publicPage, /name="province_unit_id"/);
-  assert.match(publicPage, /name="district_unit_id"/);
-  assert.match(publicPage, /name="city"/);
-  assert.match(publicPage, /id="election-terms" type="checkbox" required/);
-  assert.match(publicPage, /id="jlsc-turnstile"/);
+  assert.match(publicPage, /href="\/jlsc-registration"/);
+  assert.match(publicPage, /unified JLSC registration page/);
 });
 
 test("Admin cannot open later phases out of order or have multiple active phases", () => {
@@ -83,7 +78,7 @@ test("Public routes, directory entry points, Control Panel wording, terms and pr
   assert.match(publicPage, /property="og:title" content="JLSC Central Cabinet Elections &amp; Applications"/);
   assert.match(geography, /Control Panel/);
   assert.match(terms, /non-profit/);
-  assert.match(terms, /Constitution is being developed/);
+  assert.match(terms, /approved JLSC Constitution/);
   assert.match(terms, /Office duties and conduct/);
   assert.match(privacy, /JLSC Central Cabinet applications/);
   assert.match(dashboard, /jlsc-cabinet-elections\.css/);

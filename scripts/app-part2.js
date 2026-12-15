@@ -35,6 +35,8 @@ function toggleUserMenu(){
 
 // ---- homepage "Publications" nav dropdown: Blog / Articles / Events / Notices & Announcements / Gallery ----
 function togglePubNavMenu(e){ e.preventDefault(); document.getElementById("pub-nav-menu").classList.toggle("show"); return false; }
+function toggleJLSCNavMenu(e, suffix){ e.preventDefault(); const menu = document.getElementById("jlsc-nav-menu-" + (suffix || "home")); if (menu) menu.classList.toggle("show"); return false; }
+function toggleTeamsNavMenu(e, suffix){ e.preventDefault(); const menu = document.getElementById("teams-nav-menu-" + (suffix || "home")); if (menu) menu.classList.toggle("show"); return false; }
 
 // ---- "Courses" nav dropdown: LAT / LLB / GAT / Bar Vocational Course / LLM / PhD Law ----
 // Appears in every public nav bar (home, about, services, contact, courses-public, track
