@@ -12,7 +12,7 @@ if (offices.length !== 10) throw new Error(`Expected exactly 10 National Cabinet
 const slugs = new Set();
 const titles = new Set();
 for (const office of offices) {
-  if (!office.slug || !office.title || !office.seoTitle || !office.description || !office.duties || !office.accountability) {
+  if (!office.slug || !office.title || !office.seoTitle || !office.description || !office.duties || !office.accountability || !office.lead || !office.summary) {
     throw new Error(`Incomplete office metadata for designation ${office.number || "unknown"}.`);
   }
   if (slugs.has(office.slug) || titles.has(office.seoTitle)) throw new Error(`Office slug or SEO title is duplicated: ${office.slug}.`);
@@ -25,7 +25,7 @@ function officePage(office) {
   const canonical = `${ORIGIN}/jlsc/${office.slug}`;
   const designationCode = `JLSC-${String(office.number).padStart(2, "0")}`;
   const related = office.related.map((slug) => offices.find((item) => item.slug === slug)).filter(Boolean);
-  const duties = office.duties.split(/;\s*/).filter(Boolean);
+  const duties = office.duties.split(/;\s*/).filter(Boolean).map((d) => /[.!?]$/.test(d) ? d : `${d}.`);
   const crumbs = [
     { "@type": "ListItem", position: 1, name: "JurisCraft", item: `${ORIGIN}/` },
     { "@type": "ListItem", position: 2, name: "Law Students Councils", item: `${ORIGIN}/law-students-councils` },
@@ -109,7 +109,7 @@ function officePage(office) {
         </nav>
         <p class="jlsc-kicker">National Central Cabinet · Office ${escapeHtml(office.number)} of 10</p>
         <h1>${escapeHtml(office.title)}</h1>
-        <p class="jlsc-office-lead">${escapeHtml(office.short)} This page sets out the published responsibilities, reporting line and scope of the national office.</p>
+        <p class="jlsc-office-lead">${escapeHtml(office.lead)}</p>
         <a class="jlsc-secondary-btn" href="/central-cabinet">← Return to the Central Cabinet directory</a>
       </div>
     </section>
@@ -118,7 +118,7 @@ function officePage(office) {
         <section aria-labelledby="office-overview-heading">
           <p class="jlsc-kicker">Office mandate</p>
           <h2 id="office-overview-heading">What this office is responsible for</h2>
-          <p class="jlsc-office-summary">${escapeHtml(office.short)} The office works within the approved JLSC national scope and its recorded assignment.</p>
+          <p class="jlsc-office-summary">${escapeHtml(office.summary)}</p>
         </section>
         <section aria-labelledby="office-duties-heading">
           <div class="jlsc-office-section-heading"><div><p class="jlsc-kicker">Published responsibilities</p><h2 id="office-duties-heading">Core duties</h2></div><span class="jlsc-office-live" id="office-duty-status" role="status" aria-live="polite">Published office duties</span></div>
