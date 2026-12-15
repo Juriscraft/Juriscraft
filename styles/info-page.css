@@ -21,7 +21,7 @@
   --bg:#F7F6F2; --surface:#FFFFFF; --surface-2:#EFF3EE;
   --ink:#1B1E22; --ink-soft:#3A3F46; --muted:#6B7280; --faint:#9AA1AC;
   --border:#E7E4DC; --border-strong:#D7D3C6;
-  --accent:#4C8C72; --accent-ink:#FFFFFF; --accent-soft:#E4F1EA;
+  --accent:#2F6F62; --accent-ink:#FFFFFF; --accent-soft:#E7F1EE;
   --danger:#C45A4E; --danger-soft:#FBEAE8;
   --ok:#3F8D5F; --ok-soft:#E8F4EC;
   --warn:#C08A2E; --warn-soft:#FAF1DD;
@@ -40,7 +40,7 @@
     --bg:#13171B; --surface:#1B2027; --surface-2:#222831;
     --ink:#EEEFEF; --ink-soft:#CBD0D4; --muted:#8E949C; --faint:#656B76;
     --border:#2D333B; --border-strong:#3C434C;
-    --accent:#6FB894; --accent-ink:#13171B; --accent-soft:#1F2E28;
+    --accent:#7BB7A8; --accent-ink:#13171B; --accent-soft:#203A34;
     --danger:#E08276; --danger-soft:#302019;
     --ok:#7AC89A; --ok-soft:#1A2B21;
     --warn:#E0BD6E; --warn-soft:#2E2715;
@@ -53,6 +53,20 @@ h1{font-size:var(--fs-page-title)}
 nav a{color:var(--accent);text-decoration:none;margin-right:16px}
 a.cta{display:inline-block;margin-top:16px;padding:10px 20px;background:var(--accent);color:var(--accent-ink);text-decoration:none;border-radius:var(--radius-sm)}
 .card{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+
+/* Heading spacing utilities — replace one-off inline style= margins
+   previously duplicated on <h2> tags in contact.html, practice-area.html
+   and services.html with shared classes. */
+.h-flush{margin-top:0}
+.h-section{font-size:1.3rem;margin-top:32px}
+
+/* Layout/spacing utilities — replace repeated one-off inline style=
+   attributes on contact.html, services.html and practice-area.html. */
+.card--pad-lg{padding:18px;margin:16px 0}
+.p-flush{margin-bottom:0}
+.card-link{display:block;text-decoration:none;color:inherit}
+.cta--inline{margin-left:8px}
+.text-muted-note{color:var(--muted)}
 
 /* Shared focus state (was previously only defined in nav.css) */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.cta:focus-visible{
