@@ -10,11 +10,12 @@
      admin panel (see applyPublicSiteSettings()); these are just the first-paint fallback. -->
 <title id="meta-title">Juris Craft Pakistan — Legal Practice, Research, Drafting &amp; Law Student Councils</title>
 <meta id="meta-description" name="description" content="Juris Craft Pakistan is a legal practice, research, drafting, teaching, and Law Student Councils workspace for Pakistan.">
+<meta name="keywords" content="Juris Craft Pakistan, Pakistan Legal Library, Law Student Councils, JLSC, LAT Syllabus, LLB Pakistan, GAT Law, Legal Drafting Pakistan, Succession Calculator">
 <meta name="author" content="Juris Craft Pakistan">
 
 <!-- Canonical URL & crawl directives — one true URL, no conflicting signals -->
 <link rel="canonical" href="https://juriscraftpakistan.com/">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <meta name="googlebot" content="index, follow">
 
 <!-- Search engine ownership verification -->
@@ -25,9 +26,9 @@
 <meta id="og-description" property="og:description" content="Juris Craft Pakistan supports Pakistani legal practice with case management, legal research, drafting, a Pakistan legal library, teaching tools, and publications.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://juriscraftpakistan.com/">
-<meta id="og-site-name" property="og:site_name" content="Juris Craft Pakistan">
+<meta property="og:site_name" content="Juris Craft Pakistan">
 <meta property="og:locale" content="en_PK">
-<meta id="og-image" property="og:image" content="https://juriscraftpakistan.com/icons/og-image.png">
+<meta property="og:image" content="https://juriscraftpakistan.com/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 
@@ -37,8 +38,69 @@
 <meta id="twitter-description" name="twitter:description" content="Juris Craft Pakistan supports Pakistani legal practice with case management, legal research, drafting, a Pakistan legal library, teaching tools, and publications.">
 <meta id="twitter-image" name="twitter:image" content="https://juriscraftpakistan.com/icons/og-image.png">
 
-<!-- Structured data for search engines — content filled in from Site Settings at runtime -->
-<script type="application/ld+json" id="jc-jsonld">{"@context":"https://schema.org","@type":"WebSite","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","description":"Juris Craft Pakistan supports Pakistani legal practice with case management, legal research, drafting, a Pakistan legal library, teaching tools, and publications.","publisher":{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","email":"info@juriscraftpakistan.com"}}</script>
+<!-- Structured data for search, answer & generative engines (SEO / AEO / GEO) -->
+<script type="application/ld+json" id="jc-jsonld">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://juriscraftpakistan.com/#website",
+      "name": "Juris Craft Pakistan",
+      "url": "https://juriscraftpakistan.com/",
+      "inLanguage": ["en-PK", "ur-PK"],
+      "description": "Juris Craft Pakistan supports Pakistani legal practice with case management, legal research, drafting, a Pakistan legal library, teaching tools, and Law Student Councils.",
+      "publisher": {
+        "@id": "https://juriscraftpakistan.com/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://juriscraftpakistan.com/#organization",
+      "name": "Juris Craft Pakistan",
+      "url": "https://juriscraftpakistan.com/",
+      "email": "info@juriscraftpakistan.com",
+      "areaServed": {
+        "@type": "Country",
+        "name": "Pakistan"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/juriscraft-pakistan-81b035456/",
+        "https://www.facebook.com/share/1HFoED9qxm/",
+        "https://youtube.com/@juriscraftpakistan"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://juriscraftpakistan.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Juris Craft Pakistan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Juris Craft Pakistan is a personal and institutional legal workspace built for Pakistani legal practice, case management, legal research, drafting, teaching, and Law Student Councils (JLSC)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which law admission and academic syllabi are covered on Juris Craft Pakistan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Juris Craft Pakistan provides structured syllabi and preparation tracks for LAT (Law Admission Test), 5-year LLB, GAT General and GAT Subject (Law), Bar Vocational Course, LLM, and PhD Law in Pakistan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can certificates and ID cards issued by Juris Craft Pakistan be verified?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every certificate and member ID card carries a unique verification ID and QR code that can be publicly verified on Juris Craft Pakistan without requiring a login."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
 
 <!-- Icons & theme -->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -70,11 +132,70 @@
 <link rel="stylesheet" href="/styles/jc-surface-polish.css">
 
 <style>
+  :root {
+    --jc-polish-radius: 12px;
+    --jc-polish-accent: var(--accent, #2f6f62);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    line-height: 1.65;
+  }
+
+  :lang(ur),
+  [dir="rtl"] {
+    font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
+    line-height: 2.05;
+    word-spacing: 0.04em;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--jc-polish-radius);
+  }
+
+  .jc-section,
+  .syllabus-section {
+    scroll-margin-top: 84px;
+  }
+
+  .jc-cap-card,
+  .paper-box,
+  .info-box {
+    border-radius: var(--jc-polish-radius);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+
+  .jc-cap-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .info-box {
+    border-inline-start: 4px solid var(--jc-polish-accent);
+  }
+
   .jc-public-shell {
     max-width: 780px;
     margin: 0 auto;
     padding: 52px 24px 96px;
   }
+
   .jc-public-back {
     display: inline-flex;
     align-items: center;
@@ -84,19 +205,23 @@
     text-decoration: none;
     transition: color 0.15s ease;
   }
+
   .jc-public-back:hover {
     color: var(--ink);
   }
+
   .jc-public-title {
     font-family: 'Source Serif 4', serif;
     margin: 16px 0 6px;
     letter-spacing: -0.015em;
   }
+
   .jc-public-meta {
     color: var(--muted);
     font-size: 13.5px;
     margin-bottom: 32px;
   }
+
   .jc-prose-h2 {
     font-family: 'Source Serif 4', serif;
     font-size: 20px;
@@ -104,6 +229,7 @@
     border-top: 1px solid var(--border);
     padding-top: 24px;
   }
+
   .jc-modal-header {
     display: flex;
     justify-content: space-between;
@@ -112,11 +238,13 @@
     padding: 18px 22px 12px;
     border-bottom: 1px solid var(--border);
   }
+
   .jc-modal-body-scroll {
     overflow: auto;
     padding: 16px 22px 20px;
     flex: 1;
   }
+
   .jc-subtabs-bar {
     display: none;
     gap: 6px;
@@ -124,12 +252,51 @@
     border-bottom: 1px solid var(--border);
     background: color-mix(in srgb, var(--surface) 75%, transparent);
   }
+
   .jc-toolbar-sep {
     width: 1px;
     height: 18px;
     background: var(--border);
     margin: 0 2px;
     align-self: center;
+  }
+
+  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--jc-polish-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    .jc-nav,
+    .syl-tabbar,
+    .trk-enroll-cta,
+    #jk-fab,
+    #jk-assistant-modal,
+    .modal-backdrop,
+    .jc-gallery-upload,
+    footer {
+      display: none !important;
+    }
+
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
   }
 </style>
 
