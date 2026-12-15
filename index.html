@@ -68,10 +68,75 @@
 <link rel="stylesheet" href="/styles/jlsc-cabinet-elections.css">
 <link rel="stylesheet" href="/styles/jc-global.css">
 <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+
+<style>
+  .jc-public-shell {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 52px 24px 96px;
+  }
+  .jc-public-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .jc-public-back:hover {
+    color: var(--ink);
+  }
+  .jc-public-title {
+    font-family: 'Source Serif 4', serif;
+    margin: 16px 0 6px;
+    letter-spacing: -0.015em;
+  }
+  .jc-public-meta {
+    color: var(--muted);
+    font-size: 13.5px;
+    margin-bottom: 32px;
+  }
+  .jc-prose-h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 20px;
+    margin-top: 34px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+  .jc-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 22px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .jc-modal-body-scroll {
+    overflow: auto;
+    padding: 16px 22px 20px;
+    flex: 1;
+  }
+  .jc-subtabs-bar {
+    display: none;
+    gap: 6px;
+    padding: 10px 24px 0;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 75%, transparent);
+  }
+  .jc-toolbar-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 2px;
+    align-self: center;
+  }
+</style>
+
 <script src="/scripts/jc-motion.js" defer></script>
 </head>
 <body>
-<div id="toast-container"></div>
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
 <!-- Maintenance mode overlay — hidden by default; shown by applyPublicSiteSettings()
      when site_settings.maintenance_mode is true. Admins can still pass through
@@ -86,13 +151,13 @@
 
 <!-- ═══ VIEW: v-home ═══ -->
 <div id="v-home" style="display:none">
-<nav class="jc-nav">
+<nav class="jc-nav" aria-label="Primary navigation">
   <div class="container jc-nav-inner">
-    <span class="jc-wordmark" id="site-logo-slot" style="display:flex;align-items:center;gap:8px"><img id="site-logo-img" src="" alt="" style="display:none;height:32px;width:auto;max-width:160px;object-fit:contain;vertical-align:middle"><span id="site-wordmark-text">Juris Craft Pakistan</span></span>
+    <span class="jc-wordmark" id="site-logo-slot" style="display:flex;align-items:center;gap:8px"><img id="site-logo-img" src="" alt="Juris Craft Pakistan logo" style="display:none;height:32px;width:auto;max-width:160px;object-fit:contain;vertical-align:middle"><span id="site-wordmark-text">Juris Craft Pakistan</span></span>
     <div class="jc-navlinks" id="site-navlinks">
       <a href="/about">About</a>
       <div class="dd-wrap" id="services-nav-wrap-home">
-        <a href="/services" onclick="return toggleServicesNavMenu(event, 'home')">Services in Practice ▾</a>
+        <a href="/services" aria-haspopup="true" aria-expanded="false" aria-controls="services-nav-menu-home" onclick="return toggleServicesNavMenu(event, 'home')">Services in Practice ▾</a>
         <div class="dd-menu" id="services-nav-menu-home" style="left:0;right:auto">
           <a class="dd-item" href="/case-management">Case Management &amp; Litigation Support</a>
           <a class="dd-item" href="/succession">Succession &amp; Inheritance</a>
@@ -104,11 +169,10 @@
           <a class="dd-item" href="/practice-area?area=family-law">Family Law</a>
           <a class="dd-item" href="/practice-area?area=taxation-law">Taxation Law</a>
           <a class="dd-item" href="/practice-area?area=corporate-commercial-law">Corporate &amp; Commercial</a>
-
         </div>
       </div>
       <div class="dd-wrap" id="courses-nav-wrap-home">
-        <a href="/courses" onclick="return toggleCoursesNavMenu(event, 'home')">Teaching &amp; Training ▾</a>
+        <a href="/courses" aria-haspopup="true" aria-expanded="false" aria-controls="courses-nav-menu-home" onclick="return toggleCoursesNavMenu(event, 'home')">Teaching &amp; Training ▾</a>
         <div class="dd-menu" id="courses-nav-menu-home" style="left:0;right:auto">
           <a class="dd-item" href="/courses">Courses</a>
           <a class="dd-item" href="/courses/training">Trainings</a>
@@ -119,7 +183,7 @@
         </div>
       </div>
       <div class="dd-wrap" id="jlsc-nav-wrap-home">
-        <a href="/law-students-councils" onclick="return toggleJLSCNavMenu(event, 'home')">Law Students Councils ▾</a>
+        <a href="/law-students-councils" aria-haspopup="true" aria-expanded="false" aria-controls="jlsc-nav-menu-home" onclick="return toggleJLSCNavMenu(event, 'home')">Law Students Councils ▾</a>
         <div class="dd-menu" id="jlsc-nav-menu-home" style="left:0;right:auto">
           <a class="dd-item" href="/law-students-councils">JLSC home</a>
           <a class="dd-item" href="/jlsc-registration">JLSC Registration</a>
@@ -128,7 +192,7 @@
         </div>
       </div>
       <div class="dd-wrap" id="teams-nav-wrap-home">
-        <a href="/my-teams" onclick="return toggleTeamsNavMenu(event, 'home')">Teams ▾</a>
+        <a href="/my-teams" aria-haspopup="true" aria-expanded="false" aria-controls="teams-nav-menu-home" onclick="return toggleTeamsNavMenu(event, 'home')">Teams ▾</a>
         <div class="dd-menu" id="teams-nav-menu-home" style="left:0;right:auto">
           <a class="dd-item" href="/my-teams#founders-co-founders">Founders &amp; Co-Founders</a>
           <a class="dd-item" href="/my-teams#founder-cabinets">Founder Cabinets</a>
@@ -140,7 +204,7 @@
         </div>
       </div>
       <div class="dd-wrap" id="pub-nav-wrap" style="display:inline-block">
-        <a href="#" onclick="return togglePubNavMenu(event)">Publications ▾</a>
+        <a href="/publications" aria-haspopup="true" aria-expanded="false" aria-controls="pub-nav-menu" onclick="return togglePubNavMenu(event)">Publications ▾</a>
         <div class="dd-menu" id="pub-nav-menu" style="left:0;right:auto">
           <a class="dd-item" href="/notices">Notices &amp; Announcements</a>
           <a class="dd-item" href="/my-teams">My Teams</a>
@@ -150,8 +214,28 @@
           <a class="dd-item" href="/gallery">Gallery</a>
         </div>
       </div>
-      <div class="dd-wrap" id="library-nav-wrap-home"><a href="#library-nav" onclick="return toggleLibraryNavMenu(event, 'home')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-home" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div>
-<div class="dd-wrap" id="contact-nav-wrap-home"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-home" onclick="return toggleContactNavMenu(event, 'home')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-home" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div>
+      <div class="dd-wrap" id="library-nav-wrap-home">
+        <a href="/legal-tools-hub" aria-haspopup="true" aria-expanded="false" aria-controls="library-nav-menu-home" onclick="return toggleLibraryNavMenu(event, 'home')">Library &#9662;</a>
+        <div class="dd-menu" id="library-nav-menu-home" style="left:0;right:auto">
+          <a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a>
+          <a class="dd-item" href="/legal-research#statutes">Statutes</a>
+          <a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a>
+          <a class="dd-item" href="/legal-research#glossary">Glossary</a>
+          <a class="dd-item" href="/desk.html">Matter Desk</a>
+          <a class="dd-item" href="/ict-tools">ICT Court References</a>
+          <a class="dd-item" href="/quick-references">Quick References</a>
+          <a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a>
+          <a class="dd-item" href="/community">Community Digest</a>
+        </div>
+      </div>
+      <div class="dd-wrap" id="contact-nav-wrap-home">
+        <a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-home" onclick="return toggleContactNavMenu(event, 'home')">Contact ▾</a>
+        <div class="dd-menu" id="contact-nav-menu-home" style="left:0;right:auto">
+          <a class="dd-item" href="/pricing">Pricing</a>
+          <a class="dd-item" href="/faqs">FAQs</a>
+          <a class="dd-item" href="/contact">Contact</a>
+        </div>
+      </div>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <a href="/login" class="btn btn-ghost">Log in</a>
@@ -161,6 +245,7 @@
   </div>
 </nav>
 
+<main id="home-main">
 <header class="jc-hero" id="site-hero" style="background-size:cover;background-position:center">
   <div class="container jc-grid2">
     <div>
@@ -252,14 +337,14 @@
 
 <div class="modal-backdrop" id="jc-pub-article-modal">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="jc-pub-article-title" style="max-width:680px;max-height:84vh;display:flex;flex-direction:column;padding:0">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:20px 22px 10px;border-bottom:1px solid var(--border)">
+    <div class="jc-modal-header">
       <div>
         <div id="jc-pub-article-kicker" style="font-size:12px;color:var(--muted)"></div>
         <h3 id="jc-pub-article-title" style="margin:2px 0 0">&nbsp;</h3>
       </div>
-      <button class="btn-icon" id="jc-pub-article-close" title="Close" aria-label="Close"><span class="ic ic-sm ic-x"></span></button>
+      <button type="button" class="btn-icon" id="jc-pub-article-close" title="Close" aria-label="Close"><span class="ic ic-sm ic-x"></span></button>
     </div>
-    <div style="overflow:auto;padding:16px 22px;flex:1">
+    <div class="jc-modal-body-scroll">
       <div id="jc-pub-article-body" dir="auto" style="font-size:15px;line-height:1.9;white-space:pre-wrap"><div class="state-msg">Loading…</div></div>
     </div>
   </div>
@@ -280,6 +365,7 @@
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="container jc-foot">
@@ -288,7 +374,7 @@
       <li class="icon-content" id="jc-foot-social-linkedin"><a href="https://www.linkedin.com/in/juriscraft-pakistan-81b035456/" aria-label="LinkedIn" data-social="linkedin" target="_blank" rel="noopener noreferrer"><div class="filled"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg></a><div class="tooltip">LinkedIn</div></li>
       <li class="icon-content" id="jc-foot-social-whatsapp"><a href="https://wa.me/923106603523" aria-label="WhatsApp" data-social="whatsapp" target="_blank" rel="noopener noreferrer"><div class="filled"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93a7.9 7.9 0 0 0-2.327-5.607"/></svg></a><div class="tooltip">WhatsApp</div></li>
       <li class="icon-content" id="jc-foot-social-facebook"><a href="https://www.facebook.com/share/1HFoED9qxm/" aria-label="Facebook" data-social="facebook" target="_blank" rel="noopener noreferrer"><div class="filled"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg></a><div class="tooltip">Facebook</div></li>
-      <li class="icon-content" id="jc-foot-social-youtube"><a href="#" aria-label="YouTube" data-social="youtube" target="_blank" rel="noopener noreferrer"><div class="filled"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z"/></svg></a><div class="tooltip">YouTube</div></li>
+      <li class="icon-content" id="jc-foot-social-youtube"><a href="https://youtube.com/@juriscraftpakistan" aria-label="YouTube" data-social="youtube" target="_blank" rel="noopener noreferrer"><div class="filled"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z"/></svg></a><div class="tooltip">YouTube</div></li>
     </ul>
     <span id="jc-foot-contact" style="display:none"></span>
     <span>Secure, role-based access for every workspace</span>
@@ -299,18 +385,18 @@
 
 <!-- ═══ VIEW: v-privacy ═══ -->
 <div id="v-privacy" style="display:none">
-  <div class="container" style="max-width:760px;margin:0 auto;padding:56px 24px 96px">
-    <a href="#home" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Back to Juris Craft Pakistan</a>
-    <h2 style="font-family:'Source Serif 4',serif;margin:18px 0 4px">Privacy Policy</h2>
-    <p style="color:var(--muted);font-size:14px;margin-bottom:36px">Juris Craft Pakistan · Effective date: November 24, 2026</p>
+  <main class="jc-public-shell">
+    <a href="#home" class="jc-public-back">&larr; Back to Juris Craft Pakistan</a>
+    <h2 class="jc-public-title">Privacy Policy</h2>
+    <p class="jc-public-meta">Juris Craft Pakistan · Effective date: November 24, 2026</p>
 
     <div id="jc-privacy-body">
     <p style="font-size:17px">Juris Craft Pakistan ("the App," "we," "us," or "our") is a legal workspace for Pakistani legal practice, research, and drafting, available at <a href="https://juriscraftpakistan.com">https://juriscraftpakistan.com</a>. Juris Craft Pakistan currently offers Legal Intelligence Search (searching the Pakistan Penal Code, the Constitution, and case law), a Drafting Studio for court filings and legal documents, and case/task management tools for your own matters. Juris Craft Pakistan was previously used as a private, personal workspace and is now available for public sign-up. This Privacy Policy explains what information we collect, how it is used, and the choices you have. As new features are added to Juris Craft Pakistan, this Policy will be updated to cover them.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">1. Who operates this app</h2>
+    <h2 class="jc-prose-h2">1. Who operates this app</h2>
     <p>Juris Craft Pakistan is operated by an individual developer in Pakistan. It is not operated by a registered company. For any privacy question, contact the email address listed in the "Contact" section below.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">2. Information we collect</h2>
+    <h2 class="jc-prose-h2">2. Information we collect</h2>
     <ul>
       <li><strong>Account information:</strong> your full name, email address, and password (stored encrypted/hashed — we never store your password in plain text), or, if you choose Google Sign-In, the basic profile information Google shares at login (name, email address, and profile photo), via our authentication service, Supabase.</li>
       <li><strong>Content you create:</strong> case and task details, notes, drafts you create in the Drafting Studio, and search queries in the Legal Library/Legal Intelligence Search, where these are saved to your account. This content is stored in our database (Supabase/PostgreSQL).</li>
@@ -318,17 +404,17 @@
     </ul>
     <p>We do not request or store any information beyond what is necessary to provide the App's current features. We do not sell your data.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">3. How we use your information</h2>
+    <h2 class="jc-prose-h2">3. How we use your information</h2>
     <ul>
       <li>To create your account and sign you in.</li>
       <li>To provide and personalize the App's current features: case and task management, Legal Intelligence Search, the Drafting Studio, and your saved notes and research.</li>
       <li>To operate, secure, and improve the App.</li>
     </ul>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">4. Google user data and the "Sign in with Google" feature</h2>
+    <h2 class="jc-prose-h2">4. Google user data and the "Sign in with Google" feature</h2>
     <p>If you choose to sign in with Google, Juris Craft Pakistan receives only the basic profile information Google shares at login (your name, email address, and profile picture) through our authentication provider, Supabase. This information is used solely to create and sign you in to your Juris Craft Pakistan account. Juris Craft Pakistan does not use Google account data for advertising, and does not share it with third parties except as described in Section 5 below.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">5. Third-party services</h2>
+    <h2 class="jc-prose-h2">5. Third-party services</h2>
     <p>To provide its current features, Juris Craft Pakistan sends relevant content (such as draft text or research queries you submit) to the following processors, strictly to generate the output you requested:</p>
     <ul>
       <li><strong>Supabase</strong> — authentication and database hosting.</li>
@@ -337,93 +423,93 @@
     </ul>
     <p>These providers process data under their own privacy policies and are not permitted to use your content for purposes unrelated to providing the requested service to Juris Craft Pakistan.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">6. Data retention</h2>
+    <h2 class="jc-prose-h2">6. Data retention</h2>
     <p>Your account information and content remain stored until you delete them or request deletion of your account. You may request deletion at any time (see Section 8).</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">7. Data security</h2>
+    <h2 class="jc-prose-h2">7. Data security</h2>
     <p>We rely on industry-standard security measures provided by our infrastructure partners (Supabase and Vercel), including encrypted connections (HTTPS), password hashing, and access-controlled databases. No method of transmission or storage is 100% secure, and we cannot guarantee absolute security.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">8. Your rights and choices</h2>
+    <h2 class="jc-prose-h2">8. Your rights and choices</h2>
     <ul>
       <li>You may access, correct, or delete the content you have stored in Juris Craft Pakistan at any time through the App.</li>
       <li>You may request full deletion of your account and associated data by contacting us at the email below.</li>
       <li>You may revoke Juris Craft Pakistan's access to your Google account at any time via your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions page</a>.</li>
     </ul>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">9. Cookies</h2>
+    <h2 class="jc-prose-h2">9. Cookies</h2>
     <p>Juris Craft Pakistan uses only the essential cookies/local storage needed to keep you signed in and to remember basic preferences (such as light/dark mode). We do not use advertising or tracking cookies.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">10. Children's privacy</h2>
+    <h2 class="jc-prose-h2">10. Children's privacy</h2>
     <p>Juris Craft Pakistan is a professional legal-practice tool and is not directed at, or intended for use by, children under 18.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">11. Changes to this policy</h2>
+    <h2 class="jc-prose-h2">11. Changes to this policy</h2>
     <p>We may update this Privacy Policy from time to time, including as new features are added to Juris Craft Pakistan. Material changes will be reflected by updating the "Effective date" above.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">12. Contact</h2>
+    <h2 class="jc-prose-h2">12. Contact</h2>
     <p>For questions about this Privacy Policy or your data, contact: <code>info@juriscraftpakistan.com</code></p>
     </div>
-  </div>
+  </main>
 </div>
 
 <!-- ═══ VIEW: v-terms ═══ -->
 <div id="v-terms" style="display:none">
-  <div class="container" style="max-width:760px;margin:0 auto;padding:56px 24px 96px">
-    <a href="#home" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Back to Juris Craft Pakistan</a>
-    <h2 style="font-family:'Source Serif 4',serif;margin:18px 0 4px">Terms of Service</h2>
-    <p style="color:var(--muted);font-size:14px;margin-bottom:36px">Juris Craft Pakistan · Effective date: November 24, 2026</p>
+  <main class="jc-public-shell">
+    <a href="#home" class="jc-public-back">&larr; Back to Juris Craft Pakistan</a>
+    <h2 class="jc-public-title">Terms of Service</h2>
+    <p class="jc-public-meta">Juris Craft Pakistan · Effective date: November 24, 2026</p>
 
     <div id="jc-terms-body">
     <p style="font-size:17px">These Terms of Service ("Terms") govern your access to and use of Juris Craft Pakistan (the "App"), available at <a href="https://juriscraftpakistan.com">https://juriscraftpakistan.com</a>. By creating an account or using the App, you agree to these Terms.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">1. What Juris Craft Pakistan is</h2>
+    <h2 class="jc-prose-h2">1. What Juris Craft Pakistan is</h2>
     <p>Juris Craft Pakistan is a personal legal workspace built for Pakistani legal practice. It provides case/document management, AI-assisted legal research and drafting, a Pakistan legal library, grammar and translation assistance, and citation verification tools.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">2. Not legal advice</h2>
+    <h2 class="jc-prose-h2">2. Not legal advice</h2>
     <p>Juris Craft Pakistan is a drafting and research tool, not a law firm, and does not provide legal advice. Outputs generated with AI assistance — including research summaries, drafts, citation checks, and translations — may contain errors or omissions and must be independently reviewed and verified by a qualified lawyer before being relied upon, filed, or acted upon in any matter. You remain solely responsible for the professional and legal accuracy of any work product you produce using the App.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">3. Your account</h2>
+    <h2 class="jc-prose-h2">3. Your account</h2>
     <ul>
       <li>You must provide accurate information when creating an account and keep your login credentials confidential.</li>
       <li>You are responsible for all activity that occurs under your account.</li>
       <li>You must be at least 18 years old to use the App.</li>
     </ul>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">4. Acceptable use</h2>
+    <h2 class="jc-prose-h2">4. Acceptable use</h2>
     <p>You agree not to: use the App for any unlawful purpose; attempt to gain unauthorized access to other users' data or to the App's infrastructure; upload content that infringes the rights of others; or use the App to generate content intended to mislead a court, client, or third party.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">5. Your content</h2>
+    <h2 class="jc-prose-h2">5. Your content</h2>
     <p>You retain ownership of the case notes, documents, and other content you upload or create in Juris Craft Pakistan ("Your Content"). You grant us a limited license to store and process Your Content solely to operate and provide the App's features, including sending relevant excerpts to the third-party processors described in our <a href="#privacy">Privacy Policy</a>. You are responsible for ensuring you have the right to upload any content you submit, including client-related material, and for complying with any professional confidentiality obligations that apply to it.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">6. Third-party services</h2>
+    <h2 class="jc-prose-h2">6. Third-party services</h2>
     <p>Juris Craft Pakistan relies on third-party infrastructure and AI providers (including Supabase, Vercel, and AI model providers such as Google Gemini, Anthropic, or OpenAI) to deliver its features. Your use of the App is also subject to the availability and performance of these services, which are outside our control.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">7. Disclaimer of warranties</h2>
+    <h2 class="jc-prose-h2">7. Disclaimer of warranties</h2>
     <p>The App is provided "as is" and "as available," without warranties of any kind, express or implied, including but not limited to accuracy, reliability, or fitness for a particular purpose. AI-generated output is provided for drafting and research assistance only and may be incomplete, outdated, or incorrect.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">8. Limitation of liability</h2>
+    <h2 class="jc-prose-h2">8. Limitation of liability</h2>
     <p>To the fullest extent permitted by law, Juris Craft Pakistan and its operator shall not be liable for any indirect, incidental, or consequential damages, or for any loss arising from reliance on AI-generated content, arising out of or related to your use of the App.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">9. Termination</h2>
+    <h2 class="jc-prose-h2">9. Termination</h2>
     <p>You may stop using the App and request deletion of your account at any time. We may suspend or terminate access to the App for any account found to violate these Terms.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">10. Changes to these Terms</h2>
+    <h2 class="jc-prose-h2">10. Changes to these Terms</h2>
     <p>We may update these Terms from time to time. Material changes will be reflected by updating the "Effective date" above.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">11. Governing law</h2>
+    <h2 class="jc-prose-h2">11. Governing law</h2>
     <p>These Terms are governed by the laws of Pakistan, without regard to conflict-of-law principles.</p>
 
-    <h2 style="font-family:'Source Serif 4',serif;font-size:20px;margin-top:34px;border-top:1px solid var(--border);padding-top:24px">12. Contact</h2>
+    <h2 class="jc-prose-h2">12. Contact</h2>
     <p>For questions about these Terms, contact: <code>info@juriscraftpakistan.com</code></p>
     </div>
-  </div>
+  </main>
 </div>
 
 <!-- ═══ VIEW: v-about ═══ -->
 <div id="v-about" style="display:none">
-  <nav class="jc-nav"><div class="container jc-nav-inner">
+  <nav class="jc-nav" aria-label="About page navigation"><div class="container jc-nav-inner">
     <span class="jc-wordmark"><span id="site-wordmark-text-about">Juris Craft Pakistan</span></span>
     <div class="jc-navlinks"><a href="/about">About</a><div class="dd-wrap" id="services-nav-wrap-about">
-        <a href="/services" onclick="return toggleServicesNavMenu(event, 'about')">Services in Practice ▾</a>
+        <a href="/services" aria-haspopup="true" aria-expanded="false" aria-controls="services-nav-menu-about" onclick="return toggleServicesNavMenu(event, 'about')">Services in Practice ▾</a>
         <div class="dd-menu" id="services-nav-menu-about" style="left:0;right:auto">
           <a class="dd-item" href="/case-management">Case Management &amp; Litigation Support</a>
           <a class="dd-item" href="/succession">Succession &amp; Inheritance</a>
@@ -435,10 +521,9 @@
           <a class="dd-item" href="/practice-area?area=family-law">Family Law</a>
           <a class="dd-item" href="/practice-area?area=taxation-law">Taxation Law</a>
           <a class="dd-item" href="/practice-area?area=corporate-commercial-law">Corporate &amp; Commercial</a>
-
         </div>
       </div><div class="dd-wrap" id="courses-nav-wrap-about">
-        <a href="/courses" onclick="return toggleCoursesNavMenu(event, 'about')">Teaching &amp; Training ▾</a>
+        <a href="/courses" aria-haspopup="true" aria-expanded="false" aria-controls="courses-nav-menu-about" onclick="return toggleCoursesNavMenu(event, 'about')">Teaching &amp; Training ▾</a>
         <div class="dd-menu" id="courses-nav-menu-about" style="left:0;right:auto">
           <a class="dd-item" href="/courses">Courses</a>
           <a class="dd-item" href="/courses/training">Trainings</a>
@@ -447,31 +532,31 @@
           <a class="dd-item" href="/courses/seminar">Sessions &amp; Seminars</a>
           <a class="dd-item" href="/syllabus-overview">Syllabus</a>
         </div>
-      </div><div class="dd-wrap" id="library-nav-wrap-about"><a href="#library-nav" onclick="return toggleLibraryNavMenu(event, 'about')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-about" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div><div class="dd-wrap" id="contact-nav-wrap-about"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-about" onclick="return toggleContactNavMenu(event, 'about')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-about" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div></div>
+      </div><div class="dd-wrap" id="library-nav-wrap-about"><a href="/legal-tools-hub" aria-haspopup="true" aria-expanded="false" aria-controls="library-nav-menu-about" onclick="return toggleLibraryNavMenu(event, 'about')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-about" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div><div class="dd-wrap" id="contact-nav-wrap-about"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-about" onclick="return toggleContactNavMenu(event, 'about')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-about" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div></div>
     <div style="display:flex;gap:8px"><a href="/login" class="btn btn-ghost">Sign in</a><a href="/signup" class="btn btn-primary">Enter workspace</a></div>
   </div></nav>
-  <div class="container" style="max-width:760px;margin:0 auto;padding:56px 24px 96px">
-    <a href="#home" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Back to Juris Craft Pakistan</a>
+  <main class="jc-public-shell">
+    <a href="#home" class="jc-public-back">&larr; Back to Juris Craft Pakistan</a>
     <div class="jc-eyebrow" style="margin-top:18px">About</div>
-    <h2 style="font-family:'Source Serif 4',serif;margin:4px 0 20px">A disciplined workspace for the practice, research and teaching of law.</h2>
-    <p style="color:var(--ink-soft);line-height:1.7">Juris Craft Pakistan brings case management, Pakistan legal research, AI-assisted drafting, and teaching tools together in one place — built so that every citation is checked against the library, and every number a client-facing calculator produces is guarded rather than assumed correct.</p>
-    <p style="color:var(--ink-soft);line-height:1.7">It is used today for live casework, succession calculations, course delivery and student certification — not a demo. Access is role-based: lawyers, teachers, students, staff and clients each see only the workspace relevant to them, protected by secure account permissions.</p>
+    <h2 class="jc-public-title" style="margin-bottom:20px">A disciplined workspace for the practice, research and teaching of law.</h2>
+    <p style="color:var(--ink-soft);line-height:1.75">Juris Craft Pakistan brings case management, Pakistan legal research, AI-assisted drafting, and teaching tools together in one place — built so that every citation is checked against the library, and every number a client-facing calculator produces is guarded rather than assumed correct.</p>
+    <p style="color:var(--ink-soft);line-height:1.75">It is used today for live casework, succession calculations, course delivery and student certification — not a demo. Access is role-based: lawyers, teachers, students, staff and clients each see only the workspace relevant to them, protected by secure account permissions.</p>
     <h3 style="font-family:'Source Serif 4',serif;margin-top:32px">What guides the build</h3>
-    <ul style="color:var(--ink-soft);line-height:1.8">
+    <ul style="color:var(--ink-soft);line-height:1.85">
       <li>Nothing is marked "Saved" unless the database confirms a row actually changed.</li>
       <li>Automated calculators (e.g. succession/inheritance) state plainly what they do and do not cover, and refuse to produce a number when the underlying data is ambiguous.</li>
       <li>Access is protected by secure account permissions, with each workspace showing only the tools appropriate to the signed-in user.</li>
     </ul>
-  </div>
+  </main>
   <footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan. Personal legal workspace.</span></div></footer>
 </div>
 
 <!-- ═══ VIEW: v-services ═══ -->
 <div id="v-services" style="display:none">
-  <nav class="jc-nav"><div class="container jc-nav-inner">
+  <nav class="jc-nav" aria-label="Services page navigation"><div class="container jc-nav-inner">
     <span class="jc-wordmark"><span>Juris Craft Pakistan</span></span>
     <div class="jc-navlinks"><a href="/about">About</a><div class="dd-wrap" id="services-nav-wrap-services">
-        <a href="/services" onclick="return toggleServicesNavMenu(event, 'services')">Services in Practice ▾</a>
+        <a href="/services" aria-haspopup="true" aria-expanded="false" aria-controls="services-nav-menu-services" onclick="return toggleServicesNavMenu(event, 'services')">Services in Practice ▾</a>
         <div class="dd-menu" id="services-nav-menu-services" style="left:0;right:auto">
           <a class="dd-item" href="/case-management">Case Management &amp; Litigation Support</a>
           <a class="dd-item" href="/succession">Succession &amp; Inheritance</a>
@@ -483,10 +568,9 @@
           <a class="dd-item" href="/practice-area?area=family-law">Family Law</a>
           <a class="dd-item" href="/practice-area?area=taxation-law">Taxation Law</a>
           <a class="dd-item" href="/practice-area?area=corporate-commercial-law">Corporate &amp; Commercial</a>
-
         </div>
       </div><div class="dd-wrap" id="courses-nav-wrap-services">
-        <a href="/courses" onclick="return toggleCoursesNavMenu(event, 'services')">Teaching &amp; Training ▾</a>
+        <a href="/courses" aria-haspopup="true" aria-expanded="false" aria-controls="courses-nav-menu-services" onclick="return toggleCoursesNavMenu(event, 'services')">Teaching &amp; Training ▾</a>
         <div class="dd-menu" id="courses-nav-menu-services" style="left:0;right:auto">
           <a class="dd-item" href="/courses">Courses</a>
           <a class="dd-item" href="/courses/training">Trainings</a>
@@ -495,13 +579,13 @@
           <a class="dd-item" href="/courses/seminar">Sessions &amp; Seminars</a>
           <a class="dd-item" href="/syllabus-overview">Syllabus</a>
         </div>
-      </div><div class="dd-wrap" id="library-nav-wrap-services"><a href="#library-nav" onclick="return toggleLibraryNavMenu(event, 'services')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-services" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div><div class="dd-wrap" id="contact-nav-wrap-services"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-services" onclick="return toggleContactNavMenu(event, 'services')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-services" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div></div>
+      </div><div class="dd-wrap" id="library-nav-wrap-services"><a href="/legal-tools-hub" aria-haspopup="true" aria-expanded="false" aria-controls="library-nav-menu-services" onclick="return toggleLibraryNavMenu(event, 'services')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-services" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div><div class="dd-wrap" id="contact-nav-wrap-services"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-services" onclick="return toggleContactNavMenu(event, 'services')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-services" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div></div>
     <div style="display:flex;gap:8px"><a href="/login" class="btn btn-ghost">Sign in</a><a href="/signup" class="btn btn-primary">Enter workspace</a></div>
   </div></nav>
-  <div class="container" style="max-width:860px;margin:0 auto;padding:56px 24px 96px">
-    <a href="#home" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Back to Juris Craft Pakistan</a>
+  <main class="container" style="max-width:860px;margin:0 auto;padding:52px 24px 96px">
+    <a href="#home" class="jc-public-back">&larr; Back to Juris Craft Pakistan</a>
     <div class="jc-eyebrow" style="margin-top:18px">Legal Services</div>
-    <h2 style="font-family:'Source Serif 4',serif;margin:4px 0 24px">Where the workspace is used in active practice.</h2>
+    <h2 class="jc-public-title" style="margin-bottom:24px">Where the workspace is used in active practice.</h2>
     <div class="jc-cap-grid">
       <div class="jc-cap-card"><span class="ic ic-case"></span><div class="t">Case Management &amp; Litigation Support</div><div class="d">Matters, hearings, parties and documents tracked from filing through disposal.</div></div>
       <div class="jc-cap-card"><span class="ic ic-case"></span><div class="t">Succession &amp; Inheritance</div><div class="d">Muslim (Hanafi) intestate succession calculation, with duplicate-heir and estate-cap safeguards, and manual review flagged wherever the automated rule doesn't clearly apply.</div></div>
@@ -510,16 +594,16 @@
       <div class="jc-cap-card"><span class="ic ic-grad"></span><div class="t">Teaching &amp; Training</div><div class="d">Structured courses, assignments, grading and certification for law students and trainees.</div></div>
     </div>
     <p style="color:var(--muted);font-size:13px;margin-top:28px">This page lists the areas the workspace supports; it is not a solicitation and does not constitute legal advice. <a href="/contact" style="color:inherit;text-decoration:underline">Get in touch</a> to discuss a specific matter.</p>
-  </div>
+  </main>
   <footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan. Personal legal workspace.</span></div></footer>
 </div>
 
 <!-- ═══ VIEW: v-contact ═══ -->
 <div id="v-contact" style="display:none">
-  <nav class="jc-nav"><div class="container jc-nav-inner">
+  <nav class="jc-nav" aria-label="Contact page navigation"><div class="container jc-nav-inner">
     <span class="jc-wordmark"><span>Juris Craft Pakistan</span></span>
     <div class="jc-navlinks"><a href="/about">About</a><div class="dd-wrap" id="services-nav-wrap-contact">
-        <a href="/services" onclick="return toggleServicesNavMenu(event, 'contact')">Services in Practice ▾</a>
+        <a href="/services" aria-haspopup="true" aria-expanded="false" aria-controls="services-nav-menu-contact" onclick="return toggleServicesNavMenu(event, 'contact')">Services in Practice ▾</a>
         <div class="dd-menu" id="services-nav-menu-contact" style="left:0;right:auto">
           <a class="dd-item" href="/case-management">Case Management &amp; Litigation Support</a>
           <a class="dd-item" href="/succession">Succession &amp; Inheritance</a>
@@ -531,10 +615,9 @@
           <a class="dd-item" href="/practice-area?area=family-law">Family Law</a>
           <a class="dd-item" href="/practice-area?area=taxation-law">Taxation Law</a>
           <a class="dd-item" href="/practice-area?area=corporate-commercial-law">Corporate &amp; Commercial</a>
-
         </div>
       </div><div class="dd-wrap" id="courses-nav-wrap-contact">
-        <a href="/courses" onclick="return toggleCoursesNavMenu(event, 'contact')">Teaching &amp; Training ▾</a>
+        <a href="/courses" aria-haspopup="true" aria-expanded="false" aria-controls="courses-nav-menu-contact" onclick="return toggleCoursesNavMenu(event, 'contact')">Teaching &amp; Training ▾</a>
         <div class="dd-menu" id="courses-nav-menu-contact" style="left:0;right:auto">
           <a class="dd-item" href="/courses">Courses</a>
           <a class="dd-item" href="/courses/training">Trainings</a>
@@ -543,28 +626,28 @@
           <a class="dd-item" href="/courses/seminar">Sessions &amp; Seminars</a>
           <a class="dd-item" href="/syllabus-overview">Syllabus</a>
         </div>
-      </div><div class="dd-wrap" id="library-nav-wrap-contact"><a href="#library-nav" onclick="return toggleLibraryNavMenu(event, 'contact')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-contact" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div><div class="dd-wrap" id="contact-nav-wrap-contact"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-contact" onclick="return toggleContactNavMenu(event, 'contact')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-contact" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div></div>
+      </div><div class="dd-wrap" id="library-nav-wrap-contact"><a href="/legal-tools-hub" aria-haspopup="true" aria-expanded="false" aria-controls="library-nav-menu-contact" onclick="return toggleLibraryNavMenu(event, 'contact')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-contact" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div><div class="dd-wrap" id="contact-nav-wrap-contact"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-contact" onclick="return toggleContactNavMenu(event, 'contact')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-contact" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div></div>
     <div style="display:flex;gap:8px"><a href="/login" class="btn btn-ghost">Sign in</a><a href="/signup" class="btn btn-primary">Enter workspace</a></div>
   </div></nav>
-  <div class="container" style="max-width:640px;margin:0 auto;padding:56px 24px 96px">
-    <a href="#home" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Back to Juris Craft Pakistan</a>
+  <main class="container" style="max-width:640px;margin:0 auto;padding:52px 24px 96px">
+    <a href="#home" class="jc-public-back">&larr; Back to Juris Craft Pakistan</a>
     <div class="jc-eyebrow" style="margin-top:18px">Contact</div>
-    <h2 style="font-family:'Source Serif 4',serif;margin:4px 0 20px">Get in touch.</h2>
+    <h2 class="jc-public-title" style="margin-bottom:20px">Get in touch.</h2>
     <div class="card" style="padding:22px;line-height:2">
       <div id="jc-contact-email-row"><strong>Email:</strong> <a id="jc-contact-email-link" href="mailto:info@juriscraftpakistan.com" style="color:inherit">info@juriscraftpakistan.com</a></div>
       <div id="jc-contact-whatsapp-row"><strong>WhatsApp:</strong> <a id="jc-contact-whatsapp-link" href="https://wa.me/923106603523" target="_blank" rel="noopener noreferrer" style="color:inherit">+92 310 6603523</a></div>
     </div>
     <p style="color:var(--muted);font-size:13px;margin-top:18px">For an existing case, please sign in and use your Workspace — messages sent here are not monitored on an urgent basis.</p>
-  </div>
+  </main>
   <footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan. Personal legal workspace.</span></div></footer>
 </div>
 
 <!-- ═══ VIEW: v-courses-public ═══ -->
 <div id="v-courses-public" style="display:none">
-  <nav class="jc-nav"><div class="container jc-nav-inner">
+  <nav class="jc-nav" aria-label="Courses page navigation"><div class="container jc-nav-inner">
     <span class="jc-wordmark"><span>Juris Craft Pakistan</span></span>
     <div class="jc-navlinks"><a href="/about">About</a><div class="dd-wrap" id="services-nav-wrap-pubcourses">
-        <a href="/services" onclick="return toggleServicesNavMenu(event, 'pubcourses')">Services in Practice ▾</a>
+        <a href="/services" aria-haspopup="true" aria-expanded="false" aria-controls="services-nav-menu-pubcourses" onclick="return toggleServicesNavMenu(event, 'pubcourses')">Services in Practice ▾</a>
         <div class="dd-menu" id="services-nav-menu-pubcourses" style="left:0;right:auto">
           <a class="dd-item" href="/case-management">Case Management &amp; Litigation Support</a>
           <a class="dd-item" href="/succession">Succession &amp; Inheritance</a>
@@ -576,10 +659,9 @@
           <a class="dd-item" href="/practice-area?area=family-law">Family Law</a>
           <a class="dd-item" href="/practice-area?area=taxation-law">Taxation Law</a>
           <a class="dd-item" href="/practice-area?area=corporate-commercial-law">Corporate &amp; Commercial</a>
-
         </div>
       </div><div class="dd-wrap" id="courses-nav-wrap-pubcourses">
-        <a href="/courses" onclick="return toggleCoursesNavMenu(event, 'pubcourses')">Teaching &amp; Training ▾</a>
+        <a href="/courses" aria-haspopup="true" aria-expanded="false" aria-controls="courses-nav-menu-pubcourses" onclick="return toggleCoursesNavMenu(event, 'pubcourses')">Teaching &amp; Training ▾</a>
         <div class="dd-menu" id="courses-nav-menu-pubcourses" style="left:0;right:auto">
           <a class="dd-item" href="/courses">Courses</a>
           <a class="dd-item" href="/courses/training">Trainings</a>
@@ -588,27 +670,27 @@
           <a class="dd-item" href="/courses/seminar">Sessions &amp; Seminars</a>
           <a class="dd-item" href="/syllabus-overview">Syllabus</a>
         </div>
-      </div><div class="dd-wrap" id="library-nav-wrap-pubcourses"><a href="#library-nav" onclick="return toggleLibraryNavMenu(event, 'pubcourses')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-pubcourses" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div><div class="dd-wrap" id="contact-nav-wrap-pubcourses"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-pubcourses" onclick="return toggleContactNavMenu(event, 'pubcourses')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-pubcourses" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div></div>
+      </div><div class="dd-wrap" id="library-nav-wrap-pubcourses"><a href="/legal-tools-hub" aria-haspopup="true" aria-expanded="false" aria-controls="library-nav-menu-pubcourses" onclick="return toggleLibraryNavMenu(event, 'pubcourses')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-pubcourses" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div><div class="dd-wrap" id="contact-nav-wrap-pubcourses"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-pubcourses" onclick="return toggleContactNavMenu(event, 'pubcourses')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-pubcourses" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div></div>
     <div style="display:flex;gap:8px"><a href="/login" class="btn btn-ghost">Sign in</a><a href="/signup" class="btn btn-primary">Enter workspace</a></div>
   </div></nav>
-  <div class="container" style="max-width:900px;margin:0 auto;padding:56px 24px 96px">
-    <a href="#home" style="font-size:13px;color:var(--muted);text-decoration:none">&larr; Back to Juris Craft Pakistan</a>
+  <main class="container" style="max-width:900px;margin:0 auto;padding:52px 24px 96px">
+    <a href="#home" class="jc-public-back">&larr; Back to Juris Craft Pakistan</a>
     <div class="jc-eyebrow" style="margin-top:18px">Teaching &amp; Training</div>
-    <h2 id="pub-courses-heading" style="font-family:'Source Serif 4',serif;margin:4px 0 20px">Courses</h2>
+    <h2 id="pub-courses-heading" class="jc-public-title" style="margin-bottom:20px">Courses</h2>
     <div id="pub-courses-list"><div class="state-msg">Loading…</div></div>
     <p style="color:var(--muted);font-size:13px;margin-top:20px">Enrolling, lectures, assignments and certificates require <a href="/signup" style="color:inherit;text-decoration:underline">a workspace account</a>.</p>
-  </div>
+  </main>
   <footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan. Personal legal workspace.</span></div></footer>
 </div>
 
 <!-- ═══ VIEW: v-track (Courses track pages — overview + Enroll CTA) ═══ -->
 <div id="v-track" style="display:none">
-  <nav class="jc-nav"><div class="container jc-nav-inner">
+  <nav class="jc-nav" aria-label="Course tracks navigation"><div class="container jc-nav-inner">
     <span class="jc-wordmark"><span>Juris Craft Pakistan</span></span>
     <div class="jc-navlinks">
       <a href="/about">About</a>
       <div class="dd-wrap" id="services-nav-wrap-trk">
-        <a href="/services" onclick="return toggleServicesNavMenu(event, 'trk')">Services in Practice ▾</a>
+        <a href="/services" aria-haspopup="true" aria-expanded="false" aria-controls="services-nav-menu-trk" onclick="return toggleServicesNavMenu(event, 'trk')">Services in Practice ▾</a>
         <div class="dd-menu" id="services-nav-menu-trk" style="left:0;right:auto">
           <a class="dd-item" href="/case-management">Case Management &amp; Litigation Support</a>
           <a class="dd-item" href="/succession">Succession &amp; Inheritance</a>
@@ -620,11 +702,10 @@
           <a class="dd-item" href="/practice-area?area=family-law">Family Law</a>
           <a class="dd-item" href="/practice-area?area=taxation-law">Taxation Law</a>
           <a class="dd-item" href="/practice-area?area=corporate-commercial-law">Corporate &amp; Commercial</a>
-
         </div>
       </div>
       <div class="dd-wrap" id="courses-nav-wrap-trk">
-        <a href="/courses" onclick="return toggleCoursesNavMenu(event, 'trk')">Teaching &amp; Training ▾</a>
+        <a href="/courses" aria-haspopup="true" aria-expanded="false" aria-controls="courses-nav-menu-trk" onclick="return toggleCoursesNavMenu(event, 'trk')">Teaching &amp; Training ▾</a>
         <div class="dd-menu" id="courses-nav-menu-trk" style="left:0;right:auto">
           <a class="dd-item" href="/courses">Courses</a>
           <a class="dd-item" href="/courses/training">Trainings</a>
@@ -634,31 +715,32 @@
           <a class="dd-item" href="/syllabus-overview">Syllabus</a>
         </div>
       </div>
-      <div class="dd-wrap" id="library-nav-wrap-trk"><a href="#library-nav" onclick="return toggleLibraryNavMenu(event, 'trk')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-trk" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div>
+      <div class="dd-wrap" id="library-nav-wrap-trk"><a href="/legal-tools-hub" aria-haspopup="true" aria-expanded="false" aria-controls="library-nav-menu-trk" onclick="return toggleLibraryNavMenu(event, 'trk')">Library &#9662;</a><div class="dd-menu" id="library-nav-menu-trk" style="left:0;right:auto"><a class="dd-item" href="/legal-tools-hub">Legal Tools Hub</a><a class="dd-item" href="/legal-research#statutes">Statutes</a><a class="dd-item" href="/legal-research#judgments">Judgments &amp; Citations</a><a class="dd-item" href="/legal-research#glossary">Glossary</a><a class="dd-item" href="/desk.html">Matter Desk</a><a class="dd-item" href="/ict-tools">ICT Court References</a><a class="dd-item" href="/quick-references">Quick References</a><a class="dd-item" href="/workflows.html">Research &amp; Drafting Workflows</a><a class="dd-item" href="/community">Community Digest</a></div></div>
       <div class="dd-wrap" id="contact-nav-wrap-trk"><a href="/contact" aria-haspopup="true" aria-expanded="false" aria-controls="contact-nav-menu-trk" onclick="return toggleContactNavMenu(event, 'trk')">Contact ▾</a><div class="dd-menu" id="contact-nav-menu-trk" style="left:0;right:auto"><a class="dd-item" href="/pricing">Pricing</a><a class="dd-item" href="/faqs">FAQs</a><a class="dd-item" href="/contact">Contact</a></div></div>
     </div>
     <div style="display:flex;gap:8px"><a href="/login" class="btn btn-ghost">Sign in</a><a href="/signup" class="btn btn-primary">Enter workspace</a></div>
   </div></nav>
   <div class="syl-page" dir="ltr" lang="en">
     <div class="container" style="max-width:1100px;margin:0 auto;padding:20px 24px 0">
-      <a href="/courses" style="font-size:13px;color:var(--muted);text-decoration:none" dir="ltr">&larr; Back to Courses</a>
+      <a href="/courses" class="jc-public-back" dir="ltr">&larr; Back to Courses</a>
     </div>
-    <div class="syl-tabbar">
-      <button class="trk-tab-btn" data-trk-tab="lat" onclick="return trkShow('lat')">LAT <span dir="rtl" lang="ur">لیٹ</span></button>
-      <button class="trk-tab-btn" data-trk-tab="llb" onclick="return trkShow('llb')">LLB <span dir="rtl" lang="ur">ایل ایل بی</span></button>
-      <button class="trk-tab-btn" data-trk-tab="gat" onclick="return trkShow('gat')">GAT <span dir="rtl" lang="ur">گیٹ</span></button>
-      <button class="trk-tab-btn" data-trk-tab="bar-vocational" onclick="return trkShow('bar-vocational')">Bar Vocational <span dir="rtl" lang="ur">بار وکیشنل کورس</span></button>
-      <button class="trk-tab-btn" data-trk-tab="llm" onclick="return trkShow('llm')">LLM <span dir="rtl" lang="ur">ایل ایل ایم</span></button>
-      <button class="trk-tab-btn" data-trk-tab="phd-law" onclick="return trkShow('phd-law')">PhD Law <span dir="rtl" lang="ur">پی ایچ ڈی لا</span></button>
+    <div class="syl-tabbar" role="tablist" aria-label="Academic tracks">
+      <button type="button" class="trk-tab-btn" role="tab" data-trk-tab="lat" onclick="return trkShow('lat')">LAT <span dir="rtl" lang="ur">لیٹ</span></button>
+      <button type="button" class="trk-tab-btn" role="tab" data-trk-tab="llb" onclick="return trkShow('llb')">LLB <span dir="rtl" lang="ur">ایل ایل بی</span></button>
+      <button type="button" class="trk-tab-btn" role="tab" data-trk-tab="gat" onclick="return trkShow('gat')">GAT <span dir="rtl" lang="ur">گیٹ</span></button>
+      <button type="button" class="trk-tab-btn" role="tab" data-trk-tab="bar-vocational" onclick="return trkShow('bar-vocational')">Bar Vocational <span dir="rtl" lang="ur">بار وکیشنل کورس</span></button>
+      <button type="button" class="trk-tab-btn" role="tab" data-trk-tab="llm" onclick="return trkShow('llm')">LLM <span dir="rtl" lang="ur">ایل ایل ایم</span></button>
+      <button type="button" class="trk-tab-btn" role="tab" data-trk-tab="phd-law" onclick="return trkShow('phd-law')">PhD Law <span dir="rtl" lang="ur">پی ایچ ڈی لا</span></button>
     </div>
-<div id="trk-panel-lat" class="trk-panel" style="display:none">
+
+<div id="trk-panel-lat" class="trk-panel" role="tabpanel" style="display:none">
 <div class="trk-hero">
     <h2>LAT — Law Admission Test</h2>
     <h2 dir="rtl" lang="ur">لیٹ — لا ایڈمیشن ٹیسٹ</h2>
     <p>The mandatory LLB admission test in Pakistan.</p>
     <p dir="rtl" lang="ur">پاکستان میں ایل ایل بی میں داخلے کے لیے لازمی امتحان۔</p>
   </div>
-<main class="syl-content-wrap"><!-- TOC -->
+<main class="syl-content-wrap">
   <nav class="toc" aria-label="Table of contents">
     <h3>Contents</h3>
     <ol>
@@ -675,7 +757,6 @@
     </ol>
   </nav>
 
-  <!-- OVERVIEW -->
   <section class="syllabus-section" id="lat-overview">
     <h2>What is LAT?</h2>
     <p>The Law Admission Test (LAT) is the mandatory test for admission to the five-year LLB program in Pakistan. It was introduced in 2018 on the directive of the Supreme Court of Pakistan to ensure quality and transparency in legal education. The Higher Education Commission (HEC) conducts it 3–4 times a year.</p>
@@ -684,7 +765,6 @@
     </div>
   </section>
 
-  <!-- FORMAT -->
   <section class="syllabus-section" id="lat-format">
     <h2>Exam Format — Marks Breakdown</h2>
     <div class="table-wrap">
@@ -720,7 +800,6 @@
     </div>
   </section>
 
-  <!-- ENGLISH -->
   <section class="syllabus-section" id="lat-english">
     <h2>English — 20 marks</h2>
     <ul class="subject-list">
@@ -732,7 +811,6 @@
     </ul>
   </section>
 
-  <!-- GK -->
   <section class="syllabus-section" id="lat-gk">
     <h2>General Knowledge — 20 marks</h2>
     <h3>International Affairs</h3>
@@ -751,7 +829,6 @@
     </ul>
   </section>
 
-  <!-- PAK STUDIES -->
   <section class="syllabus-section" id="lat-pak-studies">
     <h2>Pakistan Studies — 10 marks</h2>
     <ul class="subject-list">
@@ -764,7 +841,6 @@
     </ul>
   </section>
 
-  <!-- ISLAMIYAT -->
   <section class="syllabus-section" id="lat-islamiyat">
     <h2>Islamiyat — 10 marks</h2>
     <ul class="subject-list">
@@ -776,7 +852,6 @@
     </ul>
   </section>
 
-  <!-- URDU -->
   <section class="syllabus-section" id="lat-urdu">
     <h2>Urdu — 10 marks</h2>
     <ul class="subject-list">
@@ -787,7 +862,6 @@
     </ul>
   </section>
 
-  <!-- MATHS -->
   <section class="syllabus-section" id="lat-maths">
     <h2>Mathematics (Basic) — 5 marks</h2>
     <ul class="subject-list">
@@ -798,7 +872,6 @@
     </ul>
   </section>
 
-  <!-- SUBJECTIVE -->
   <section class="syllabus-section" id="lat-subjective">
     <h2>Subjective Section — 25 marks</h2>
     <div class="paper-box">
@@ -819,7 +892,6 @@
     </div>
   </section>
 
-  <!-- TIPS -->
   <section class="syllabus-section" id="lat-tips">
     <h2>Preparation Tips</h2>
     <ul class="subject-list">
@@ -835,7 +907,8 @@
     <div class="info-box" style="margin-top:24px;">
       <strong>Official website:</strong> Visit <a href="https://hec.gov.pk" target="_blank" rel="noopener noreferrer" style="color:var(--blue-mid)">hec.gov.pk</a> for the latest announcements and registration.
     </div>
-  </section></main>
+  </section>
+</main>
   <section class="syllabus-section trk-live-section" id="trk-live-lat">
     <h2>Available Courses <span dir="rtl" lang="ur">— دستیاب کورسز</span></h2>
     <div id="trk-live-courses-lat"><div class="state-msg">Loading… — لوڈ ہو رہا ہے…</div></div>
@@ -853,14 +926,15 @@
   </div>
 </div>
 
-<div id="trk-panel-gat" class="trk-panel" style="display:none">
+<div id="trk-panel-gat" class="trk-panel" role="tabpanel" style="display:none">
 <div class="trk-hero">
     <h2>GAT — Graduate Assessment Test</h2>
     <h2 dir="rtl" lang="ur">گیٹ — گریجویٹ اسیسمنٹ ٹیسٹ</h2>
     <p>NTS's mandatory test for MS/MPhil/PhD admission.</p>
     <p dir="rtl" lang="ur">ایم ایس/ایم فل/پی ایچ ڈی میں داخلے کے لیے این ٹی ایس کا لازمی امتحان۔</p>
   </div>
-<main class="syl-content-wrap"><nav class="toc" aria-label="Table of contents">
+<main class="syl-content-wrap">
+  <nav class="toc" aria-label="Table of contents">
     <h3>Contents</h3>
     <ol>
       <li><a href="#gat-overview">What is GAT?</a></li>
@@ -1078,7 +1152,8 @@
     <div class="info-box" style="margin-top:24px;">
       <strong>Registration:</strong> Visit <a href="https://nts.org.pk" target="_blank" rel="noopener noreferrer" style="color:var(--blue-mid)">nts.org.pk</a> for the latest schedule.
     </div>
-  </section></main>
+  </section>
+</main>
   <section class="syllabus-section trk-live-section" id="trk-live-gat">
     <h2>Available Courses <span dir="rtl" lang="ur">— دستیاب کورسز</span></h2>
     <div id="trk-live-courses-gat"><div class="state-msg">Loading… — لوڈ ہو رہا ہے…</div></div>
@@ -1096,14 +1171,15 @@
   </div>
 </div>
 
-<div id="trk-panel-llb" class="trk-panel" style="display:none">
+<div id="trk-panel-llb" class="trk-panel" role="tabpanel" style="display:none">
 <div class="trk-hero">
     <h2>LLB — Bachelor of Laws</h2>
     <h2 dir="rtl" lang="ur">ایل ایل بی — بیچلر آف لاز</h2>
     <p>HEC's 5-year, 10-semester LLB curriculum.</p>
     <p dir="rtl" lang="ur">ایچ ای سی کا پانچ سالہ، دس سمسٹر پر مشتمل ایل ایل بی نصاب۔</p>
   </div>
-<main class="syl-content-wrap"><nav class="toc" aria-label="Table of contents">
+<main class="syl-content-wrap">
+  <nav class="toc" aria-label="Table of contents">
     <h3>Contents — Semesters</h3>
     <ol>
       <li><a href="#llb-overview">Program Overview</a></li>
@@ -1139,7 +1215,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 1 -->
   <section class="syllabus-section" id="llb-sem1">
     <h2>Semester 1 — Foundation Subjects</h2>
     <div class="paper-box">
@@ -1186,7 +1261,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 2 -->
   <section class="syllabus-section" id="llb-sem2">
     <h2>Semester 2</h2>
     <div class="paper-box">
@@ -1228,7 +1302,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 3 -->
   <section class="syllabus-section" id="llb-sem3">
     <h2>Semester 3</h2>
     <div class="paper-box">
@@ -1270,7 +1343,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 4 -->
   <section class="syllabus-section" id="llb-sem4">
     <h2>Semester 4</h2>
     <div class="paper-box">
@@ -1317,7 +1389,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 5 -->
   <section class="syllabus-section" id="llb-sem5">
     <h2>Semester 5</h2>
     <div class="paper-box">
@@ -1362,7 +1433,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 6 -->
   <section class="syllabus-section" id="llb-sem6">
     <h2>Semester 6</h2>
     <div class="paper-box">
@@ -1405,7 +1475,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 7 -->
   <section class="syllabus-section" id="llb-sem7">
     <h2>Semester 7</h2>
     <div class="paper-box">
@@ -1446,7 +1515,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 8 -->
   <section class="syllabus-section" id="llb-sem8">
     <h2>Semester 8</h2>
     <div class="paper-box">
@@ -1487,7 +1555,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 9 -->
   <section class="syllabus-section" id="llb-sem9">
     <h2>Semester 9 — Elective Subjects</h2>
     <p>In the final two semesters, students choose their specialization:</p>
@@ -1512,7 +1579,6 @@
     </div>
   </section>
 
-  <!-- SEMESTER 10 -->
   <section class="syllabus-section" id="llb-sem10">
     <h2>Semester 10 — Final Stage</h2>
     <div class="paper-box">
@@ -1544,7 +1610,8 @@
     <div class="info-box" style="margin-top:24px;">
       <strong>Important:</strong> After completing the LLB, enrollment with the Provincial Bar Council is mandatory, followed by a 6-month Apprenticeship.
     </div>
-  </section></main>
+  </section>
+</main>
   <section class="syllabus-section trk-live-section" id="trk-live-llb">
     <h2>Available Courses <span dir="rtl" lang="ur">— دستیاب کورسز</span></h2>
     <div id="trk-live-courses-llb"><div class="state-msg">Loading… — لوڈ ہو رہا ہے…</div></div>
@@ -1562,14 +1629,15 @@
   </div>
 </div>
 
-<div id="trk-panel-bar-vocational" class="trk-panel" style="display:none">
+<div id="trk-panel-bar-vocational" class="trk-panel" role="tabpanel" style="display:none">
 <div class="trk-hero">
     <h2>Bar Vocational Course</h2>
     <h2 dir="rtl" lang="ur">بار وکیشنل کورس</h2>
     <p>Practical, skills-based training before Bar Council enrollment.</p>
     <p dir="rtl" lang="ur">بار کونسل میں اندراج سے پہلے عملی، مہارت پر مبنی تربیت۔</p>
   </div>
-<main class="syl-content-wrap"><nav class="toc" aria-label="Table of contents">
+<main class="syl-content-wrap">
+  <nav class="toc" aria-label="Table of contents">
     <h3>Contents</h3>
     <ol>
       <li><a href="#bvc-overview">What is the Bar Vocational Course?</a></li>
@@ -1665,14 +1733,15 @@
   </div>
 </div>
 
-<div id="trk-panel-llm" class="trk-panel" style="display:none">
+<div id="trk-panel-llm" class="trk-panel" role="tabpanel" style="display:none">
 <div class="trk-hero">
     <h2>LLM — Master of Laws</h2>
     <h2 dir="rtl" lang="ur">ایل ایل ایم — ماسٹر آف لاز</h2>
     <p>The postgraduate law degree, equivalent to MPhil (Law).</p>
     <p dir="rtl" lang="ur">پوسٹ گریجویٹ لا ڈگری، ایم فل (لا) کے مساوی۔</p>
   </div>
-<main class="syl-content-wrap"><nav class="toc" aria-label="Table of contents">
+<main class="syl-content-wrap">
+  <nav class="toc" aria-label="Table of contents">
     <h3>Contents</h3>
     <ol>
       <li><a href="#llm-overview">Introduction to LLM</a></li>
@@ -1884,7 +1953,8 @@
       <li><strong>International:</strong> An LLM qualifies Pakistanis for legal careers abroad</li>
       <li><strong>Government:</strong> As an advisor in federal and provincial legislation</li>
     </ul>
-  </section></main>
+  </section>
+</main>
   <section class="syllabus-section trk-live-section" id="trk-live-llm">
     <h2>Available Courses <span dir="rtl" lang="ur">— دستیاب کورسز</span></h2>
     <div id="trk-live-courses-llm"><div class="state-msg">Loading… — لوڈ ہو رہا ہے…</div></div>
@@ -1902,14 +1972,15 @@
   </div>
 </div>
 
-<div id="trk-panel-phd-law" class="trk-panel" style="display:none">
+<div id="trk-panel-phd-law" class="trk-panel" role="tabpanel" style="display:none">
 <div class="trk-hero">
     <h2>PhD Law</h2>
     <h2 dir="rtl" lang="ur">پی ایچ ڈی لا</h2>
     <p>The highest research degree in legal education in Pakistan.</p>
     <p dir="rtl" lang="ur">پاکستان میں قانونی تعلیم کی اعلیٰ ترین تحقیقی ڈگری۔</p>
   </div>
-<main class="syl-content-wrap"><nav class="toc" aria-label="Table of contents">
+<main class="syl-content-wrap">
+  <nav class="toc" aria-label="Table of contents">
     <h3>Contents</h3>
     <ol>
       <li><a href="#phd-overview">Introduction to PhD Law</a></li>
@@ -2162,7 +2233,7 @@
 
 <!-- ═══ VIEW: v-verify (public, no login — QR scan and manual ID lookup land here) ═══ -->
 <div id="v-verify" style="display:none;min-height:70vh;align-items:center;justify-content:center;padding:40px 16px">
-  <div id="verify-card" class="card detail-card" style="max-width:480px;width:100%;text-align:center;padding:clamp(22px,5vw,36px)">
+  <main id="verify-card" class="card detail-card" style="max-width:480px;width:100%;text-align:center;padding:clamp(22px,5vw,36px)">
     <div style="font-size:34px;color:var(--accent);margin-bottom:8px" aria-hidden="true">✓</div>
     <p class="eyebrow" style="margin:0 0 8px">PUBLIC RECORD CHECK</p>
     <h2 style="font-size:clamp(24px,5vw,32px);margin:0 0 8px">Verify a certificate or ID card</h2>
@@ -2174,7 +2245,7 @@
     </form>
     <p id="verify-help" class="panel-sub" style="font-size:12px;text-align:left;margin:8px 0 0">Verification checks Juris Craft Pakistan’s public verification record only.</p>
     <div id="verify-result" aria-live="polite" style="margin-top:20px"></div>
-  </div>
+  </main>
 </div>
 
 <!-- ═══ VIEW: v-app ═══ -->
@@ -2185,11 +2256,11 @@
 <div id="app-nav" role="navigation" aria-label="Workspace navigation" aria-hidden="false">
   <div class="app-logo" id="app-logo-slot">
     <div class="logo-mark" id="app-logo-mark" style="background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent-ink);font-weight:700">JC</div>
-    <img id="app-logo-img" src="" alt="" style="display:none;height:26px;width:auto;max-width:34px;object-fit:contain;border-radius:6px">
+    <img id="app-logo-img" src="" alt="Juris Craft Pakistan workspace logo" style="display:none;height:26px;width:auto;max-width:34px;object-fit:contain;border-radius:6px">
     <span class="juriscraft-wordmark jc-wordmark" id="app-wordmark-text">Juris Craft Pakistan</span>
   </div>
 
-  <nav id="app-navigation" class="app-navigation">
+  <nav id="app-navigation" class="app-navigation" aria-label="Workspace modules">
     <!-- 01. Overview -->
     <a class="side-link active" data-panel="overview" href="/dashboard"><span class="ic ic-dashboard"></span> Overview</a>
     <!-- 02. Workspace -->
@@ -2205,7 +2276,7 @@
         <a class="side-link" data-panel="ingest" href="/dashboard"><span class="ic ic-brain"></span> AI Ingestion Hub <span class="ur-label">نوٹس ہب</span></a>
       </div>
     </div>
-    <!-- 03. Drafting &amp; Applications -->
+    <!-- 03. Drafting & Applications -->
     <div class="nav-section" data-group="drafting">
       <button type="button" class="nav-group-label" data-nav-toggle="drafting" aria-expanded="true" aria-controls="nav-group-drafting">Drafting &amp; Applications<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
       <div class="nav-group-items" id="nav-group-drafting">
@@ -2221,7 +2292,7 @@
         <a class="side-link" data-locked="" href="/dashboard" title="Ships in Phase 4"><span class="ic ic-brain"></span> AI Legal Analyzer <span class="lock-badge">Soon</span></a>
       </div>
     </div>
-    <!-- 05. Learning &amp; Teaching -->
+    <!-- 05. Learning & Teaching -->
     <div class="nav-section" data-group="learning-teaching">
       <button type="button" class="nav-group-label" data-nav-toggle="learning-teaching" aria-expanded="true" aria-controls="nav-group-learning-teaching">Learning &amp; Teaching<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
       <div class="nav-group-items" id="nav-group-learning-teaching">
@@ -2235,7 +2306,7 @@
     </div>
     <!-- 06. My Account -->
     <div class="nav-section" data-group="my-account">
-      <button type="button" class="nav-group-label" data-nav-toggle="my-account">My Account<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" class="nav-group-label" data-nav-toggle="my-account" aria-expanded="true" aria-controls="nav-group-my-account">My Account<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
       <div class="nav-group-items" id="nav-group-my-account">
         <a class="side-link" data-panel="myid" href="/dashboard"><span class="ic ic-grad"></span> My Profile</a>
         <a class="side-link" data-panel="jlscportal" href="/dashboard/jlscportal" title="Your JLSC assignments, applications, secure documents and notifications"><span class="ic ic-book"></span> JLSC Member Portal</a>
@@ -2244,7 +2315,7 @@
     </div>
     <!-- 07. Administration — admin only -->
     <div class="nav-section" data-group="administration" id="administration-nav-label" style="display:none">
-      <button type="button" class="nav-group-label" data-nav-toggle="administration">Administration<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" class="nav-group-label" data-nav-toggle="administration" aria-expanded="true" aria-controls="nav-group-administration">Administration<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
       <div class="nav-group-items" id="nav-group-administration">
         <a class="side-link" data-panel="adminoverview" href="/dashboard" id="adminoverview-nav-link" title="System-wide snapshot: users, verifications, courses, batches and recent activity"><span class="ic ic-dashboard"></span> Institutional Overview</a>
         <a class="side-link" data-panel="profilemgmt" href="/dashboard" id="profilemgmt-nav-link" title="Edit a user's name, WhatsApp number and avatar"><span class="ic ic-user"></span> Profile Management</a>
@@ -2269,20 +2340,20 @@
       </div>
     </div>
     <!-- Sign Out is a bottom utility, not a business module. -->
-    <a class="side-link" href="#" id="side-signout"><span class="ic ic-logout"></span> Sign Out</a>
-</nav>
+    <a class="side-link" href="/logout" id="side-signout"><span class="ic ic-logout"></span> Sign Out</a>
+  </nav>
 
   <div class="app-user">
     <span class="plan-tag"><span class="status-dot on"></span>Phase 2</span>
-    <button class="btn-icon" style="width:28px;height:28px" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme"><span class="ic ic-moon" id="dash-theme-icon"></span></button>
+    <button type="button" class="btn-icon" style="width:28px;height:28px" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme"><span class="ic ic-moon" id="dash-theme-icon"></span></button>
   </div>
 </div>
 
 <div id="main">
   <div id="toolbar">
-    <button class="btn-icon app-nav-toggle" onclick="openAppNav()" aria-label="Open workspace navigation" aria-controls="app-nav" aria-expanded="false"><span class="ic ic-menu"></span></button>
-    <button class="btn btn-ghost btn-sm" data-act="toggle-case-form" data-global-new-case><span class="ic ic-plus ic-sm"></span> New case</button>
-    <div class="tb-sep"></div>
+    <button type="button" class="btn-icon app-nav-toggle" onclick="openAppNav()" aria-label="Open workspace navigation" aria-controls="app-nav" aria-expanded="false"><span class="ic ic-menu"></span></button>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="toggle-case-form" data-global-new-case><span class="ic ic-plus ic-sm"></span> New case</button>
+    <div class="jc-toolbar-sep" aria-hidden="true"></div>
     <nav class="breadcrumb-wrap" aria-label="breadcrumb">
       <span>Juris Craft Pakistan</span><span class="ic ic-chev" style="width:10px;height:10px;transform:rotate(-90deg)"></span><span class="active" id="tb-crumb">Overview</span>
     </nav>
@@ -2292,17 +2363,17 @@
     </div>
     <div class="tb-right">
       <div class="dd-wrap" id="notif-dd-wrap">
-        <button class="btn-icon" style="position:relative" onclick="toggleNotifMenu()" title="Notifications" aria-label="Notifications" aria-controls="notif-dd-menu" aria-expanded="false">
+        <button type="button" class="btn-icon" style="position:relative" onclick="toggleNotifMenu()" title="Notifications" aria-label="Notifications" aria-controls="notif-dd-menu" aria-expanded="false">
           <span class="ic ic-bell" id="notif-bell-icon">🔔</span>
           <span id="notif-badge" style="display:none;position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:999px;background:var(--danger);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 3px">0</span>
         </button>
         <div class="dd-menu" id="notif-dd-menu" style="width:320px;max-height:420px;overflow-y:auto">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px"><b style="font-size:13px">Notifications</b><a href="#" style="font-size:11.5px" onclick="markAllNotifsRead();return false">Mark all read</a></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px"><b style="font-size:13px">Notifications</b><button type="button" class="btn btn-ghost btn-sm" style="font-size:11.5px;padding:2px 6px" onclick="markAllNotifsRead();return false">Mark all read</button></div>
           <div class="dd-div"></div>
           <div id="notif-list"><div class="state-msg" style="padding:14px">Loading…</div></div>
         </div>
       </div>
-      <button class="btn-icon" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme"><span class="ic ic-moon" id="toolbar-theme-icon"></span></button>
+      <button type="button" class="btn-icon" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme"><span class="ic ic-moon" id="toolbar-theme-icon"></span></button>
       <div class="dd-wrap" id="user-dd-wrap">
         <div class="avatar-btn" role="button" tabindex="0" onclick="toggleUserMenu()" aria-label="Open account menu" aria-controls="user-dd-menu" aria-expanded="false">
           <div class="avatar-circle" id="avatar-initials">··</div>
@@ -2312,7 +2383,7 @@
         <div class="dd-menu" id="user-dd-menu">
           <a class="dd-item" href="/dashboard"><span class="ic ic-sm ic-user"></span>Profile</a>
           <div class="dd-div"></div>
-          <a class="dd-item danger" href="#" id="menu-signout"><span class="ic ic-sm ic-logout"></span>Sign out</a>
+          <a class="dd-item danger" href="/logout" id="menu-signout"><span class="ic ic-sm ic-logout"></span>Sign out</a>
         </div>
       </div>
     </div>
@@ -2320,28 +2391,25 @@
 
   <!-- PHASE 1 (unification): shared quick-switch tabs for the three drafting-related
        panels (Court Drafting / Applications / Moot Memorial). Hidden by default; setPanel()
-       shows it and highlights the active tab whenever one of those three panels is open.
-       Clicking a tab just calls the existing setPanel(), so each panel's own code, data
-       and save logic keep working exactly as they did before this change. -->
-  <div id="studio-subtabs" style="display:none;gap:6px;padding:10px 24px 0;border-bottom:1px solid var(--border)">
-    <button type="button" class="jk-modal-tab" data-studio-tab="drafting">Court Drafting</button>
-    <button type="button" class="jk-modal-tab" data-studio-tab="applications">Applications <span style="opacity:.65;font-weight:400">(Notices, Bails, Petitions…)</span></button>
-    <button type="button" class="jk-modal-tab" data-studio-tab="moot">Moot Memorial</button>
+       shows it and highlights the active tab whenever one of those three panels is open. -->
+  <div id="studio-subtabs" class="jc-subtabs-bar" role="tablist" aria-label="Drafting studio tabs">
+    <button type="button" class="jk-modal-tab" role="tab" data-studio-tab="drafting">Court Drafting</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-studio-tab="applications">Applications <span style="opacity:.65;font-weight:400">(Notices, Bails, Petitions…)</span></button>
+    <button type="button" class="jk-modal-tab" role="tab" data-studio-tab="moot">Moot Memorial</button>
   </div>
 
   <!-- Teaching Hub: Webinars / Assignments / Results share one sidebar entry, same
-       pattern as #studio-subtabs above. setPanel() shows this row and highlights the
-       active tab whenever one of those three panels is open. -->
-  <div id="hub-subtabs" style="display:none;gap:6px;padding:10px 24px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
-    <button type="button" class="jk-modal-tab" data-hub-tab="coursehub">Courses</button>
-    <button type="button" class="jk-modal-tab" data-hub-tab="mycourses">My Courses</button>
-    <button type="button" class="jk-modal-tab" data-hub-tab="traininghub">Trainings</button>
-    <button type="button" class="jk-modal-tab" data-hub-tab="workshophub">Workshops</button>
-    <button type="button" class="jk-modal-tab" data-hub-tab="webinars">Webinars &amp; Sessions</button>
-    <button type="button" class="jk-modal-tab" data-hub-tab="assignments">Assignments</button>
-    <button type="button" class="jk-modal-tab" data-hub-tab="results">Results</button>
-    <button type="button" class="jk-modal-tab" data-hub-tab="coursenotes">Course Notes</button>
-    <button type="button" class="jk-modal-tab" data-hub-tab="certmgr">Certificates</button>
+       pattern as #studio-subtabs above. -->
+  <div id="hub-subtabs" class="jc-subtabs-bar" role="tablist" aria-label="Teaching hub tabs" style="flex-wrap:wrap">
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="coursehub">Courses</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="mycourses">My Courses</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="traininghub">Trainings</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="workshophub">Workshops</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="webinars">Webinars &amp; Sessions</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="assignments">Assignments</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="results">Results</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="coursenotes">Course Notes</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="certmgr">Certificates</button>
   </div>
 
   <div id="content">
@@ -2390,32 +2458,33 @@
 <!-- legal library reader modal: full section text, highlight-to-save, notes/comments -->
 <div class="modal-backdrop" id="lib-reader-modal">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="lib-reader-title" style="max-width:760px;max-height:86vh;display:flex;flex-direction:column;padding:0">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:20px 22px 10px;border-bottom:1px solid var(--border)">
+    <div class="jc-modal-header">
       <div>
         <div id="lib-reader-kicker" style="font-size:12px;color:var(--muted)"></div>
         <h3 id="lib-reader-title" style="margin:2px 0 0">&nbsp;</h3>
       </div>
-      <button class="btn-icon" id="lib-reader-close" title="Close" aria-label="Close"><span class="ic ic-sm ic-x"></span></button>
+      <button type="button" class="btn-icon" id="lib-reader-close" title="Close" aria-label="Close"><span class="ic ic-sm ic-x"></span></button>
     </div>
-    <div style="overflow:auto;padding:16px 22px;flex:1">
+    <div class="jc-modal-body-scroll">
       <div id="lib-reader-selection-bar" style="display:none;position:sticky;top:0;z-index:2;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:6px 8px;margin-bottom:10px;gap:6px;align-items:center;flex-wrap:wrap">
         <span style="font-size:12px;color:var(--muted);margin-inline-end:4px">Highlight:</span>
-        <button class="btn-icon lib-hl-swatch" data-color="yellow" title="Yellow" style="background:#f5e05a"></button>
-        <button class="btn-icon lib-hl-swatch" data-color="green" title="Green" style="background:#86d48a"></button>
-        <button class="btn-icon lib-hl-swatch" data-color="blue" title="Blue" style="background:#8ec8f0"></button>
-        <button class="btn-icon lib-hl-swatch" data-color="pink" title="Pink" style="background:#f0a6c8"></button>
-        <button class="btn btn-ghost btn-sm" id="lib-reader-note-from-selection">Add note on selection</button>
+        <button type="button" class="btn-icon lib-hl-swatch" data-color="yellow" title="Yellow" aria-label="Yellow highlight" style="background:#f5e05a"></button>
+        <button type="button" class="btn-icon lib-hl-swatch" data-color="green" title="Green" aria-label="Green highlight" style="background:#86d48a"></button>
+        <button type="button" class="btn-icon lib-hl-swatch" data-color="blue" title="Blue" aria-label="Blue highlight" style="background:#8ec8f0"></button>
+        <button type="button" class="btn-icon lib-hl-swatch" data-color="pink" title="Pink" aria-label="Pink highlight" style="background:#f0a6c8"></button>
+        <button type="button" class="btn btn-ghost btn-sm" id="lib-reader-note-from-selection">Add note on selection</button>
       </div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Select any part of the text below to highlight it or attach a note — no editing required just to read.</div>
       <div id="lib-reader-body" dir="auto" style="font-size:15.5px;line-height:2;white-space:pre-wrap"></div>
 
       <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <h4 style="margin:0 0 8px;font-size:13px">Case-law citations on this section</h4>
-          <button class="btn btn-ghost btn-sm" id="lib-reader-cite-add">+ Add manually</button>
-          <button class="btn btn-primary btn-sm" id="lib-reader-pcl-search" title="Search live Pakistani judgments from pakistancaselaw.com">🔍 Search Pakistan Case Law</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm" id="lib-reader-cite-add">+ Add manually</button>
+            <button type="button" class="btn btn-primary btn-sm" id="lib-reader-pcl-search" title="Search live Pakistani judgments from pakistancaselaw.com">🔍 Search Pakistan Case Law</button>
+          </div>
         </div>
-        <!-- Pakistan Case Law Search Results (injected here) -->
         <div id="lib-pcl-results" style="display:none;margin-bottom:10px"></div>
         <div id="lib-reader-citations"><div class="state-msg">Loading…</div></div>
       </div>
@@ -2425,7 +2494,7 @@
         <div id="lib-reader-notes"><div class="state-msg">Loading…</div></div>
         <div class="field-row" style="grid-template-columns:1fr auto;margin-top:8px">
           <textarea class="input" id="lib-reader-note-input" rows="2" placeholder="Add a note on this section…" dir="auto"></textarea>
-          <button class="btn btn-primary btn-sm" id="lib-reader-note-add">Add</button>
+          <button type="button" class="btn btn-primary btn-sm" id="lib-reader-note-add">Add</button>
         </div>
       </div>
 
@@ -2439,7 +2508,7 @@
         </div>
         <div class="field-row" style="grid-template-columns:1fr auto;margin-top:8px">
           <textarea class="input" id="lib-reader-comment-input" rows="2" placeholder="Write a public comment on this section…" dir="auto"></textarea>
-          <button class="btn btn-primary btn-sm" id="lib-reader-comment-add">Post</button>
+          <button type="button" class="btn btn-primary btn-sm" id="lib-reader-comment-add">Post</button>
         </div>
       </div>
     </div>
@@ -2452,8 +2521,8 @@
     <h3 id="confirm-title">Are you sure?</h3>
     <p id="confirm-body"></p>
     <div class="modal-actions">
-      <button class="btn btn-ghost btn-sm" id="confirm-cancel">Cancel</button>
-      <button class="btn btn-sm" id="confirm-ok" style="background:var(--danger);color:#fff">Delete</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="confirm-cancel">Cancel</button>
+      <button type="button" class="btn btn-sm" id="confirm-ok" style="background:var(--danger);color:#fff">Delete</button>
     </div>
   </div>
 </div>
@@ -2477,7 +2546,7 @@
     <div class="field-row" style="grid-template-columns:2fr 1fr auto;margin-bottom:8px;align-items:center">
       <input class="input" id="ne-title" placeholder="Note title *">
       <select class="input" id="ne-category"></select>
-      <button type="button" class="btn btn-ghost btn-sm" onclick="ncOpen()" title="Manage categories">⚙</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ncOpen()" title="Manage categories" aria-label="Manage categories">⚙</button>
     </div>
     <div class="field-row" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
       <select class="input" id="ne-course"><option value="">Course / Subject (optional)</option></select>
@@ -2486,9 +2555,9 @@
     <textarea class="input" id="ne-description" placeholder="Short description (optional)" style="min-height:44px;margin-bottom:8px"></textarea>
     <div id="ne-field-error" style="display:none;color:var(--danger);font-size:12px;margin:-4px 0 8px"></div>
 
-    <div id="ne-type-chooser" style="display:flex;gap:8px;margin-bottom:10px">
-      <button class="btn btn-ghost btn-sm" id="ne-choose-manual" onclick="neStartManual()">✍️ Write note manually</button>
-      <button class="btn btn-ghost btn-sm" id="ne-choose-file" onclick="neStartFile()">📎 Upload file (PDF / Word)</button>
+    <div id="ne-type-chooser" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost btn-sm" id="ne-choose-manual" onclick="neStartManual()">✍️ Write note manually</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="ne-choose-file" onclick="neStartFile()">📎 Upload file (PDF / Word)</button>
     </div>
 
     <div id="ne-manual-wrap" style="display:none">
@@ -2510,16 +2579,15 @@
       <div>
         <span class="note-status-pill" id="ne-status-pill" style="display:none"></span>
       </div>
-      <div style="display:flex;gap:6px">
-        <button class="btn btn-ghost btn-sm" onclick="neClose()">Close</button>
-        <button class="btn btn-ghost btn-sm" id="ne-publish-btn" style="display:none" onclick="neTogglePublish()">Publish</button>
-        <button class="btn btn-primary btn-sm" id="ne-save-btn" style="display:none" onclick="neManualSaveNow()">Save draft</button>
-        <button class="btn btn-primary btn-sm" id="ne-upload-btn" style="display:none" onclick="neUploadFile()">Upload &amp; save</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="neClose()">Close</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ne-publish-btn" style="display:none" onclick="neTogglePublish()">Publish</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ne-save-btn" style="display:none" onclick="neManualSaveNow()">Save draft</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ne-upload-btn" style="display:none" onclick="neUploadFile()">Upload &amp; save</button>
       </div>
     </div>
   </div>
 </div>
-
 
 <!-- Admin: Note Category Management + per-role, per-category permissions Modal -->
 <div class="modal-backdrop" id="note-category-modal">
@@ -2530,10 +2598,10 @@
     <div class="field-row" style="grid-template-columns:1fr 1fr auto;align-items:center">
       <input class="input" id="nc-new-name" placeholder="Category name (English)">
       <input class="input" id="nc-new-name-urdu" placeholder="نام (Urdu, optional)">
-      <button class="btn btn-primary btn-sm" onclick="ncAdd()">+ Add</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="ncAdd()">+ Add</button>
     </div>
     <div class="modal-actions" style="margin-top:14px">
-      <button class="btn btn-ghost btn-sm" onclick="ncClose()">Close</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ncClose()">Close</button>
     </div>
   </div>
 </div>
@@ -2545,7 +2613,7 @@
     <p id="nr-description" style="display:none"></p>
     <div class="note-content" id="nr-content" style="font-size:14px;line-height:1.75"></div>
     <div class="modal-actions" style="margin-top:14px">
-      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('note-read-modal').classList.remove('show')">Close</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('note-read-modal').classList.remove('show')">Close</button>
     </div>
   </div>
 </div>
@@ -2561,9 +2629,9 @@
       </div>
       <button class="btn btn-ghost btn-sm" type="button" onclick="jkCloseAssistant()" aria-label="Close">✕</button>
     </div>
-    <div class="jk-modal-tabs">
-      <button class="jk-modal-tab active" data-jk-tab="verified" onclick="jkSwitchTab('verified')">Verified Library</button>
-      <button class="jk-modal-tab" data-jk-tab="workspace" onclick="jkSwitchTab('workspace')">Workspace Tools</button>
+    <div class="jk-modal-tabs" role="tablist">
+      <button type="button" class="jk-modal-tab active" role="tab" data-jk-tab="verified" onclick="jkSwitchTab('verified')">Verified Library</button>
+      <button type="button" class="jk-modal-tab" role="tab" data-jk-tab="workspace" onclick="jkSwitchTab('workspace')">Workspace Tools</button>
     </div>
     <div class="jk-modal-body">
       <div data-jk-panel="verified">
@@ -2585,6 +2653,14 @@
 <script type="module" src="/scripts/nav-groups.js"></script>
 <script type="module" src="/scripts/app-bundle.js" onerror="jcShow('Could not load the app bundle')"></script>
 <script>
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.modal-backdrop.show').forEach((m) => m.classList.remove('show'));
+  if (typeof jkCloseAssistant === 'function') {
+    const jkModal = document.getElementById('jk-assistant-modal');
+    if (jkModal && jkModal.style.display !== 'none') jkCloseAssistant();
+  }
+});
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
