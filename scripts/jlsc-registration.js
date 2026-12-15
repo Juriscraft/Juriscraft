@@ -6,6 +6,10 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&":
 const statusLabel = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
 const DOCUMENT_BUCKET = "jlsc-applicant-documents";
 const MIB = 1024 * 1024;
+const DEFAULT_BANNER_TITLE = "National Leadership Team Recruitment — JurisCraft Pakistan Law Students Council";
+const DEFAULT_BANNER_DESCRIPTION = "Applications are invited for the JurisCraft Pakistan Law Students Council for the positions of National President, General Secretary, and Media Secretary. Step forward. Lead with purpose.";
+const LEGACY_BANNER_TITLE = "JLSC Recruitment is open";
+const LEGACY_BANNER_DESCRIPTION = "Apply for President and office-bearer selections.";
 const TOTAL_UPLOAD_LIMIT = 50 * MIB;
 const MIME_BY_EXTENSION = {
   pdf: "application/pdf",
@@ -64,11 +68,19 @@ function renderSelection(group) {
 async function loadBanner() {
   const box = $("#jlsc-recruitment-banner");
   if (!box) return;
-  const { data, error } = await supabase.from("jlsc_registration_banner_settings").select("title,subtitle,image_url,alt_text,is_active").eq("id", true).eq("is_active", true).maybeSingle(); // public-safe fields only
+  const { data, error } = await supabase.from("jlsc_registration_banner_settings").select("title,subtitle,storage_path,image_url,alt_text,is_active").eq("id", true).eq("is_active", true).maybeSingle(); // public-safe fields only
   if (error || !data) return;
-  box.innerHTML = data.image_url
-    ? `<img src="${esc(data.image_url)}" alt="${esc(data.alt_text || data.title)}">`
-    : `<div class="jlsc-banner-placeholder"><span class="jlsc-banner-badge">ADVERTISEMENT / RECRUITMENT</span><h2>${esc(data.title)}</h2><p>${esc(data.subtitle)}</p></div>`;
+  const storedTitle = String(data.title || "").trim();
+  const storedDescription = String(data.subtitle || "").trim();
+  const title = !storedTitle || storedTitle === LEGACY_BANNER_TITLE ? DEFAULT_BANNER_TITLE : storedTitle;
+  const description = !storedDescription || storedDescription === LEGACY_BANNER_DESCRIPTION ? DEFAULT_BANNER_DESCRIPTION : storedDescription;
+  const storagePath = String(data.storage_path || "").trim().replace(/^\/+/, "");
+  const derivedUrl = storagePath ? supabase.storage.from("site-assets").getPublicUrl(storagePath).data?.publicUrl || "" : "";
+  const imageUrl = String(data.image_url || "").trim() || derivedUrl;
+  const copy = `<div class="jlsc-banner-copy"><span class="jlsc-banner-badge">ADVERTISEMENT / RECRUITMENT</span><h2>${esc(title)}</h2><p>${esc(description)}</p></div>`;
+  box.innerHTML = imageUrl
+    ? `<div class="jlsc-banner-media"><img src="${esc(imageUrl)}" alt="${esc(data.alt_text || title)}"></div>${copy}`
+    : `<div class="jlsc-banner-placeholder">${copy}</div>`;
 }
 
 async function currentUser() {

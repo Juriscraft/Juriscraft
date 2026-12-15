@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const form = read("../jlsc-registration.html");
 const applicant = read("../scripts/jlsc-registration.js");
 const admin = read("../scripts/jlsc-registration-admin.js");
+const styles = read("../styles/jlsc-registration.css");
 const migration = read("../supabase/migrations/20261214210100_jlsc_applicant_document_uploads.sql");
 const adminBundle = read("../scripts/app-bundle.js");
 
@@ -24,6 +25,24 @@ test("applicant uploads validate extensions and sizes and report real upload pro
   assert.match(applicant, /event\.lengthComputable/);
   assert.match(applicant, /xhr\.upload\.addEventListener\("progress"/);
   assert.match(applicant, /jlsc_registration_attach_documents/);
+});
+
+test("public recruitment poster renders persisted image and structured recruitment copy", () => {
+  assert.match(form, /class="[^"]*jlsc-registration-intro-layout/);
+  assert.match(applicant, /select\("title,subtitle,storage_path,image_url,alt_text,is_active"\)/);
+  assert.match(applicant, /getPublicUrl\(storagePath\)/);
+  assert.match(applicant, /jlsc-banner-media/);
+  assert.match(applicant, /ADVERTISEMENT \/ RECRUITMENT/);
+  assert.match(applicant, /National Leadership Team Recruitment — JurisCraft Pakistan Law Students Council/);
+  assert.match(applicant, /Applications are invited for the JurisCraft Pakistan Law Students Council/);
+  assert.match(styles, /width:100%;max-width:420px;height:auto;max-height:520px;object-fit:contain;border-radius:12px/);
+});
+
+test("admin poster save persists the public URL and active visibility state", () => {
+  assert.match(admin, /select\("title,subtitle,storage_path,image_url,alt_text,is_active"\)/);
+  assert.match(admin, /getPublicUrl\(path\)\.data\?\.publicUrl/);
+  assert.match(admin, /is_active: \$\("#jlsc-reg-banner-active"\)\.checked/);
+  assert.match(admin, /image_url: imageUrl/);
 });
 
 test("storage migration keeps applicant files private and scopes upload paths by owner and submission", () => {
