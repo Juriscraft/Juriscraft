@@ -10,6 +10,7 @@ const DEFAULT_BANNER_TITLE = "National Leadership Team Recruitment — JurisCraf
 const DEFAULT_BANNER_DESCRIPTION = "Applications are invited for the JurisCraft Pakistan Law Students Council for the positions of National President, General Secretary, and Media Secretary. Step forward. Lead with purpose.";
 const LEGACY_BANNER_TITLE = "JLSC Recruitment is open";
 const LEGACY_BANNER_DESCRIPTION = "Apply for President and office-bearer selections.";
+const ELECTION_FUNCTION = "jlsc-cabinet-elections";
 const TOTAL_UPLOAD_LIMIT = 50 * MIB;
 const MIME_BY_EXTENSION = {
   pdf: "application/pdf",
@@ -25,6 +26,7 @@ const UPLOAD_GROUPS = [
   { key: "certificates", input: "#jlsc-certificates-files", output: "#jlsc-certificates-selected", maxFiles: 8, maxSize: 10 * MIB, extensions: ["pdf", "jpg", "jpeg", "png", "webp"], label: "Certificates & achievements" },
   { key: "projects", input: "#jlsc-project-files", output: "#jlsc-projects-selected", maxFiles: 5, maxSize: 25 * MIB, extensions: ["pdf", "doc", "docx", "jpg", "jpeg", "png", "webp"], label: "Related projects / experience proof" },
 ];
+let activeRecruitment = { tiers: [], positions: [] };
 
 function setStatus(text, type = "") {
   const el = $("#jlsc-registration-status");
@@ -81,6 +83,33 @@ async function loadBanner() {
   box.innerHTML = imageUrl
     ? `<div class="jlsc-banner-media"><img src="${esc(imageUrl)}" alt="${esc(data.alt_text || title)}"></div>${copy}`
     : `<div class="jlsc-banner-placeholder">${copy}</div>`;
+}
+
+function fillRecruitmentSelect(select, placeholder, options) {
+  if (!select) return;
+  select.replaceChildren(new Option(placeholder, ""), ...options.map((value) => new Option(value, value)));
+  select.disabled = options.length === 0;
+}
+
+async function loadRecruitmentOptions() {
+  const tierSelect = $("[name=tier_level]");
+  const positionSelect = $("[name=applied_position]");
+  if (!tierSelect || !positionSelect) return;
+  try {
+    const { data, error } = await supabase.functions.invoke(ELECTION_FUNCTION, { body: { action: "bootstrap" } });
+    if (error || !data?.ok) throw error || new Error(data?.error || "Active recruitment options are unavailable.");
+    const openStages = (data.data?.stages || []).filter((stage) => stage.status === "open" && stage.can_apply === true && Array.isArray(stage.positions));
+    const positions = [...new Set(openStages.flatMap((stage) => stage.positions.map((position) => String(position).trim()).filter(Boolean)))];
+    activeRecruitment = { tiers: positions.length ? ["nationwide"] : [], positions };
+    fillRecruitmentSelect(tierSelect, positions.length ? "Select an active national tier" : "No active recruitment tier", activeRecruitment.tiers);
+    fillRecruitmentSelect(positionSelect, positions.length ? "Select an active recruitment position" : "No active recruitment position", activeRecruitment.positions);
+    if (!positions.length) setStatus("No recruitment seats are currently open. JLSC Administration must activate a phase before applications can be submitted.", "error");
+  } catch (error) {
+    activeRecruitment = { tiers: [], positions: [] };
+    fillRecruitmentSelect(tierSelect, "Active recruitment options unavailable", []);
+    fillRecruitmentSelect(positionSelect, "Active recruitment options unavailable", []);
+    setStatus(error.message || "Active recruitment options are temporarily unavailable.", "error");
+  }
 }
 
 async function currentUser() {
@@ -204,6 +233,10 @@ function wireForm() {
     const payload = Object.fromEntries(["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "leadership_experience", "statement_of_purpose", "source_attribution", "source_other"].map((key) => [key, String(fd.get(key) || "").trim() || null]));
     payload.project_link = String(fd.get("project_link") || "").trim() || null;
     payload.project_description = String(fd.get("project_description") || "").trim();
+    if (!activeRecruitment.tiers.includes(payload.tier_level) || !activeRecruitment.positions.includes(payload.applied_position)) {
+      setStatus("Select a currently active recruitment tier and position.", "error");
+      return;
+    }
     if (payload.project_link) {
       try {
         const link = new URL(payload.project_link);
@@ -241,7 +274,7 @@ function wireForm() {
 }
 
 async function boot() {
-  await loadBanner();
+  await Promise.all([loadBanner(), loadRecruitmentOptions()]);
   wireForm();
   const user = await currentUser();
   if (user?.email && $("[name=email]")) $("[name=email]").value = user.email;

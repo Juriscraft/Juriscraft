@@ -40,6 +40,12 @@ await esbuild.build({
   entryPoints: ["scripts/jlsc-cabinet-elections.js"],
   outfile: "scripts/jlsc-cabinet-elections.bundle.js",
 });
+
+await esbuild.build({
+  ...shared,
+  entryPoints: ["scripts/jlsc-registration.js"],
+  outfile: "scripts/jlsc-registration.bundle.js",
+});
 const electionsBundle = await readFile("scripts/jlsc-cabinet-elections.bundle.js", "utf8");
 await writeFile("scripts/jlsc-cabinet-elections.bundle.js", electionsBundle.replace(/[\t ]+$/gm, ""));
 
