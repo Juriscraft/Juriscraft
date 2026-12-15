@@ -21110,7 +21110,7 @@ async function loadBanner() {
 }
 function fillRecruitmentSelect(select, placeholder, options) {
   if (!select) return;
-  select.replaceChildren(new Option(placeholder, ""), ...options.map((value) => new Option(value, value)));
+  select.replaceChildren(new Option(placeholder, ""), ...options.map((option) => new Option(option.label || option.value || option, option.value || option)));
   select.disabled = options.length === 0;
 }
 async function loadRecruitmentOptions() {
@@ -21122,14 +21122,23 @@ async function loadRecruitmentOptions() {
     if (error || !data?.ok) throw error || new Error(data?.error || "Active recruitment options are unavailable.");
     const openStages = (data.data?.stages || []).filter((stage) => stage.status === "open" && stage.can_apply === true && Array.isArray(stage.positions));
     const positions = [...new Set(openStages.flatMap((stage) => stage.positions.map((position) => String(position).trim()).filter(Boolean)))];
-    activeRecruitment = { tiers: positions.length ? ["nationwide"] : [], positions };
-    fillRecruitmentSelect(tierSelect, positions.length ? "Select an active national tier" : "No active recruitment tier", activeRecruitment.tiers);
-    fillRecruitmentSelect(positionSelect, positions.length ? "Select an active recruitment position" : "No active recruitment position", activeRecruitment.positions);
+    const positionOptions = positions.map((value) => ({ value, label: value.replace(/^National\s+/, "") }));
+    activeRecruitment = { tiers: ["nationwide"], positions };
+    fillRecruitmentSelect(tierSelect, "Select an active national tier", [{ value: "nationwide", label: "Nationwide" }]);
+    fillRecruitmentSelect(positionSelect, positions.length ? "Select an active recruitment position" : "No active recruitment position", positionOptions);
+    const timing = $("#jlsc-recruitment-timing");
+    if (timing) {
+      const stage = openStages[0];
+      const deadline = stage?.closes_at ? new Date(stage.closes_at).toLocaleString(void 0, { dateStyle: "long", timeStyle: "short" }) : "To be announced";
+      timing.innerHTML = `<strong>${esc(stage?.title || "Recruitment timing")}</strong><span>${esc(stage?.announcement || "Applications are currently open nationwide.")}</span><b>Deadline: ${esc(deadline)}</b>`;
+    }
     if (!positions.length) setStatus("No recruitment seats are currently open. JLSC Administration must activate a phase before applications can be submitted.", "error");
   } catch (error) {
     activeRecruitment = { tiers: [], positions: [] };
     fillRecruitmentSelect(tierSelect, "Active recruitment options unavailable", []);
     fillRecruitmentSelect(positionSelect, "Active recruitment options unavailable", []);
+    const timing = $("#jlsc-recruitment-timing");
+    if (timing) timing.innerHTML = "<strong>Recruitment timing</strong><span>Active recruitment timing is temporarily unavailable.</span>";
     setStatus(error.message || "Active recruitment options are temporarily unavailable.", "error");
   }
 }

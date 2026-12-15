@@ -21168,6 +21168,7 @@ var fillApplicationForm = () => {
   const phaseSelect = $("#election-phase");
   const officeSelect = $("#election-office");
   const province = $("#election-province");
+  if (!phaseSelect || !officeSelect || !province) return;
   const allowedStages = electionStages.filter((stage) => stage.can_apply && stage.status === "open");
   phaseSelect.innerHTML = `<option value="">${allowedStages.length ? "Select an open phase" : "No application phase is open"}</option>` + allowedStages.map((stage) => `<option value="${escapeHtml(stage.id)}">${escapeHtml(stage.title)}</option>`).join("");
   officeSelect.innerHTML = `<option value="">Choose a phase first</option>`;

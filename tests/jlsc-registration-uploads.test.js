@@ -45,7 +45,9 @@ test("registration dropdowns are limited to active admin-enabled election positi
   assert.match(applicant, /functions\.invoke\(ELECTION_FUNCTION, \{ body: \{ action: "bootstrap" \} \}\)/);
   assert.match(applicant, /stage\.status === "open" && stage\.can_apply === true/);
   assert.match(applicant, /activeRecruitment\.positions\.includes\(payload\.applied_position\)/);
-  assert.match(applicant, /activeRecruitment = \{ tiers: positions\.length \? \["nationwide"\] : \[\], positions \}/);
+  assert.match(applicant, /activeRecruitment = \{ tiers: \["nationwide"\], positions \}/);
+  assert.match(applicant, /Deadline:/);
+  assert.match(form, /id="jlsc-recruitment-timing"/);
 });
 
 test("admin poster save persists the public URL and active visibility state", () => {
