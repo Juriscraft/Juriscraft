@@ -49,7 +49,10 @@
 body{font-family:var(--font-ui);font-size:var(--fs-body);background:var(--bg);color:var(--ink);margin:0;line-height:1.6}
 h1,h2,h3{font-family:var(--font-head)}
 header,main,footer{max-width:var(--content-max);margin:0 auto;padding:24px var(--page-pad)}
-h1{font-size:var(--fs-page-title)}
+h1{font-size:var(--fs-page-title);line-height:1.15;margin:0 0 16px}
+h2{font-size:1.5rem;line-height:1.25;margin:32px 0 12px}
+h3{font-size:1.15rem;line-height:1.3;margin:20px 0 8px}
+.card h1,.card h2,.card h3,.overview-card h2,.pl-card h1,.pl-card h2{margin-top:0}
 nav a{color:var(--accent);text-decoration:none;margin-right:16px}
 a.cta{display:inline-block;margin-top:16px;padding:10px 20px;background:var(--accent);color:var(--accent-ink);text-decoration:none;border-radius:var(--radius-sm)}
 .card{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:12px}
