@@ -55,6 +55,12 @@ await esbuild.build({
   entryPoints: ["scripts/jlsc-office-detail.js"],
   outfile: "scripts/jlsc-office-detail.bundle.js",
 });
+
+await esbuild.build({
+  ...shared,
+  entryPoints: ["scripts/jlsc-constitution-viewer.js"],
+  outfile: "scripts/jlsc-constitution-viewer.bundle.js",
+});
 const officeBundle = await readFile("scripts/jlsc-office-detail.bundle.js", "utf8");
 await writeFile("scripts/jlsc-office-detail.bundle.js", officeBundle.replace(/[\t ]+$/gm, ""));
 
