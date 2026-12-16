@@ -1,8 +1,14 @@
 // Visible error banner
-function jcShow(m){var d=document.getElementById("jc-err")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"jc-err"}));
+function jcShow(m){var body=document.body;if(!body)return;var d=document.getElementById("jc-err")||body.appendChild(Object.assign(document.createElement("div"),{id:"jc-err"}));
 d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7a1f1f;color:#fff;padding:10px 14px;font:13px/1.4 monospace;white-space:pre-wrap";d.textContent="JurisCraft error: "+m;}
 window.addEventListener("error",function(e){jcShow(e.message||"script failed")});
-window.addEventListener("unhandledrejection",function(e){jcShow((e.reason&&e.reason.message)||String(e.reason))});
+window.addEventListener("unhandledrejection",function(e){
+  var reason=e.reason, message=String(reason&&reason.message||reason||"");
+  // Browser extension/tooling noise can reject after its message port closes.
+  // Suppress only that exact known condition; application promise failures remain visible.
+  if(/Attempting to use a disconnected port object/i.test(message)){ e.preventDefault(); return; }
+  jcShow(message||"Unhandled promise rejection");
+});
 
 // ---- theme ----
 function applyThemeIcon(){
@@ -134,7 +140,7 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest("#pub-nav-wrap")) { const m = document.getElementById("pub-nav-menu"); if (m) m.classList.remove("show"); }
 });
 document.addEventListener("click", (e) => {
-  if (e.target.closest("#pub-nav-menu .dd-item")) document.getElementById("pub-nav-menu").classList.remove("show");
+  if (e.target.closest("#pub-nav-menu .dd-item")) { const menu = document.getElementById("pub-nav-menu"); if (menu) menu.classList.remove("show"); }
 });
 
 // ======== Notifications (hearings, task due-dates, ingestion review) ========
@@ -158,6 +164,7 @@ async function generateDueNotifications(){
 }
 async function loadNotifications(){
   const box = document.getElementById("notif-list");
+  if (!box) return;
   const { data, error } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(30);
   if (error) { box.innerHTML = `<div class="state-msg jc-notif-state is-error" style="padding:14px">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="loadNotifications()">Try again</button></div>`; return; }
   NOTIF.items = data || [];
@@ -178,6 +185,7 @@ async function loadNotifications(){
 }
 function updateNotifBadge(){
   const b = document.getElementById("notif-badge");
+  if (!b) return;
   if (NOTIF.unread > 0) { b.style.display = ""; b.textContent = NOTIF.unread > 9 ? "9+" : String(NOTIF.unread); }
   else b.style.display = "none";
 }
@@ -198,7 +206,7 @@ document.addEventListener("click", async (e) => {
   loadNotifications();
 });
 document.addEventListener("click", function(e){
-  if(!e.target.closest("#user-dd-wrap")){ document.getElementById("user-dd-menu").classList.remove("show"); var t=document.querySelector("#user-dd-wrap .avatar-btn"); if(t) t.setAttribute("aria-expanded","false"); }
+  if(!e.target.closest("#user-dd-wrap")){ var menu=document.getElementById("user-dd-menu"); if(menu) menu.classList.remove("show"); var t=document.querySelector("#user-dd-wrap .avatar-btn"); if(t) t.setAttribute("aria-expanded","false"); }
 });
 document.addEventListener("keydown", function(e){
   var t=e.target.closest && e.target.closest("#user-dd-wrap .avatar-btn");
@@ -209,6 +217,7 @@ document.addEventListener("keydown", function(e){
 let JC_APP_NAV_TOGGLE = null;
 function openAppNav(){
   var nav = document.getElementById("app-nav"), overlay = document.getElementById("app-overlay");
+  if(!nav || !overlay) return;
   JC_APP_NAV_TOGGLE = document.activeElement;
   nav.classList.add("open"); overlay.classList.add("show");
   nav.setAttribute("aria-hidden", "false");
@@ -217,6 +226,7 @@ function openAppNav(){
 }
 function closeAppNav(){
   var nav = document.getElementById("app-nav"), overlay = document.getElementById("app-overlay");
+  if(!nav || !overlay) return;
   nav.classList.remove("open"); overlay.classList.remove("show"); nav.setAttribute("aria-hidden", "true");
   if (JC_APP_NAV_TOGGLE) { JC_APP_NAV_TOGGLE.setAttribute("aria-expanded", "false"); JC_APP_NAV_TOGGLE.focus(); }
 }
@@ -225,6 +235,7 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape" && docum
 // ---- toast ----
 function toast(msg, isErr){
   var c = document.getElementById("toast-container");
+  if(!c) return;
   var t = document.createElement("div");
   t.className = "toast" + (isErr ? " err" : "");
   t.textContent = msg;
@@ -235,12 +246,12 @@ function toast(msg, isErr){
 // ---- confirm modal (replaces window.confirm) ----
 function confirmModal(title, body){
   return new Promise(function(resolve){
-    var m = document.getElementById("confirm-modal");
-    document.getElementById("confirm-title").textContent = title;
-    document.getElementById("confirm-body").textContent = body;
+    var m = document.getElementById("confirm-modal"), titleEl=document.getElementById("confirm-title"), bodyEl=document.getElementById("confirm-body"), ok=document.getElementById("confirm-ok"), cancel=document.getElementById("confirm-cancel");
+    if(!m || !titleEl || !bodyEl || !ok || !cancel){ resolve(false); return; }
+    titleEl.textContent = title;
+    bodyEl.textContent = body;
     m.classList.add("show");
     function cleanup(result){ m.classList.remove("show"); ok.removeEventListener("click", onOk); cancel.removeEventListener("click", onCancel); resolve(result); }
-    var ok = document.getElementById("confirm-ok"), cancel = document.getElementById("confirm-cancel");
     function onOk(){ cleanup(true); } function onCancel(){ cleanup(false); }
     ok.addEventListener("click", onOk); cancel.addEventListener("click", onCancel);
   });

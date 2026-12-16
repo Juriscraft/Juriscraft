@@ -211,3 +211,7 @@
 
 /* Persisted recruitment poster: responsive, contained, and rounded on every viewport. */
 .jlsc-banner-media img{width:100%;height:auto;max-width:100%;object-fit:contain;border-radius:12px}
+
+/* Navigation contrast contract: one visible official wordmark and fully legible controls. */
+.jc-nav,.jc-nav .jc-wordmark,.jc-nav .jc-navlinks a,.jc-nav .jc-navlinks button{color:#ffffff!important;opacity:1;visibility:visible}
+.jc-nav .jc-wordmark img{opacity:1;visibility:visible}
