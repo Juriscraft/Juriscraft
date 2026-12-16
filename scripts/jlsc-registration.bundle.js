@@ -21035,6 +21035,7 @@ var supabase = createJurisCraftClient();
 var $ = (selector) => document.querySelector(selector);
 var esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
 var statusLabel = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
+var SOURCE_ATTRIBUTION_VALUES = /* @__PURE__ */ new Set(["whatsapp", "facebook", "instagram", "linkedin", "university_bar", "friend_referral", "other"]);
 var DOCUMENT_BUCKET = "jlsc-applicant-documents";
 var MIB = 1024 * 1024;
 var DEFAULT_BANNER_TITLE = "National Leadership Team Recruitment \u2014 JurisCraft Pakistan Law Students Council";
@@ -21276,6 +21277,10 @@ function wireForm() {
     const payload = Object.fromEntries(["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "leadership_experience", "statement_of_purpose", "source_attribution", "source_other"].map((key) => [key, String(fd.get(key) || "").trim() || null]));
     payload.project_link = String(fd.get("project_link") || "").trim() || null;
     payload.project_description = String(fd.get("project_description") || "").trim();
+    if (!SOURCE_ATTRIBUTION_VALUES.has(payload.source_attribution)) {
+      setStatus("Select a valid source for how you heard about JLSC.", "error");
+      return;
+    }
     if (!activeRecruitment.tiers.includes(payload.tier_level) || !activeRecruitment.positions.includes(payload.applied_position)) {
       setStatus("Select a currently active recruitment tier and position.", "error");
       return;

@@ -23065,30 +23065,46 @@ var supabase3 = createJurisCraftClient();
 var rows = [];
 var esc3 = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
 var $2 = (selector) => document.querySelector(selector);
-var statusLabels = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
+var statusLabels = {
+  submitted: "Submitted",
+  under_review: "Under review",
+  shortlisted: "Shortlisted",
+  selected: "Selected",
+  rejected: "Not selected",
+  changes_requested: "Changes requested"
+};
 var csvCell2 = (value) => {
   let text = String(value ?? "");
   if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = `'${text}`;
   return `"${text.replaceAll('"', '""')}"`;
 };
+var statusLabel = (value) => statusLabels[value] || String(value || "Status unavailable").replace(/_/g, " ");
+var statusClass = (value) => Object.hasOwn(statusLabels, value) ? value : "unknown";
+var formatDate = (value) => {
+  if (!value) return "\u2014";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "\u2014" : date.toLocaleString();
+};
 function mount() {
+  const existing = $2("#jlsc-registration-admin");
+  if (existing) return existing;
   const panel = $2("#pn-jlscaccounts");
-  if (!panel || $2("#jlsc-registration-admin")) return panel;
+  if (!panel) return null;
   const section = document.createElement("section");
   section.id = "jlsc-registration-admin";
-  section.className = "card detail-card";
+  section.className = "card detail-card jlsc-admin-panel";
   section.style.marginTop = "14px";
   section.innerHTML = `<div class="panel-head"><div><p class="jlsc-admin-kicker">JLSC recruitment</p><h2>Registration submissions &amp; recruitment poster</h2><p class="panel-sub">Admin-only. Applicant records are private and remain subject to the existing account and review permissions.</p></div><span id="jlsc-registration-admin-identity" class="field-msg" role="status"></span></div>
-    <div class="card detail-card" style="margin-bottom:14px"><h3>Active recruitment poster</h3><p class="panel-sub">Upload a high-resolution JPG, PNG or WebP poster up to 30 MB. The active poster appears at the top of <a href="/jlsc-registration" target="_blank" rel="noopener noreferrer">the public registration page</a>.</p><div class="field-row" style="grid-template-columns:1fr 1fr"><div class="field-group"><label class="field-label">Poster title</label><input class="input" id="jlsc-reg-banner-title" maxlength="180" value="National Leadership Team Recruitment \u2014 JurisCraft Pakistan Law Students Council"></div><div class="field-group"><label class="field-label">Short subtitle</label><input class="input" id="jlsc-reg-banner-subtitle" maxlength="400" value="Applications are invited for the JurisCraft Pakistan Law Students Council for the positions of National President, General Secretary, and Media Secretary. Step forward. Lead with purpose."></div></div><div class="field-row" style="grid-template-columns:2fr 1fr"><div class="field-group"><label class="field-label">Poster image</label><input class="input" id="jlsc-reg-banner-file" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field-group"><label class="field-label">Alt text</label><input class="input" id="jlsc-reg-banner-alt" maxlength="240" value="JLSC recruitment and office-bearer selection poster"></div></div><div class="form-actions"><label><input type="checkbox" id="jlsc-reg-banner-active"> Show this poster publicly</label><button class="btn btn-primary btn-sm" data-act="jlsc-reg-banner-save">Upload / save poster</button><span id="jlsc-reg-banner-msg" class="field-msg" role="status"></span></div></div>
-    <div class="card detail-card"><div class="panel-head"><div><h3>Unified applicant submissions</h3><p class="panel-sub">Filter by tier, position and review status. Open a row for the complete proforma.</p></div><div class="form-actions"><button class="btn btn-ghost btn-sm" data-act="jlsc-reg-refresh">Refresh</button><button class="btn btn-ghost btn-sm" data-act="jlsc-reg-export">Export CSV</button></div></div><div class="field-row" style="grid-template-columns:1fr 1fr 1fr"><select class="input" id="jlsc-reg-filter-tier"><option value="">All tiers</option><option value="nationwide">Nationwide</option><option value="provincial">Provincial</option><option value="divisional">Divisional</option><option value="district">District</option><option value="tehsil">Tehsil</option><option value="institutional">Institutional</option></select><input class="input" id="jlsc-reg-filter-position" placeholder="Filter position"><select class="input" id="jlsc-reg-filter-status"><option value="">All statuses</option>${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></div><div class="table-scroll"><div id="jlsc-reg-submissions-list"><div class="state-msg">Loading\u2026</div></div></div></div>`;
+    <div class="card detail-card" style="margin-bottom:14px"><h3>Active recruitment poster</h3><p class="panel-sub">Upload a high-resolution JPG, PNG or WebP poster up to 30 MB. The active poster appears at the top of <a href="/jlsc-registration" target="_blank" rel="noopener noreferrer">the public registration page</a>.</p><div class="field-row jlsc-admin-poster-fields" style="grid-template-columns:1fr 1fr"><div class="field-group"><label class="field-label" for="jlsc-reg-banner-title">Poster title</label><input class="input" id="jlsc-reg-banner-title" maxlength="180" value="National Leadership Team Recruitment \u2014 JurisCraft Pakistan Law Students Council"></div><div class="field-group"><label class="field-label" for="jlsc-reg-banner-subtitle">Short subtitle</label><input class="input" id="jlsc-reg-banner-subtitle" maxlength="400" value="Applications are invited for the JurisCraft Pakistan Law Students Council for the positions of National President, General Secretary, and Media Secretary. Step forward. Lead with purpose."></div></div><div class="field-row jlsc-admin-poster-upload" style="grid-template-columns:2fr 1fr"><div class="field-group"><label class="field-label" for="jlsc-reg-banner-file">Poster image</label><input class="input" id="jlsc-reg-banner-file" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field-group"><label class="field-label" for="jlsc-reg-banner-alt">Alt text</label><input class="input" id="jlsc-reg-banner-alt" maxlength="240" value="JLSC recruitment and office-bearer selection poster"></div></div><div class="form-actions jlsc-admin-actions"><label><input type="checkbox" id="jlsc-reg-banner-active"> Show this poster publicly</label><button type="button" class="btn btn-primary btn-sm" data-act="jlsc-reg-banner-save">Upload / save poster</button><span id="jlsc-reg-banner-msg" class="field-msg" role="status" aria-live="polite"></span></div></div>
+    <div class="card detail-card"><div class="panel-head"><div><h3>Unified applicant submissions</h3><p class="panel-sub">Filter by tier, position and review status. Open a row for the complete proforma.</p></div><div class="form-actions jlsc-admin-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="jlsc-reg-refresh">Refresh</button><button type="button" class="btn btn-ghost btn-sm" data-act="jlsc-reg-export">Export CSV</button></div></div><div class="field-row jlsc-admin-filters" style="grid-template-columns:1fr 1fr 1fr"><select class="input" id="jlsc-reg-filter-tier" aria-label="Filter by tier"><option value="">All tiers</option><option value="nationwide">Nationwide</option><option value="provincial">Provincial</option><option value="divisional">Divisional</option><option value="district">District</option><option value="tehsil">Tehsil</option><option value="institutional">Institutional</option></select><input class="input" id="jlsc-reg-filter-position" placeholder="Filter position" aria-label="Filter by position"><select class="input" id="jlsc-reg-filter-status" aria-label="Filter by submission status"><option value="">All statuses</option>${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></div><div class="table-scroll jlsc-reg-table-scroll"><div id="jlsc-reg-submissions-list"><div class="state-msg">Loading\u2026</div></div></div></div>`;
   panel.append(section);
   return section;
 }
 function filteredRows() {
   const tier = $2("#jlsc-reg-filter-tier")?.value || "";
-  const position = ($2("#jlsc-reg-filter-position")?.value || "").trim().toLowerCase();
+  const position = String($2("#jlsc-reg-filter-position")?.value || "").trim().toLowerCase();
   const status = $2("#jlsc-reg-filter-status")?.value || "";
-  return rows.filter((row) => (!tier || row.tier_level === tier) && (!status || row.status === status) && (!position || row.applied_position.toLowerCase().includes(position)));
+  return rows.filter((row) => (!tier || row.tier_level === tier) && (!status || row.status === status) && (!position || String(row.applied_position || "").toLowerCase().includes(position)));
 }
 function safeExternalUrl(value) {
   try {
@@ -23124,69 +23140,119 @@ function renderRows() {
     box.innerHTML = `<div class="empty-box">No submissions match the selected filters.</div>`;
     return;
   }
-  box.innerHTML = `<table class="table"><thead><tr><th>Applicant</th><th>Tier / position</th><th>Category</th><th>Submitted files</th><th>Status</th><th>Submitted</th><th>Review</th></tr></thead><tbody>${visible.map((row) => `<tr><td><strong>${esc3(row.full_name)}</strong><div class="row-sub">${esc3(row.email)} \xB7 ${esc3(row.phone_whatsapp)}</div><details><summary>View proforma</summary><div class="row-sub" style="white-space:pre-line;margin-top:8px"><b>Father:</b> ${esc3(row.fathers_name)}
+  box.innerHTML = `<table class="table jlsc-reg-admin-table"><thead><tr><th>Applicant</th><th>Tier / position</th><th>Category</th><th>Submitted files</th><th>Status</th><th>Submitted</th><th>Review</th></tr></thead><tbody>${visible.map((row) => `<tr><td><strong>${esc3(row.full_name)}</strong><div class="row-sub">${esc3(row.email)} \xB7 ${esc3(row.phone_whatsapp)}</div><details><summary>View proforma</summary><div class="row-sub jlsc-reg-proforma"><b>Father:</b> ${esc3(row.fathers_name)}
 <b>CNIC:</b> ${esc3(row.cnic)}
 <b>Address:</b> ${esc3(row.residential_address)}
 <b>University / Bar:</b> ${esc3(row.university_or_bar)}
 <b>Semester / practice:</b> ${esc3(row.semester_or_practice)}
 <b>Leadership:</b> ${esc3(row.leadership_experience || "\u2014")}
 <b>Vision:</b> ${esc3(row.statement_of_purpose)}
-<b>Source:</b> ${esc3(row.source_attribution)}${row.source_other ? ` (${esc3(row.source_other)})` : ""}</div></details></td><td>${esc3(row.tier_level)}<div class="row-sub">${esc3(row.applied_position)}</div></td><td>${esc3(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${attachmentCell(row)}</td><td>${esc3(statusLabels[row.status] || row.status)}</td><td>${esc3(new Date(row.created_at).toLocaleString())}</td><td><select class="input jlsc-reg-row-status" data-id="${esc3(row.id)}"><option value="${esc3(row.status)}">${esc3(statusLabels[row.status] || row.status)}</option>${Object.entries(statusLabels).filter(([value]) => value !== row.status).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select><textarea class="input jlsc-reg-row-note" data-id="${esc3(row.id)}" rows="2" placeholder="Review note">${esc3(row.review_note || "")}</textarea><button class="btn btn-primary btn-sm jlsc-reg-row-save" data-id="${esc3(row.id)}">Save review</button></td></tr>`).join("")}</tbody></table><p class="panel-sub">Showing ${visible.length} of ${rows.length} loaded submissions.</p>`;
+<b>Source:</b> ${esc3(row.source_attribution)}${row.source_other ? ` (${esc3(row.source_other)})` : ""}</div></details></td><td>${esc3(row.tier_level)}<div class="row-sub">${esc3(row.applied_position)}</div></td><td>${esc3(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${attachmentCell(row)}</td><td><span class="jlsc-reg-status jlsc-reg-status-${esc3(statusClass(row.status))}">${esc3(statusLabel(row.status))}</span></td><td>${esc3(formatDate(row.created_at))}</td><td><div class="jlsc-reg-review-controls"><label class="jlsc-reg-sr-only" for="jlsc-reg-status-${esc3(row.id)}">Status for ${esc3(row.full_name)}</label><select class="input jlsc-reg-row-status" id="jlsc-reg-status-${esc3(row.id)}" data-id="${esc3(row.id)}">${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}"${value === row.status ? " selected" : ""}>${label}</option>`).join("")}</select><label class="jlsc-reg-sr-only" for="jlsc-reg-note-${esc3(row.id)}">Review note for ${esc3(row.full_name)}</label><textarea class="input jlsc-reg-row-note" id="jlsc-reg-note-${esc3(row.id)}" data-id="${esc3(row.id)}" rows="2" placeholder="Review note">${esc3(row.review_note || "")}</textarea><button type="button" class="btn btn-primary btn-sm jlsc-reg-row-save" data-id="${esc3(row.id)}">Save review</button><span class="jlsc-reg-review-status" role="status" aria-live="polite"></span></div></td></tr>`).join("")}</tbody></table><p class="panel-sub">Showing ${visible.length} of ${rows.length} loaded submissions.</p>`;
 }
 async function load() {
   const box = $2("#jlsc-reg-submissions-list");
   if (box) box.innerHTML = `<div class="state-msg">Loading submissions\u2026</div>`;
-  const result = await supabase3.from("jlsc_registration_submissions").select("id,applicant_id,tier_level,applied_position,applicant_category,full_name,fathers_name,cnic,residential_address,email,phone_whatsapp,university_or_bar,semester_or_practice,leadership_experience,statement_of_purpose,source_attribution,source_other,cv_file,certificates_files,projects_files,project_link,project_description,status,review_note,created_at").order("created_at", { ascending: false }).limit(500);
-  if (result.error) {
-    if (box) box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc3(result.error.message)}</div>`;
-    return;
+  try {
+    const result = await supabase3.from("jlsc_registration_submissions").select("id,applicant_id,tier_level,applied_position,applicant_category,full_name,fathers_name,cnic,residential_address,email,phone_whatsapp,university_or_bar,semester_or_practice,leadership_experience,statement_of_purpose,source_attribution,source_other,cv_file,certificates_files,projects_files,project_link,project_description,status,review_note,created_at").order("created_at", { ascending: false }).limit(500);
+    if (result.error) {
+      rows = [];
+      if (box) box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc3(result.error.message)}</div>`;
+      return;
+    }
+    rows = result.data || [];
+    renderRows();
+  } catch (error) {
+    rows = [];
+    if (box) box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc3(error?.message || "Could not load submissions.")}</div>`;
   }
-  rows = result.data || [];
-  renderRows();
 }
 async function loadBanner() {
-  const result = await supabase3.from("jlsc_registration_banner_settings").select("title,subtitle,storage_path,image_url,alt_text,is_active").eq("id", true).maybeSingle();
-  if (result.error || !result.data) return;
-  $2("#jlsc-reg-banner-title").value = result.data.title || "";
-  $2("#jlsc-reg-banner-subtitle").value = result.data.subtitle || "";
-  $2("#jlsc-reg-banner-alt").value = result.data.alt_text || "";
-  $2("#jlsc-reg-banner-active").checked = !!result.data.is_active;
+  try {
+    const result = await supabase3.from("jlsc_registration_banner_settings").select("title,subtitle,storage_path,image_url,alt_text,is_active").eq("id", true).maybeSingle();
+    if (result.error || !result.data) return;
+    const title = $2("#jlsc-reg-banner-title");
+    const subtitle = $2("#jlsc-reg-banner-subtitle");
+    const alt = $2("#jlsc-reg-banner-alt");
+    const active = $2("#jlsc-reg-banner-active");
+    if (title) title.value = result.data.title || "";
+    if (subtitle) subtitle.value = result.data.subtitle || "";
+    if (alt) alt.value = result.data.alt_text || "";
+    if (active) active.checked = !!result.data.is_active;
+  } catch (_) {
+    const msg = $2("#jlsc-reg-banner-msg");
+    if (msg) msg.textContent = "Poster settings could not be loaded. Refresh the Admin panel and try again.";
+  }
+}
+async function getAuthorizedAdmin() {
+  const { data: auth, error: authError } = await supabase3.auth.getUser();
+  if (authError || !auth?.user) throw new Error("Please sign in as an authorised Admin or Coordinator.");
+  const { data: profile, error: profileError } = await supabase3.from("profiles").select("role,is_blocked").eq("id", auth.user.id).maybeSingle();
+  if (profileError || !profile || !["admin", "coordinator"].includes(profile.role) || profile.is_blocked) {
+    throw new Error("Only an active Admin or Coordinator can manage JLSC recruitment.");
+  }
+  return auth.user;
 }
 async function saveBanner() {
-  const msg = $2("#jlsc-reg-banner-msg"), button = $2("[data-act='jlsc-reg-banner-save']"), file = $2("#jlsc-reg-banner-file")?.files?.[0];
+  const msg = $2("#jlsc-reg-banner-msg");
+  const button = $2("[data-act='jlsc-reg-banner-save']");
+  const title = $2("#jlsc-reg-banner-title");
+  const subtitle = $2("#jlsc-reg-banner-subtitle");
+  const alt = $2("#jlsc-reg-banner-alt");
+  const active = $2("#jlsc-reg-banner-active");
+  const file = $2("#jlsc-reg-banner-file")?.files?.[0];
+  if (!title || !subtitle || !alt || !active || !button) {
+    if (msg) msg.textContent = "Poster controls are unavailable. Refresh the Admin panel and try again.";
+    return;
+  }
   if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 30 * 1024 * 1024)) {
-    msg.textContent = "Choose a JPG, PNG or WebP image up to 30 MB.";
+    if (msg) msg.textContent = "Choose a JPG, PNG or WebP image up to 30 MB.";
     return;
   }
   button.disabled = true;
+  if (msg) msg.textContent = "Saving poster settings\u2026";
   let path = "";
   try {
-    const { data: auth } = await supabase3.auth.getUser();
-    if (!auth.user) throw new Error("Please sign in as an authorised Admin.");
-    const { data: profile } = await supabase3.from("profiles").select("role,is_blocked").eq("id", auth.user.id).maybeSingle();
-    if (!profile || !["admin", "coordinator"].includes(profile.role) || profile.is_blocked) throw new Error("Only an active Admin or Coordinator can manage the recruitment poster.");
+    const user = await getAuthorizedAdmin();
     let imageUrl = null;
     if (file) {
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
       path = `jlsc/recruitment/${crypto.randomUUID()}-${safe}`;
-      const upload = await supabase3.storage.from("site-assets").upload(path, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
+      const upload = await supabase3.storage.from("site-assets").upload(path, file, {
+        upsert: false,
+        contentType: file.type,
+        cacheControl: "3600"
+      });
       if (upload.error) throw upload.error;
       imageUrl = supabase3.storage.from("site-assets").getPublicUrl(path).data?.publicUrl || "";
       if (!imageUrl) throw new Error("The uploaded poster URL could not be resolved.");
     }
-    const patch = { id: true, title: $2("#jlsc-reg-banner-title").value.trim(), subtitle: $2("#jlsc-reg-banner-subtitle").value.trim(), alt_text: $2("#jlsc-reg-banner-alt").value.trim(), is_active: $2("#jlsc-reg-banner-active").checked, updated_by: auth.user.id, ...imageUrl ? { storage_path: path, image_url: imageUrl } : {} };
+    const patch = {
+      id: true,
+      title: title.value.trim(),
+      subtitle: subtitle.value.trim(),
+      alt_text: alt.value.trim(),
+      is_active: $2("#jlsc-reg-banner-active").checked,
+      updated_by: user.id,
+      ...imageUrl ? { storage_path: path, image_url: imageUrl } : {}
+    };
     const { error } = await supabase3.from("jlsc_registration_banner_settings").upsert(patch);
     if (error) throw error;
-    msg.textContent = "Recruitment poster settings saved and live.";
+    if (msg) msg.textContent = "Recruitment poster settings saved and live.";
     path = "";
   } catch (error) {
-    if (path) await supabase3.storage.from("site-assets").remove([path]);
-    msg.textContent = error.message || "Could not save the poster.";
+    if (path) {
+      try {
+        await supabase3.storage.from("site-assets").remove([path]);
+      } catch (_) {
+      }
+    }
+    if (msg) msg.textContent = error?.message || "Could not save the poster.";
   } finally {
-    button.disabled = false;
+    if (button.isConnected) button.disabled = false;
   }
 }
 async function openAttachment(button) {
+  if (!button) return;
   const row = rows.find((item) => item.id === button.dataset.id);
   const path = button.dataset.path || "";
   const parts = path.split("/");
@@ -23198,8 +23264,10 @@ async function openAttachment(button) {
   const tab = window.open("about:blank", "_blank");
   if (tab) {
     tab.opener = null;
-    tab.document.title = "Preparing secure document";
-    tab.document.body.textContent = "Preparing secure document\u2026";
+    if (tab.document?.body) {
+      tab.document.title = "Preparing secure document";
+      tab.document.body.textContent = "Preparing secure document\u2026";
+    }
   }
   button.disabled = true;
   if (status) status.textContent = "Creating a secure, time-limited link\u2026";
@@ -23221,29 +23289,51 @@ async function openAttachment(button) {
     }
   } catch (error) {
     if (tab && !tab.closed) tab.close();
-    if (status) status.textContent = error.message || "The attachment could not be opened.";
+    if (status) status.textContent = error?.message || "The attachment could not be opened.";
   } finally {
-    button.disabled = false;
+    if (button.isConnected) button.disabled = false;
   }
 }
 async function saveReview(button) {
+  if (!button) return;
   const row = rows.find((item) => item.id === button.dataset.id);
-  if (!row) return;
-  const status = document.querySelector(`.jlsc-reg-row-status[data-id="${CSS.escape(row.id)}"]`)?.value;
-  const note = document.querySelector(`.jlsc-reg-row-note[data-id="${CSS.escape(row.id)}"]`)?.value.trim() || null;
-  button.disabled = true;
-  const { data: auth } = await supabase3.auth.getUser();
-  const result = await supabase3.from("jlsc_registration_submissions").update({ status, review_note: note, reviewed_by: auth.user.id, reviewed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", row.id).select("id").single();
-  button.disabled = false;
-  if (result.error) {
-    button.textContent = "Retry";
+  const tr2 = button.closest("tr");
+  const statusInput = tr2?.querySelector(".jlsc-reg-row-status");
+  const noteInput = tr2?.querySelector(".jlsc-reg-row-note");
+  const feedback = tr2?.querySelector(".jlsc-reg-review-status");
+  if (!row || !statusInput || !noteInput) {
+    if (feedback) feedback.textContent = "Review controls are unavailable. Refresh the table and try again.";
     return;
   }
-  await load();
+  const nextStatus = statusInput.value;
+  if (!Object.hasOwn(statusLabels, nextStatus)) {
+    if (feedback) feedback.textContent = "Choose a valid review status.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Saving\u2026";
+  if (feedback) feedback.textContent = "Saving review\u2026";
+  try {
+    const user = await getAuthorizedAdmin();
+    const result = await supabase3.from("jlsc_registration_submissions").update({
+      status: nextStatus,
+      review_note: noteInput.value.trim() || null,
+      reviewed_by: user.id,
+      reviewed_at: (/* @__PURE__ */ new Date()).toISOString()
+    }).eq("id", row.id).select("id,status,review_note").single();
+    if (result.error) throw result.error;
+    if (feedback) feedback.textContent = "Review saved.";
+    await load();
+  } catch (error) {
+    if (feedback) feedback.textContent = error?.message || "Could not save this review.";
+    if (button.isConnected) button.textContent = "Retry save";
+  } finally {
+    if (button.isConnected) button.disabled = false;
+  }
 }
 function exportCsv() {
   const columns = [["Reference", "id"], ["Full name", "full_name"], ["Father's name", "fathers_name"], ["CNIC", "cnic"], ["Tier", "tier_level"], ["Position", "applied_position"], ["Category", "applicant_category"], ["Email", "email"], ["Phone / WhatsApp", "phone_whatsapp"], ["University / Bar", "university_or_bar"], ["Semester / practice", "semester_or_practice"], ["Status", "status"], ["Submitted", "created_at"]];
-  const csv = [columns.map(([label]) => csvCell2(label)).join(","), ...filteredRows().map((row) => columns.map(([, key]) => csvCell2(key === "id" ? row[key].slice(0, 8).toUpperCase() : row[key])).join(","))].join("\r\n");
+  const csv = [columns.map(([label]) => csvCell2(label)).join(","), ...filteredRows().map((row) => columns.map(([, key]) => csvCell2(key === "id" ? String(row[key] || "").slice(0, 8).toUpperCase() : row[key])).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
@@ -23253,39 +23343,48 @@ function exportCsv() {
 }
 async function initJlscRegistrationAdmin() {
   const root = mount();
-  if (!root) return;
-  const { data: auth } = await supabase3.auth.getUser();
-  if (!auth.user) return;
-  const { data: profile } = await supabase3.from("profiles").select("role,is_blocked").eq("id", auth.user.id).maybeSingle();
-  if (!profile || !["admin", "coordinator"].includes(profile.role) || profile.is_blocked) {
-    root.innerHTML = `<div class="empty-box">Authorised Admin access is required for JLSC recruitment controls.</div>`;
-    return;
+  if (!root || root.dataset.jlscRegistrationAdminReady === "true") return;
+  try {
+    const user = await getAuthorizedAdmin();
+    const profileResult = await supabase3.from("profiles").select("role,is_blocked").eq("id", user.id).maybeSingle();
+    const profile = profileResult.data;
+    if (profileResult.error || !profile || !["admin", "coordinator"].includes(profile.role) || profile.is_blocked) {
+      root.innerHTML = `<div class="empty-box">Authorised Admin access is required for JLSC recruitment controls.</div>`;
+      return;
+    }
+    const identity = $2("#jlsc-registration-admin-identity");
+    if (identity) {
+      identity.textContent = user.email?.toLowerCase().startsWith("j2443") ? `Verified admin account \xB7 ${user.email}` : `Active ${profile.role} account \xB7 ${user.email || "signed in"}`;
+    }
+    root.dataset.jlscRegistrationAdminReady = "true";
+    root.addEventListener("click", async (event) => {
+      if (!(event.target instanceof Element)) return;
+      const docButton = event.target.closest(".jlsc-reg-document-open");
+      if (docButton) {
+        await openAttachment(docButton);
+        return;
+      }
+      const review = event.target.closest(".jlsc-reg-row-save");
+      if (review) {
+        await saveReview(review);
+        return;
+      }
+      const button = event.target.closest("[data-act]");
+      if (!button) return;
+      if (button.dataset.act === "jlsc-reg-banner-save") await saveBanner();
+      else if (button.dataset.act === "jlsc-reg-refresh") await load();
+      else if (button.dataset.act === "jlsc-reg-export") exportCsv();
+    });
+    root.addEventListener("input", (event) => {
+      if (event.target instanceof Element && event.target.id === "jlsc-reg-filter-position") renderRows();
+    });
+    root.addEventListener("change", (event) => {
+      if (event.target instanceof Element && event.target.matches("#jlsc-reg-filter-tier,#jlsc-reg-filter-status")) renderRows();
+    });
+    await Promise.all([loadBanner(), load()]);
+  } catch (error) {
+    root.innerHTML = `<div class="empty-box">${esc3(error?.message || "Authorised Admin access is required for JLSC recruitment controls.")}</div>`;
   }
-  $2("#jlsc-registration-admin-identity").textContent = auth.user.email?.toLowerCase().startsWith("j2443") ? `Verified admin account \xB7 ${auth.user.email}` : `Active ${profile.role} account \xB7 ${auth.user.email || "signed in"}`;
-  root.addEventListener("click", async (event) => {
-    const docButton = event.target.closest(".jlsc-reg-document-open");
-    if (docButton) {
-      await openAttachment(docButton);
-      return;
-    }
-    const review = event.target.closest(".jlsc-reg-row-save");
-    if (review) {
-      await saveReview(review);
-      return;
-    }
-    const button = event.target.closest("[data-act]");
-    if (!button) return;
-    if (button.dataset.act === "jlsc-reg-banner-save") await saveBanner();
-    else if (button.dataset.act === "jlsc-reg-refresh") await load();
-    else if (button.dataset.act === "jlsc-reg-export") exportCsv();
-  });
-  root.addEventListener("input", (event) => {
-    if (event.target.id === "jlsc-reg-filter-position") renderRows();
-  });
-  root.addEventListener("change", (event) => {
-    if (event.target.matches("#jlsc-reg-filter-tier,#jlsc-reg-filter-status")) renderRows();
-  });
-  await Promise.all([loadBanner(), load()]);
 }
 
 // node_modules/orderedmap/dist/index.js
@@ -43930,7 +44029,7 @@ function attachMicButtons(scope) {
   list.forEach((ta2) => {
     if (ta2.dataset.micWired) return;
     ta2.dataset.micWired = "1";
-    if (ta2.parentElement && ta2.parentElement.classList.contains("mic-wrap")) return;
+    if (ta2.parentElement && ta2.parentElement?.classList?.contains("mic-wrap")) return;
     const wrap2 = document.createElement("div");
     wrap2.className = "mic-wrap";
     wrap2.style.position = "relative";
@@ -44101,7 +44200,7 @@ var TRACK_PAGE_TITLES = {
 function trkShow(key) {
   if (!TRACK_KEYS.includes(key)) key = TRACK_KEYS[0];
   document.querySelectorAll(".trk-panel").forEach((p) => p.style.display = p.id === "trk-panel-" + key ? "block" : "none");
-  document.querySelectorAll(".trk-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.trkTab === key));
+  document.querySelectorAll(".trk-tab-btn").forEach((b) => b?.classList?.toggle("active", b.dataset.trkTab === key));
   if (TRACK_PAGE_TITLES[key]) document.title = TRACK_PAGE_TITLES[key] + " | JurisCraft AI";
   loadTrackCourses(key);
   return false;
@@ -44315,7 +44414,7 @@ function show(name) {
     if (jcIsPasswordRecoveryFlow() && name === "login") auth.dataset.recovery = "true";
     else delete auth.dataset.recovery;
     const card = $("#authCard");
-    if (card) card.classList.toggle("flipped", name === "signup");
+    if (card) card?.classList?.toggle("flipped", name === "signup");
     auth.querySelectorAll("[data-auth-face]").forEach((face) => {
       const active = face.dataset.authFace === name;
       face.setAttribute("aria-hidden", active ? "false" : "true");
@@ -44632,7 +44731,7 @@ async function loadPublicPubSection(section) {
 async function jcOpenPublicArticle(id) {
   const modal = $("#jc-pub-article-modal");
   if (!modal) return;
-  modal.classList.add("show");
+  modal?.classList?.add("show");
   $("#jc-pub-article-kicker").textContent = "Publication";
   $("#jc-pub-article-title").textContent = "";
   $("#jc-pub-article-body").innerHTML = `<div class="state-msg">Loading\u2026</div>`;
@@ -44667,7 +44766,7 @@ async function jcOpenPublicArticle(id) {
 }
 function jcClosePublicArticle() {
   const modal = $("#jc-pub-article-modal");
-  if (modal) modal.classList.remove("show");
+  if (modal) modal?.classList?.remove("show");
 }
 document.addEventListener("DOMContentLoaded", () => {
   const closeBtn = document.getElementById("jc-pub-article-close");
@@ -44677,6 +44776,83 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.id === "jc-pub-article-modal") jcClosePublicArticle();
   });
 });
+async function loadJlscRegistrationApplicantStatus(applicantId) {
+  if (!applicantId) return;
+  const overview = document.querySelector("#content .jc-ov");
+  if (!overview) return;
+  let card = document.getElementById("jlsc-applicant-status");
+  if (!card) {
+    card = document.createElement("section");
+    card.id = "jlsc-applicant-status";
+    card.className = "card section-card jlsc-applicant-status";
+    card.setAttribute("aria-live", "polite");
+    overview.appendChild(card);
+  }
+  card.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = "JLSC registration status";
+  const note = document.createElement("p");
+  note.className = "panel-sub jlsc-applicant-status-note";
+  note.textContent = "Please check this dashboard each time you log in to review your latest status. You can also revisit the registration page while signed in.";
+  card.append(heading, note);
+  let result;
+  try {
+    result = await supabase.from("jlsc_registration_submissions").select("id,tier_level,applied_position,status,created_at").eq("applicant_id", applicantId).order("created_at", { ascending: false }).limit(10);
+  } catch (_) {
+    const message = document.createElement("p");
+    message.className = "state-msg";
+    message.textContent = "Your JLSC status could not be loaded right now. Please refresh this page and check again; your submission has not been changed.";
+    card.appendChild(message);
+    return;
+  }
+  if (result.error) {
+    const message = document.createElement("p");
+    message.className = "state-msg";
+    message.textContent = "Your JLSC status could not be loaded right now. Please refresh this page and check again; your submission has not been changed.";
+    card.appendChild(message);
+    return;
+  }
+  const submissions = result.data || [];
+  if (!submissions.length) {
+    const message = document.createElement("p");
+    message.className = "state-msg";
+    message.textContent = "No JLSC registration submission is linked to this account yet.";
+    const link = document.createElement("a");
+    link.href = "/jlsc-registration";
+    link.textContent = "Open the JLSC registration page";
+    card.append(message, link);
+    return;
+  }
+  const labels = {
+    submitted: "Submitted",
+    under_review: "Under review",
+    shortlisted: "Shortlisted",
+    selected: "Selected",
+    rejected: "Not selected",
+    changes_requested: "Changes requested"
+  };
+  const list = document.createElement("ul");
+  list.className = "jlsc-applicant-status-list";
+  submissions.forEach((submission) => {
+    const item = document.createElement("li");
+    const details = document.createElement("span");
+    details.textContent = [submission.tier_level, submission.applied_position].filter(Boolean).join(" \xB7 ") || "JLSC application";
+    const badge = document.createElement("span");
+    const safeStatus = Object.hasOwn(labels, submission.status) ? submission.status : "unknown";
+    badge.className = `jlsc-applicant-status-badge jlsc-applicant-status-${safeStatus}`;
+    badge.textContent = labels[submission.status] || String(submission.status || "Status unavailable").replace(/_/g, " ");
+    item.append(details, badge);
+    if (submission.created_at) {
+      const submitted = document.createElement("span");
+      submitted.className = "jlsc-applicant-status-date";
+      const date = new Date(submission.created_at);
+      submitted.textContent = Number.isNaN(date.getTime()) ? "" : `Submitted ${date.toLocaleDateString()}`;
+      if (submitted.textContent) item.appendChild(submitted);
+    }
+    list.appendChild(item);
+  });
+  card.appendChild(list);
+}
 async function loadDash(requestedPanel) {
   const user = session?.user;
   if (!user) return;
@@ -44707,6 +44883,7 @@ async function loadDash(requestedPanel) {
   jcApplyRoleSidebar(role);
   initPanels();
   setPanel(requestedPanel || jcRoleLandingPanel(role));
+  loadJlscRegistrationApplicantStatus(user.id);
   loadStats();
 }
 var JC_ROLE_PANELS = {
@@ -45193,7 +45370,7 @@ function initPanels() {
   if (panelsReady) return;
   panelsReady = true;
   const content = $("#content");
-  [...content.children].forEach((el) => el.classList.add("jc-ov"));
+  [...content.children].forEach((el) => el?.classList?.add("jc-ov"));
   const mk = (id, html) => {
     const d = document.createElement("div");
     d.id = id;
@@ -46976,8 +47153,8 @@ function initPanels() {
     if (!tb) return;
     const wrap2 = tb.closest(".detail-card");
     if (!wrap2) return;
-    wrap2.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x === tb));
-    wrap2.querySelectorAll(".tab-panel").forEach((x) => x.classList.toggle("active", x.dataset.tab === tb.dataset.tab));
+    wrap2.querySelectorAll(".tab-btn").forEach((x) => x?.classList?.toggle("active", x === tb));
+    wrap2.querySelectorAll(".tab-panel").forEach((x) => x?.classList?.toggle("active", x.dataset.tab === tb.dataset.tab));
   });
   document.addEventListener("input", (e) => {
     if (e.target.id === "case-search" || e.target.id === "case-filter-status") renderCasesFiltered();
@@ -47919,8 +48096,8 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-act='ua-refresh']")) await loadUserAccessList();
 });
 document.addEventListener("change", async (e) => {
-  if (e.target.classList?.contains("ua-role-select")) await uaSetRole(e.target.dataset.uid, e.target.value);
-  else if (e.target.classList?.contains("ua-org-select")) await uaSetOrg(e.target.dataset.uid, e.target.value);
+  if (e.target?.classList?.contains("ua-role-select")) await uaSetRole(e.target.dataset.uid, e.target.value);
+  else if (e.target?.classList?.contains("ua-org-select")) await uaSetOrg(e.target.dataset.uid, e.target.value);
   else if (["ua-filter-role", "ua-filter-verif"].includes(e.target.id)) await loadUserAccessList();
 });
 document.addEventListener("keyup", async (e) => {
@@ -48997,11 +49174,11 @@ function jcShellHTML(k) {
 function jcVsGoStep(panel, n) {
   const shell = panel.querySelector("[data-vs-shell]");
   if (!shell) return;
-  shell.querySelectorAll("[data-vs-step]").forEach((p) => p.classList.toggle("active", p.dataset.vsStep === String(n)));
+  shell.querySelectorAll("[data-vs-step]").forEach((p) => p?.classList?.toggle("active", p.dataset.vsStep === String(n)));
   shell.querySelectorAll("[data-vs-steps] .vs-step-tab").forEach((t, i) => {
     const step = i + 1;
-    t.classList.toggle("active", step === n);
-    t.classList.toggle("done", step < n);
+    t?.classList?.toggle("active", step === n);
+    t?.classList?.toggle("done", step < n);
   });
 }
 function jcBarHTML(k) {
@@ -49086,7 +49263,7 @@ function jcVsStart(panel) {
   };
   try {
     r.start();
-    panel.querySelector("[data-vs-shell]").classList.add("rec");
+    panel.querySelector("[data-vs-shell]")?.classList?.add("rec");
     stat.style.color = "var(--danger)";
     stat.textContent = "\u25CF Recording\u2026";
   } catch (_) {
@@ -49101,7 +49278,7 @@ function jcVsStop(panel, pause) {
     st.rec.stop();
   } catch (_) {
   }
-  panel.querySelector("[data-vs-shell]").classList.remove("rec");
+  panel.querySelector("[data-vs-shell]")?.classList?.remove("rec");
   const stat = panel.querySelector("[data-vs-status]");
   stat.style.color = "var(--muted)";
   stat.textContent = pause ? "Paused \u2014 press Start to continue." : "Stopped.";
@@ -49250,8 +49427,8 @@ document.addEventListener("change", (e) => {
     if (!btn) return;
     e.preventDefault();
     e.stopPropagation();
-    if (evt === "dragover") btn.classList.add("drag-over");
-    else btn.classList.remove("drag-over");
+    if (evt === "dragover") btn?.classList?.add("drag-over");
+    else btn?.classList?.remove("drag-over");
     if (evt === "drop") {
       const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) jcVsHandleFile(btn.closest(".jc-panel"), file);
@@ -49674,7 +49851,7 @@ async function dsPreviewUploadFile() {
       }
       const body = $("#ds-preview-body");
       if (!body) return;
-      const replace2 = body.classList.contains("ds-preview-empty-state") || /ds-preview-empty/.test(body.innerHTML) || confirm("Insert into the current preview?\n\nOK = insert at the end (keep what's already there)\nCancel = replace the whole preview with this file's text");
+      const replace2 = body?.classList?.contains("ds-preview-empty-state") || /ds-preview-empty/.test(body.innerHTML) || confirm("Insert into the current preview?\n\nOK = insert at the end (keep what's already there)\nCancel = replace the whole preview with this file's text");
       const htmlChunk = String(text).split("\n").map((l) => l ? esc(l) : "<br>").join("<br>");
       if (replace2) body.innerHTML = htmlChunk;
       else body.innerHTML += (body.innerHTML ? "<br><br>" : "") + htmlChunk;
@@ -50037,7 +50214,7 @@ document.addEventListener("click", (e) => {
     const wrap2 = th.closest(".jg-gallery");
     const large = wrap2?.querySelector("[data-gallery-large]");
     if (large) large.src = th.dataset.galleryThumb;
-    wrap2?.querySelectorAll("[data-gallery-thumb]").forEach((t) => t.classList.toggle("active", t === th));
+    wrap2?.querySelectorAll("[data-gallery-thumb]").forEach((t) => t?.classList?.toggle("active", t === th));
   }
 });
 document.addEventListener("click", async (e) => {
@@ -50133,7 +50310,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-vs-lang-toggle] button[data-ds-lang]");
   if (!b) return;
   const wrap2 = b.closest("[data-vs-lang-toggle]");
-  wrap2.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+  wrap2.querySelectorAll("button").forEach((x) => x?.classList?.toggle("active", x === b));
 });
 var allParties = [];
 async function loadParties() {
@@ -50633,14 +50810,14 @@ function renderPanel(name) {
     const el = $("#pn-" + p);
     if (el) el.style.display = name === p ? "" : "none";
   });
-  document.querySelectorAll("#app-navigation .side-link").forEach((a) => a.classList.toggle("active", a.dataset.panel === name || STUDIO_SUBPANELS.includes(name) && a.dataset.panel === "drafting" || HUB_SUBPANELS.includes(name) && a.dataset.panel === "webinars"));
+  document.querySelectorAll("#app-navigation .side-link").forEach((a) => a?.classList?.toggle("active", a.dataset.panel === name || STUDIO_SUBPANELS.includes(name) && a.dataset.panel === "drafting" || HUB_SUBPANELS.includes(name) && a.dataset.panel === "webinars"));
   const crumb = $("#tb-crumb");
   if (crumb) crumb.textContent = CRUMBS[name] || "Overview";
   const subtabs = $("#studio-subtabs");
   if (subtabs) {
     subtabs.style.display = STUDIO_SUBPANELS.includes(name) ? "flex" : "none";
     subtabs.querySelectorAll("[data-studio-tab]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.studioTab === name);
+      btn?.classList?.toggle("active", btn.dataset.studioTab === name);
       const subFk = DRAFTING_SUBFEATURE_KEYS[btn.dataset.studioTab];
       const role = window.JC_CURRENT_ROLE;
       const subOn = role === "admin" || !subFk || !(window.JC_FEATURE_VIS && window.JC_FEATURE_VIS[subFk] === false);
@@ -50651,7 +50828,7 @@ function renderPanel(name) {
   if (hubSubtabs) {
     hubSubtabs.style.display = HUB_SUBPANELS.includes(name) ? "flex" : "none";
     hubSubtabs.querySelectorAll("[data-hub-tab]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.hubTab === name);
+      btn?.classList?.toggle("active", btn.dataset.hubTab === name);
       const subFk = HUB_SUBFEATURE_KEYS[btn.dataset.hubTab];
       const role = window.JC_CURRENT_ROLE;
       const subOn = role === "admin" || !subFk || !(window.JC_FEATURE_VIS && window.JC_FEATURE_VIS[subFk] === false);
@@ -51592,7 +51769,7 @@ async function jcReadNote(noteId) {
   } else {
     holder.innerHTML = `<span class="panel-sub">No content yet.</span>`;
   }
-  $("#note-read-modal").classList.add("show");
+  $("#note-read-modal")?.classList?.add("show");
 }
 async function jcDownloadNoteFile(noteId) {
   const { data: n, error } = await supabase.from("lecture_notes").select("storage_path,file_name").eq("id", noteId).single();
@@ -51706,8 +51883,8 @@ async function cnhRenderCategoryChips() {
   box.innerHTML = chips.map((label, i) => `<button class="btn btn-ghost btn-sm cnh-chip${i === 0 ? " is-active" : ""}" data-cnh-chip="${esc(label)}" onclick="cnhSelectChip(this)">${esc(label)}</button>`).join("");
 }
 function cnhSelectChip(btn) {
-  btn.parentElement.querySelectorAll("[data-cnh-chip]").forEach((b) => b.classList.remove("is-active"));
-  btn.classList.add("is-active");
+  btn.parentElement.querySelectorAll("[data-cnh-chip]").forEach((b) => b?.classList?.remove("is-active"));
+  btn?.classList?.add("is-active");
   cnhApplyFilters();
 }
 function cnhApplyFilters() {
@@ -52753,11 +52930,11 @@ async function neLoadCategories() {
   NE_CATS_LOADED = true;
 }
 async function ncOpen() {
-  $("#note-category-modal").classList.add("show");
+  $("#note-category-modal")?.classList?.add("show");
   await ncRefresh();
 }
 async function ncClose() {
-  $("#note-category-modal").classList.remove("show");
+  $("#note-category-modal")?.classList?.remove("show");
   if ($("#cnh-list")) {
     await cnhLoadCatPerms();
     cnhApplyFilters();
@@ -52928,7 +53105,7 @@ async function neOpenNew(unitId, courseId, webinarId) {
   if (!NE_CATS_LOADED) await neLoadCategories();
   if (!NE_COURSES_LOADED) await neLoadCourses();
   if (courseId) $("#ne-course").value = courseId;
-  $("#note-editor-modal").classList.add("show");
+  $("#note-editor-modal")?.classList?.add("show");
 }
 async function neOpenExisting(noteId, unitId, courseId, webinarId) {
   neResetModal();
@@ -52950,7 +53127,7 @@ async function neOpenExisting(noteId, unitId, courseId, webinarId) {
   $("#ne-course").value = n.course_id || "";
   $("#ne-class-semester").value = n.class_semester || "";
   $("#ne-type-chooser").style.display = "none";
-  $("#note-editor-modal").classList.add("show");
+  $("#note-editor-modal")?.classList?.add("show");
   neShowPublishControls(n.status);
   const role = window.JC_CURRENT_ROLE || "student";
   if (!CNH_IS_ADMIN && !cnhCan("can_publish", n.category_id, role)) {
@@ -53085,7 +53262,7 @@ function neRefreshToolbarState() {
   if (!tb) return;
   [["bold", "bold"], ["italic", "italic"], ["underline", "underline"], ["highlight", "highlight"], ["bulletList", "bulletList"], ["orderedList", "orderedList"], ["blockquote", "blockquote"]].forEach(([key, mark]) => {
     const b = tb.querySelector(`[data-cmd="${key}"]`);
-    if (b) b.classList.toggle("is-active", NE_EDITOR.isActive(mark));
+    if (b) b?.classList?.toggle("is-active", NE_EDITOR.isActive(mark));
   });
 }
 function neScheduleAutosave() {
@@ -53264,7 +53441,7 @@ async function crsDeleteNote(noteId, unitId) {
   neRefreshParentView();
 }
 function neClose() {
-  $("#note-editor-modal").classList.remove("show");
+  $("#note-editor-modal")?.classList?.remove("show");
   neResetModal();
 }
 async function loadStudentOptions(selectId) {
@@ -53896,8 +54073,8 @@ function jcSetAssignMethod(assignmentId, method) {
   const fileBtn = $("#am-file-" + assignmentId), textBtn = $("#am-text-" + assignmentId);
   if (fileWrap) fileWrap.style.display = method === "file" ? "" : "none";
   if (textWrap) textWrap.style.display = method === "text" ? "" : "none";
-  if (fileBtn) fileBtn.classList.toggle("btn-primary", method === "file");
-  if (textBtn) textBtn.classList.toggle("btn-primary", method === "text");
+  if (fileBtn) fileBtn?.classList?.toggle("btn-primary", method === "file");
+  if (textBtn) textBtn?.classList?.toggle("btn-primary", method === "text");
 }
 document.addEventListener("click", (e) => {
   const m = e.target.closest("[data-act='assign-method']");
@@ -54998,7 +55175,7 @@ async function applyPublicSiteSettings() {
     const hero = $("#site-hero");
     if (hero) {
       hero.style.backgroundImage = `url('${s.background_url}')`;
-      hero.classList.add("has-bg-image");
+      hero?.classList?.add("has-bg-image");
     }
   }
   const msgAdminBtn = $("#pe-message-admin");
@@ -55220,8 +55397,8 @@ function renderSSNavLinks() {
 }
 var SS_TABS_BOUND = false;
 function ssShowTab(name) {
-  document.querySelectorAll("#ss-sidenav .ss-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.sstab === name));
-  document.querySelectorAll("#ss-content .ss-section").forEach((s) => s.classList.toggle("active", s.dataset.sspanel === name));
+  document.querySelectorAll("#ss-sidenav .ss-tab-btn").forEach((b) => b?.classList?.toggle("active", b.dataset.sstab === name));
+  document.querySelectorAll("#ss-content .ss-section").forEach((s) => s?.classList?.toggle("active", s.dataset.sspanel === name));
 }
 function ssInitTabsOnce() {
   if (SS_TABS_BOUND) return;
@@ -55298,8 +55475,8 @@ function ssUpdateDirtyUI() {
   const anyFileTouched = Object.values(SS_FILE_FIELDS_TOUCHED).some(Boolean);
   const dirty = anyFileTouched || ssSerializeFormState() !== SS_BASELINE_STATE;
   const pill = $("#ss-status-pill"), text = $("#ss-status-text"), discardBtn = $("#ss-discard-btn");
-  if (pill) pill.classList.toggle("dirty", dirty);
-  if (pill) pill.classList.toggle("saved", !dirty && SS_BASELINE_STATE !== "");
+  if (pill) pill?.classList?.toggle("dirty", dirty);
+  if (pill) pill?.classList?.toggle("saved", !dirty && SS_BASELINE_STATE !== "");
   if (text) text.textContent = dirty ? "Unsaved changes" : "No unsaved changes";
   if (discardBtn) discardBtn.style.display = dirty ? "" : "none";
   document.querySelectorAll("#ss-content .ss-section").forEach((sec) => {
@@ -55315,7 +55492,7 @@ function ssUpdateDirtyUI() {
     });
     if (!dirty) sectionDirty = false;
     else if (name === "homepage" && JSON.stringify(SS_NAV_LINKS) !== SS_BASELINE_STATE.match(/navlinks=(.*)$/)?.[1]) sectionDirty = true;
-    tabBtn.classList.toggle("is-dirty", sectionDirty);
+    tabBtn?.classList?.toggle("is-dirty", sectionDirty);
   });
 }
 document.addEventListener("input", (e) => {
@@ -55737,7 +55914,7 @@ function makeCombo(inputId, panelId, opts) {
   input.addEventListener("focus", async () => {
     await ensure();
     render(input.value);
-    panel.classList.add("show");
+    panel?.classList?.add("show");
   });
   input.addEventListener("input", () => render(input.value));
   panel.addEventListener("mousedown", (e) => {
@@ -55746,12 +55923,12 @@ function makeCombo(inputId, panelId, opts) {
     const item = items.find((it) => it.id === o.dataset.id);
     if (item) {
       input.value = item.label;
-      panel.classList.remove("show");
+      panel?.classList?.remove("show");
       opts.onSelect(item);
     }
   });
   document.addEventListener("click", (e) => {
-    if (!e.target.closest("#" + inputId) && !e.target.closest("#" + panelId)) panel.classList.remove("show");
+    if (!e.target.closest("#" + inputId) && !e.target.closest("#" + panelId)) panel?.classList?.remove("show");
   });
   return { reload() {
     loaded = false;
@@ -55947,14 +56124,14 @@ async function initDrafting() {
     const row = e.target.closest("[data-party-i]");
     if (!row) return;
     const i = +row.dataset.partyI;
-    if (e.target.classList.contains("party-name")) DS.parties[i].name = e.target.value;
+    if (e.target?.classList?.contains("party-name")) DS.parties[i].name = e.target.value;
     renderDsPreview();
   });
   document.addEventListener("change", (e) => {
     const row = e.target.closest("[data-party-i]");
     if (!row) return;
     const i = +row.dataset.partyI;
-    if (e.target.classList.contains("party-role")) DS.parties[i].role = e.target.value;
+    if (e.target?.classList?.contains("party-role")) DS.parties[i].role = e.target.value;
     renderDsPreview();
   });
   document.addEventListener("click", (e) => {
@@ -55973,7 +56150,7 @@ async function initDrafting() {
     const langBtn = e.target.closest("#ds-lang-toggle [data-ds-lang]");
     if (langBtn) {
       DS.lang = langBtn.dataset.dsLang;
-      document.querySelectorAll("#ds-lang-toggle button").forEach((b) => b.classList.toggle("active", b.dataset.dsLang === DS.lang));
+      document.querySelectorAll("#ds-lang-toggle button").forEach((b) => b?.classList?.toggle("active", b.dataset.dsLang === DS.lang));
       dsApplyLangUI();
       renderDsPreview();
       dsSetupForumFields();
@@ -55993,8 +56170,8 @@ function dsApplyLangUI() {
   ["#ds-f-facts", "#ds-f-caselaw"].forEach((sel) => {
     const el = $(sel);
     if (!el) return;
-    el.classList.remove("nastaliq", "devanagari");
-    if (meta.cls) el.classList.add(meta.cls);
+    el?.classList?.remove("nastaliq", "devanagari");
+    if (meta.cls) el?.classList?.add(meta.cls);
     el.setAttribute("dir", meta.dir);
   });
   renderGrounds();
@@ -56250,7 +56427,7 @@ document.addEventListener("click", async (e) => {
     renderDsPreview();
   }
   if (e.target.closest("[data-act='ds-toggle-preview']")) {
-    $("#ds-preview").classList.toggle("show-mobile");
+    $("#ds-preview")?.classList?.toggle("show-mobile");
   }
   if (e.target.closest("[data-act='ds-preview-upload']")) {
     dsPreviewUploadFile();
@@ -56385,9 +56562,9 @@ function ctPartyTable(parties, lang) {
 function renderDsPreview(force) {
   const body = $("#ds-preview-body");
   if (DS.previewManuallyEdited && !force) return;
-  body.classList.remove("nastaliq", "devanagari");
+  body?.classList?.remove("nastaliq", "devanagari");
   const previewCls = (DS_LANG_META[DS.lang] || DS_LANG_META.en).cls;
-  if (previewCls) body.classList.add(previewCls);
+  if (previewCls) body?.classList?.add(previewCls);
   if (!DS.area) {
     body.innerHTML = `<div class="ds-preview-empty">${dsT("selectArea")}</div>`;
     return;
@@ -56516,7 +56693,7 @@ function dsResetState() {
     const el = $(sel);
     if (el) el.innerHTML = "";
   });
-  document.querySelectorAll("#ds-lang-toggle button").forEach((b) => b.classList.toggle("active", b.dataset.dsLang === "en"));
+  document.querySelectorAll("#ds-lang-toggle button").forEach((b) => b?.classList?.toggle("active", b.dataset.dsLang === "en"));
   dsApplyLangUI();
   ["block-doctype", "block-bail", "block-stage", "block-workflow", "block-statute", "block-court", "block-facts", "block-grounds", "block-prayer", "block-note", "block-generate"].forEach((id) => {
     const el = document.getElementById(id);
@@ -56570,7 +56747,7 @@ async function dsOpenSession(id) {
   DS.grounds = Array.isArray(s.grounds) && s.grounds.length ? s.grounds.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map((g) => ({ text: g.text || "", conditions: g.conditions || [], exceptions: g.exceptions || [] })) : [dsNewGround()];
   if (!DS.grounds.length) DS.grounds = [dsNewGround()];
   DS.prayer = Array.isArray(f.prayerClauses) && f.prayerClauses.length ? f.prayerClauses.slice() : [""];
-  document.querySelectorAll("#ds-lang-toggle button").forEach((b) => b.classList.toggle("active", b.dataset.dsLang === DS.lang));
+  document.querySelectorAll("#ds-lang-toggle button").forEach((b) => b?.classList?.toggle("active", b.dataset.dsLang === DS.lang));
   dsApplyLangUI();
   {
     const bar = document.getElementById("jc-bar-drafting");
@@ -57283,8 +57460,8 @@ function acSteps() {
   box.innerHTML = st.map((x, i) => `<div class="ac-step ${i < cur ? "done" : i === cur ? "cur" : ""}"><span class="ac-dot">${i < cur ? "\u2713" : i + 1}</span><span>${x[0]}<small>${x[1]}</small></span></div>`).join("");
 }
 function acSel() {
-  document.querySelectorAll("[data-acat]").forEach((b) => b.classList.toggle("sel", !!APP.dept && b.dataset.acat === String(APP.dept.id)));
-  document.querySelectorAll("[data-atype]").forEach((b) => b.classList.toggle("sel", !!APP.type && b.dataset.atype === String(APP.type.id)));
+  document.querySelectorAll("[data-acat]").forEach((b) => b?.classList?.toggle("sel", !!APP.dept && b.dataset.acat === String(APP.dept.id)));
+  document.querySelectorAll("[data-atype]").forEach((b) => b?.classList?.toggle("sel", !!APP.type && b.dataset.atype === String(APP.type.id)));
 }
 var AC_ICONS = { crim: "\u2696\uFE0F", civil: "\u{1F4DC}", family: "\u{1F3E0}", const: "\u{1F3DB}\uFE0F", gen: "\u{1F5C2}\uFE0F", police: "\u{1F693}", jail: "\u{1F512}", wapda: "\u{1F4A1}" };
 function acCatCard(c) {
@@ -57482,7 +57659,7 @@ function appSetView(view) {
   appViewMode = view;
   $("#app-paragraphs").style.display = view === "preview" ? "" : "none";
   $("#app-code-view").style.display = view === "code" ? "" : "none";
-  $("#app-view-toggle").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.appView === view));
+  $("#app-view-toggle").querySelectorAll("button").forEach((b) => b?.classList?.toggle("active", b.dataset.appView === view));
   if (view === "code") appRefreshCodeView();
 }
 function appAssembleFullText() {

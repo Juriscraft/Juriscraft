@@ -130,6 +130,7 @@
 <link rel="stylesheet" href="/styles/jlsc-cabinet-elections.css">
 <link rel="stylesheet" href="/styles/jc-global.css">
 <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+<link rel="stylesheet" href="/styles/jlsc-registration.css">
 
 <style>
   :root {
@@ -2780,7 +2781,7 @@
     <p id="nr-description" style="display:none"></p>
     <div class="note-content" id="nr-content" style="font-size:14px;line-height:1.75"></div>
     <div class="modal-actions" style="margin-top:14px">
-      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('note-read-modal').classList.remove('show')">Close</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('note-read-modal')?.classList?.remove('show')">Close</button>
     </div>
   </div>
 </div>
@@ -2822,7 +2823,7 @@
 <script>
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  document.querySelectorAll('.modal-backdrop.show').forEach((m) => m.classList.remove('show'));
+  document.querySelectorAll('.modal-backdrop.show').forEach((m) => m?.classList?.remove('show'));
   if (typeof jkCloseAssistant === 'function') {
     const jkModal = document.getElementById('jk-assistant-modal');
     if (jkModal && jkModal.style.display !== 'none') jkCloseAssistant();

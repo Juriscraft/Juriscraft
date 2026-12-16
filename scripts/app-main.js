@@ -135,7 +135,7 @@ export function attachMicButtons(scope) {
   list.forEach(ta => {
     if (ta.dataset.micWired) return; // already wrapped
     ta.dataset.micWired = "1";
-    if (ta.parentElement && ta.parentElement.classList.contains("mic-wrap")) return;
+    if (ta.parentElement && ta.parentElement?.classList?.contains("mic-wrap")) return;
     const wrap = document.createElement("div");
     wrap.className = "mic-wrap";
     wrap.style.position = "relative";
@@ -283,7 +283,7 @@ const TRACK_PAGE_TITLES = {
 function trkShow(key) {
   if (!TRACK_KEYS.includes(key)) key = TRACK_KEYS[0];
   document.querySelectorAll(".trk-panel").forEach(p => p.style.display = (p.id === "trk-panel-" + key) ? "block" : "none");
-  document.querySelectorAll(".trk-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.trkTab === key));
+  document.querySelectorAll(".trk-tab-btn").forEach(b => b?.classList?.toggle("active", b.dataset.trkTab === key));
   // Per-track browser tab title — the standalone, crawlable /courses/<key> pages carry
   // the real SEO metadata (title/description/canonical/JSON-LD); this just keeps the tab
   // title and any share/bookmark made from inside the SPA meaningful instead of showing
@@ -477,7 +477,7 @@ function show(name) {
     auth.dataset.authRoute = isAuth ? name : "login";
     if (jcIsPasswordRecoveryFlow() && name === "login") auth.dataset.recovery = "true";
     else delete auth.dataset.recovery;
-    const card = $("#authCard"); if (card) card.classList.toggle("flipped", name === "signup");
+    const card = $("#authCard"); if (card) card?.classList?.toggle("flipped", name === "signup");
     auth.querySelectorAll("[data-auth-face]").forEach(face => {
       const active = face.dataset.authFace === name;
       face.setAttribute("aria-hidden", active ? "false" : "true");
@@ -771,7 +771,7 @@ async function loadPublicPubSection(section) {
 }
 async function jcOpenPublicArticle(id) {
   const modal = $("#jc-pub-article-modal"); if (!modal) return;
-  modal.classList.add("show");
+  modal?.classList?.add("show");
   $("#jc-pub-article-kicker").textContent = "Publication";
   $("#jc-pub-article-title").textContent = "";
   $("#jc-pub-article-body").innerHTML = `<div class="state-msg">Loading…</div>`;
@@ -805,13 +805,101 @@ async function jcOpenPublicArticle(id) {
     bodyEl.appendChild(link);
   }
 }
-function jcClosePublicArticle() { const modal = $("#jc-pub-article-modal"); if (modal) modal.classList.remove("show"); }
+function jcClosePublicArticle() { const modal = $("#jc-pub-article-modal"); if (modal) modal?.classList?.remove("show"); }
 document.addEventListener("DOMContentLoaded", () => {
   const closeBtn = document.getElementById("jc-pub-article-close");
   if (closeBtn) closeBtn.addEventListener("click", jcClosePublicArticle);
   const modal = document.getElementById("jc-pub-article-modal");
   if (modal) modal.addEventListener("click", (e) => { if (e.target.id === "jc-pub-article-modal") jcClosePublicArticle(); });
 });
+// Display only the signed-in applicant's own JLSC recruitment submissions on the
+// authenticated dashboard. Keep review notes private to the existing Admin panel.
+async function loadJlscRegistrationApplicantStatus(applicantId) {
+  if (!applicantId) return;
+  const overview = document.querySelector("#content .jc-ov");
+  if (!overview) return;
+
+  let card = document.getElementById("jlsc-applicant-status");
+  if (!card) {
+    card = document.createElement("section");
+    card.id = "jlsc-applicant-status";
+    card.className = "card section-card jlsc-applicant-status";
+    card.setAttribute("aria-live", "polite");
+    overview.appendChild(card);
+  }
+  card.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = "JLSC registration status";
+  const note = document.createElement("p");
+  note.className = "panel-sub jlsc-applicant-status-note";
+  note.textContent = "Please check this dashboard each time you log in to review your latest status. You can also revisit the registration page while signed in.";
+  card.append(heading, note);
+
+  let result;
+  try {
+    result = await supabase.from("jlsc_registration_submissions")
+      .select("id,tier_level,applied_position,status,created_at")
+      .eq("applicant_id", applicantId)
+      .order("created_at", { ascending: false })
+      .limit(10);
+  } catch (_) {
+    const message = document.createElement("p");
+    message.className = "state-msg";
+    message.textContent = "Your JLSC status could not be loaded right now. Please refresh this page and check again; your submission has not been changed.";
+    card.appendChild(message);
+    return;
+  }
+  if (result.error) {
+    const message = document.createElement("p");
+    message.className = "state-msg";
+    message.textContent = "Your JLSC status could not be loaded right now. Please refresh this page and check again; your submission has not been changed.";
+    card.appendChild(message);
+    return;
+  }
+
+  const submissions = result.data || [];
+  if (!submissions.length) {
+    const message = document.createElement("p");
+    message.className = "state-msg";
+    message.textContent = "No JLSC registration submission is linked to this account yet.";
+    const link = document.createElement("a");
+    link.href = "/jlsc-registration";
+    link.textContent = "Open the JLSC registration page";
+    card.append(message, link);
+    return;
+  }
+
+  const labels = {
+    submitted: "Submitted",
+    under_review: "Under review",
+    shortlisted: "Shortlisted",
+    selected: "Selected",
+    rejected: "Not selected",
+    changes_requested: "Changes requested",
+  };
+  const list = document.createElement("ul");
+  list.className = "jlsc-applicant-status-list";
+  submissions.forEach((submission) => {
+    const item = document.createElement("li");
+    const details = document.createElement("span");
+    details.textContent = [submission.tier_level, submission.applied_position].filter(Boolean).join(" · ") || "JLSC application";
+    const badge = document.createElement("span");
+    const safeStatus = Object.hasOwn(labels, submission.status) ? submission.status : "unknown";
+    badge.className = `jlsc-applicant-status-badge jlsc-applicant-status-${safeStatus}`;
+    badge.textContent = labels[submission.status] || String(submission.status || "Status unavailable").replace(/_/g, " ");
+    item.append(details, badge);
+    if (submission.created_at) {
+      const submitted = document.createElement("span");
+      submitted.className = "jlsc-applicant-status-date";
+      const date = new Date(submission.created_at);
+      submitted.textContent = Number.isNaN(date.getTime()) ? "" : `Submitted ${date.toLocaleDateString()}`;
+      if (submitted.textContent) item.appendChild(submitted);
+    }
+    list.appendChild(item);
+  });
+  card.appendChild(list);
+}
+
 async function loadDash(requestedPanel) {
   const user = session?.user; if (!user) return;
   const { data: profile, error } = await supabase.from("profiles").select("full_name, role, verification_status").eq("id", user.id).maybeSingle();
@@ -843,6 +931,7 @@ async function loadDash(requestedPanel) {
   jcApplyRoleSidebar(role);
   initPanels();
   setPanel(requestedPanel || jcRoleLandingPanel(role)); // only a bare dashboard visit uses the role default; deep links are preserved
+  loadJlscRegistrationApplicantStatus(user.id);
   loadStats();
 }
 // Which sidebar panels each account type is allowed to see. Admin bypasses this
@@ -1295,7 +1384,7 @@ let panelsReady = false;
 function initPanels() {
   if (panelsReady) return; panelsReady = true;
   const content = $("#content");
-  [...content.children].forEach(el => el.classList.add("jc-ov"));
+  [...content.children].forEach(el => el?.classList?.add("jc-ov"));
   const mk = (id, html) => { const d = document.createElement("div"); d.id = id; d.className = "jc-panel"; d.style.display = "none"; d.innerHTML = html; content.appendChild(d); };
   const inp = (id, ph, type) => `<input class="input" id="${id}" type="${type||'text'}" placeholder="${ph}">`;
 
@@ -3016,8 +3105,8 @@ function initPanels() {
     const tb = e.target.closest(".tab-btn"); if (!tb) return;
     const wrap = tb.closest(".detail-card");
     if (!wrap) return; // this .tab-btn belongs to a panel with its own dedicated handler (e.g. #lib-tabs-wrap)
-    wrap.querySelectorAll(".tab-btn").forEach(x => x.classList.toggle("active", x === tb));
-    wrap.querySelectorAll(".tab-panel").forEach(x => x.classList.toggle("active", x.dataset.tab === tb.dataset.tab));
+    wrap.querySelectorAll(".tab-btn").forEach(x => x?.classList?.toggle("active", x === tb));
+    wrap.querySelectorAll(".tab-panel").forEach(x => x?.classList?.toggle("active", x.dataset.tab === tb.dataset.tab));
   });
 
   document.addEventListener("input", (e) => {
@@ -3680,8 +3769,8 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-act='ua-refresh']")) await loadUserAccessList();
 });
 document.addEventListener("change", async (e) => {
-  if (e.target.classList?.contains("ua-role-select")) await uaSetRole(e.target.dataset.uid, e.target.value);
-  else if (e.target.classList?.contains("ua-org-select")) await uaSetOrg(e.target.dataset.uid, e.target.value);
+  if (e.target?.classList?.contains("ua-role-select")) await uaSetRole(e.target.dataset.uid, e.target.value);
+  else if (e.target?.classList?.contains("ua-org-select")) await uaSetOrg(e.target.dataset.uid, e.target.value);
   else if (["ua-filter-role","ua-filter-verif"].includes(e.target.id)) await loadUserAccessList();
 });
 document.addEventListener("keyup", async (e) => {
@@ -4587,9 +4676,9 @@ function jcShellHTML(k) {
 }
 function jcVsGoStep(panel, n) {
   const shell = panel.querySelector("[data-vs-shell]"); if (!shell) return;
-  shell.querySelectorAll("[data-vs-step]").forEach(p => p.classList.toggle("active", p.dataset.vsStep === String(n)));
+  shell.querySelectorAll("[data-vs-step]").forEach(p => p?.classList?.toggle("active", p.dataset.vsStep === String(n)));
   shell.querySelectorAll("[data-vs-steps] .vs-step-tab").forEach((t, i) => {
-    const step = i + 1; t.classList.toggle("active", step === n); t.classList.toggle("done", step < n);
+    const step = i + 1; t?.classList?.toggle("active", step === n); t?.classList?.toggle("done", step < n);
   });
 }
 function jcBarHTML(k) {
@@ -4633,11 +4722,11 @@ function jcVsStart(panel) {
   r.onresult = (e) => { let it = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const tx = e.results[i][0].transcript; if (e.results[i].isFinal) { st.base += tx + " "; panel.querySelector("[data-vs-orig]").textContent += tx + " "; } else it += tx; } ta.value = st.base + it; };
   r.onerror = (e) => { stat.style.color = "var(--danger)"; stat.textContent = e.error === "not-allowed" ? "Microphone permission denied." : e.error === "language-not-supported" ? "This language isn't supported by the browser." : "Speech error: " + e.error; if (e.error !== "no-speech") st.running = false; };
   r.onend = () => { if (st.running) { try { r.start(); } catch (_) {} } else stat.textContent = stat.textContent.indexOf("error") > -1 || stat.style.color === "var(--danger)" ? stat.textContent : "Stopped."; };
-  try { r.start(); panel.querySelector("[data-vs-shell]").classList.add("rec"); stat.style.color = "var(--danger)"; stat.textContent = "● Recording…"; } catch (_) { stat.textContent = "Could not start the microphone."; }
+  try { r.start(); panel.querySelector("[data-vs-shell]")?.classList?.add("rec"); stat.style.color = "var(--danger)"; stat.textContent = "● Recording…"; } catch (_) { stat.textContent = "Could not start the microphone."; }
 }
 function jcVsStop(panel, pause) {
   const st = VS[panel.id]; if (!st || !st.rec) return; st.running = false; try { st.rec.stop(); } catch (_) {}
-  panel.querySelector("[data-vs-shell]").classList.remove("rec");
+  panel.querySelector("[data-vs-shell]")?.classList?.remove("rec");
   const stat = panel.querySelector("[data-vs-status]"); stat.style.color = "var(--muted)"; stat.textContent = pause ? "Paused — press Start to continue." : "Stopped.";
 }
 function jcVsInsert(panel) {
@@ -4762,8 +4851,8 @@ document.addEventListener("change", (e) => {
   document.addEventListener(evt, (e) => {
     const btn = e.target.closest && e.target.closest('[data-vs="upload-doc"]'); if (!btn) return;
     e.preventDefault(); e.stopPropagation();
-    if (evt === "dragover") btn.classList.add("drag-over");
-    else btn.classList.remove("drag-over");
+    if (evt === "dragover") btn?.classList?.add("drag-over");
+    else btn?.classList?.remove("drag-over");
     if (evt === "drop") {
       const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) jcVsHandleFile(btn.closest(".jc-panel"), file);
@@ -5117,7 +5206,7 @@ async function dsPreviewUploadFile() {
       const text = await jcExtractFileText(file);
       if (!text) { if (msg) { msg.style.color = "var(--danger)"; msg.textContent = "No text found in that file."; } return; }
       const body = $("#ds-preview-body"); if (!body) return;
-      const replace = body.classList.contains("ds-preview-empty-state") || /ds-preview-empty/.test(body.innerHTML) ||
+      const replace = body?.classList?.contains("ds-preview-empty-state") || /ds-preview-empty/.test(body.innerHTML) ||
         confirm("Insert into the current preview?\n\nOK = insert at the end (keep what's already there)\nCancel = replace the whole preview with this file's text");
       const htmlChunk = String(text).split("\n").map(l => l ? esc(l) : "<br>").join("<br>");
       if (replace) body.innerHTML = htmlChunk; else body.innerHTML += (body.innerHTML ? "<br><br>" : "") + htmlChunk;
@@ -5411,7 +5500,7 @@ document.addEventListener("click", (e) => {
     const wrap = th.closest(".jg-gallery");
     const large = wrap?.querySelector("[data-gallery-large]");
     if (large) large.src = th.dataset.galleryThumb;
-    wrap?.querySelectorAll("[data-gallery-thumb]").forEach(t => t.classList.toggle("active", t === th));
+    wrap?.querySelectorAll("[data-gallery-thumb]").forEach(t => t?.classList?.toggle("active", t === th));
   }
 });
 document.addEventListener("click", async (e) => {
@@ -5458,7 +5547,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-vs-lang-toggle] button[data-ds-lang]");
   if (!b) return;
   const wrap = b.closest("[data-vs-lang-toggle]");
-  wrap.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+  wrap.querySelectorAll("button").forEach(x => x?.classList?.toggle("active", x === b));
 });
 
 // ============================================================================
@@ -5892,14 +5981,14 @@ function renderPanel(name) {
   window.JC_CURRENT_PANEL = name;
   document.querySelectorAll("#content .jc-ov").forEach(el => el.style.display = name === "overview" ? "" : "none");
   ALL_PANELS.forEach(p => { const el = $("#pn-"+p); if (el) el.style.display = name === p ? "" : "none"; });
-  document.querySelectorAll("#app-navigation .side-link").forEach(a => a.classList.toggle("active", a.dataset.panel === name || (STUDIO_SUBPANELS.includes(name) && a.dataset.panel === "drafting") || (HUB_SUBPANELS.includes(name) && a.dataset.panel === "webinars")));
+  document.querySelectorAll("#app-navigation .side-link").forEach(a => a?.classList?.toggle("active", a.dataset.panel === name || (STUDIO_SUBPANELS.includes(name) && a.dataset.panel === "drafting") || (HUB_SUBPANELS.includes(name) && a.dataset.panel === "webinars")));
   const crumb = $("#tb-crumb"); if (crumb) crumb.textContent = CRUMBS[name] || "Overview";
 
   const subtabs = $("#studio-subtabs");
   if (subtabs) {
     subtabs.style.display = STUDIO_SUBPANELS.includes(name) ? "flex" : "none";
     subtabs.querySelectorAll("[data-studio-tab]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.studioTab === name);
+      btn?.classList?.toggle("active", btn.dataset.studioTab === name);
       // Hide a sub-tab button individually if Admin has turned its own flag off for
       // this role (Court Drafting / Applications / Moot Memorial each toggle on their
       // own now) — admin still sees all three, same bypass as everywhere else.
@@ -5913,7 +6002,7 @@ function renderPanel(name) {
   if (hubSubtabs) {
     hubSubtabs.style.display = HUB_SUBPANELS.includes(name) ? "flex" : "none";
     hubSubtabs.querySelectorAll("[data-hub-tab]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.hubTab === name);
+      btn?.classList?.toggle("active", btn.dataset.hubTab === name);
       // Stage 4: hide a Teaching Hub sub-tab individually if Admin has turned its own
       // flag off for this role — same pattern as the #studio-subtabs loop above.
       // "mycourses" has no entry in HUB_SUBFEATURE_KEYS and so always stays on.
@@ -6722,7 +6811,7 @@ async function jcReadNote(noteId) {
   } else {
     holder.innerHTML = `<span class="panel-sub">No content yet.</span>`;
   }
-  $("#note-read-modal").classList.add("show");
+  $("#note-read-modal")?.classList?.add("show");
 }
 async function jcDownloadNoteFile(noteId) {
   const { data: n, error } = await supabase.from("lecture_notes").select("storage_path,file_name").eq("id", noteId).single();
@@ -6851,8 +6940,8 @@ async function cnhRenderCategoryChips() {
   box.innerHTML = chips.map((label, i) => `<button class="btn btn-ghost btn-sm cnh-chip${i === 0 ? " is-active" : ""}" data-cnh-chip="${esc(label)}" onclick="cnhSelectChip(this)">${esc(label)}</button>`).join("");
 }
 function cnhSelectChip(btn) {
-  btn.parentElement.querySelectorAll("[data-cnh-chip]").forEach(b => b.classList.remove("is-active"));
-  btn.classList.add("is-active");
+  btn.parentElement.querySelectorAll("[data-cnh-chip]").forEach(b => b?.classList?.remove("is-active"));
+  btn?.classList?.add("is-active");
   cnhApplyFilters();
 }
 function cnhApplyFilters() {
@@ -7677,11 +7766,11 @@ async function neLoadCategories() {
 
 // ---- Admin: Note Category Management (add / rename / reorder / delete) ----
 async function ncOpen() {
-  $("#note-category-modal").classList.add("show");
+  $("#note-category-modal")?.classList?.add("show");
   await ncRefresh();
 }
 async function ncClose() {
-  $("#note-category-modal").classList.remove("show");
+  $("#note-category-modal")?.classList?.remove("show");
   // Permissions may have just changed — refresh the cached grid so the Course
   // Notes list's buttons (Edit/Publish/Delete) reflect it without a full reload.
   if ($("#cnh-list")) { await cnhLoadCatPerms(); cnhApplyFilters(); }
@@ -7814,7 +7903,7 @@ async function neOpenNew(unitId, courseId, webinarId) {
   if (!NE_CATS_LOADED) await neLoadCategories();
   if (!NE_COURSES_LOADED) await neLoadCourses();
   if (courseId) $("#ne-course").value = courseId;
-  $("#note-editor-modal").classList.add("show");
+  $("#note-editor-modal")?.classList?.add("show");
 }
 
 async function neOpenExisting(noteId, unitId, courseId, webinarId) {
@@ -7831,7 +7920,7 @@ async function neOpenExisting(noteId, unitId, courseId, webinarId) {
   $("#ne-course").value = n.course_id || "";
   $("#ne-class-semester").value = n.class_semester || "";
   $("#ne-type-chooser").style.display = "none";
-  $("#note-editor-modal").classList.add("show");
+  $("#note-editor-modal")?.classList?.add("show");
   neShowPublishControls(n.status);
   const role = window.JC_CURRENT_ROLE || "student";
   if (!CNH_IS_ADMIN && !cnhCan("can_publish", n.category_id, role)) {
@@ -7953,7 +8042,7 @@ function neRefreshToolbarState() {
   if (!NE_EDITOR) return;
   const tb = $("#ne-toolbar"); if (!tb) return;
   [["bold","bold"],["italic","italic"],["underline","underline"],["highlight","highlight"],["bulletList","bulletList"],["orderedList","orderedList"],["blockquote","blockquote"]]
-    .forEach(([key, mark]) => { const b = tb.querySelector(`[data-cmd="${key}"]`); if (b) b.classList.toggle("is-active", NE_EDITOR.isActive(mark)); });
+    .forEach(([key, mark]) => { const b = tb.querySelector(`[data-cmd="${key}"]`); if (b) b?.classList?.toggle("is-active", NE_EDITOR.isActive(mark)); });
 }
 
 function neScheduleAutosave() {
@@ -8097,7 +8186,7 @@ async function crsDeleteNote(noteId, unitId) {
 }
 
 function neClose() {
-  $("#note-editor-modal").classList.remove("show");
+  $("#note-editor-modal")?.classList?.remove("show");
   neResetModal();
 }
 
@@ -8606,8 +8695,8 @@ function jcSetAssignMethod(assignmentId, method) {
   const fileBtn = $("#am-file-" + assignmentId), textBtn = $("#am-text-" + assignmentId);
   if (fileWrap) fileWrap.style.display = method === "file" ? "" : "none";
   if (textWrap) textWrap.style.display = method === "text" ? "" : "none";
-  if (fileBtn) fileBtn.classList.toggle("btn-primary", method === "file");
-  if (textBtn) textBtn.classList.toggle("btn-primary", method === "text");
+  if (fileBtn) fileBtn?.classList?.toggle("btn-primary", method === "file");
+  if (textBtn) textBtn?.classList?.toggle("btn-primary", method === "text");
 }
 document.addEventListener("click", (e) => {
   const m = e.target.closest("[data-act='assign-method']");
@@ -9547,7 +9636,7 @@ async function applyPublicSiteSettings() {
   if (s.hero_subtext) $("#site-hero-subtext").textContent = s.hero_subtext;
   if (s.hero_cta_label) $("#site-hero-cta").textContent = s.hero_cta_label;
   if (s.hero_cta_href) $("#site-hero-cta")?.setAttribute("href", s.hero_cta_href);
-  if (s.background_url) { const hero = $("#site-hero"); if (hero) { hero.style.backgroundImage = `url('${s.background_url}')`; hero.classList.add("has-bg-image"); } }
+  if (s.background_url) { const hero = $("#site-hero"); if (hero) { hero.style.backgroundImage = `url('${s.background_url}')`; hero?.classList?.add("has-bg-image"); } }
 
   // Admin WhatsApp — drives the "Message Admin" button on the Profile panel.
   const msgAdminBtn = $("#pe-message-admin");
@@ -9750,8 +9839,8 @@ function renderSSNavLinks() {
 // two systems never collide, the way #lib-tabs-wrap already does for the Library. ----
 let SS_TABS_BOUND = false;
 function ssShowTab(name) {
-  document.querySelectorAll("#ss-sidenav .ss-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.sstab === name));
-  document.querySelectorAll("#ss-content .ss-section").forEach(s => s.classList.toggle("active", s.dataset.sspanel === name));
+  document.querySelectorAll("#ss-sidenav .ss-tab-btn").forEach(b => b?.classList?.toggle("active", b.dataset.sstab === name));
+  document.querySelectorAll("#ss-content .ss-section").forEach(s => s?.classList?.toggle("active", s.dataset.sspanel === name));
 }
 function ssInitTabsOnce() {
   if (SS_TABS_BOUND) return;
@@ -9813,8 +9902,8 @@ function ssUpdateDirtyUI() {
   const anyFileTouched = Object.values(SS_FILE_FIELDS_TOUCHED).some(Boolean);
   const dirty = anyFileTouched || ssSerializeFormState() !== SS_BASELINE_STATE;
   const pill = $("#ss-status-pill"), text = $("#ss-status-text"), discardBtn = $("#ss-discard-btn");
-  if (pill) pill.classList.toggle("dirty", dirty);
-  if (pill) pill.classList.toggle("saved", !dirty && SS_BASELINE_STATE !== "");
+  if (pill) pill?.classList?.toggle("dirty", dirty);
+  if (pill) pill?.classList?.toggle("saved", !dirty && SS_BASELINE_STATE !== "");
   if (text) text.textContent = dirty ? "Unsaved changes" : "No unsaved changes";
   if (discardBtn) discardBtn.style.display = dirty ? "" : "none";
   // mark which section(s) hold the unsaved edits, so the admin doesn't have to hunt for them
@@ -9828,7 +9917,7 @@ function ssUpdateDirtyUI() {
     });
     if (!dirty) sectionDirty = false;
     else if (name === "homepage" && JSON.stringify(SS_NAV_LINKS) !== (SS_BASELINE_STATE.match(/navlinks=(.*)$/)?.[1])) sectionDirty = true;
-    tabBtn.classList.toggle("is-dirty", sectionDirty);
+    tabBtn?.classList?.toggle("is-dirty", sectionDirty);
   });
 }
 document.addEventListener("input", (e) => { if (e.target.closest("#ss-content")) ssUpdateDirtyUI(); });
@@ -10105,14 +10194,14 @@ function makeCombo(inputId, panelId, opts) {
     const matches = items.filter(it => !f || it.label.toLowerCase().includes(f) || (it.sub || "").toLowerCase().includes(f));
     panel.innerHTML = matches.length ? matches.slice(0, 50).map(it => `<div class="combo-opt" data-id="${esc(it.id)}">${esc(it.label)}${it.sub ? `<div class="sub">${esc(it.sub)}</div>` : ""}</div>`).join("") : `<div class="combo-empty">No matches.</div>`;
   }
-  input.addEventListener("focus", async () => { await ensure(); render(input.value); panel.classList.add("show"); });
+  input.addEventListener("focus", async () => { await ensure(); render(input.value); panel?.classList?.add("show"); });
   input.addEventListener("input", () => render(input.value));
   panel.addEventListener("mousedown", (e) => {
     const o = e.target.closest(".combo-opt"); if (!o) return;
     const item = items.find(it => it.id === o.dataset.id);
-    if (item) { input.value = item.label; panel.classList.remove("show"); opts.onSelect(item); }
+    if (item) { input.value = item.label; panel?.classList?.remove("show"); opts.onSelect(item); }
   });
-  document.addEventListener("click", (e) => { if (!e.target.closest("#" + inputId) && !e.target.closest("#" + panelId)) panel.classList.remove("show"); });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#" + inputId) && !e.target.closest("#" + panelId)) panel?.classList?.remove("show"); });
   return { reload() { loaded = false; }, clear() { input.value = ""; } };
 }
 
@@ -10236,13 +10325,13 @@ async function initDrafting() {
   document.addEventListener("input", (e) => {
     const row = e.target.closest("[data-party-i]"); if (!row) return;
     const i = +row.dataset.partyI;
-    if (e.target.classList.contains("party-name")) DS.parties[i].name = e.target.value;
+    if (e.target?.classList?.contains("party-name")) DS.parties[i].name = e.target.value;
     renderDsPreview();
   });
   document.addEventListener("change", (e) => {
     const row = e.target.closest("[data-party-i]"); if (!row) return;
     const i = +row.dataset.partyI;
-    if (e.target.classList.contains("party-role")) DS.parties[i].role = e.target.value;
+    if (e.target?.classList?.contains("party-role")) DS.parties[i].role = e.target.value;
     renderDsPreview();
   });
   document.addEventListener("click", (e) => {
@@ -10252,7 +10341,7 @@ async function initDrafting() {
     const langBtn = e.target.closest("#ds-lang-toggle [data-ds-lang]");
     if (langBtn) {
       DS.lang = langBtn.dataset.dsLang;
-      document.querySelectorAll("#ds-lang-toggle button").forEach(b => b.classList.toggle("active", b.dataset.dsLang === DS.lang));
+      document.querySelectorAll("#ds-lang-toggle button").forEach(b => b?.classList?.toggle("active", b.dataset.dsLang === DS.lang));
       dsApplyLangUI();
       renderDsPreview();
       dsSetupForumFields();
@@ -10272,7 +10361,7 @@ function dsApplyLangUI() {
   const note = $("#ds-lang-citability-note"); if (note) note.style.display = meta.citable ? "none" : "";
   ["#ds-f-facts", "#ds-f-caselaw"].forEach(sel => {
     const el = $(sel); if (!el) return;
-    el.classList.remove("nastaliq", "devanagari"); if (meta.cls) el.classList.add(meta.cls);
+    el?.classList?.remove("nastaliq", "devanagari"); if (meta.cls) el?.classList?.add(meta.cls);
     el.setAttribute("dir", meta.dir);
   });
   renderGrounds(); renderPrayer();
@@ -10434,7 +10523,7 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-act='ds-add-prayer']")) { DS.prayer.push(""); renderPrayer(); }
   const rmp2 = e.target.closest("[data-ds-rm-prayer]");
   if (rmp2) { DS.prayer.splice(+rmp2.dataset.dsRmPrayer, 1); if (!DS.prayer.length) DS.prayer = [""]; renderPrayer(); renderDsPreview(); }
-  if (e.target.closest("[data-act='ds-toggle-preview']")) { $("#ds-preview").classList.toggle("show-mobile"); }
+  if (e.target.closest("[data-act='ds-toggle-preview']")) { $("#ds-preview")?.classList?.toggle("show-mobile"); }
   if (e.target.closest("[data-act='ds-preview-upload']")) { dsPreviewUploadFile(); }
   if (e.target.closest("[data-act='ds-preview-regenerate']")) { dsPreviewRegenerate(); }
   if (e.target.closest("[data-act='app-preview-upload']")) { appPreviewUploadFile(); }
@@ -10575,8 +10664,8 @@ function renderDsPreview(force) {
   // formatting (highlights, bold, alignment, lists) without warning. They can always
   // rebuild it from the fields with the explicit "Regenerate from fields" button.
   if (DS.previewManuallyEdited && !force) return;
-  body.classList.remove("nastaliq", "devanagari");
-  const previewCls = (DS_LANG_META[DS.lang] || DS_LANG_META.en).cls; if (previewCls) body.classList.add(previewCls);
+  body?.classList?.remove("nastaliq", "devanagari");
+  const previewCls = (DS_LANG_META[DS.lang] || DS_LANG_META.en).cls; if (previewCls) body?.classList?.add(previewCls);
   if (!DS.area) { body.innerHTML = `<div class="ds-preview-empty">${dsT("selectArea")}</div>`; return; }
   const isUrdu = DS.lang === "ur";
   const sideHead = isUrdu ? "text-align:right" : "text-align:left"; // headings sit on the language's own reading side
@@ -10698,7 +10787,7 @@ function dsResetState() {
   const lvl = $("#ds-court-level"); if (lvl) lvl.value = "";
   const spec = $("#ds-court-specific"); if (spec) spec.innerHTML = `<option value="">Specific court…</option>`;
   ["#section-selected","#section-results","#bail-detail","#ds-checklist-wrap"].forEach(sel => { const el = $(sel); if (el) el.innerHTML = ""; });
-  document.querySelectorAll("#ds-lang-toggle button").forEach(b => b.classList.toggle("active", b.dataset.dsLang === "en"));
+  document.querySelectorAll("#ds-lang-toggle button").forEach(b => b?.classList?.toggle("active", b.dataset.dsLang === "en"));
   dsApplyLangUI();
   ["block-doctype","block-bail","block-stage","block-workflow","block-statute","block-court","block-facts","block-grounds","block-prayer","block-note","block-generate"]
     .forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
@@ -10729,7 +10818,7 @@ async function dsOpenSession(id) {
     : [dsNewGround()];
   if (!DS.grounds.length) DS.grounds = [dsNewGround()];
   DS.prayer = (Array.isArray(f.prayerClauses) && f.prayerClauses.length) ? f.prayerClauses.slice() : [""];
-  document.querySelectorAll("#ds-lang-toggle button").forEach(b => b.classList.toggle("active", b.dataset.dsLang === DS.lang));
+  document.querySelectorAll("#ds-lang-toggle button").forEach(b => b?.classList?.toggle("active", b.dataset.dsLang === DS.lang));
   dsApplyLangUI();
   { const bar = document.getElementById("jc-bar-drafting"); if (bar) bar.outerHTML = jcBarHTML("drafting"); }
   if (s.practice_area_id) {
@@ -11232,8 +11321,8 @@ function acSteps() {
   box.innerHTML = st.map((x, i) => `<div class="ac-step ${i < cur ? "done" : i === cur ? "cur" : ""}"><span class="ac-dot">${i < cur ? "✓" : i + 1}</span><span>${x[0]}<small>${x[1]}</small></span></div>`).join("");
 }
 function acSel() {
-  document.querySelectorAll("[data-acat]").forEach(b => b.classList.toggle("sel", !!APP.dept && b.dataset.acat === String(APP.dept.id)));
-  document.querySelectorAll("[data-atype]").forEach(b => b.classList.toggle("sel", !!APP.type && b.dataset.atype === String(APP.type.id)));
+  document.querySelectorAll("[data-acat]").forEach(b => b?.classList?.toggle("sel", !!APP.dept && b.dataset.acat === String(APP.dept.id)));
+  document.querySelectorAll("[data-atype]").forEach(b => b?.classList?.toggle("sel", !!APP.type && b.dataset.atype === String(APP.type.id)));
 }
 const AC_ICONS = { crim: "⚖️", civil: "📜", family: "🏠", const: "🏛️", gen: "🗂️", police: "🚓", jail: "🔒", wapda: "💡" };
 function acCatCard(c) {
@@ -11353,7 +11442,7 @@ function appSetView(view) {
   appViewMode = view;
   $("#app-paragraphs").style.display = view === "preview" ? "" : "none";
   $("#app-code-view").style.display = view === "code" ? "" : "none";
-  $("#app-view-toggle").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.appView === view));
+  $("#app-view-toggle").querySelectorAll("button").forEach(b => b?.classList?.toggle("active", b.dataset.appView === view));
   if (view === "code") appRefreshCodeView();
 }
 function appAssembleFullText() {
