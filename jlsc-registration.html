@@ -18,11 +18,33 @@
   </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"JLSC Registration","url":"https://juriscraftpakistan.com/jlsc-registration.html","inLanguage":["en-PK","ur-PK"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who can apply for JLSC registration?","acceptedAnswer":{"@type":"Answer","text":"Law students and eligible applicants across Pakistan can apply through the Juris Craft Pakistan registration portal and provide accurate student and verification details."}},{"@type":"Question","name":"Are supporting documents required?","acceptedAnswer":{"@type":"Answer","text":"Applicants should keep clear copies of required documents ready when requested by the registration workflow."}},{"@type":"Question","name":"Does this page change authentication or RLS?","acceptedAnswer":{"@type":"Answer","text":"No. Authentication, session, RLS, RPC, and edge-function logic remain isolated in the existing protected bundle."}}]}</script>
   <script src="/scripts/jc-motion.js" defer></script>
+
+<style id="jlsc-visual-override">
+/* Final visual contract: prevent global shell styles from obscuring this page. */
+html,body{max-width:100%;overflow-x:hidden}
+body{background:#edf3f6!important;color:#172532!important}
+.jc-nav{width:100%!important;min-width:0!important;background:#102c42!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;visibility:visible!important}
+.jc-nav-inner{width:100%!important;max-width:1180px!important;min-width:0!important;margin:0 auto!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.jc-nav-inner>*{min-width:0}
+.jc-wordmark{color:#fff!important;background:transparent!important;opacity:1!important;visibility:visible!important}
+.jc-wordmark img{display:block;width:42px;height:42px;object-fit:contain;background:#fff;border-radius:10px;opacity:1!important;visibility:visible!important}
+.jc-navlinks{min-width:0;overflow-x:auto;scrollbar-width:thin}
+.jc-nav .jc-navlinks a,.jc-nav .jc-navlinks button{display:inline-flex;align-items:center;color:#fff!important;background:transparent!important;opacity:1!important;visibility:visible!important;white-space:nowrap}
+.jc-nav .btn-ghost{display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid rgba(255,255,255,.65)!important;background:transparent!important;color:#fff!important;opacity:1!important;visibility:visible!important}
+.jc-nav .btn-secondary{background:#d5a84b!important;color:#102c42!important;border-color:#d5a84b!important}
+.hero{min-width:0;overflow:hidden;background:linear-gradient(120deg,#102c42 0%,#17536a 100%)!important;color:#fff!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important}
+.hero>*,.hero-card{min-width:0}
+.hero h1,.hero h2,.hero h3,.hero strong,.hero p,.hero li{color:#fff!important;opacity:1!important;visibility:visible!important}
+.hero p,.hero li{overflow-wrap:anywhere}
+.form-card,.card,.faq-item{min-width:0;background:#fff!important;color:#172532!important;opacity:1!important;visibility:visible!important}
+.form-card input,.form-card select,.form-card textarea{background:#fff!important;color:#172532!important;opacity:1!important;visibility:visible!important}
+@media(max-width:800px){.jc-nav-inner{align-items:flex-start}.jc-wordmark{min-width:0}.jc-navlinks{width:100%;order:3}.hero{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="jc-nav" aria-label="JLSC registration navigation"><div class="container jc-nav-inner">
-    <a class="jc-wordmark" href="/" aria-label="Juris Craft Pakistan home"><img src="/assets/juriscraft-logo-transparent.png" alt="Juris Craft Pakistan logo" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="wordmark-fallback" aria-hidden="true" hidden>JC</span><span>Juris Craft Pakistan<small style="display:block;color:#b9cbd6;font-size:.7rem">Law, learning and leadership</small></span></a>
+    <a class="jc-wordmark" href="/" aria-label="Juris Craft Pakistan home"><img src="/assets/juriscraft-logo-transparent.png" alt="Juris Craft Pakistan logo" onerror="this.remove()"><span>Juris Craft Pakistan<small style="display:block;color:#b9cbd6;font-size:.7rem">Law, learning and leadership</small></span></a>
     <div class="jc-navlinks"><a href="/law-students-councils">JLSC Home</a><a href="/jlsc-registration.html" aria-current="page">Registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet Applications</a><a href="/my-teams">Teams</a><button id="language-toggle" type="button" class="btn-ghost" aria-label="Switch to Urdu">اردو</button></div>
     <div style="display:flex;gap:8px;align-items:center"><a href="/login" class="btn btn-ghost">Log in</a><a href="/signup" class="btn btn-secondary">Sign up</a></div>
   </div></nav>
