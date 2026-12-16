@@ -838,7 +838,7 @@ async function loadJlscRegistrationApplicantStatus(applicantId) {
   let result;
   try {
     result = await supabase.from("jlsc_registration_submissions")
-      .select("id,tier_level,applied_position,status,created_at")
+      .select("id,reference_code,tier_level,applied_position,status,created_at,cv_file")
       .eq("applicant_id", applicantId)
       .order("created_at", { ascending: false })
       .limit(10);
@@ -857,7 +857,7 @@ async function loadJlscRegistrationApplicantStatus(applicantId) {
     return;
   }
 
-  const submissions = result.data || [];
+  const submissions = (result.data || []).filter((submission) => submission.cv_file);
   if (!submissions.length) {
     const message = document.createElement("p");
     message.className = "state-msg";
@@ -881,13 +881,16 @@ async function loadJlscRegistrationApplicantStatus(applicantId) {
   list.className = "jlsc-applicant-status-list";
   submissions.forEach((submission) => {
     const item = document.createElement("li");
+    const reference = document.createElement("span");
+    reference.className = "jlsc-applicant-status-reference";
+    reference.textContent = submission.reference_code || `#${String(submission.id || "").slice(0, 8).toUpperCase()}`;
     const details = document.createElement("span");
     details.textContent = [submission.tier_level, submission.applied_position].filter(Boolean).join(" · ") || "JLSC application";
     const badge = document.createElement("span");
     const safeStatus = Object.hasOwn(labels, submission.status) ? submission.status : "unknown";
     badge.className = `jlsc-applicant-status-badge jlsc-applicant-status-${safeStatus}`;
     badge.textContent = labels[submission.status] || String(submission.status || "Status unavailable").replace(/_/g, " ");
-    item.append(details, badge);
+    item.append(reference, details, badge);
     if (submission.created_at) {
       const submitted = document.createElement("span");
       submitted.className = "jlsc-applicant-status-date";
