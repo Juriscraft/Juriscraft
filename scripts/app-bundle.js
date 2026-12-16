@@ -23140,7 +23140,7 @@ function renderRows() {
     box.innerHTML = `<div class="empty-box">No submissions match the selected filters.</div>`;
     return;
   }
-  box.innerHTML = `<table class="table jlsc-reg-admin-table"><thead><tr><th>Applicant</th><th>Tier / position</th><th>Category</th><th>Submitted files</th><th>Status</th><th>Submitted</th><th>Review</th></tr></thead><tbody>${visible.map((row) => `<tr><td><strong>${esc3(row.full_name)}</strong><div class="row-sub">${esc3(row.email)} \xB7 ${esc3(row.phone_whatsapp)}</div><details><summary>View proforma</summary><div class="row-sub jlsc-reg-proforma"><b>Father:</b> ${esc3(row.fathers_name)}
+  box.innerHTML = `<table class="table jlsc-reg-admin-table"><thead><tr><th>Reference</th><th>Applicant</th><th>Tier / position</th><th>Category</th><th>Submitted files</th><th>Status</th><th>Submitted</th><th>Review</th></tr></thead><tbody>${visible.map((row) => `<tr><td><strong class="jlsc-reg-reference">${esc3(row.reference_code || `#${String(row.id || "").slice(0, 8).toUpperCase()}`)}</strong>${row.cv_file ? "" : `<div class="row-sub" style="color:var(--danger)">No CV \u2014 incomplete</div>`}</td><td><strong>${esc3(row.full_name)}</strong><div class="row-sub">${esc3(row.email)} \xB7 ${esc3(row.phone_whatsapp)}</div><details><summary>View proforma</summary><div class="row-sub jlsc-reg-proforma"><b>Father:</b> ${esc3(row.fathers_name)}
 <b>CNIC:</b> ${esc3(row.cnic)}
 <b>Address:</b> ${esc3(row.residential_address)}
 <b>University / Bar:</b> ${esc3(row.university_or_bar)}
@@ -23153,7 +23153,7 @@ async function load() {
   const box = $2("#jlsc-reg-submissions-list");
   if (box) box.innerHTML = `<div class="state-msg">Loading submissions\u2026</div>`;
   try {
-    const result = await supabase3.from("jlsc_registration_submissions").select("id,applicant_id,tier_level,applied_position,applicant_category,full_name,fathers_name,cnic,residential_address,email,phone_whatsapp,university_or_bar,semester_or_practice,leadership_experience,statement_of_purpose,source_attribution,source_other,cv_file,certificates_files,projects_files,project_link,project_description,status,review_note,created_at").order("created_at", { ascending: false }).limit(500);
+    const result = await supabase3.from("jlsc_registration_submissions").select("id,reference_code,applicant_id,tier_level,applied_position,applicant_category,full_name,fathers_name,cnic,residential_address,email,phone_whatsapp,university_or_bar,semester_or_practice,leadership_experience,statement_of_purpose,source_attribution,source_other,cv_file,certificates_files,projects_files,project_link,project_description,status,review_note,created_at").order("created_at", { ascending: false }).limit(500);
     if (result.error) {
       rows = [];
       if (box) box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc3(result.error.message)}</div>`;
@@ -23332,8 +23332,12 @@ async function saveReview(button) {
   }
 }
 function exportCsv() {
-  const columns = [["Reference", "id"], ["Full name", "full_name"], ["Father's name", "fathers_name"], ["CNIC", "cnic"], ["Tier", "tier_level"], ["Position", "applied_position"], ["Category", "applicant_category"], ["Email", "email"], ["Phone / WhatsApp", "phone_whatsapp"], ["University / Bar", "university_or_bar"], ["Semester / practice", "semester_or_practice"], ["Status", "status"], ["Submitted", "created_at"]];
-  const csv = [columns.map(([label]) => csvCell2(label)).join(","), ...filteredRows().map((row) => columns.map(([, key]) => csvCell2(key === "id" ? String(row[key] || "").slice(0, 8).toUpperCase() : row[key])).join(","))].join("\r\n");
+  const columns = [["Reference", "reference_code"], ["Full name", "full_name"], ["Father's name", "fathers_name"], ["CNIC", "cnic"], ["Tier", "tier_level"], ["Position", "applied_position"], ["Category", "applicant_category"], ["Email", "email"], ["Phone / WhatsApp", "phone_whatsapp"], ["University / Bar", "university_or_bar"], ["Semester / practice", "semester_or_practice"], ["CV on file", "cv_file"], ["Status", "status"], ["Submitted", "created_at"]];
+  const csv = [columns.map(([label]) => csvCell2(label)).join(","), ...filteredRows().map((row) => columns.map(([, key]) => {
+    if (key === "reference_code") return csvCell2(row.reference_code || `#${String(row.id || "").slice(0, 8).toUpperCase()}`);
+    if (key === "cv_file") return csvCell2(row.cv_file ? "Yes" : "No");
+    return csvCell2(row[key]);
+  }).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
@@ -44797,7 +44801,7 @@ async function loadJlscRegistrationApplicantStatus(applicantId) {
   card.append(heading, note);
   let result;
   try {
-    result = await supabase.from("jlsc_registration_submissions").select("id,tier_level,applied_position,status,created_at").eq("applicant_id", applicantId).order("created_at", { ascending: false }).limit(10);
+    result = await supabase.from("jlsc_registration_submissions").select("id,reference_code,tier_level,applied_position,status,created_at,cv_file").eq("applicant_id", applicantId).order("created_at", { ascending: false }).limit(10);
   } catch (_) {
     const message = document.createElement("p");
     message.className = "state-msg";
@@ -44812,7 +44816,7 @@ async function loadJlscRegistrationApplicantStatus(applicantId) {
     card.appendChild(message);
     return;
   }
-  const submissions = result.data || [];
+  const submissions = (result.data || []).filter((submission) => submission.cv_file);
   if (!submissions.length) {
     const message = document.createElement("p");
     message.className = "state-msg";
@@ -44835,13 +44839,16 @@ async function loadJlscRegistrationApplicantStatus(applicantId) {
   list.className = "jlsc-applicant-status-list";
   submissions.forEach((submission) => {
     const item = document.createElement("li");
+    const reference = document.createElement("span");
+    reference.className = "jlsc-applicant-status-reference";
+    reference.textContent = submission.reference_code || `#${String(submission.id || "").slice(0, 8).toUpperCase()}`;
     const details = document.createElement("span");
     details.textContent = [submission.tier_level, submission.applied_position].filter(Boolean).join(" \xB7 ") || "JLSC application";
     const badge = document.createElement("span");
     const safeStatus = Object.hasOwn(labels, submission.status) ? submission.status : "unknown";
     badge.className = `jlsc-applicant-status-badge jlsc-applicant-status-${safeStatus}`;
     badge.textContent = labels[submission.status] || String(submission.status || "Status unavailable").replace(/_/g, " ");
-    item.append(details, badge);
+    item.append(reference, details, badge);
     if (submission.created_at) {
       const submitted = document.createElement("span");
       submitted.className = "jlsc-applicant-status-date";
