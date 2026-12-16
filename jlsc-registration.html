@@ -20,11 +20,11 @@
   <script src="/scripts/jc-motion.js" defer></script>
 
 <style id="jlsc-visual-override">
-/* Final visual contract: prevent global shell styles from obscuring this page. */
+/* Final visual contract: keep every non-frontend element centered, bounded, and readable. */
 html,body{max-width:100%;overflow-x:hidden}
 body{background:#edf3f6!important;color:#172532!important}
 .jc-nav{width:100%!important;min-width:0!important;background:#102c42!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;visibility:visible!important}
-.jc-nav-inner{width:100%!important;max-width:1180px!important;min-width:0!important;margin:0 auto!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.jc-nav-inner{width:100%!important;max-width:1180px!important;min-width:0!important;margin:0 auto!important;padding-inline:clamp(1rem,3vw,2rem)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .jc-nav-inner>*{min-width:0}
 .jc-wordmark{color:#fff!important;background:transparent!important;opacity:1!important;visibility:visible!important}
 .jc-wordmark img{display:block;width:42px;height:42px;object-fit:contain;background:#fff;border-radius:10px;opacity:1!important;visibility:visible!important}
@@ -32,13 +32,29 @@ body{background:#edf3f6!important;color:#172532!important}
 .jc-nav .jc-navlinks a,.jc-nav .jc-navlinks button{display:inline-flex;align-items:center;color:#fff!important;background:transparent!important;opacity:1!important;visibility:visible!important;white-space:nowrap}
 .jc-nav .btn-ghost{display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid rgba(255,255,255,.65)!important;background:transparent!important;color:#fff!important;opacity:1!important;visibility:visible!important}
 .jc-nav .btn-secondary{background:#d5a84b!important;color:#102c42!important;border-color:#d5a84b!important}
-.hero{min-width:0;overflow:hidden;background:linear-gradient(120deg,#102c42 0%,#17536a 100%)!important;color:#fff!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important}
-.hero>*,.hero-card{min-width:0}
+main.jc-reg-shell{width:100%!important;max-width:1180px!important;margin-inline:auto!important;padding-inline:clamp(1rem,3vw,2rem)!important;min-width:0!important}
+.hero{width:100%;max-width:960px;min-width:0;overflow:hidden;margin-inline:auto;text-align:center;background:linear-gradient(120deg,#102c42 0%,#17536a 100%)!important;color:#fff!important;grid-template-columns:minmax(0,1fr)!important;gap:1.5rem}
+.hero>*,.hero-card{width:100%;max-width:720px;min-width:0;margin-inline:auto}
+.hero>div{display:flex;flex-direction:column;align-items:center}
+.hero h1{max-width:20ch;margin-inline:auto}
+.hero p{max-width:68ch;margin-inline:auto}
+.hero-card{text-align:left}
 .hero h1,.hero h2,.hero h3,.hero strong,.hero p,.hero li{color:#fff!important;opacity:1!important;visibility:visible!important}
-.hero p,.hero li{overflow-wrap:anywhere}
+.hero p,.hero li,.banner h2,.banner p,.banner span{overflow-wrap:anywhere}
+.section,.form-card,.cards,.banner,.form-grid,.form-actions{min-width:0;max-width:100%}
+.section>h2,.section>.jc-eyebrow{display:block}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 .form-card,.card,.faq-item{min-width:0;background:#fff!important;color:#172532!important;opacity:1!important;visibility:visible!important}
-.form-card input,.form-card select,.form-card textarea{background:#fff!important;color:#172532!important;opacity:1!important;visibility:visible!important}
-@media(max-width:800px){.jc-nav-inner{align-items:flex-start}.jc-wordmark{min-width:0}.jc-navlinks{width:100%;order:3}.hero{grid-template-columns:minmax(0,1fr)!important}}
+.form-card{width:100%;max-width:960px;margin-inline:auto}
+.form-card input,.form-card select,.form-card textarea{background:#fff!important;color:#172532!important;opacity:1!important;visibility:visible!important;min-width:0;max-width:100%}
+.banner{grid-template-columns:minmax(0,1fr)!important;justify-items:stretch;text-align:center;gap:.85rem}
+.banner>*{width:100%;min-width:0}
+.jlsc-banner-placeholder,.jlsc-banner-copy,.banner .card{max-width:760px;margin-inline:auto}
+.banner .card{text-align:left}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{min-width:0}
+.field input,.field select,.field textarea{min-width:0;max-width:100%}
+@media(max-width:800px){.jc-nav-inner{align-items:flex-start}.jc-wordmark{min-width:0}.jc-navlinks{width:100%;order:3}.hero{grid-template-columns:minmax(0,1fr)!important}.cards,.form-grid{grid-template-columns:minmax(0,1fr)}.field.full{grid-column:auto}}
 </style>
 </head>
 <body>
