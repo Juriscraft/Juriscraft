@@ -21274,7 +21274,8 @@ function wireForm() {
       return;
     }
     const fd = new FormData(form);
-    const payload = Object.fromEntries(["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "leadership_experience", "statement_of_purpose", "source_attribution", "source_other"].map((key) => [key, String(fd.get(key) || "").trim() || null]));
+    const payload = Object.fromEntries(["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "statement_of_purpose", "source_attribution", "source_other"].map((key) => [key, String(fd.get(key) || "").trim() || null]));
+    payload.leadership_experience = String(fd.get("leadership_experience") || "").trim();
     payload.project_link = String(fd.get("project_link") || "").trim() || null;
     payload.project_description = String(fd.get("project_description") || "").trim();
     if (!SOURCE_ATTRIBUTION_VALUES.has(payload.source_attribution)) {
@@ -21285,7 +21286,29 @@ function wireForm() {
       setStatus("Select a currently active recruitment tier and position.", "error");
       return;
     }
+    const lengthRules = [
+      ["full_name", 2, 160, "Full name"],
+      ["fathers_name", 2, 160, "Father's name"],
+      ["cnic", 5, 40, "CNIC / identification"],
+      ["residential_address", 5, 800, "Residential address"],
+      ["phone_whatsapp", 7, 40, "Phone / WhatsApp"],
+      ["university_or_bar", 2, 240, "University / bar"],
+      ["semester_or_practice", 1, 120, "Semester / practice"],
+      ["statement_of_purpose", 20, 4e3, "Statement of purpose"]
+    ];
+    const invalidLength = lengthRules.find(([key, min, max]) => {
+      const length = String(payload[key] || "").length;
+      return length < min || length > max;
+    });
+    if (invalidLength) {
+      setStatus(`${invalidLength[3]} must be between ${invalidLength[1]} and ${invalidLength[2]} characters.`, "error");
+      return;
+    }
     if (payload.project_link) {
+      if (payload.project_link.length > 2048) {
+        setStatus("Project link must be 2048 characters or fewer.", "error");
+        return;
+      }
       try {
         const link = new URL(payload.project_link);
         if (!["http:", "https:"].includes(link.protocol)) throw new Error();
