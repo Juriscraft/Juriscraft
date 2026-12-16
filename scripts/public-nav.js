@@ -104,9 +104,27 @@
     document.addEventListener("click", (event) => {
       if (!nav.contains(event.target)) {
         nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => menu.classList.remove("is-open"));
+        links.classList.remove("is-open");
+        mobile.setAttribute("aria-expanded", "false");
+        mobile.setAttribute("aria-label", "Open navigation");
         themeMenu.classList.remove("is-open");
         themeTrigger.setAttribute("aria-expanded", "false");
       }
+    });
+    // Clicking any actual navigation link (not a dropdown trigger button,
+    // which has no href) closes the mobile drawer and any open submenu
+    // immediately, so the menu never stays stuck open over the destination
+    // page after navigating or following a same-page anchor.
+    nav.querySelectorAll(".jc-public-links a").forEach((a) => {
+      a.addEventListener("click", () => {
+        nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => {
+          menu.classList.remove("is-open");
+          menu.querySelector(":scope > button")?.setAttribute("aria-expanded", "false");
+        });
+        links.classList.remove("is-open");
+        mobile.setAttribute("aria-expanded", "false");
+        mobile.setAttribute("aria-label", "Open navigation");
+      });
     });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") { nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => menu.classList.remove("is-open")); links.classList.remove("is-open"); themeMenu.classList.remove("is-open"); themeTrigger.setAttribute("aria-expanded", "false"); mobile.setAttribute("aria-expanded", "false"); } });
 
