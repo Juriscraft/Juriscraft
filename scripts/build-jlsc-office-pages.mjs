@@ -209,6 +209,15 @@ function cabinetDirectoryPage() {
             <p class="jlsc-cabinet-role-note">Person-level details appear only after separate JLSC approval for public release.</p>
             <a class="jlsc-cabinet-card-link" href="/jlsc/${escapeHtml(office.slug)}">View duties and profile status <span aria-hidden="true">→</span></a>
           </article>`).join("");
+  const tableRows = offices.map((office) => `
+            <tr>
+              <td data-label="Office">${escapeHtml(office.number)}</td>
+              <td data-label="Designation"><a href="/jlsc/${escapeHtml(office.slug)}">${escapeHtml(office.title)}</a></td>
+              <td data-label="Published responsibility">${escapeHtml(office.short)}</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/${escapeHtml(office.slug)}">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>`).join("");
+  const positionOptions = offices.map((office) => `<option value="${escapeHtml(office.title)}">${escapeHtml(office.title)}</option>`).join("");
   return `<!doctype html>
 <html lang="en-PK">
 <head>
@@ -243,6 +252,36 @@ function cabinetDirectoryPage() {
   <meta name="twitter:description" content="Explore JLSC national office duties and public profile status, with personal details shown only after approval.">
   <meta name="twitter:image" content="${ORIGIN}/icons/og-image.png">
   <script type="application/ld+json">${jsonLd(schema)}</script>
+  <style id="jlsc-cabinet-table-form-style">
+    .jlsc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .jlsc-table-wrap{margin-top:1.5rem;overflow-x:auto;border:1px solid #d9e3e8;border-radius:12px;background:#fff}
+    .jlsc-table{width:100%;min-width:720px;border-collapse:collapse}
+    .jlsc-table th,.jlsc-table td{text-align:left;padding:.75rem 1rem;border-bottom:1px solid #d9e3e8;font-size:.92rem}
+    .jlsc-table th{background:#102c42;color:#fff;font-weight:700}
+    .jlsc-table tbody tr:nth-child(even){background:#f4f8f9}
+    .jlsc-table-btn{display:inline-flex;align-items:center;gap:.3rem;color:#087f83;font-weight:700;text-decoration:none}
+    .jlsc-table-btn:hover{text-decoration:underline}
+    .jlsc-cabinet-next-step-section{margin-top:2.5rem}
+    .jlsc-cabinet-next-step-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem;margin-top:1rem}
+    .jlsc-cabinet-next-step-form .jlsc-field{display:flex;flex-direction:column;gap:.3rem;min-width:260px;flex:1}
+    .jlsc-cabinet-next-step-form label{font-weight:700;font-size:.9rem;color:#172532}
+    .jlsc-cabinet-next-step-form select{padding:.68rem .78rem;border:1px solid #b9cbd3;border-radius:8px;color:#172532;background:#fff;font:inherit}
+    .jlsc-required{color:#a52a34}
+    .jlsc-cabinet-next-step-status{font-size:.85rem;color:#607180;min-height:1.2rem}
+    .jlsc-cabinet-next-step-status.is-error{color:#a52a34;font-weight:600}
+    @media(max-width:700px){
+      .jlsc-table-wrap{border:0;background:transparent}
+      .jlsc-table{min-width:0}
+      .jlsc-table thead{position:absolute;left:-9999px;top:-9999px}
+      .jlsc-table tbody tr{display:block;margin-bottom:1rem;border:1px solid #d9e3e8;border-radius:12px;background:#fff;overflow:hidden}
+      .jlsc-table td{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #eef3f5}
+      .jlsc-table td:last-child{border-bottom:0}
+      .jlsc-table td::before{content:attr(data-label);font-weight:700;color:#607180;padding-right:1rem}
+      .jlsc-cabinet-next-step-form{flex-direction:column;align-items:stretch}
+      .jlsc-cabinet-next-step-form .jlsc-field{min-width:0}
+      .jlsc-cabinet-next-step-form .jlsc-primary-btn{width:100%}
+    }
+  </style>
 </head>
 <body class="jlsc-page jlsc-office-page jlsc-cabinet-directory-page">
   <header class="jlsc-site-header">
@@ -294,6 +333,31 @@ function cabinetDirectoryPage() {
         </div>
         <div class="jlsc-cabinet-directory-grid">${cards}
         </div>
+        <div class="jlsc-table-wrap" role="region" aria-label="Central Cabinet offices, tabular view" tabindex="0">
+          <table class="jlsc-table">
+            <caption class="jlsc-sr-only">All ten JLSC Central Cabinet national office designations with their published responsibility and public-profile status.</caption>
+            <thead><tr><th scope="col">Office</th><th scope="col">Designation</th><th scope="col">Published responsibility</th><th scope="col">Public profile</th><th scope="col">Details</th></tr></thead>
+            <tbody>${tableRows}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="jlsc-cabinet-next-step-section" aria-labelledby="cabinet-next-step-heading">
+      <div class="jlsc-shell jlsc-cabinet-policy-card">
+        <div><p class="jlsc-kicker">Next step</p><h2 id="cabinet-next-step-heading">Apply for a Central Cabinet office</h2></div>
+        <p>Choose a published designation below and continue straight to the secure JLSC registration form. Recruitment positions shown there are always the currently active ones.</p>
+        <form id="jlsc-cabinet-next-step-form" class="jlsc-cabinet-next-step-form" novalidate>
+          <div class="jlsc-field">
+            <label for="jlsc-cabinet-next-step-position">Office designation <span class="jlsc-required">*</span></label>
+            <select id="jlsc-cabinet-next-step-position" name="position" required>
+              <option value="">Select a designation</option>
+              ${positionOptions}
+            </select>
+          </div>
+          <button class="jlsc-primary-btn" type="submit">Continue to registration <span aria-hidden="true">→</span></button>
+          <span id="jlsc-cabinet-next-step-status" class="jlsc-cabinet-next-step-status" role="status" aria-live="polite"></span>
+        </form>
       </div>
     </section>
     <section class="jlsc-cabinet-policy-section" aria-labelledby="profile-policy-heading">
@@ -306,6 +370,36 @@ function cabinetDirectoryPage() {
   </main>
   <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
   <script src="/scripts/public-nav.js?v=5" defer></script>
+  <script>
+    (function () {
+      // Every element lookup is null-checked before any .classList access: this page has no
+      // authentication, session, RLS, RPC, or edge-function dependency, so a missing element
+      // (e.g. a future markup change) must never throw and break the rest of the page.
+      document.addEventListener("DOMContentLoaded", function () {
+        var form = document.getElementById("jlsc-cabinet-next-step-form");
+        var select = document.getElementById("jlsc-cabinet-next-step-position");
+        var status = document.getElementById("jlsc-cabinet-next-step-status");
+        if (!form || !select) return;
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var value = select.value ? select.value.trim() : "";
+          if (!value) {
+            if (status) {
+              status.textContent = "Select a designation to continue.";
+              status.classList && status.classList.add("is-error");
+            }
+            select.focus();
+            return;
+          }
+          if (status) {
+            status.textContent = "Opening registration…";
+            status.classList && status.classList.remove("is-error");
+          }
+          window.location.href = "/jlsc-registration.html?position=" + encodeURIComponent(value);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
 `;
