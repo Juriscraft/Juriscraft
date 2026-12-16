@@ -1,9 +1,210 @@
-.jlsc-registration-hero{padding:68px 0 42px;background:linear-gradient(135deg,#f7f6f2,#eef5f0);border-bottom:1px solid var(--border)}.jlsc-registration-intro-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,520px);gap:42px;align-items:center}.jlsc-registration-intro{max-width:620px}
-.jlsc-registration-hero h1{max-width:15ch;margin:0 0 16px;color:var(--jlsc-ink);font:600 clamp(38px,5vw,62px)/1.05 var(--font-head);letter-spacing:-.035em}
-.jlsc-recruitment-timing{display:grid;gap:5px;margin-top:16px;padding:13px 15px;border:1px solid #d6e3da;border-radius:10px;background:#f2f8f3;color:var(--ink-soft);font:500 12px/1.55 var(--font-ui)}.jlsc-recruitment-timing strong{color:var(--jlsc-ink);font:700 13px var(--font-ui)}.jlsc-recruitment-timing b{color:var(--accent);font-size:11px}
-.jlsc-banner-frame{width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(220px,.95fr);gap:20px;align-items:center;padding:20px;box-sizing:border-box;overflow:hidden;border:1px solid #d6e3da;border-radius:18px;background:#173d37;box-shadow:0 18px 38px rgb(23 61 55 / 14%)}.jlsc-banner-media{display:flex;justify-content:center;align-items:center;min-width:0}.jlsc-banner-frame img{width:100%;height:auto;max-width:100%;object-fit:contain;border-radius:12px;display:block}.jlsc-banner-copy{align-self:center;color:#e8f2ed}.jlsc-banner-copy h2{margin:12px 0 10px;font:600 clamp(25px,3vw,38px)/1.08 var(--font-head)}.jlsc-banner-copy p{margin:0;color:#c6d9cf;line-height:1.65}.jlsc-banner-placeholder{width:100%;min-height:270px;display:grid;place-items:center;align-content:center;text-align:center;padding:30px;box-sizing:border-box;color:#e8f2ed;background:radial-gradient(circle at 80% 20%,#326b59 0,#173d37 55%)}.jlsc-banner-placeholder .jlsc-banner-copy{max-width:520px}.jlsc-banner-badge{color:#dfbf7a;font:700 11px var(--font-ui);letter-spacing:.16em}
-.jlsc-registration-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.55fr);gap:24px;align-items:start}.jlsc-registration-form,.jlsc-form-card{padding:22px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-1)}.jlsc-registration-form{display:grid;gap:18px}.jlsc-registration-form fieldset{margin:0;padding:0 0 18px;border:0;border-bottom:1px solid var(--border)}.jlsc-registration-form legend{margin-bottom:14px;color:var(--jlsc-ink);font:600 21px var(--font-head)}.jlsc-registration-form .jlsc-form-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.jlsc-registration-form label{display:block;color:var(--ink-soft);font:700 11px var(--font-ui);letter-spacing:.03em}.jlsc-registration-form input,.jlsc-registration-form select,.jlsc-registration-form textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:11px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--ink);font:500 13px var(--font-ui)}.jlsc-registration-form textarea{resize:vertical}.jlsc-field-full{grid-column:1/-1}.jlsc-registration-form .jlsc-check{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.55}.jlsc-registration-form .jlsc-check input{width:auto;margin-top:2px;accent-color:var(--accent)}.jlsc-registration-aside{display:grid;gap:14px;position:sticky;top:92px}.jlsc-form-card h3{margin:0 0 8px;color:var(--jlsc-ink);font:600 25px var(--font-head)}.jlsc-registration-note{color:var(--muted);font-size:12.5px;line-height:1.65}.jlsc-form-card .jlsc-secondary-btn{margin-top:12px}.jlsc-summary-table-wrap{overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-1)}.jlsc-summary-table{width:100%;min-width:680px;border-collapse:collapse;font-size:12.5px}.jlsc-summary-table th{padding:12px;text-align:left;background:var(--jlsc-deep);color:#e8f2ed;font-size:10px;text-transform:uppercase;letter-spacing:.06em}.jlsc-summary-table td{padding:12px;border-top:1px solid var(--border);color:var(--muted);vertical-align:top}.jlsc-summary-table td strong{color:var(--jlsc-ink)}.jlsc-form-status{min-height:18px;color:var(--accent);font-size:12px;align-self:center}.jlsc-form-status.is-error{color:var(--danger,#a33d36)}.jlsc-form-status.is-success{color:var(--accent)}
-@media(max-width:900px){.jlsc-registration-intro-layout{grid-template-columns:1fr;gap:28px}.jlsc-registration-intro{max-width:720px}.jlsc-banner-frame{max-width:620px}}
-@media(max-width:760px){.jlsc-registration-hero{padding:48px 0 34px}.jlsc-registration-layout{grid-template-columns:1fr}.jlsc-registration-aside{position:static}.jlsc-banner-frame{grid-template-columns:1fr;min-height:0;padding:16px}.jlsc-banner-media{height:auto}.jlsc-banner-frame img{max-height:none}.jlsc-banner-copy{padding:8px 6px 10px}.jlsc-registration-form .jlsc-form-fields{grid-template-columns:1fr}.jlsc-registration-form .jlsc-field-full{grid-column:auto}.jlsc-registration-form{padding:17px}.jlsc-footer .jlsc-shell{flex-wrap:wrap}.jlsc-footer span{width:100%;margin:0}}
-.jlsc-upload-intro,.jlsc-upload-limit{margin:0 0 12px;color:var(--muted);font-size:12.5px;line-height:1.55}.jlsc-upload-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;margin:12px 0;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2,#f8faf8)}.jlsc-upload-field>div:first-child strong,.jlsc-upload-field>div:first-child small{display:block}.jlsc-upload-field>div:first-child strong{color:var(--jlsc-ink);font-size:13px}.jlsc-upload-field>div:first-child small{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.45}.jlsc-upload-picker{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:max-content!important;min-height:36px;margin:0!important;padding:0 13px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--jlsc-deep)!important;font:700 11px var(--font-ui)!important;letter-spacing:0!important;cursor:pointer}.jlsc-upload-picker:hover{border-color:var(--accent);background:#f1f7f2}.jlsc-upload-picker:focus-within{outline:3px solid rgb(64 121 91 / 24%);outline-offset:2px}.jlsc-upload-picker input{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap}.jlsc-file-feedback{grid-column:1/-1;color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}.jlsc-file-feedback.is-error{color:var(--danger,#a33d36)}.jlsc-project-details{margin-top:12px}.jlsc-upload-progress-wrap{display:grid;gap:6px;margin:8px 0 0}.jlsc-upload-progress-label{min-height:16px;color:var(--muted);font-size:11px}.jlsc-upload-progress-wrap progress{width:100%;height:10px;accent-color:var(--accent)}.jlsc-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-@media(max-width:560px){.jlsc-upload-field{grid-template-columns:1fr}.jlsc-upload-picker{width:max-content!important}.jlsc-file-feedback{grid-column:auto}}
+/* ==========================================================================
+   Juris Craft Pakistan — JLSC Registration Styles (styles/jlsc-registration.css)
+   Scope: Responsive form layout, document upload dropzones, status badges,
+          and bilingual (EN / UR) readability without touching security/auth.
+   ========================================================================== */
+
+:root {
+  --jlsc-reg-radius: 12px;
+  --jlsc-reg-input-radius: 8px;
+  --jlsc-reg-border: var(--border, rgba(148, 163, 184, 0.28));
+  --jlsc-reg-surface: var(--surface, #ffffff);
+  --jlsc-reg-bg-soft: var(--bg, #f8fafc);
+  --jlsc-reg-ink: var(--ink, #0f172a);
+  --jlsc-reg-muted: var(--muted, #475569);
+  --jlsc-reg-accent: var(--accent, #2f6f62);
+  --jlsc-reg-accent-ink: var(--accent-ink, #ffffff);
+  --jlsc-reg-danger: var(--danger, #dc2626);
+}
+
+/* 1. REGISTRATION CONTAINER & FORM GRID */
+.jlsc-reg-form,
+#jlsc-registration-mount form {
+  display: grid;
+  gap: 18px;
+}
+
+.jlsc-reg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.jlsc-reg-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.jlsc-reg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jlsc-reg-field label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--jlsc-reg-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jlsc-reg-field label .req {
+  color: var(--jlsc-reg-danger);
+  font-weight: 700;
+}
+
+.jlsc-reg-hint {
+  font-size: 12px;
+  color: var(--jlsc-reg-muted);
+  line-height: 1.5;
+}
+
+/* 2. INPUTS, SELECTS & TEXTAREAS */
+.jlsc-reg-input,
+#jlsc-registration-mount input[type="text"],
+#jlsc-registration-mount input[type="email"],
+#jlsc-registration-mount input[type="tel"],
+#jlsc-registration-mount input[type="number"],
+#jlsc-registration-mount input[type="date"],
+#jlsc-registration-mount select,
+#jlsc-registration-mount textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--jlsc-reg-ink);
+  background: var(--jlsc-reg-surface);
+  border: 1px solid var(--jlsc-reg-border);
+  border-radius: var(--jlsc-reg-input-radius);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jlsc-reg-input:focus,
+#jlsc-registration-mount input:focus,
+#jlsc-registration-mount select:focus,
+#jlsc-registration-mount textarea:focus {
+  outline: none;
+  border-color: var(--jlsc-reg-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--jlsc-reg-accent) 18%, transparent);
+}
+
+#jlsc-registration-mount textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+/* 3. DOCUMENT UPLOAD DROPZONE & FILE PREVIEW */
+.jlsc-upload-box {
+  border: 1.5px dashed var(--jlsc-reg-border);
+  border-radius: var(--jlsc-reg-radius);
+  padding: 18px;
+  background: var(--jlsc-reg-bg-soft);
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.jlsc-upload-box:hover,
+.jlsc-upload-box:focus-within {
+  border-color: var(--jlsc-reg-accent);
+  background: color-mix(in srgb, var(--jlsc-reg-accent) 4%, var(--jlsc-reg-bg-soft));
+}
+
+.jlsc-upload-box input[type="file"] {
+  width: 100%;
+  max-width: 340px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.jlsc-doc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--jlsc-reg-accent) 12%, transparent);
+  color: var(--jlsc-reg-ink);
+}
+
+/* 4. RECRUITMENT POSTER & ANNOUNCEMENT BANNER */
+.jlsc-poster-frame {
+  border: 1px solid var(--jlsc-reg-border);
+  border-radius: var(--jlsc-reg-radius);
+  overflow: hidden;
+  background: var(--jlsc-reg-bg-soft);
+  margin-bottom: 20px;
+}
+
+.jlsc-poster-frame img {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+/* 5. STATUS BADGES & SUBMISSION FEEDBACK */
+.jlsc-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.jlsc-status-pending {
+  background: rgba(234, 179, 8, 0.14);
+  color: #92400e;
+}
+
+.jlsc-status-approved {
+  background: rgba(22, 163, 74, 0.14);
+  color: #166534;
+}
+
+.jlsc-status-rejected {
+  background: rgba(220, 38, 38, 0.14);
+  color: #991b1b;
+}
+
+.jlsc-reg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--jlsc-reg-border);
+}
+
+/* 6. BILINGUAL / URDU & RESPONSIVE ADJUSTMENTS */
+:lang(ur) .jlsc-reg-field label,
+[dir="rtl"] .jlsc-reg-field label {
+  font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
+  line-height: 2;
+}
+
+@media (max-width: 768px) {
+  .jlsc-reg-row,
+  .jlsc-reg-row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .jlsc-reg-actions {
+    justify-content: stretch;
+  }
+
+  .jlsc-reg-actions .btn,
+  .jlsc-reg-actions button {
+    width: 100%;
+  }
+}
