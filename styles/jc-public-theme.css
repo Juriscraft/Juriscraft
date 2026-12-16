@@ -1,0 +1,82 @@
+:root,
+:root[data-theme="light"]{
+  color-scheme:light;
+  --jc-bg:#f3f7f8;
+  --jc-bg-soft:#e8f0f1;
+  --jc-surface:#ffffff;
+  --jc-surface-2:#f8fbfb;
+  --jc-ink:#172532;
+  --jc-muted:#607180;
+  --jc-line:#d5e1e4;
+  --jc-primary:#087f83;
+  --jc-primary-strong:#056568;
+  --jc-navy:#102c42;
+  --jc-gold:#d5a84b;
+  --jc-gold-soft:#fff5d9;
+  --jc-success:#176b4b;
+  --jc-danger:#a52a34;
+  --jc-shadow:0 18px 45px rgba(13,37,56,.09);
+  --jc-shadow-hover:0 22px 55px rgba(13,37,56,.16);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --jc-bg:#0b1720;
+  --jc-bg-soft:#102732;
+  --jc-surface:#122734;
+  --jc-surface-2:#172f3b;
+  --jc-ink:#edf7f5;
+  --jc-muted:#afc2c6;
+  --jc-line:#2b4b55;
+  --jc-primary:#51c8bd;
+  --jc-primary-strong:#82e2d5;
+  --jc-navy:#071923;
+  --jc-gold:#f1c866;
+  --jc-gold-soft:#3a301d;
+  --jc-success:#70d4a5;
+  --jc-danger:#ff9da6;
+  --jc-shadow:0 18px 45px rgba(0,0,0,.28);
+  --jc-shadow-hover:0 24px 58px rgba(0,0,0,.42);
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="default"]{
+    color-scheme:dark;
+    --jc-bg:#0b1720;--jc-bg-soft:#102732;--jc-surface:#122734;--jc-surface-2:#172f3b;--jc-ink:#edf7f5;--jc-muted:#afc2c6;--jc-line:#2b4b55;--jc-primary:#51c8bd;--jc-primary-strong:#82e2d5;--jc-navy:#071923;--jc-gold:#f1c866;--jc-gold-soft:#3a301d;--jc-success:#70d4a5;--jc-danger:#ff9da6;--jc-shadow:0 18px 45px rgba(0,0,0,.28);--jc-shadow-hover:0 24px 58px rgba(0,0,0,.42)
+  }
+}
+:root[data-theme="default"]{color-scheme:light}
+html,body{background:var(--jc-bg)!important;color:var(--jc-ink)!important;transition:background-color .22s ease,color .22s ease}
+body{min-height:100vh}
+body a{color:var(--jc-primary)}
+body :where(button,a,input,select,textarea){transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+body :where(button,a,.btn,[role="button"]):focus-visible{outline:3px solid var(--jc-gold);outline-offset:3px}
+body :where(button,.btn,[role="button"]){cursor:pointer}
+body :where(.card,.form-card,.faq-item,.panel,.surface,.content-card,.info-card,.directory-card,.office-card,.hero-card,.jlsc-card,.stat-card,.notice-card){background:var(--jc-surface);color:var(--jc-ink);border-color:var(--jc-line);box-shadow:var(--jc-shadow)}
+body :where(.card,.form-card,.faq-item,.panel,.surface,.content-card,.info-card,.directory-card,.office-card,.jlsc-card,.stat-card,.notice-card):hover{box-shadow:var(--jc-shadow-hover)}
+body :where(.muted,.text-muted,small){color:var(--jc-muted)}
+body :where(input,select,textarea){background:var(--jc-surface);color:var(--jc-ink);border:1px solid var(--jc-line)}
+body :where(input,select,textarea)::placeholder{color:var(--jc-muted)}
+body :where(input,select,textarea):focus{border-color:var(--jc-primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--jc-primary) 18%,transparent);outline:0}
+body :where(.btn,.button,button.primary,.primary-action){border:2px solid transparent;border-radius:9px;font-weight:700;cursor:pointer}
+body :where(.btn-primary,.primary-action,button.primary){background:var(--jc-primary);color:#fff;border-color:var(--jc-primary)}
+body :where(.btn-primary,.primary-action,button.primary):hover{background:var(--jc-primary-strong);border-color:var(--jc-primary-strong);transform:translateY(-1px)}
+body :where(.btn-secondary,.secondary-action){background:var(--jc-gold);color:var(--jc-navy);border-color:var(--jc-gold)}
+body :where(.btn-outline,.outline-action){background:transparent;color:var(--jc-primary);border-color:var(--jc-primary)}
+body :where(.btn-outline,.outline-action):hover{background:var(--jc-primary);color:#fff}
+body :where(.table-wrap,.table-container,.responsive-table){overflow-x:auto;border:1px solid var(--jc-line);border-radius:12px;background:var(--jc-surface);box-shadow:var(--jc-shadow)}
+body table{width:100%;border-collapse:collapse;min-width:600px;color:var(--jc-ink)}
+body :where(th,td){padding:.78rem 1rem;border-bottom:1px solid var(--jc-line);text-align:left}
+body th{background:var(--jc-navy);color:#fff;font-weight:700}
+body tbody tr:nth-child(even){background:var(--jc-surface-2)}
+body tbody tr:hover{background:color-mix(in srgb,var(--jc-primary) 9%,var(--jc-surface))}
+body :where(.notice,.alert,.banner,.highlight,.callout){border-color:var(--jc-line)}
+body footer{background:var(--jc-navy);color:#d9e8ee;border-top:1px solid color-mix(in srgb,var(--jc-gold) 35%,transparent)}
+body footer a{color:var(--jc-gold)}
+.jc-footer-note{display:flex;gap:.8rem;align-items:flex-start;margin-top:1.1rem;padding:.9rem 1rem;border:1px solid color-mix(in srgb,var(--jc-gold) 55%,transparent);border-radius:10px;background:color-mix(in srgb,var(--jc-gold) 12%,transparent);color:inherit;font-size:.88rem;line-height:1.55}
+.jc-footer-note strong{color:var(--jc-gold);white-space:nowrap}
+.jc-aeo-answer{max-width:1180px;margin:1rem auto 0;padding:.85rem 1rem;border-left:4px solid var(--jc-gold);border-radius:0 9px 9px 0;background:var(--jc-surface);color:var(--jc-muted);box-shadow:var(--jc-shadow);font-size:.92rem}
+.jc-aeo-answer strong{color:var(--jc-ink)}
+@media(max-width:700px){.jc-aeo-answer{margin-inline:1rem}.jc-footer-note{flex-direction:column;gap:.25rem}body table{min-width:520px}}
+
+:root[data-theme="dark"] body :where(.card,.card-link,.form-card,.faq-item,.panel,.surface,.content-card,.info-card,.directory-card,.office-card,.jlsc-card,.stat-card,.notice-card){background:var(--jc-surface)!important;color:var(--jc-ink)!important;border-color:var(--jc-line)!important}
+:root[data-theme="dark"] body :where(.card,.card-link,.form-card,.faq-item,.panel,.surface,.content-card,.info-card,.directory-card,.office-card,.jlsc-card,.stat-card,.notice-card) :where(h1,h2,h3,h4,p,strong,span,li,a){color:inherit}
+@media (prefers-color-scheme:dark){:root[data-theme="default"] body :where(.card,.card-link,.form-card,.faq-item,.panel,.surface,.content-card,.info-card,.directory-card,.office-card,.jlsc-card,.stat-card,.notice-card){background:var(--jc-surface)!important;color:var(--jc-ink)!important;border-color:var(--jc-line)!important}:root[data-theme="default"] body :where(.card,.card-link,.form-card,.faq-item,.panel,.surface,.content-card,.info-card,.directory-card,.office-card,.jlsc-card,.stat-card,.notice-card) :where(h1,h2,h3,h4,p,strong,span,li,a){color:inherit}}

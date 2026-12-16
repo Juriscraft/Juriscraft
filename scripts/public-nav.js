@@ -4,6 +4,7 @@
  */
 (() => {
   const NAV_ID = "jc-public-nav";
+  const THEME_KEY = "jc-theme-mode";
   const navMarkup = `
     <a class="jc-public-brand" href="/" aria-label="Juris Craft Pakistan home">
       <img src="/assets/juriscraft-logo-transparent.png" alt="Juris Craft Pakistan logo">
@@ -18,8 +19,8 @@
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teaching &amp; Training <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/courses">Courses</a><a href="/courses/training">Trainings</a><a href="/courses/webinar">Webinars</a><a href="/courses/workshop">Workshops</a><a href="/courses/seminar">Sessions &amp; Seminars</a><a href="/syllabus-overview">Syllabus</a>
       </div></div>
-      <div class="jc-public-menu"><button type="button" aria-expanded="false">Law Students Councils <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
-        <a href="/law-students-councils">JLSC home</a><a href="/jlsc-registration">JLSC Registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
+      <div class="jc-public-menu"><button type="button" aria-expanded="false">Councils <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
+        <a href="/law-students-councils">Councils home</a><a href="/jlsc-registration">Council registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
       </div></div>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teams <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/my-teams#founders-co-founders">Founders &amp; Co-Founders</a><a href="/my-teams#founder-cabinets">Founder Cabinets</a><a href="/my-teams#national-wide-cabinets">National-Wide Cabinets</a><a href="/my-teams#province-wise-cabinets">Province-Wise Cabinets</a><a href="/my-teams#province-chapters">Province Chapters</a><a href="/my-teams#tehsil-level-cabinets">Tehsil Level Cabinets</a><a href="/my-teams#core-teams">Core Teams</a>
@@ -32,7 +33,25 @@
       </div></div>
       <a href="/contact">Contact</a>
     </div>
-    <div class="jc-public-actions"><a href="/login" class="jc-public-signin">Log in</a><a href="/signup" class="jc-public-signup">Sign up</a><button id="language-toggle" class="jc-public-language" type="button" aria-label="Switch to Urdu">اردو</button></div>`;
+    <div class="jc-public-actions"><a href="/login" class="jc-public-signin">Log in</a><a href="/signup" class="jc-public-signup">Sign up</a><div class="jc-theme-control"><button class="jc-theme-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="jc-theme-menu"><span aria-hidden="true">◐</span><span class="jc-theme-current">Theme</span><span aria-hidden="true">▾</span></button><div class="jc-theme-menu" id="jc-theme-menu" role="menu" aria-label="Theme mode"><button type="button" role="menuitemradio" data-theme-mode="light">Light</button><button type="button" role="menuitemradio" data-theme-mode="dark">Dark</button><button type="button" role="menuitemradio" data-theme-mode="default">Default (system)</button></div></div><button id="language-toggle" class="jc-public-language" type="button" aria-label="Switch to Urdu">اردو</button></div>`;
+
+  function readTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      return ["light", "dark", "default"].includes(saved) ? saved : "default";
+    } catch { return "default"; }
+  }
+
+  function applyTheme(mode) {
+    const selected = ["light", "dark", "default"].includes(mode) ? mode : "default";
+    document.documentElement.setAttribute("data-theme", selected);
+    try { localStorage.setItem(THEME_KEY, selected); } catch { /* storage may be unavailable */ }
+    const current = document.querySelector(".jc-theme-current");
+    if (current) current.textContent = selected === "default" ? "Default" : selected[0].toUpperCase() + selected.slice(1);
+    document.querySelectorAll("[data-theme-mode]").forEach((option) => {
+      option.setAttribute("aria-checked", String(option.dataset.themeMode === selected));
+    });
+  }
 
   function removeLegacyTopNavigation() {
     document.querySelectorAll("nav.jc-nav, header.jlsc-site-header, nav.mainnav:not(.toc), header.mainnav").forEach((el) => el.remove());
@@ -43,6 +62,7 @@
 
   function mount() {
     if (document.getElementById(NAV_ID)) return;
+    applyTheme(readTheme());
     removeLegacyTopNavigation();
     const nav = document.createElement("nav");
     nav.id = NAV_ID;
@@ -69,8 +89,25 @@
         });
       });
     });
-    document.addEventListener("click", (event) => { if (!nav.contains(event.target)) nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => menu.classList.remove("is-open")); });
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape") { nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => menu.classList.remove("is-open")); links.classList.remove("is-open"); mobile.setAttribute("aria-expanded", "false"); } });
+    const themeTrigger = nav.querySelector(".jc-theme-trigger");
+    const themeMenu = nav.querySelector(".jc-theme-menu");
+    themeTrigger.addEventListener("click", () => {
+      const open = themeMenu.classList.toggle("is-open");
+      themeTrigger.setAttribute("aria-expanded", String(open));
+    });
+    nav.querySelectorAll("[data-theme-mode]").forEach((option) => option.addEventListener("click", () => {
+      applyTheme(option.dataset.themeMode);
+      themeMenu.classList.remove("is-open");
+      themeTrigger.setAttribute("aria-expanded", "false");
+    }));
+    document.addEventListener("click", (event) => {
+      if (!nav.contains(event.target)) {
+        nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => menu.classList.remove("is-open"));
+        themeMenu.classList.remove("is-open");
+        themeTrigger.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") { nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => menu.classList.remove("is-open")); links.classList.remove("is-open"); themeMenu.classList.remove("is-open"); themeTrigger.setAttribute("aria-expanded", "false"); mobile.setAttribute("aria-expanded", "false"); } });
 
     nav.querySelectorAll(".yr").forEach((year) => { year.textContent = new Date().getFullYear(); });
 
@@ -82,6 +119,7 @@
       language.textContent = urdu ? "English" : "اردو";
       language.setAttribute("aria-label", urdu ? "Switch to English" : "Switch to Urdu");
     });
+    applyTheme(readTheme());
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true }); else mount();
 })();

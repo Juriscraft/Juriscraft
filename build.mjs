@@ -2,6 +2,7 @@ import * as esbuild from "esbuild";
 import { readFile, writeFile } from "node:fs/promises";
 
 await import("./scripts/build-jlsc-office-pages.mjs");
+await import("./scripts/enhance-public-pages.mjs");
 
 const shared = {
   bundle: true,
