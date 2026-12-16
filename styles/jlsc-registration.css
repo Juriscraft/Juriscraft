@@ -208,3 +208,6 @@
     width: 100%;
   }
 }
+
+/* Persisted recruitment poster: responsive, contained, and rounded on every viewport. */
+.jlsc-banner-media img{width:100%;height:auto;max-width:100%;object-fit:contain;border-radius:12px}

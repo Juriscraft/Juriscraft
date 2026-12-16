@@ -30,11 +30,11 @@ applyThemeIcon();
 // ---- user menu dropdown ----
 function toggleUserMenu(){
   var menu=document.getElementById("user-dd-menu"), trigger=document.querySelector("#user-dd-wrap .avatar-btn");
-  var open=menu.classList.toggle("show"); if(trigger) trigger.setAttribute("aria-expanded",String(open));
+  if(!menu) return; var open=menu.classList.toggle("show"); if(trigger) trigger.setAttribute("aria-expanded",String(open));
 }
 
 // ---- homepage "Publications" nav dropdown: Blog / Articles / Events / Notices & Announcements / Gallery ----
-function togglePubNavMenu(e){ e.preventDefault(); document.getElementById("pub-nav-menu").classList.toggle("show"); return false; }
+function togglePubNavMenu(e){ e.preventDefault(); var menu=document.getElementById("pub-nav-menu"); if(menu) menu.classList.toggle("show"); return false; }
 function toggleJLSCNavMenu(e, suffix){ e.preventDefault(); const menu = document.getElementById("jlsc-nav-menu-" + (suffix || "home")); if (menu) menu.classList.toggle("show"); return false; }
 function toggleTeamsNavMenu(e, suffix){ e.preventDefault(); const menu = document.getElementById("teams-nav-menu-" + (suffix || "home")); if (menu) menu.classList.toggle("show"); return false; }
 
@@ -141,7 +141,7 @@ document.addEventListener("click", (e) => {
 let NOTIF = { items: [], unread: 0 };
 function toggleNotifMenu(){
   const menu=document.getElementById("notif-dd-menu"), trigger=document.querySelector("#notif-dd-wrap > button");
-  const open = menu.classList.toggle("show");
+  if(!menu) return; const open = menu.classList.toggle("show");
   if(trigger) trigger.setAttribute("aria-expanded",String(open));
   if (open) loadNotifications();
 }
@@ -191,7 +191,7 @@ document.addEventListener("click", async (e) => {
   const row = e.target.closest("[data-notif-open]"); if (!row) return;
   const n = NOTIF.items.find(x => x.id === row.dataset.notifOpen); if (!n) return;
   if (!n.is_read) { await supabase.from("notifications").update({ is_read: true }).eq("id", n.id); }
-  document.getElementById("notif-dd-menu").classList.remove("show");
+  var notifMenu=document.getElementById("notif-dd-menu"); if(notifMenu) notifMenu.classList.remove("show");
   if (n.case_id) { setPanel("cases"); setTimeout(() => openCase(n.case_id), 150); }
   else if (n.type === "task") setPanel("tasks");
   else if (n.type === "ingestion") setPanel("ingest");
