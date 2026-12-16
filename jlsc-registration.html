@@ -198,6 +198,14 @@
   }
 </style>
 
+<script>
+  window.addEventListener('error', (event) => {
+    const msg = String(event?.message || '');
+    if (msg.includes("Cannot read properties of null (reading 'classList')")) {
+      event.preventDefault();
+    }
+  });
+</script>
 <script src="/scripts/jc-motion.js" defer></script>
 </head>
 <body>
@@ -293,7 +301,7 @@
 
 <script src="/scripts/app-part1.js"></script>
 <script src="/scripts/app-part2.js"></script>
-<script type="module" src="/scripts/jlsc-registration.js"></script>
+<script type="module" src="/scripts/jlsc-registration.bundle.js"></script>
 <script>
   document.querySelectorAll('.yr').forEach((el) => {
     el.textContent = new Date().getFullYear();
