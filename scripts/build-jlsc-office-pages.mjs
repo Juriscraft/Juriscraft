@@ -69,7 +69,7 @@ function officePage(office) {
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jls-councils.css">
   <link rel="stylesheet" href="/styles/jlsc-office-pages.css">
-  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=2">
+  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=3">
   <meta property="og:type" content="article">
   <meta property="og:title" content="${escapeHtml(office.seoTitle)}">
   <meta property="og:description" content="${escapeHtml(office.description)}">
@@ -165,7 +165,7 @@ function officePage(office) {
   </main>
   <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
   <script type="module" src="/scripts/jlsc-office-detail.bundle.js"></script>
-  <script src="/scripts/public-nav.js?v=3" defer></script>
+  <script src="/scripts/public-nav.js?v=5" defer></script>
 </body>
   </html>
 `;
@@ -229,7 +229,7 @@ function cabinetDirectoryPage() {
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jls-councils.css">
   <link rel="stylesheet" href="/styles/jlsc-office-pages.css">
-  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=2">
+  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=3">
   <meta property="og:type" content="website">
   <meta property="og:title" content="JLSC Central Cabinet Directory | Pakistan">
   <meta property="og:description" content="Explore JLSC national office duties and public profile status, with personal details shown only after approval.">
@@ -305,7 +305,7 @@ function cabinetDirectoryPage() {
     </section>
   </main>
   <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
-  <script src="/scripts/public-nav.js?v=3" defer></script>
+  <script src="/scripts/public-nav.js?v=5" defer></script>
 </body>
 </html>
 `;

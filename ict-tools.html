@@ -9,7 +9,7 @@
 <meta name="twitter:title" content="JurisCraft AI | JurisCraft Pakistan">
 <meta name="twitter:description" content="JurisCraft AI — Pakistan legal practice, learning, research and workspace tools.">
 <meta name="twitter:image" content="https://juriscraftpakistan.com/icons/og-image.png">
-  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=2">
+  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=3">
   <link rel="stylesheet" href="/styles/jc-public-theme.css?v=3">
   <meta name="author" content="Juris Craft Pakistan">
   <meta name="twitter:url" content="https://juriscraftpakistan.com/ict-tools.html">
@@ -30,6 +30,6 @@ card(r.title,`${r.jurisdiction} · ${r.effective_from}${r.effective_to?` through
 }catch(error){console.error(error);$('status').textContent='The reference query failed. Please try again later or contact support if the issue continues.';empty('No legal calculation was made.');}}
 function updateInputs(){ $('date-wrap').classList.toggle('hidden',view==='courts'||view==='police'||view==='benches');$('amount-wrap').classList.toggle('hidden',view!=='fees'||$('rule-type').value==='jurisdiction');$('rule-type-wrap').classList.toggle('hidden',view!=='fees');}
 btns.forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateInputs();run();}));$('filter-form').addEventListener('submit',e=>{e.preventDefault();run();});$('rule-type').addEventListener('change',()=>{updateInputs();run();});$('start-date').value=new Date().toISOString().slice(0,10);if(db)run();
-</script>  <script src="/scripts/public-nav.js?v=3" defer></script>
+</script>  <script src="/scripts/public-nav.js?v=5" defer></script>
 <footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan · Pakistan</span></div><div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div></footer>
 </body></html>

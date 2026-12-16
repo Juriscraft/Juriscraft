@@ -8,7 +8,7 @@
   const navMarkup = `
     <a class="jc-public-brand" href="/" aria-label="Juris Craft Pakistan home">
       <img src="/assets/juriscraft-logo-transparent.png" alt="Juris Craft Pakistan logo">
-      <span>Juris Craft Pakistan</span>
+      <span>JurisCraft Pakistan</span>
     </a>
     <button class="jc-public-mobile-toggle" type="button" aria-expanded="false" aria-controls="${NAV_ID}-links" aria-label="Open navigation"><span></span><span></span><span></span></button>
     <div class="jc-public-links" id="${NAV_ID}-links">
@@ -19,8 +19,8 @@
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teaching &amp; Training <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/courses">Courses</a><a href="/courses/training">Trainings</a><a href="/courses/webinar">Webinars</a><a href="/courses/workshop">Workshops</a><a href="/courses/seminar">Sessions &amp; Seminars</a><a href="/syllabus-overview">Syllabus</a>
       </div></div>
-      <div class="jc-public-menu"><button type="button" aria-expanded="false">Councils <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
-        <a href="/law-students-councils">Councils home</a><a href="/jlsc-registration">Council registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
+      <div class="jc-public-menu"><button type="button" aria-expanded="false">JurisCraft Law Students Councils <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
+        <a href="/law-students-councils">JurisCraft Law Students Councils home</a><a href="/jlsc-registration">Council registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
       </div></div>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teams <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/my-teams#founders-co-founders">Founders &amp; Co-Founders</a><a href="/my-teams#founder-cabinets">Founder Cabinets</a><a href="/my-teams#national-wide-cabinets">National-Wide Cabinets</a><a href="/my-teams#province-wise-cabinets">Province-Wise Cabinets</a><a href="/my-teams#province-chapters">Province Chapters</a><a href="/my-teams#tehsil-level-cabinets">Tehsil Level Cabinets</a><a href="/my-teams#core-teams">Core Teams</a>
@@ -54,9 +54,10 @@
   }
 
   function removeLegacyTopNavigation() {
-    document.querySelectorAll("nav.jc-nav, header.jlsc-site-header, nav.mainnav:not(.toc), header.mainnav").forEach((el) => el.remove());
+    document.querySelectorAll("nav.jc-nav, header.jlsc-site-header, nav.mainnav:not(.toc), header.mainnav, header > nav.mainnav, header > nav.jc-nav").forEach((el) => el.remove());
     document.querySelectorAll("header").forEach((header) => {
       if (header.querySelector("nav:not(.toc):not(.jlsc-office-breadcrumb)") && !header.id?.startsWith("app")) header.remove();
+      else if (!header.id?.startsWith("app") && !header.textContent.trim() && !header.querySelector("nav")) header.remove();
     });
   }
 

@@ -30,7 +30,7 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
   <script src="/scripts/nav-dropdown.js" defer></script>
-  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=2">
+  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=3">
   <link rel="stylesheet" href="/styles/jc-public-theme.css?v=3">
   <meta name="author" content="Juris Craft Pakistan">
   <meta property="og:type" content="website">
@@ -80,6 +80,6 @@
   $("date-form").addEventListener("submit", (event) => { event.preventDefault(); const interval = calculateDateInterval($("date-start").value, $("date-end").value, $("date-inclusive").checked); if (!interval.ok) return showResult("date-result", `<strong>${esc(interval.error)}</strong>`, "result error"); const offsetValue = $("date-offset").value; const offset = offsetValue === "" ? null : addCalendarDays($("date-start").value, offsetValue); if (offset && !offset.ok) return showResult("date-result", `<strong>${esc(offset.error)}</strong>`, "result error"); showResult("date-result", `<span class="tag">Calendar result</span><p><strong>${interval.totalDays.toLocaleString()} day(s)</strong> (${interval.weeks} week(s) and ${interval.remainingDays} day(s))</p><p>${interval.inclusive ? "Inclusive" : "Exclusive"} interval from ${esc(interval.startDate)} to ${esc(interval.endDate)}.</p>${offset ? `<p>Offset result: <strong>${esc(offset.resultDate)}</strong> (${offset.dayCount >= 0 ? "added" : "subtracted"} ${Math.abs(offset.dayCount)} calendar day(s)).</p>` : ""}<p class="small">Calendar arithmetic only. Court holidays and statutory adjustments are not applied.</p>`); });
   $("document-form").addEventListener("submit", (event) => { event.preventDefault(); const result = analyzeDocumentText($("document-text").value); showResult("document-result", `<span class="tag">Local analysis</span><ul class="breakdown"><li>Words: ${result.words.toLocaleString()}</li><li>Characters: ${result.characters.toLocaleString()} (${result.charactersWithoutSpaces.toLocaleString()} without spaces)</li><li>Paragraphs: ${result.paragraphs.toLocaleString()}</li><li>Lines: ${result.lines.toLocaleString()}</li><li>Estimated pages at 500 words/page: ${result.estimatedPages.toLocaleString()}</li></ul><p class="small">Text is analyzed in this browser and is not saved or uploaded by this utility.</p>`); });
 </script>
-  <script src="/scripts/public-nav.js?v=3" defer></script>
+  <script src="/scripts/public-nav.js?v=5" defer></script>
 </body>
 </html>

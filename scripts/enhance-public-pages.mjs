@@ -70,7 +70,7 @@ for (const file of pageFiles) {
   }
   const hasFaqContent = /faq|frequently asked|common questions/i.test(html);
   if (!html.includes('class="jc-footer-note"')) {
-    const note = `<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>`;
+    const note = `<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">JurisCraft Law Students Councils</a></span></div>`;
     if (html.includes("</footer>")) html = html.replace("</footer>", `${note}\n</footer>`);
     else html = html.replace(/<\/body>/i, `<footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan · Pakistan</span></div>${note}</footer>\n</body>`);
   }
