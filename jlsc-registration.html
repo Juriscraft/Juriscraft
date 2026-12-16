@@ -1,71 +1,303 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JLSC Registration &amp; Recruitment | JurisCraft Pakistan</title>
-  <meta name="description" content="Apply for JLSC student, advocate and office-bearer roles through the protected registration workflow.">
-  <link rel="canonical" href="https://juriscraftpakistan.com/jlsc-registration">
-  <link rel="stylesheet" href="/styles/jc-global.css">
-  <link rel="stylesheet" href="/styles/nav.css">
-  <link rel="stylesheet" href="/styles/jls-councils.css">
-  <link rel="stylesheet" href="/styles/jlsc-registration.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>JLSC Registration — Law Students Councils | Juris Craft Pakistan</title>
+<meta name="description" content="Apply for Law Students Councils (JLSC) membership and registration under Juris Craft Pakistan — review eligibility, required details, and council participation across Pakistan.">
+<meta name="keywords" content="JLSC Registration, Law Students Councils Registration, Juris Craft Pakistan, Law Student Council Application, Pakistan Law Students">
+<meta name="author" content="Juris Craft Pakistan">
+
+<link rel="canonical" href="https://juriscraftpakistan.com/jlsc-registration">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
+
+<meta property="og:title" content="JLSC Registration — Law Students Councils | Juris Craft Pakistan">
+<meta property="og:description" content="Submit your Law Students Councils (JLSC) registration details and explore council participation on Juris Craft Pakistan.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://juriscraftpakistan.com/jlsc-registration">
+<meta property="og:site_name" content="Juris Craft Pakistan">
+<meta property="og:locale" content="en_PK">
+<meta property="og:image" content="https://juriscraftpakistan.com/icons/og-image.png">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JLSC Registration — Law Students Councils | Juris Craft Pakistan">
+<meta name="twitter:description" content="Submit your Law Students Councils (JLSC) registration details and explore council participation on Juris Craft Pakistan.">
+<meta name="twitter:image" content="https://juriscraftpakistan.com/icons/og-image.png">
+
+<script type="application/ld+json" id="jc-jlsc-reg-jsonld">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://juriscraftpakistan.com/jlsc-registration#webpage",
+      "url": "https://juriscraftpakistan.com/jlsc-registration",
+      "name": "JLSC Registration — Law Students Councils | Juris Craft Pakistan",
+      "inLanguage": ["en-PK", "ur-PK"],
+      "isPartOf": {
+        "@id": "https://juriscraftpakistan.com/#website"
+      },
+      "about": {
+        "@id": "https://juriscraftpakistan.com/#jlsc-council"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://juriscraftpakistan.com/#jlsc-reg-faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Who can apply for JLSC registration on Juris Craft Pakistan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Law students and eligible applicants across Pakistan can apply for Law Students Councils (JLSC) registration through the registration portal and provide accurate student and verification details."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where can applicants check Central Cabinet and regional cabinet tiers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Central Cabinet information is available on /central-cabinet and /central-cabinet-elections, while Founder, National-Wide, Province-Wise, Province Chapters, and Tehsil Level Cabinets appear under /my-teams."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2F6F62">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/styles/main/01-base-tokens.css">
+<link rel="stylesheet" href="/styles/main/02-marketing-auth.css">
+<link rel="stylesheet" href="/styles/jls-councils.css">
+<link rel="stylesheet" href="/styles/jlsc-registration.css">
+<link rel="stylesheet" href="/styles/jc-global.css">
+<link rel="stylesheet" href="/styles/jc-surface-polish.css">
+
+<style>
+  :root {
+    --jc-reg-radius: 12px;
+    --jc-reg-accent: var(--accent, #2f6f62);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    line-height: 1.65;
+  }
+
+  :lang(ur),
+  [dir="rtl"] {
+    font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
+    line-height: 2.05;
+    word-spacing: 0.04em;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--jc-reg-radius);
+  }
+
+  .jc-reg-shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 40px 24px 84px;
+  }
+
+  .jc-reg-hero {
+    border: 1px solid var(--border);
+    border-radius: var(--jc-reg-radius);
+    padding: 28px;
+    background: var(--surface, rgba(255, 255, 255, 0.92));
+    margin-bottom: 28px;
+  }
+
+  .jc-reg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 20px 0 32px;
+  }
+
+  .jc-reg-card {
+    border: 1px solid var(--border);
+    border-inline-start: 4px solid var(--jc-reg-accent);
+    border-radius: var(--jc-reg-radius);
+    padding: 18px;
+    background: var(--surface, rgba(255, 255, 255, 0.92));
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .jc-reg-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .jc-reg-mount-card {
+    border: 1px solid var(--border);
+    border-radius: var(--jc-reg-radius);
+    padding: 22px;
+    background: var(--surface, rgba(255, 255, 255, 0.92));
+  }
+
+  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--jc-reg-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    .jc-nav,
+    footer {
+      display: none !important;
+    }
+
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+  }
+</style>
+
+<script src="/scripts/jc-motion.js" defer></script>
 </head>
-<body class="jlsc-page jlsc-registration-page">
-  <header class="jlsc-site-header"><div class="jlsc-shell">
-    <a class="jlsc-brand" href="/law-students-councils" aria-label="JurisCraft Law Students Councils home"><span class="jlsc-brand-mark">JC</span><span><strong>JurisCraft</strong><small>Law Students Councils</small></span></a>
-    <nav class="mainnav jlsc-nav" aria-label="Primary navigation"><a href="/law-students-councils">JLSC home</a><a href="/central-cabinet">Central Cabinet</a><a class="jlsc-nav-active" href="/jlsc-registration">Registration</a></nav>
-    <div class="jlsc-header-actions"><a class="jlsc-secondary-btn" href="/contact">Contact</a><a class="jlsc-primary-btn" href="/login">Sign in</a></div>
-  </div></header>
+<body>
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <main>
-    <section class="jlsc-registration-hero"><div class="jlsc-shell jlsc-registration-intro-layout">
-      <div class="jlsc-registration-intro"><p class="jlsc-kicker">JLSC recruitment and membership</p><h1>Register for a JLSC seat or membership pathway.</h1><p class="jlsc-lead">Complete one protected proforma for student, advocate and office-bearer applications. Every submission is reviewed before selection or public appointment.</p></div>
-      <div class="jlsc-banner-frame" id="jlsc-recruitment-banner" aria-live="polite"><div class="jlsc-banner-placeholder"><span class="jlsc-banner-badge">ADVERTISEMENT / RECRUITMENT</span><h2>JLSC recruitment updates</h2><p>The latest approved recruitment poster will appear here.</p></div></div>
-    </div></section>
+<nav class="jc-nav" aria-label="JLSC registration navigation">
+  <div class="container jc-nav-inner">
+    <a class="jc-wordmark" href="/" style="text-decoration:none;color:inherit">Juris Craft Pakistan</a>
+    <div class="jc-navlinks">
+      <a href="/law-students-councils">JLSC Home</a>
+      <a href="/jlsc-registration" aria-current="page">JLSC Registration</a>
+      <a href="/central-cabinet">Central Cabinet</a>
+      <a href="/central-cabinet-elections">Cabinet Applications</a>
+      <a href="/my-teams">Teams</a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="/login" class="btn btn-ghost">Log in</a>
+      <a href="/signup" class="btn btn-primary">Sign up</a>
+    </div>
+  </div>
+</nav>
 
-    <section class="jlsc-section jlsc-section-muted"><div class="jlsc-shell jlsc-registration-layout">
-      <div>
-        <div class="jlsc-section-heading"><div><p class="jlsc-kicker">Unified role proforma</p><h2>Tell us where you can serve</h2></div><p>Sign in first so your submission reference and review status remain connected to your account.</p></div>
-        <form id="jlsc-registration-form" class="jlsc-registration-form" novalidate>
-          <fieldset><legend>Role and applicant category</legend><div class="jlsc-form-fields">
-            <label>Seat / tier level<select name="tier_level" required><option value="">Loading active recruitment tiers…</option></select></label>
-            <label>Applied position<select name="applied_position" required><option value="">Loading active recruitment positions…</option></select></label>
-            <label>Applicant category<select name="applicant_category" required><option value="">Select category</option><option value="law_student">Law Student</option><option value="advocate">Advocate</option></select></label>
-          </div><div id="jlsc-recruitment-timing" class="jlsc-recruitment-timing" aria-live="polite"><strong>Recruitment timing</strong><span>Loading the active recruitment deadline…</span></div></fieldset>
-          <fieldset><legend>Personal and contact details</legend><div class="jlsc-form-fields">
-            <label>Full name<input name="full_name" autocomplete="name" required maxlength="160"></label><label>Father's name<input name="fathers_name" required maxlength="160"></label>
-            <label>CNIC<input name="cnic" inputmode="numeric" required maxlength="40" placeholder="XXXXX-XXXXXXX-X"></label><label>Email<input name="email" type="email" autocomplete="email" required maxlength="240"></label>
-            <label>Phone / WhatsApp number<input name="phone_whatsapp" type="tel" autocomplete="tel" required maxlength="40"></label><label class="jlsc-field-full">Complete residential address<textarea name="residential_address" rows="3" required maxlength="800"></textarea></label>
-          </div></fieldset>
-          <fieldset><legend>Education, practice and experience</legend><div class="jlsc-form-fields">
-            <label>University / law college / bar association<input name="university_or_bar" required maxlength="240"></label><label>Semester / year of practice<input name="semester_or_practice" required maxlength="120" placeholder="e.g. LL.B Semester 6 or 3 years"></label>
-            <label class="jlsc-field-full">Relevant leadership experience<textarea name="leadership_experience" rows="4" maxlength="3000" placeholder="Student societies, bar service, campaigns, projects or other relevant work"></textarea></label>
-            <label class="jlsc-field-full">Statement of purpose / vision<textarea name="statement_of_purpose" rows="6" required minlength="20" maxlength="4000" placeholder="What will you contribute in this role?"></textarea></label>
-          </div></fieldset>
-          <fieldset class="jlsc-attachments-fieldset"><legend>Supporting documents &amp; portfolio</legend><p class="jlsc-upload-intro">Attach relevant evidence for reviewers. Files are private and visible only to you and authorised JLSC reviewers.</p>
-            <div class="jlsc-upload-field"><div><strong>CV / Resume</strong><small>PDF, DOC or DOCX · up to 10 MB · one file</small></div><label class="jlsc-upload-picker"><span>Choose CV / Resume</span><input id="jlsc-cv-file" name="cv_file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><span class="jlsc-visually-hidden">Select a CV or resume file</span></label><span id="jlsc-cv-selected" class="jlsc-file-feedback" role="status" aria-live="polite">No file selected</span></div>
-            <div class="jlsc-upload-field"><div><strong>Certificates &amp; Achievements</strong><small>PDF, JPG, PNG or WebP · up to 10 MB each · up to 8 files</small></div><label class="jlsc-upload-picker"><span>Choose certificates</span><input id="jlsc-certificates-files" name="certificates_files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"><span class="jlsc-visually-hidden">Select one or more certificates or achievement files</span></label><span id="jlsc-certificates-selected" class="jlsc-file-feedback" role="status" aria-live="polite">No file selected</span></div>
-            <div class="jlsc-upload-field"><div><strong>Related Projects / Experience Proof</strong><small>PDF, DOC, DOCX, JPG, PNG or WebP · up to 25 MB each · up to 5 files</small></div><label class="jlsc-upload-picker"><span>Choose project files</span><input id="jlsc-project-files" name="projects_files" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp"><span class="jlsc-visually-hidden">Select related project or experience proof files</span></label><span id="jlsc-projects-selected" class="jlsc-file-feedback" role="status" aria-live="polite">No file selected</span></div>
-            <div class="jlsc-form-fields jlsc-project-details"><label>Optional project / portfolio link<input name="project_link" type="url" maxlength="2048" placeholder="https://…"></label><label class="jlsc-field-full">Optional project / experience description<textarea name="project_description" rows="3" maxlength="2000" placeholder="Briefly describe your role or the work shown in your attachments"></textarea></label></div>
-            <p class="jlsc-upload-limit">Maximum combined upload: 50 MB. Files upload securely after you submit your application.</p>
-            <div class="jlsc-upload-progress-wrap"><label for="jlsc-upload-progress" id="jlsc-upload-progress-label" class="jlsc-upload-progress-label"></label><progress id="jlsc-upload-progress" max="100" value="0" hidden aria-label="File upload progress"></progress></div>
-          </fieldset>
-          <fieldset><legend>Source attribution</legend><div class="jlsc-form-fields">
-            <label>Where did you hear about us?<select name="source_attribution" required><option value="">Select one</option><option value="whatsapp">WhatsApp</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="university_bar">University / Bar</option><option value="friend_referral">Friend / Referral</option><option value="other">Other</option></select></label><label id="source-other-wrap" hidden>Other source<input name="source_other" maxlength="160"></label>
-          </div></fieldset>
-          <label class="jlsc-check"><input type="checkbox" name="consent" required> I confirm that this information is accurate and understand that submission is not appointment. Sensitive records remain restricted to authorised reviewers.</label>
-          <div class="form-actions"><button class="jlsc-primary-btn" type="submit" id="jlsc-registration-submit">Submit registration</button><span class="jlsc-form-status" id="jlsc-registration-status" role="status" aria-live="polite"></span></div>
-        </form>
+<main class="jc-reg-shell" id="jlsc-registration-main">
+  <header class="jc-reg-hero">
+    <div class="jc-eyebrow">Law Students Councils (JLSC) · Registration</div>
+    <h1 style="font-family:'Source Serif 4',serif;margin:8px 0 10px">JLSC Registration Portal</h1>
+    <p style="margin:0;color:var(--ink-soft);max-width:68ch">
+      Register for Law Students Councils (JLSC) under Juris Craft Pakistan to join student legal initiatives, research circles, moot programs, and council activities across Pakistan.
+    </p>
+    <p dir="rtl" lang="ur" style="margin:10px 0 0;color:var(--ink-soft)">
+      جورس کرافٹ پاکستان کے تحت لا اسٹوڈنٹس کونسلز (JLSC) میں رجسٹریشن کے لیے اپنی تفصیلات جمع کرائیں اور طلبہ کے قانونی و تعلیمی پروگرامز کا حصہ بنیں۔
+    </p>
+    <div class="jc-citation-meta" style="margin-top:14px">
+      <span>Scope: Law Students Councils (JLSC) · Pakistan</span>
+    </div>
+  </header>
+
+  <section class="jc-section" id="jlsc-reg-steps" aria-labelledby="jlsc-reg-steps-heading">
+    <div class="jc-eyebrow">Direct Overview</div>
+    <h2 id="jlsc-reg-steps-heading">What to keep ready before submitting</h2>
+    <div class="jc-reg-grid">
+      <article class="jc-reg-card">
+        <h3 style="margin:0 0 6px;font-size:16px">1. Accurate Student Details</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px">Ensure your full name, contact information, and academic/council details match your records.</p>
+      </article>
+      <article class="jc-reg-card">
+        <h3 style="margin:0 0 6px;font-size:16px">2. Supporting Documents</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px">Keep clear copies of required applicant documents ready when requested by the registration workflow.</p>
+      </article>
+      <article class="jc-reg-card">
+        <h3 style="margin:0 0 6px;font-size:16px">3. Review &amp; Verification</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px">Submissions follow the council's standard review and verification process before confirmation.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="jc-section" id="jlsc-reg-form-section" aria-labelledby="jlsc-reg-form-heading">
+    <div class="jc-eyebrow">Registration Form</div>
+    <h2 id="jlsc-reg-form-heading">Submit JLSC Registration</h2>
+    <div class="jc-reg-mount-card" id="jlsc-registration-mount">
+      <div class="state-msg">Loading JLSC registration interface…</div>
+    </div>
+  </section>
+
+  <section class="jc-section" id="jlsc-reg-faq" aria-labelledby="jlsc-reg-faq-heading">
+    <div class="jc-eyebrow">Quick Answers (AEO)</div>
+    <h2 id="jlsc-reg-faq-heading">Common Questions About JLSC Registration</h2>
+    <div class="jc-reg-grid">
+      <div class="jc-reg-card">
+        <h3 style="margin:0 0 6px;font-size:15px">Does JLSC registration cover cabinets?</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px">Cabinet roles and applications are handled separately via <a href="/central-cabinet">/central-cabinet</a> and <a href="/central-cabinet-elections">/central-cabinet-elections</a>, while cabinet tiers appear under <a href="/my-teams">/my-teams</a>.</p>
       </div>
-      <aside class="jlsc-registration-aside"><div class="jlsc-form-card"><p class="jlsc-kicker">Review path</p><h3>One submission, clear status</h3><ol class="jlsc-stepper"><li class="is-current"><span>1</span><div><strong>Submitted</strong><small>Your account receives a reference.</small></div></li><li><span>2</span><div><strong>Under review</strong><small>JLSC reviewers check eligibility and fit.</small></div></li><li><span>3</span><div><strong>Shortlisted / selected</strong><small>Any appointment is recorded separately.</small></div></li></ol></div><div class="jlsc-form-card"><p class="jlsc-kicker">Privacy</p><p class="jlsc-registration-note">CNIC, address, phone and application statements are not public. They are visible only to your account and authorised JLSC administration.</p><a class="jlsc-secondary-btn" href="/law-students-councils#governance-hub">Read governance information</a></div></aside>
-    </div></section>
+      <div class="jc-reg-card">
+        <h3 style="margin:0 0 6px;font-size:15px">Where can I return to the council overview?</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:14px">Visit <a href="/law-students-councils">JLSC Home</a> anytime for governance details, announcements, and council navigation.</p>
+      </div>
+    </div>
+  </section>
+</main>
 
-    <section class="jlsc-section"><div class="jlsc-shell"><div class="jlsc-section-heading"><div><p class="jlsc-kicker">Your records</p><h2>Submission summary</h2></div><p>Sign in to review the applications connected to your account.</p></div><div class="jlsc-summary-table-wrap"><div id="jlsc-registration-summary" class="state-msg">Sign in to load your submission summary.</div></div></div></section>
-  </main>
-  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft Pakistan · JLSC</span><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
-  <script type="module" src="/scripts/jlsc-registration.bundle.js"></script>
+<footer>
+  <div class="container jc-foot">
+    <span>© <span class="yr"></span> Juris Craft Pakistan. Law Students Councils (JLSC).</span>
+    <nav class="jc-foot-links" aria-label="Registration footer links">
+      <a href="/law-students-councils">JLSC Home</a>
+      <a href="/central-cabinet">Central Cabinet</a>
+      <a href="/my-teams">Teams</a>
+      <a href="/#privacy">Privacy Policy</a>
+      <a href="/#terms">Terms &amp; Conditions</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/scripts/app-part1.js"></script>
+<script src="/scripts/app-part2.js"></script>
+<script type="module" src="/scripts/jlsc-registration.js"></script>
+<script>
+  document.querySelectorAll('.yr').forEach((el) => {
+    el.textContent = new Date().getFullYear();
+  });
+</script>
 </body>
 </html>
