@@ -23,11 +23,52 @@ const MIME_BY_EXTENSION = {
   webp: "image/webp",
 };
 const UPLOAD_GROUPS = [
-  { key: "cv", input: "#jlsc-cv-file", output: "#jlsc-cv-selected", maxFiles: 1, maxSize: 10 * MIB, extensions: ["pdf", "doc", "docx"], label: "CV / Resume" },
-  { key: "certificates", input: "#jlsc-certificates-files", output: "#jlsc-certificates-selected", maxFiles: 8, maxSize: 10 * MIB, extensions: ["pdf", "jpg", "jpeg", "png", "webp"], label: "Certificates & achievements" },
-  { key: "projects", input: "#jlsc-project-files", output: "#jlsc-projects-selected", maxFiles: 5, maxSize: 25 * MIB, extensions: ["pdf", "doc", "docx", "jpg", "jpeg", "png", "webp"], label: "Related projects / experience proof" },
+  { key: "cv", input: "#jlsc-cv-file", output: "#jlsc-cv-selected", maxFiles: 1, minFiles: 1, required: true, maxSize: 10 * MIB, extensions: ["pdf", "doc", "docx"], label: "CV / Resume" },
+  { key: "certificates", input: "#jlsc-certificates-files", output: "#jlsc-certificates-selected", maxFiles: 8, minFiles: 0, required: false, maxSize: 10 * MIB, extensions: ["pdf", "jpg", "jpeg", "png", "webp"], label: "Certificates & achievements" },
+  { key: "projects", input: "#jlsc-project-files", output: "#jlsc-projects-selected", maxFiles: 5, minFiles: 0, required: false, maxSize: 25 * MIB, extensions: ["pdf", "doc", "docx", "jpg", "jpeg", "png", "webp"], label: "Related projects / experience proof" },
 ];
 let activeRecruitment = { tiers: [], positions: [] };
+
+// Durable draft memory: persisted text-field values survive a login redirect (and any other
+// navigation away from the page) and are restored automatically on return. Files can't be
+// serialised into storage, so only non-file field values are kept; the draft is cleared only
+// after a successful submission.
+const DRAFT_STORAGE_KEY = "jc_jlsc_registration_draft_v1";
+const DRAFT_FIELD_NAMES = ["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "leadership_experience", "statement_of_purpose", "source_attribution", "source_other", "project_link", "project_description"];
+
+function saveDraft(form) {
+  if (!form) return;
+  try {
+    const draft = {};
+    DRAFT_FIELD_NAMES.forEach((name) => {
+      const field = form.elements[name];
+      if (field) draft[name] = field.value;
+    });
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  } catch { /* draft persistence is best-effort and never blocks the form */ }
+}
+
+function restoreDraft(form) {
+  if (!form) return;
+  let draft;
+  try {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return;
+    draft = JSON.parse(raw);
+  } catch { return; }
+  if (!draft || typeof draft !== "object") return;
+  DRAFT_FIELD_NAMES.forEach((name) => {
+    const field = form.elements[name];
+    if (field && typeof draft[name] === "string" && draft[name]) field.value = draft[name];
+  });
+  const source = form.elements.source_attribution;
+  const otherWrap = $("#source-other-wrap");
+  if (otherWrap && source) otherWrap.hidden = source.value !== "other";
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* best-effort */ }
+}
 
 function setStatus(text, type = "") {
   const el = $("#jlsc-registration-status");
@@ -43,6 +84,7 @@ function formatBytes(bytes) {
 
 function validateGroup(group, files) {
   const issues = [];
+  if (group.required && files.length < (group.minFiles || 1)) issues.push("This file is required.");
   if (files.length > group.maxFiles) issues.push(`Choose up to ${group.maxFiles} file${group.maxFiles === 1 ? "" : "s"}.`);
   for (const file of files) {
     const extension = file.name.split(".").pop()?.toLowerCase() || "";
@@ -59,8 +101,8 @@ function renderSelection(group) {
   if (!output) return;
   const issues = validateGroup(group, files);
   if (!files.length) {
-    output.textContent = "No file selected";
-    output.classList.remove("is-error");
+    output.textContent = group.required ? "No file selected — CV / resume is required" : "No file selected";
+    output.classList.toggle("is-error", Boolean(group.required));
     return;
   }
   const summary = files.map((file) => `${file.name} (${formatBytes(file.size)})`).join(" · ");
@@ -133,11 +175,12 @@ async function loadSummary() {
   const user = await currentUser();
   if (!user) return;
   const { data, error } = await supabase.from("jlsc_registration_submissions")
-    .select("id,tier_level,applied_position,applicant_category,status,created_at,review_note")
+    .select("id,reference_code,tier_level,applied_position,applicant_category,status,created_at,review_note,cv_file")
     .eq("applicant_id", user.id).order("created_at", { ascending: false }).limit(50);
   if (error) { box.textContent = "Your submission summary is temporarily unavailable."; return; }
-  if (!data?.length) { box.textContent = "No registration submissions are connected to this account yet."; return; }
-  box.innerHTML = `<table class="jlsc-summary-table"><thead><tr><th>Reference</th><th>Tier</th><th>Position</th><th>Category</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody>${data.map((row) => `<tr><td><strong>${esc(row.id.slice(0, 8).toUpperCase())}</strong></td><td>${esc(row.tier_level)}</td><td>${esc(row.applied_position)}</td><td>${esc(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${esc(statusLabel[row.status] || row.status)}</td><td>${esc(new Date(row.created_at).toLocaleDateString())}</td><td>${esc(row.review_note || "—")}</td></tr>`).join("")}</tbody></table>`;
+  const complete = (data || []).filter((row) => row.cv_file);
+  if (!complete.length) { box.textContent = "No registration submissions are connected to this account yet."; return; }
+  box.innerHTML = `<table class="jlsc-summary-table"><thead><tr><th>Reference</th><th>Tier</th><th>Position</th><th>Category</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody>${complete.map((row) => `<tr><td><strong>${esc(row.reference_code || row.id.slice(0, 8).toUpperCase())}</strong></td><td>${esc(row.tier_level)}</td><td>${esc(row.applied_position)}</td><td>${esc(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${esc(statusLabel[row.status] || row.status)}</td><td>${esc(new Date(row.created_at).toLocaleDateString())}</td><td>${esc(row.review_note || "—")}</td></tr>`).join("")}</tbody></table>`;
 }
 
 function uploadPath(userId, submissionId, group, file) {
@@ -228,13 +271,17 @@ function wireForm() {
   UPLOAD_GROUPS.forEach((group) => $(group.input)?.addEventListener("change", () => renderSelection(group)));
   form.addEventListener("reset", () => setTimeout(() => UPLOAD_GROUPS.forEach(renderSelection), 0));
 
+  restoreDraft(form);
+  form.addEventListener("input", () => saveDraft(form));
+  form.addEventListener("change", () => saveDraft(form));
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
     const fileGroups = UPLOAD_GROUPS.map((group) => ({ group, files: Array.from($(group.input)?.files || []) }));
     const fileIssues = fileGroups.flatMap(({ group, files }) => validateGroup(group, files).map((issue) => `${group.label}: ${issue}`));
     const totalBytes = fileGroups.flatMap(({ files }) => files).reduce((sum, file) => sum + file.size, 0);
-    if (fileIssues.length) { setStatus(fileIssues.join(" "), "error"); return; }
+    if (fileIssues.length) { setStatus(fileIssues.join(" "), "error"); UPLOAD_GROUPS.forEach(renderSelection); return; }
     if (totalBytes > TOTAL_UPLOAD_LIMIT) { setStatus("Combined attachments must be 50 MB or less.", "error"); return; }
 
     const user = await currentUser();
@@ -281,33 +328,58 @@ function wireForm() {
     if (progress) { progress.hidden = true; progress.value = 0; }
     button.disabled = true;
     setStatus("Saving your registration securely…");
+    let submission = null;
     try {
-      const { data: submission, error } = await supabase.from("jlsc_registration_submissions").insert(payload).select("id").single();
-      if (error) throw error;
-      setStatus(fileGroups.some(({ files }) => files.length) ? "Registration saved. Uploading your attachments…" : "Saving your project details…");
+      const inserted = await supabase.from("jlsc_registration_submissions").insert(payload).select("id,reference_code").single();
+      if (inserted.error) throw inserted.error;
+      submission = inserted.data;
+      const reference = submission.reference_code || submission.id.slice(0, 8).toUpperCase();
+      setStatus(fileGroups.some(({ files }) => files.length) ? `Registration ${reference} saved. Uploading your CV and attachments…` : `Registration ${reference} saved. Uploading your CV…`);
       const result = await wireAttachments(user, submission.id, fileGroups, payload);
       form.reset();
       if (otherWrap) otherWrap.hidden = true;
-      const reference = submission.id.slice(0, 8).toUpperCase();
+      UPLOAD_GROUPS.forEach(renderSelection);
+      clearDraft();
       if (result.failures.length) {
-        setStatus(`Registration ${reference} was received. ${result.uploadedCount} of ${result.totalCount} attachments uploaded; ${result.failures.join(" ")} Please contact JLSC administration to add missing files.`, "error");
+        setStatus(`Registration ${reference} was received, but your CV could not be confirmed: ${result.failures.join(" ")} Please try submitting again.`, "error");
       } else {
-        setStatus(`Submitted successfully. Your reference is ${reference}${result.uploadedCount ? `; ${result.uploadedCount} attachment(s) uploaded` : ""}.`, "success");
+        setStatus(`Submitted successfully. Your permanent reference is ${reference}${result.uploadedCount ? `; ${result.uploadedCount} attachment(s) uploaded` : ""}. Keep this reference for your records.`, "success");
       }
       await loadSummary();
     } catch (error) {
-      setStatus(error.message || "Your registration could not be submitted. Please try again.", "error");
+      // Surface every failure explicitly — never fail silently. If the submission row was
+      // created but never received its required CV, discard it so the applicant gets a clean
+      // retry instead of a dangling, invisible-to-review application.
+      if (submission?.id) {
+        try { await supabase.from("jlsc_registration_submissions").delete().eq("id", submission.id).is("cv_file", null); } catch { /* best-effort cleanup; the error below is still shown */ }
+      }
+      setStatus(error?.message || "Your registration could not be submitted. Please try again.", "error");
     } finally {
       button.disabled = false;
     }
   });
 }
 
+function preselectPositionFromQuery() {
+  // Arrives from the Central Cabinet "Apply for a Central Cabinet office" next-step form.
+  // Safe no-op (with null checks) when the param or the matching option isn't present.
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("position");
+    const select = $("[name=applied_position]");
+    if (!requested || !select) return;
+    const match = Array.from(select.options || []).find((option) => option.value === requested);
+    if (match) select.value = requested;
+  } catch { /* best-effort; the form remains usable without a preselection */ }
+}
+
 async function boot() {
   await Promise.all([loadBanner(), loadRecruitmentOptions()]);
   wireForm();
+  preselectPositionFromQuery();
   const user = await currentUser();
-  if (user?.email && $("[name=email]")) $("[name=email]").value = user.email;
+  const emailField = $("[name=email]");
+  if (user?.email && emailField && !emailField.value) emailField.value = user.email;
   await loadSummary();
 }
 boot();
