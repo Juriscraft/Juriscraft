@@ -44,19 +44,24 @@ function saveDraft(form) {
       const field = form.elements[name];
       if (field) draft[name] = field.value;
     });
+    // File contents can't be serialised into storage, but the filename is kept so the applicant
+    // can be reminded exactly what to re-attach after signing in (browsers block programmatic
+    // file-input population, so the file itself must always be re-selected by hand).
+    const cvFile = $("#jlsc-cv-file")?.files?.[0];
+    if (cvFile) draft.cv_file_name = cvFile.name;
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
   } catch { /* draft persistence is best-effort and never blocks the form */ }
 }
 
 function restoreDraft(form) {
-  if (!form) return;
+  if (!form) return null;
   let draft;
   try {
     const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (!raw) return;
+    if (!raw) return null;
     draft = JSON.parse(raw);
-  } catch { return; }
-  if (!draft || typeof draft !== "object") return;
+  } catch { return null; }
+  if (!draft || typeof draft !== "object") return null;
   DRAFT_FIELD_NAMES.forEach((name) => {
     const field = form.elements[name];
     if (field && typeof draft[name] === "string" && draft[name]) field.value = draft[name];
@@ -64,6 +69,7 @@ function restoreDraft(form) {
   const source = form.elements.source_attribution;
   const otherWrap = $("#source-other-wrap");
   if (otherWrap && source) otherWrap.hidden = source.value !== "other";
+  return draft;
 }
 
 function clearDraft() {
@@ -75,6 +81,41 @@ function setStatus(text, type = "") {
   if (!el) return;
   el.textContent = text;
   el.className = `jlsc-form-status${type ? ` is-${type}` : ""}`;
+}
+
+// Signed-out submit handling: instead of silently redirecting away (which discarded the draft
+// and the selected file with no visible message), a high-contrast alert is rendered in place —
+// right above the submit button, and again near the top banner — with explicit Log in / Sign up
+// actions. Navigation only happens when the applicant deliberately clicks one of those actions.
+const AUTH_ALERT_SELECTORS = ["#jlsc-auth-banner-alert", "#jlsc-auth-submit-alert"];
+const REGISTRATION_RETURN_KEY = "jc_registration_return";
+const REGISTRATION_RETURN_PATH = "/jlsc-registration";
+
+function authAlertMarkup(cvFileName) {
+  const fileNote = cvFileName
+    ? ` Your selected CV file (“${esc(cvFileName)}”) will need to be re-attached after you sign in — browsers don't allow files to be restored automatically.`
+    : "";
+  return `<p><strong>Please Log in or Sign up to complete your submission and attach your CV. Your form details have been saved automatically.</strong>${fileNote}</p><div class="jlsc-auth-alert-actions"><a class="btn btn-primary" href="/login">Log in</a><a class="btn btn-secondary" href="/signup">Sign up</a></div>`;
+}
+
+function showAuthAlert(cvFileName) {
+  try { sessionStorage.setItem(REGISTRATION_RETURN_KEY, REGISTRATION_RETURN_PATH); } catch { /* best-effort */ }
+  const markup = authAlertMarkup(cvFileName);
+  AUTH_ALERT_SELECTORS.forEach((selector) => {
+    const el = $(selector);
+    if (!el) return;
+    el.innerHTML = markup;
+    el.hidden = false;
+  });
+}
+
+function hideAuthAlert() {
+  AUTH_ALERT_SELECTORS.forEach((selector) => {
+    const el = $(selector);
+    if (!el) return;
+    el.hidden = true;
+    el.innerHTML = "";
+  });
 }
 
 function formatBytes(bytes) {
@@ -268,15 +309,52 @@ function wireForm() {
   const source = form.elements.source_attribution;
   const otherWrap = $("#source-other-wrap");
   source?.addEventListener("change", () => { if (otherWrap) otherWrap.hidden = source.value !== "other"; });
-  UPLOAD_GROUPS.forEach((group) => $(group.input)?.addEventListener("change", () => renderSelection(group)));
+  UPLOAD_GROUPS.forEach((group) => $(group.input)?.addEventListener("change", () => {
+    renderSelection(group);
+    if (group.key === "cv") {
+      const notice = $("#jlsc-cv-reattach-notice");
+      if (notice) { notice.hidden = true; notice.textContent = ""; }
+    }
+  }));
   form.addEventListener("reset", () => setTimeout(() => UPLOAD_GROUPS.forEach(renderSelection), 0));
 
-  restoreDraft(form);
+  const restoredDraft = restoreDraft(form);
+  if (restoredDraft?.cv_file_name) {
+    const notice = $("#jlsc-cv-reattach-notice");
+    if (notice) {
+      notice.hidden = false;
+      notice.textContent = `Reminder: please re-attach your CV (${restoredDraft.cv_file_name}) — it could not be restored automatically — then click submit.`;
+    }
+  }
   form.addEventListener("input", () => saveDraft(form));
   form.addEventListener("change", () => saveDraft(form));
 
+  Array.from(form.elements).forEach((field) => {
+    if (!field.name) return;
+    const wrapper = field.closest(".field");
+    if (!wrapper) return;
+    field.addEventListener("invalid", () => wrapper.classList.add("field-invalid"));
+    field.addEventListener("input", () => wrapper.classList.remove("field-invalid"));
+    field.addEventListener("change", () => wrapper.classList.remove("field-invalid"));
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    // Check the active session BEFORE any field highlighting, file upload, or protected
+    // RPC/database insert — so a signed-out applicant always gets an explicit, visible status
+    // instead of the form silently discarding their input.
+    const signedInUser = await currentUser();
+    if (!signedInUser) {
+      saveDraft(form);
+      const cvFileName = $("#jlsc-cv-file")?.files?.[0]?.name || "";
+      showAuthAlert(cvFileName);
+      setStatus("");
+      $("#jlsc-auth-submit-alert")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    hideAuthAlert();
+
     if (!form.reportValidity()) return;
     const fileGroups = UPLOAD_GROUPS.map((group) => ({ group, files: Array.from($(group.input)?.files || []) }));
     const fileIssues = fileGroups.flatMap(({ group, files }) => validateGroup(group, files).map((issue) => `${group.label}: ${issue}`));
@@ -284,8 +362,7 @@ function wireForm() {
     if (fileIssues.length) { setStatus(fileIssues.join(" "), "error"); UPLOAD_GROUPS.forEach(renderSelection); return; }
     if (totalBytes > TOTAL_UPLOAD_LIMIT) { setStatus("Combined attachments must be 50 MB or less.", "error"); return; }
 
-    const user = await currentUser();
-    if (!user) { setStatus("Please sign in before submitting your registration.", "error"); sessionStorage.setItem("jc_registration_return", "/jlsc-registration"); window.location.href = "/login"; return; }
+    const user = signedInUser;
     const fd = new FormData(form);
     const payload = Object.fromEntries(["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "statement_of_purpose", "source_attribution", "source_other"].map((key) => [key, String(fd.get(key) || "").trim() || null]));
     payload.leadership_experience = String(fd.get("leadership_experience") || "").trim();
@@ -326,7 +403,9 @@ function wireForm() {
     const button = $("#jlsc-registration-submit");
     const progress = $("#jlsc-upload-progress");
     if (progress) { progress.hidden = true; progress.value = 0; }
+    const originalButtonLabel = button.textContent;
     button.disabled = true;
+    button.textContent = "Submitting registration…";
     setStatus("Saving your registration securely…");
     let submission = null;
     try {
@@ -356,6 +435,7 @@ function wireForm() {
       setStatus(error?.message || "Your registration could not be submitted. Please try again.", "error");
     } finally {
       button.disabled = false;
+      button.textContent = originalButtonLabel;
     }
   });
 }
