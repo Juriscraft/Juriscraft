@@ -69,7 +69,7 @@ function officePage(office) {
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jls-councils.css">
   <link rel="stylesheet" href="/styles/jlsc-office-pages.css">
-  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=3">
+  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
   <meta property="og:type" content="article">
   <meta property="og:title" content="${escapeHtml(office.seoTitle)}">
   <meta property="og:description" content="${escapeHtml(office.description)}">
@@ -229,7 +229,7 @@ function cabinetDirectoryPage() {
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jls-councils.css">
   <link rel="stylesheet" href="/styles/jlsc-office-pages.css">
-  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=3">
+  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
   <meta property="og:type" content="website">
   <meta property="og:title" content="JLSC Central Cabinet Directory | Pakistan">
   <meta property="og:description" content="Explore JLSC national office duties and public profile status, with personal details shown only after approval.">
