@@ -1,0 +1,40 @@
+JurisCraft JLSC Phase 5 Checkpoint
+==================================
+
+Baseline
+--------
+Starting commit: a5950e1
+Supabase project: uvldpkeomlzzhivfvkef
+Phase 4: additive schema, roots, RLS helper, JWT workflow and authenticated frontend submission complete.
+
+Phase 5 scope
+-------------
+- Harden the JLSC workflow state machine and concurrent review behavior.
+- Make approval actions and audit events append-only through database triggers.
+- Restrict jlsc_can_review execution to authenticated users and the service-role workflow.
+- Add bounded partial indexes for active review queues.
+- Keep the Edge Function source in the repository for deployment parity.
+- Prepare the remaining-milestones plan.
+
+Protected boundaries
+--------------------
+- Existing profiles and platform role enum remain unchanged.
+- Existing authentication, courses, webinars, attendance, certificates, payments,
+  quiz security, scoring, verification, storage, RPCs and unrelated functions remain untouched.
+- No exhaustive district import, appointment, card, certificate, finance, complaint,
+  or real/private test record is added in this phase.
+- No force-push is permitted.
+
+Verification target
+-------------------
+- npm test
+- npm run build
+- node --check scripts/jls-councils.js
+- git diff --check
+- Edge Function deployment/status check
+- Bounded Supabase migration and privilege verification
+
+Rollback
+--------
+Revert the Phase 5 local files through a normal Git commit. Any destructive database
+rollback requires preserved audit evidence and separate explicit approval.

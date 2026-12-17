@@ -1,0 +1,21 @@
+JurisCraft JLSC Phase 2 Frontend Checkpoint
+
+Starting commit: 89e8160
+Scope: JLSC registration and roles frontend only.
+
+This batch may add:
+- Public member and organization registration intake forms
+- Registration stepper and approval-state presentation
+- Organization designation and scope dashboard cards
+- Client-side validation and safe pending-submission messaging
+
+Supabase inspection result:
+- Existing profiles, organizations, student_ids, certificates, courses, webinars and attendance tables exist.
+- Dedicated JLSC council units, registrations, memberships, appointments, terms and scoped role tables do not exist.
+
+Protected and untouched:
+- Supabase schema, migrations, records, RLS, RPCs and storage
+- Authentication, existing platform roles and verification restrictions
+- Payment, course access, quiz security, scoring and certificate logic
+
+The frontend must not claim that a registration was saved until an approved JLSC schema and server-side workflow exist.

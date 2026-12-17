@@ -1,0 +1,4 @@
+phase=structure-discovery
+branch=main
+commit=1cc0e69d34b5d613e0a926dc56fae55aa256853f
+tag=structure-discovery-baseline-20261210

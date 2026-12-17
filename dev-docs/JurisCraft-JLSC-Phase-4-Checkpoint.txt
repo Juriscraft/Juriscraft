@@ -1,0 +1,52 @@
+JurisCraft JLSC Phase 4 Checkpoint
+==================================
+
+Baseline
+--------
+Latest pushed repository commit before Phase 4 backend work: a6a7074
+Supabase project: uvldpkeomlzzhivfvkef
+Supabase status at inspection: ACTIVE_HEALTHY
+
+Protected boundaries
+--------------------
+- Existing profiles table and platform role enum remain unchanged.
+- Existing authentication, courses, webinars, attendance, certificates, payments,
+  quiz security, scoring, verification, storage, RPCs and deployed functions remain
+  outside this Phase 4 change.
+- Existing unrelated planning files are intentionally excluded.
+- No force-push is permitted.
+
+Phase 4 scope
+-------------
+- Additive JLSC directory, application, assignment, approval-action and audit tables.
+- RLS and the jlsc_can_review(uuid, uuid) scoped reviewer helper.
+- Pakistan and seven province/territory roots seeded remotely.
+- Central Cabinet JLSC-01 through JLSC-10 permissions and reporting documentation.
+- JWT-protected jlsc-workflow Edge Function for authenticated application writes and
+  scoped review transitions.
+
+Rollback approach
+-----------------
+- Do not modify or revert existing platform migrations.
+- If the local Phase 4 migration must be rolled back, first preserve audit evidence,
+  then use a separately reviewed destructive migration only with explicit approval.
+- The function can be disabled or redeployed independently without changing the
+  additive tables.
+- Revert only the Phase 4 local files and deployment through a normal Git commit;
+  never force-push.
+
+Verification target
+-------------------
+- npm test
+- npm run build
+- node --check scripts/jls-councils.js
+- node --check scripts/app-main.js
+- git diff --check
+- Edge Function type/syntax check where the local toolchain supports it
+- Supabase function deployment/status check
+
+Known limitation
+----------------
+Only national/province roots are seeded. Exhaustive district, division, tehsil and
+sub-tehsil rows require verified administrative source data and must enter through
+approved unit applications or a separately reviewed import.

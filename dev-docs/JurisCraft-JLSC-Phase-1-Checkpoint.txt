@@ -1,0 +1,19 @@
+JurisCraft JLSC Phase 1 Frontend Checkpoint
+
+Starting commit: 52d3870d1d0c88408e5f68dd14f6e5a5fde9b593
+Scope: Public JurisCraft frontend only.
+
+This batch may add:
+- /law-students-councils public page and route aliases
+- JLSC navigation entry on the existing public homepage
+- Static law-student governance presentation and read-only document sections
+- Cascading selector UI with no fabricated private records
+- Responsive CSS and client-side presentation logic
+
+Protected and untouched in this batch:
+- Supabase schema, migrations, records, RLS, RPCs and storage
+- Authentication, role permissions and verification restrictions
+- Payment, course access, quiz security, scoring and certificate business logic
+- Existing Teaching Hub data and handlers
+
+Rollback: revert the files listed in the Phase 1 change report and remove this checkpoint if the batch is rejected.

@@ -440,6 +440,58 @@ function wireForm() {
   });
 }
 
+let trackerCooldownUntil = 0;
+function wireTracker() {
+  const form = $("#jlsc-tracker-form");
+  if (!form) return;
+  const statusEl = $("#jlsc-tracker-status");
+  const resultEl = $("#jlsc-tracker-result");
+  const setTrackerStatus = (message, type) => {
+    if (!statusEl) return;
+    statusEl.textContent = message || "";
+    statusEl.className = `jlsc-form-status${type ? ` is-${type}` : ""}`;
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const now = Date.now();
+    if (now < trackerCooldownUntil) {
+      setTrackerStatus("Please wait a few seconds before trying again.", "error");
+      return;
+    }
+    const reference = ($("#tracker-reference")?.value || "").trim();
+    const cnicLast4 = ($("#tracker-cnic")?.value || "").trim();
+    if (!reference || cnicLast4.length !== 4) {
+      setTrackerStatus("Enter both your reference code and the last 4 characters of your CNIC.", "error");
+      return;
+    }
+    const button = $("#jlsc-tracker-submit");
+    const originalLabel = button?.textContent;
+    if (button) { button.disabled = true; button.textContent = "Checking…"; }
+    resultEl.hidden = true;
+    resultEl.innerHTML = "";
+    setTrackerStatus("Checking your application…", "");
+    trackerCooldownUntil = now + 4000;
+    try {
+      const { data, error } = await supabase.rpc("jlsc_track_application", {
+        p_reference_code: reference,
+        p_cnic_last4: cnicLast4
+      });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) {
+        setTrackerStatus("No application matches that reference code and CNIC combination. Double-check both and try again.", "error");
+        return;
+      }
+      setTrackerStatus("", "");
+      resultEl.hidden = false;
+      resultEl.innerHTML = `<table class="jlsc-summary-table"><thead><tr><th>Reference</th><th>Applicant</th><th>Tier</th><th>Position</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody><tr><td><strong>${esc(row.reference_code)}</strong></td><td>${esc(row.full_name)}</td><td>${esc(row.tier_level)}</td><td>${esc(row.applied_position)}</td><td>${esc(statusLabel[row.status] || row.status)}</td><td>${esc(new Date(row.created_at).toLocaleDateString())}</td><td>${esc(row.review_note || "—")}</td></tr></tbody></table>`;
+    } catch (error) {
+      setTrackerStatus(error?.message || "Your application status is temporarily unavailable. Please try again shortly.", "error");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = originalLabel; }
+    }
+  });
+}
 function preselectPositionFromQuery() {
   // Arrives from the Central Cabinet "Apply for a Central Cabinet office" next-step form.
   // Safe no-op (with null checks) when the param or the matching option isn't present.
@@ -456,6 +508,7 @@ function preselectPositionFromQuery() {
 async function boot() {
   await Promise.all([loadBanner(), loadRecruitmentOptions()]);
   wireForm();
+  wireTracker();
   preselectPositionFromQuery();
   const user = await currentUser();
   const emailField = $("[name=email]");

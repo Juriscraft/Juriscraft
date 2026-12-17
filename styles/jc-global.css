@@ -86,24 +86,116 @@ textarea:focus-visible, [tabindex]:focus-visible { outline: none !important; box
 .side-link { border: 1px solid transparent; }
 .side-link.active { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 
-/* Buttons, cards and actions */
+/* Buttons, cards and actions — Batch 3: premium animated button system */
 .btn, button, .button, a.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 2.5rem;
   border-radius: var(--jc-radius-sm);
   font-weight: 650;
-  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  transition: background-color .22s cubic-bezier(.33,1,.68,1),
+              border-color .22s cubic-bezier(.33,1,.68,1),
+              color .22s cubic-bezier(.33,1,.68,1),
+              transform .22s cubic-bezier(.33,1,.68,1),
+              box-shadow .22s cubic-bezier(.33,1,.68,1);
+  box-shadow: var(--jc-shadow-sm);
+  will-change: transform;
 }
-.btn:hover, button:hover, .button:hover, a.cta:hover { transform: translateY(-1px); }
-.btn-primary, button.primary, a.cta, .button { background: var(--jc-brand) !important; border-color: var(--jc-brand) !important; color: #fff !important; }
-.btn-primary:hover, button.primary:hover, a.cta:hover, .button:hover { background: var(--jc-brand-strong) !important; border-color: var(--jc-brand-strong) !important; }
-.btn-ghost, .btn-secondary, button.secondary { background: var(--jc-surface) !important; border: 1px solid var(--jc-border-strong) !important; color: var(--jc-brand-strong) !important; }
-.btn-ghost:hover, .btn-secondary:hover, button.secondary:hover { background: var(--jc-brand-soft) !important; }
+/* subtle diagonal shine sweep — plays on hover, respects reduced motion */
+.btn::before, button::before, .button::before, a.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 28%) 48%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform .55s cubic-bezier(.22,1,.36,1);
+}
+.btn:hover::before, button:hover::before, .button:hover::before, a.cta:hover::before { transform: translateX(130%); }
+.btn > *, button > *, .button > *, a.cta > * { position: relative; z-index: 2; }
+
+.btn:hover, button:hover, .button:hover, a.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--jc-shadow-md);
+}
+.btn:active, button:active, .button:active, a.cta:active {
+  transform: translateY(0) scale(.97);
+  transition-duration: .1s;
+}
+
+.btn-primary, button.primary, a.cta, .button {
+  background: linear-gradient(155deg, var(--jc-brand) 0%, var(--jc-brand-strong) 100%) !important;
+  border-color: var(--jc-brand-strong) !important;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgb(24 34 43 / 10%), 0 6px 16px color-mix(in srgb, var(--jc-brand) 32%, transparent);
+}
+.btn-primary:hover, button.primary:hover, a.cta:hover, .button:hover {
+  background: linear-gradient(155deg, var(--jc-brand-strong) 0%, var(--jc-brand) 120%) !important;
+  border-color: var(--jc-brand-strong) !important;
+  box-shadow: 0 2px 4px rgb(24 34 43 / 12%), 0 12px 28px color-mix(in srgb, var(--jc-brand) 42%, transparent);
+}
+.btn-ghost, .btn-secondary, button.secondary {
+  background: var(--jc-surface) !important;
+  border: 1px solid var(--jc-border-strong) !important;
+  color: var(--jc-brand-strong) !important;
+}
+.btn-ghost:hover, .btn-secondary:hover, button.secondary:hover {
+  background: var(--jc-brand-soft) !important;
+  border-color: var(--jc-brand) !important;
+}
+.btn-outline {
+  background: transparent !important;
+  border: 1.5px solid var(--jc-brand) !important;
+  color: var(--jc-brand-strong) !important;
+}
+.btn-outline:hover { background: var(--jc-brand-soft) !important; }
+/* JLSC admin panel keeps its own deep-teal identity, distinct from the public
+   brand green, so staff can tell admin and public surfaces apart at a glance —
+   it still gets the same premium gradient, shine and lift animation. */
+#jlsc-registration-admin .btn-primary {
+  background: linear-gradient(155deg, #075e54 0%, #053f38 100%) !important;
+  border-color: #053f38 !important;
+  box-shadow: 0 1px 2px rgb(5 28 25 / 14%), 0 6px 16px rgb(7 94 84 / 30%);
+}
+#jlsc-registration-admin .btn-primary:hover {
+  background: linear-gradient(155deg, #053f38 0%, #075e54 120%) !important;
+  border-color: #053f38 !important;
+}
+#jlsc-registration-admin .btn-ghost { color: #17384d !important; }
+#jlsc-registration-admin .btn-ghost:hover { background: #edf5f7 !important; }
+.btn-icon { aspect-ratio: 1; display: inline-grid; place-items: center; padding: 0 !important; }
+.btn-icon:hover { transform: translateY(-1px) scale(1.06); }
+.btn-lg { min-height: 3.1rem; padding-inline: 1.5rem; font-size: 1.02rem; }
+.btn-sm { min-height: 2.1rem; padding-inline: 0.85rem; font-size: .88rem; }
+.btn[disabled], button[disabled] { opacity: .55; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.btn[disabled]::before, button[disabled]::before { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, button, .button, a.cta,
+  .btn::before, button::before, .button::before, a.cta::before,
+  .btn:hover, button:hover, .button:hover, a.cta:hover,
+  .btn-icon:hover { transition: none !important; transform: none !important; }
+  .btn::before, button::before, .button::before, a.cta::before { display: none; }
+}
 .card, .panel, .section-card, .hero, .jc-cap-card, .pl-card, .syl-card, .syl-exam-card {
   border-color: var(--jc-border) !important;
   border-radius: var(--jc-radius-md) !important;
   box-shadow: var(--jc-shadow-sm);
+  transition: box-shadow .25s cubic-bezier(.33,1,.68,1), transform .25s cubic-bezier(.33,1,.68,1), border-color .25s ease;
 }
-.card:hover, .jc-cap-card:hover, .pl-card:hover, .syl-exam-card:hover { box-shadow: var(--jc-shadow-md); }
+.card:hover, .jc-cap-card:hover, .pl-card:hover, .syl-exam-card:hover {
+  box-shadow: var(--jc-shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--jc-border-strong) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .panel, .section-card, .hero, .jc-cap-card, .pl-card, .syl-card, .syl-exam-card { transition: none !important; }
+  .card:hover, .jc-cap-card:hover, .pl-card:hover, .syl-exam-card:hover { transform: none !important; }
+}
 
 /* Forms */
 input, select, textarea, .input, .search-input {
