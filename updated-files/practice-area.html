@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title id="pt">Practice Area | JurisCraft AI</title>
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://juriscraftpakistan.com/practice-area">
+<meta id="meta-description" name="description" content="Overview and procedure for a JurisCraft AI practice area — civil, criminal, family, taxation and corporate law, under Pakistani law.">
+<style>
+  h2{font-size:1.1rem;margin-top:28px}
+  form{border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:20px}
+  form label{display:block;font-size:.85rem;color:var(--muted);margin-top:10px}
+  form input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border);border-radius:8px;margin-top:4px;font-size:.95rem}
+  form button{margin-top:16px;padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.95rem}
+</style>
+<script type="module" src="/scripts/public-tools-visibility.js"></script>
+  <link rel="stylesheet" href="/styles/jc-global.css">
+  <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+  <script src="/scripts/jc-motion.js" defer></script>
+<meta property="og:site_name" content="JurisCraft AI">
+<meta property="og:image" content="https://juriscraftpakistan.com/icons/og-image.png">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JurisCraft AI | JurisCraft Pakistan">
+<meta name="twitter:description" content="JurisCraft AI — Pakistan legal practice, learning, research and workspace tools.">
+<meta name="twitter:image" content="https://juriscraftpakistan.com/icons/og-image.png">
+  <link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
+  <link rel="stylesheet" href="/styles/jc-public-theme.css?v=3">
+  <meta name="description" content="Practice Area — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.">
+  <meta name="author" content="Juris Craft Pakistan">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Practice Area">
+  <meta property="og:description" content="Practice Area — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.">
+  <meta property="og:url" content="https://juriscraftpakistan.com/practice-area.html">
+  <meta name="twitter:url" content="https://juriscraftpakistan.com/practice-area.html">
+  <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"Practice Area","url":"https://juriscraftpakistan.com/practice-area.html","description":"Practice Area — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"Practice Area","item":"https://juriscraftpakistan.com/practice-area.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is this Juris Craft Pakistan page?","acceptedAnswer":{"@type":"Answer","text":"Juris Craft Pakistan provides this practice area resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details."}}]}]}</script>
+</head>
+<body>
+  <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this practice area resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside>
+
+<main>
+  <div id="content">Loading…</div>
+
+  <form id="enquiry-form" onsubmit="return handleSubmit(event)">
+    <h2 class="h-flush">Contact us about this matter</h2>
+    <label for="f-name">Full name</label>
+    <input id="f-name" required>
+    <label for="f-address">Address</label>
+    <input id="f-address" required>
+    <label for="f-phone">Phone number</label>
+    <input id="f-phone" type="tel" required>
+    <label for="f-email">Email address</label>
+    <input id="f-email" type="email" required>
+    <button type="submit">Submit enquiry</button>
+    <a class="cta" id="enroll-btn" class="cta--inline" href="/#signup">Enroll directly</a>
+    <p id="form-note" style="display:none;color:var(--accent);margin-top:10px">Thank you — your enquiry has been recorded. We will contact you shortly.</p>
+  </form>
+
+  <p style="margin-top:20px"><a href="/services">← Back to Services in Practice</a></p>
+</main>
+<footer>© JurisCraft AI. Personal legal workspace. This page is informational and does not constitute legal advice.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+</footer>
+
+<script type="module">
+  import "/scripts/jc-supabase.js";
+  const sb = window.jcSupabase;
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('area');
+
+  let currentAreaId = null;
+  if (slug) {
+    const { data, error } = await sb.from('practice_areas')
+      .select('id,name,overview,trial_procedure,eligibility_criteria')
+      .eq('slug', slug).maybeSingle();
+    if (error || !data) {
+      document.getElementById('content').innerHTML = '<h1>Practice area not found</h1><p>Please choose a practice area from the Services menu.</p>';
+      document.getElementById('enquiry-form').style.display = 'none';
+    } else {
+      currentAreaId = data.id;
+      document.title = data.name + ' | JurisCraft AI';
+      document.getElementById('pt').textContent = data.name + ' | JurisCraft AI';
+      document.getElementById('content').innerHTML =
+        '<h1>' + data.name + '</h1>' +
+        '<div class="card"><strong>Overview</strong><p>' + (data.overview || '') + '</p></div>' +
+        '<div class="card"><strong>Trial / Case Procedure</strong><p>' + (data.trial_procedure || '') + '</p></div>' +
+        '<div class="card"><strong>Eligibility Criteria</strong><p>' + (data.eligibility_criteria || '') + '</p></div>';
+      document.getElementById('enroll-btn').href = '/#signup?area=' + encodeURIComponent(slug);
+    }
+  } else {
+    document.getElementById('content').innerHTML = '<h1>Practice area not found</h1><p>Please choose a practice area from the Services menu.</p>';
+    document.getElementById('enquiry-form').style.display = 'none';
+  }
+
+  window.handleSubmit = async function(e){
+    e.preventDefault();
+    const btn = document.querySelector('#enquiry-form button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    const { error } = await sb.from('practice_area_enquiries').insert({
+      practice_area_id: currentAreaId,
+      full_name: document.getElementById('f-name').value.trim(),
+      address: document.getElementById('f-address').value.trim(),
+      phone: document.getElementById('f-phone').value.trim(),
+      email: document.getElementById('f-email').value.trim()
+    });
+    const note = document.getElementById('form-note');
+    if (error) {
+      note.textContent = 'Something went wrong — please try again.';
+      note.style.color = '#b42318';
+      note.style.display = 'block';
+      btn.disabled = false; btn.textContent = 'Submit enquiry';
+    } else {
+      note.textContent = 'Thank you — your enquiry has been recorded. We will contact you shortly.';
+      note.style.display = 'block';
+      document.getElementById('enquiry-form').querySelectorAll('input,button').forEach(function(el){ el.disabled = true; });
+    }
+    return false;
+  };
+</script>
+  <script src="/scripts/public-nav.js?v=5" defer></script>
+</body>
+</html>
