@@ -8707,7 +8707,7 @@ async function loadIdvList() {
   if (error) { box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="loadIdvList()">Try again</button></div>`; return; }
   if (!data || !data.length) { box.innerHTML = `<div class="state-msg">No ${JC_IDV_STATUS === "all" ? "" : esc(JC_IDV_STATUS) + " "}identity verifications.</div>`; return; }
   const userIds = [...new Set(data.map(r => r.user_id).filter(Boolean))];
-  const { data: profs } = userIds.length ? await supabase.from("profiles").select("id, full_name, role, email, student_card_url, verification_status").in("id", userIds) : { data: [] };
+  const { data: profs } = userIds.length ? await supabase.from("profiles").select("id, full_name, role, student_card_url, verification_status").in("id", userIds) : { data: [] };
   const pmap = {}; (profs || []).forEach(p => pmap[p.id] = p);
   const q = ($("#idv-search")?.value || "").trim().toLowerCase();
   const rows = data.filter(r => {
@@ -8721,12 +8721,12 @@ async function loadIdvList() {
     return `
     <div class="card idv-card" data-idv-id="${esc(r.id)}">
       <div class="idv-card-head">
-        <div><strong>${esc(p.full_name || r.user_id)}</strong><div class="panel-sub" style="margin:2px 0 0">${esc(p.email || "")} · ${esc(p.role || r.role)}</div></div>
+        <div><strong>${esc(p.full_name || r.user_id)}</strong><div class="panel-sub" style="margin:2px 0 0">${esc(p.role || r.role)}</div></div>
         ${statusBadge(r.status)}
       </div>
       <div class="idv-card-media">
         ${r.selfie_url ? `<a href="${esc(r.selfie_url)}" target="_blank" rel="noopener"><img src="${esc(r.selfie_url)}" alt="Liveness selfie" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Liveness selfie</span>` : `<div class="idv-thumb idv-thumb-empty">No selfie</div>`}
-        ${p.student_card_url ? `<a href="${esc(p.student_card_url)}" target="_blank" rel="noopener"><img src="${esc(p.student_card_url)}" alt="Student card" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Student card</span>` : ""}
+        ${p.student_card_url ? `<a href="${esc(p.student_card_url)}" target="_blank" rel="noopener"><img src="${esc(p.student_card_url)}" alt="Student card" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Student card</span>` : `<div class="idv-thumb idv-thumb-empty">No document</div>`}
       </div>
       <div class="panel-sub" style="margin:8px 0">Method: ${esc(r.method)} · Blinks detected: <strong>${esc(r.blink_count)}</strong> · Liveness passed: ${r.liveness_passed ? "Yes" : "No"} · Submitted ${new Date(r.created_at).toLocaleString()}</div>
       ${r.notes ? `<div class="panel-sub">Note: ${esc(r.notes)}</div>` : ""}
@@ -8767,7 +8767,7 @@ async function initInstitutionApprovalsAdmin() {
 async function loadInstPendingList() {
   const box = $("#inst-pending-list"); if (!box) return;
   box.innerHTML = `<div class="state-msg">Loading…</div>`;
-  const { data, error } = await supabase.from("profiles").select("id, full_name, email, role, institution_pending_name, created_at")
+  const { data, error } = await supabase.from("profiles").select("id, full_name, role, institution_pending_name, created_at")
     .not("institution_pending_name", "is", null).order("created_at", { ascending: false });
   if (error) { box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="loadInstPendingList()">Try again</button></div>`; return; }
   const q = ($("#inst-search")?.value || "").trim().toLowerCase();
@@ -8776,7 +8776,7 @@ async function loadInstPendingList() {
   if (!rows.length) { box.innerHTML = `<div class="state-msg">No pending institution submissions.</div>`; return; }
   box.innerHTML = `<div class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>Submitted by</th><th>Role</th><th>Institution name</th><th>City (optional)</th><th>Submitted</th><th></th></tr></thead><tbody>${rows.map(r => `
     <tr data-inst-profile="${esc(r.id)}">
-      <td>${esc(r.full_name || r.id)}<div class="panel-sub" style="margin:2px 0 0">${esc(r.email || "")}</div></td>
+      <td>${esc(r.full_name || r.id)}</td>
       <td>${esc(r.role || "")}</td>
       <td><strong>${esc(r.institution_pending_name)}</strong></td>
       <td><input class="input" style="max-width:160px" placeholder="City" id="inst-city-${esc(r.id)}"></td>
@@ -12636,14 +12636,65 @@ async function loadJlscAdminAssignments() {
   const {data,error}=await supabase.from("jlsc_role_assignments").select("id,user_id,unit_id,designation_code,designation_title,status,starts_at,ends_at,approved_at").order("created_at",{ascending:false}).limit(100);
   if(error){list.innerHTML=`<div class="state-msg">${esc(error.message)}</div>`;return;}
   const rows=data||[], ids=[...new Set(rows.map(x=>x.user_id))], unitIds=[...new Set(rows.map(x=>x.unit_id))];
-  const [profiles,units,documents]=await Promise.all([ids.length?supabase.from("profiles").select("id,full_name,role").in("id",ids):Promise.resolve({data:[]}),unitIds.length?supabase.from("jlsc_directory_units").select("id,name,unit_level").in("id",unitIds):Promise.resolve({data:[]}),supabase.from("jlsc_controlled_documents").select("id,role_assignment_id,title,lifecycle_status,created_at").not("role_assignment_id","is",null).order("created_at",{ascending:false}).limit(100)]);
+  const [profiles,units,documents]=await Promise.all([ids.length?supabase.from("profiles").select("id,full_name,role").in("id",ids):Promise.resolve({data:[]}),unitIds.length?supabase.from("jlsc_directory_units").select("id,name,unit_level").in("id",unitIds):Promise.resolve({data:[]}),supabase.from("jlsc_controlled_documents").select("id,role_assignment_id,title,document_type,file_name,storage_path,lifecycle_status,created_at").not("role_assignment_id","is",null).order("created_at",{ascending:false}).limit(100)]);
   const people=new Map((profiles.data||[]).map(x=>[x.id,x.full_name])), unitMap=new Map((units.data||[]).map(x=>[x.id,x.name]));
   list.innerHTML=rows.length?`<div class="table-scroll"><table class="table"><thead><tr><th>Account</th><th>Designation / unit</th><th>Portal state</th><th>Term</th><th>Approval</th><th>Documents</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(people.get(r.user_id)||r.user_id)}</td><td>${esc(r.designation_title)}<div class="row-sub">${esc(unitMap.get(r.unit_id)||"Unit")}</div></td><td>${statusBadge(r.status)}</td><td>${esc(r.starts_at||"Open")} – ${esc(r.ends_at||"Open")}</td><td>${r.approved_at?esc(new Date(r.approved_at).toLocaleDateString()):"Pending Admin"}</td><td>${(documents.data||[]).filter(d=>d.role_assignment_id===r.id).length}</td><td>${r.status==="pending"?`<button class="btn btn-primary btn-sm" data-act="jlsc-admin-approve" data-id="${esc(r.id)}">Approve / activate</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-admin-reject" data-id="${esc(r.id)}">Reject</button>`:"Active"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty-box">No JLSC appointments yet.</div>`;
   if(sel) sel.innerHTML=`<option value="">Select assignment</option>${rows.filter(x=>x.status==="active").map(r=>`<option value="${esc(r.id)}">${esc(people.get(r.user_id)||"Account")} · ${esc(r.designation_title)} · ${esc(unitMap.get(r.unit_id)||"Unit")}</option>`).join("")}`;
   const profileSel=$("#jlsc-profile-assignment"); if(profileSel) profileSel.innerHTML=`<option value="">Select active assignment</option>${rows.filter(x=>x.status==="active").map(r=>`<option value="${esc(r.id)}">${esc(people.get(r.user_id)||"Account")} · ${esc(r.designation_title)}</option>`).join("")}`;
   await loadJlscPendingDocuments();
-  if(docs) docs.innerHTML="";
+  if(docs){const assignmentNames=new Map(rows.map(r=>[r.id,people.get(r.user_id)||"Account"]));renderJlscAdminDocList(docs, documents.data||[], assignmentNames);}
 }
+function renderJlscAdminDocList(docs, docRows, assignmentNames){
+  if(!docs) return;
+  if(!docRows.length){docs.innerHTML=`<div class="empty-box" style="margin-top:10px">No documents issued yet.</div>`;return;}
+  docs.innerHTML=`<div class="table-scroll" style="margin-top:10px"><table class="table"><thead><tr><th>Title</th><th>Account</th><th>Type</th><th>Issued</th><th>Actions</th></tr></thead><tbody>${docRows.map(d=>`<tr data-doc-id="${esc(d.id)}" data-doc-path="${esc(d.storage_path)}"><td>${esc(d.title)}<div class="row-sub">${esc(d.file_name||"")}</div></td><td>${esc(assignmentNames.get(d.role_assignment_id)||"")}</td><td>${esc(d.document_type||"")}</td><td>${d.created_at?esc(new Date(d.created_at).toLocaleDateString()):""}</td><td><button class="btn btn-ghost btn-sm" data-act="jlsc-doc-view" data-id="${esc(d.id)}" data-path="${esc(d.storage_path)}">View</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-doc-rename" data-id="${esc(d.id)}">Edit</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-doc-delete" data-id="${esc(d.id)}" data-path="${esc(d.storage_path)}">Delete</button></td></tr>`).join("")}</tbody></table></div>`;
+}
+async function viewJlscControlledDocument(path){
+  const {data,error}=await supabase.storage.from("jlsc-private-documents").createSignedUrl(path,300);
+  if(error||!data?.signedUrl){toast(error?.message||"Could not open document.",true);return;}
+  window.open(data.signedUrl,"_blank","noopener");
+}
+async function renameJlscControlledDocument(id){
+  const current=document.querySelector(`tr[data-doc-id="${CSS.escape(id)}"] td:first-child`)?.firstChild?.textContent?.trim()||"";
+  const title=window.prompt("New document title:",current);
+  if(!title||!title.trim())return;
+  const {error}=await supabase.from("jlsc_controlled_documents").update({title:title.trim()}).eq("id",id);
+  if(error){toast(error.message,true);return;}
+  toast("Document title updated.");await loadJlscAdminAssignments();
+}
+async function replaceJlscControlledDocumentFile(id,oldPath){
+  const input=document.createElement("input");input.type="file";input.accept=".pdf,.doc,.docx,.txt";
+  input.onchange=async()=>{
+    const file=input.files?.[0];if(!file)return;
+    if(file.size>25*1024*1024){toast("Maximum file size is 25 MB.",true);return;}
+    const ext=file.name.split(".").pop().toLowerCase(),mime={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain"}[ext];
+    if(!mime){toast("Use PDF, DOC, DOCX or TXT.",true);return;}
+    const newPath=`${oldPath.split("/").slice(0,-1).join("/")}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-100)}`;
+    const up=await supabase.storage.from("jlsc-private-documents").upload(newPath,file,{upsert:false,contentType:mime});
+    if(up.error){toast(up.error.message,true);return;}
+    const {error}=await supabase.from("jlsc_controlled_documents").update({storage_path:newPath,file_name:file.name,mime_type:mime,file_size_bytes:file.size}).eq("id",id);
+    if(error){await supabase.storage.from("jlsc-private-documents").remove([newPath]);toast(error.message,true);return;}
+    await supabase.storage.from("jlsc-private-documents").remove([oldPath]);
+    toast("Document file replaced.");await loadJlscAdminAssignments();
+  };
+  input.click();
+}
+async function deleteJlscControlledDocument(id,path){
+  if(!window.confirm("Delete this document permanently? This cannot be undone."))return;
+  const {error}=await supabase.from("jlsc_controlled_documents").delete().eq("id",id);
+  if(error){toast(error.message,true);return;}
+  if(path) await supabase.storage.from("jlsc-private-documents").remove([path]);
+  toast("Document deleted.");await loadJlscAdminAssignments();
+}
+document.addEventListener("click",async e=>{
+  const v=e.target.closest("[data-act='jlsc-doc-view']"); if(v){await viewJlscControlledDocument(v.dataset.path);return;}
+  const r=e.target.closest("[data-act='jlsc-doc-rename']"); if(r){
+    if(window.confirm("Press OK to edit the title, or Cancel to replace the file instead.")) await renameJlscControlledDocument(r.dataset.id);
+    else { const row=r.closest("tr"); await replaceJlscControlledDocumentFile(r.dataset.id,row?.dataset.docPath); }
+    return;
+  }
+  const d=e.target.closest("[data-act='jlsc-doc-delete']"); if(d){await deleteJlscControlledDocument(d.dataset.id,d.dataset.path);return;}
+});
 const jlscLines = value => String(value || "").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 async function loadJlscRoleProfile(id){
   if(!id)return; const {data,error}=await supabase.from("jlsc_role_profiles").select("profile_picture_url,about,responsibilities,duties,accountability,safeguard_notice,is_public").eq("role_assignment_id",id).maybeSingle();
