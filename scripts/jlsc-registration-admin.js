@@ -1,371 +1,154 @@
-import { createJurisCraftClient, SUPABASE_URL, SUPABASE_ANON_KEY } from "./core/supabase-client.js";
+// Admin review module for JLSC recruitment registration submissions.
+// Rendered inside the "JLSC Accounts, Central Cabinet & Documents" admin panel
+// (container element must already exist: #pn-jlscaccounts).
+import { createJurisCraftClient } from "./core/supabase-client.js";
 
 const supabase = createJurisCraftClient();
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
-const statusLabel = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
-const SOURCE_ATTRIBUTION_VALUES = new Set(["whatsapp", "facebook", "instagram", "linkedin", "university_bar", "friend_referral", "other"]);
 const DOCUMENT_BUCKET = "jlsc-applicant-documents";
-const MIB = 1024 * 1024;
-const DEFAULT_BANNER_TITLE = "National Leadership Team Recruitment — JurisCraft Pakistan Law Students Council";
-const DEFAULT_BANNER_DESCRIPTION = "Applications are invited for the JurisCraft Pakistan Law Students Council for the positions of National President, General Secretary, and Media Secretary. Step forward. Lead with purpose.";
-const LEGACY_BANNER_TITLE = "JLSC Recruitment is open";
-const LEGACY_BANNER_DESCRIPTION = "Apply for President and office-bearer selections.";
-const ELECTION_FUNCTION = "jlsc-cabinet-elections";
-const TOTAL_UPLOAD_LIMIT = 50 * MIB;
-const MIME_BY_EXTENSION = {
-  pdf: "application/pdf",
-  doc: "application/msword",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  png: "image/png",
-  webp: "image/webp",
-};
-const UPLOAD_GROUPS = [
-  { key: "cv", input: "#jlsc-cv-file", output: "#jlsc-cv-selected", maxFiles: 1, minFiles: 1, required: true, maxSize: 10 * MIB, extensions: ["pdf", "doc", "docx"], label: "CV / Resume" },
-  { key: "certificates", input: "#jlsc-certificates-files", output: "#jlsc-certificates-selected", maxFiles: 8, minFiles: 0, required: false, maxSize: 10 * MIB, extensions: ["pdf", "jpg", "jpeg", "png", "webp"], label: "Certificates & achievements" },
-  { key: "projects", input: "#jlsc-project-files", output: "#jlsc-projects-selected", maxFiles: 5, minFiles: 0, required: false, maxSize: 25 * MIB, extensions: ["pdf", "doc", "docx", "jpg", "jpeg", "png", "webp"], label: "Related projects / experience proof" },
-];
-let activeRecruitment = { tiers: [], positions: [] };
+const STATUS_LABEL = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
+const STATUS_OPTIONS = Object.keys(STATUS_LABEL);
+let JC_REG_STATUS = "all";
 
-// Durable draft memory: persisted text-field values survive a login redirect (and any other
-// navigation away from the page) and are restored automatically on return. Files can't be
-// serialised into storage, so only non-file field values are kept; the draft is cleared only
-// after a successful submission.
-const DRAFT_STORAGE_KEY = "jc_jlsc_registration_draft_v1";
-const DRAFT_FIELD_NAMES = ["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "leadership_experience", "statement_of_purpose", "source_attribution", "source_other", "project_link", "project_description"];
-
-function saveDraft(form) {
-  if (!form) return;
-  try {
-    const draft = {};
-    DRAFT_FIELD_NAMES.forEach((name) => {
-      const field = form.elements[name];
-      if (field) draft[name] = field.value;
-    });
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
-  } catch { /* draft persistence is best-effort and never blocks the form */ }
-}
-
-function restoreDraft(form) {
-  if (!form) return;
-  let draft;
-  try {
-    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (!raw) return;
-    draft = JSON.parse(raw);
-  } catch { return; }
-  if (!draft || typeof draft !== "object") return;
-  DRAFT_FIELD_NAMES.forEach((name) => {
-    const field = form.elements[name];
-    if (field && typeof draft[name] === "string" && draft[name]) field.value = draft[name];
-  });
-  const source = form.elements.source_attribution;
-  const otherWrap = $("#source-other-wrap");
-  if (otherWrap && source) otherWrap.hidden = source.value !== "other";
-}
-
-function clearDraft() {
-  try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* best-effort */ }
-}
-
-function setStatus(text, type = "") {
-  const el = $("#jlsc-registration-status");
-  if (!el) return;
-  el.textContent = text;
-  el.className = `jlsc-form-status${type ? ` is-${type}` : ""}`;
-}
-
-function formatBytes(bytes) {
-  if (bytes < MIB) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / MIB).toFixed(1)} MB`;
-}
-
-function validateGroup(group, files) {
-  const issues = [];
-  if (group.required && files.length < (group.minFiles || 1)) issues.push("This file is required.");
-  if (files.length > group.maxFiles) issues.push(`Choose up to ${group.maxFiles} file${group.maxFiles === 1 ? "" : "s"}.`);
-  for (const file of files) {
-    const extension = file.name.split(".").pop()?.toLowerCase() || "";
-    if (!group.extensions.includes(extension)) issues.push(`${file.name}: unsupported format.`);
-    if (file.size > group.maxSize) issues.push(`${file.name}: maximum size is ${formatBytes(group.maxSize)}.`);
-    if (file.size === 0) issues.push(`${file.name}: empty files are not allowed.`);
+function ensureContainer() {
+  const panel = $("#pn-jlscaccounts");
+  if (!panel) return null;
+  let wrap = $("#jlsc-registration-admin-wrap");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.id = "jlsc-registration-admin-wrap";
+    wrap.className = "card detail-card";
+    wrap.style.marginTop = "14px";
+    wrap.innerHTML = `
+      <h3>Registration applicants</h3>
+      <p class="panel-sub">Review recruitment registrations, change status, and resolve a stuck account's duplicate-identity or incomplete-profile error from here.</p>
+      <div class="field-row" style="grid-template-columns:1fr auto">
+        <div class="field-group" style="margin-bottom:0"><input class="input" id="jlsc-reg-search" placeholder="Search by name or CNIC"></div>
+        <select class="input" id="jlsc-reg-status-filter" style="width:auto">
+          <option value="all">All statuses</option>
+          ${STATUS_OPTIONS.map(s => `<option value="${esc(s)}">${esc(STATUS_LABEL[s])}</option>`).join("")}
+        </select>
+      </div>
+      <div id="jlsc-reg-admin-list"><div class="state-msg">Loading…</div></div>`;
+    panel.appendChild(wrap);
+    $("#jlsc-reg-status-filter").addEventListener("change", (e) => { JC_REG_STATUS = e.target.value; loadJlscRegistrationAdminList(); });
+    $("#jlsc-reg-search").addEventListener("input", () => loadJlscRegistrationAdminList());
   }
-  return issues;
+  return wrap;
 }
 
-function renderSelection(group) {
-  const files = Array.from($(group.input)?.files || []);
-  const output = $(group.output);
-  if (!output) return;
-  const issues = validateGroup(group, files);
-  if (!files.length) {
-    output.textContent = group.required ? "No file selected — CV / resume is required" : "No file selected";
-    output.classList.toggle("is-error", Boolean(group.required));
-    return;
-  }
-  const summary = files.map((file) => `${file.name} (${formatBytes(file.size)})`).join(" · ");
-  output.textContent = issues.length ? `${summary} — ${issues.join(" ")}` : `${summary} selected`;
-  output.classList.toggle("is-error", issues.length > 0);
+async function signedLinks(files) {
+  const list = Array.isArray(files) ? files : (files ? [files] : []);
+  const links = await Promise.all(list.map(async (f) => {
+    const path = f?.path || f?.storage_path || f;
+    if (!path || typeof path !== "string") return null;
+    const { data } = await supabase.storage.from(DOCUMENT_BUCKET).createSignedUrl(path, 300);
+    return data?.signedUrl ? { url: data.signedUrl, name: f?.name || path.split("/").pop() } : null;
+  }));
+  return links.filter(Boolean);
 }
 
-async function loadBanner() {
-  const box = $("#jlsc-recruitment-banner");
-  if (!box) return;
-  const { data, error } = await supabase.from("jlsc_registration_banner_settings").select("title,subtitle,storage_path,image_url,alt_text,is_active").eq("id", true).eq("is_active", true).maybeSingle(); // public-safe fields only
-  if (error || !data) return;
-  const storedTitle = String(data.title || "").trim();
-  const storedDescription = String(data.subtitle || "").trim();
-  const title = !storedTitle || storedTitle === LEGACY_BANNER_TITLE ? DEFAULT_BANNER_TITLE : storedTitle;
-  const description = !storedDescription || storedDescription === LEGACY_BANNER_DESCRIPTION ? DEFAULT_BANNER_DESCRIPTION : storedDescription;
-  const storagePath = String(data.storage_path || "").trim().replace(/^\/+/, "");
-  const derivedUrl = storagePath ? supabase.storage.from("site-assets").getPublicUrl(storagePath).data?.publicUrl || "" : "";
-  const imageUrl = String(data.image_url || "").trim() || derivedUrl;
-  const copy = `<div class="jlsc-banner-copy"><span class="jlsc-banner-badge">ADVERTISEMENT / RECRUITMENT</span><h2>${esc(title)}</h2><p>${esc(description)}</p></div>`;
-  box.innerHTML = imageUrl
-    ? `<div class="jlsc-banner-media"><img src="${esc(imageUrl)}" alt="${esc(data.alt_text || title)}"></div>${copy}`
-    : `<div class="jlsc-banner-placeholder">${copy}</div>`;
-}
+async function loadJlscRegistrationAdminList() {
+  const box = $("#jlsc-reg-admin-list"); if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading…</div>`;
+  let query = supabase.from("jlsc_registration_submissions").select("*").order("created_at", { ascending: false }).limit(200);
+  if (JC_REG_STATUS !== "all") query = query.eq("status", JC_REG_STATUS);
+  const { data, error } = await query;
+  if (error) { box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(error.message)}</div>`; return; }
+  const q = ($("#jlsc-reg-search")?.value || "").trim().toLowerCase();
+  const rows = (data || []).filter(r => !q || (r.full_name || "").toLowerCase().includes(q) || (r.cnic || "").toLowerCase().includes(q));
+  if (!rows.length) { box.innerHTML = `<div class="empty-box">No matching registrations.</div>`; return; }
 
-function fillRecruitmentSelect(select, placeholder, options) {
-  if (!select) return;
-  select.replaceChildren(new Option(placeholder, ""), ...options.map((option) => new Option(option.label || option.value || option, option.value || option)));
-  select.disabled = options.length === 0;
-}
+  const cnicList = [...new Set(rows.map(r => r.cnic).filter(Boolean))];
+  const { data: linkedProfiles } = cnicList.length
+    ? await supabase.from("profiles").select("id,cnic,role,profile_completed,identity_duplicate_allowed,profile_completion_override").in("cnic", cnicList)
+    : { data: [] };
+  const profileByCnic = new Map((linkedProfiles || []).map(p => [p.cnic, p]));
 
-async function loadRecruitmentOptions() {
-  const tierSelect = $("[name=tier_level]");
-  const positionSelect = $("[name=applied_position]");
-  if (!tierSelect || !positionSelect) return;
-  try {
-    const { data, error } = await supabase.functions.invoke(ELECTION_FUNCTION, { body: { action: "bootstrap" } });
-    if (error || !data?.ok) throw error || new Error(data?.error || "Active recruitment options are unavailable.");
-    const openStages = (data.data?.stages || []).filter((stage) => stage.status === "open" && stage.can_apply === true && Array.isArray(stage.positions));
-    const positions = [...new Set(openStages.flatMap((stage) => stage.positions.map((position) => String(position).trim()).filter(Boolean)))];
-    const positionOptions = positions.map((value) => ({ value, label: value.replace(/^National\s+/, "") }));
-    activeRecruitment = { tiers: ["nationwide"], positions };
-    fillRecruitmentSelect(tierSelect, "Select an active national tier", [{ value: "nationwide", label: "Nationwide" }]);
-    fillRecruitmentSelect(positionSelect, positions.length ? "Select an active recruitment position" : "No active recruitment position", positionOptions);
-    const timing = $("#jlsc-recruitment-timing");
-    if (timing) {
-      const stage = openStages[0];
-      const deadline = stage?.closes_at ? new Date(stage.closes_at).toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" }) : "To be announced";
-      timing.innerHTML = `<strong>${esc(stage?.title || "Recruitment timing")}</strong><span>${esc(stage?.announcement || "Applications are currently open nationwide.")}</span><b>Deadline: ${esc(deadline)}</b>`;
+  box.innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>Applicant</th><th>Position / tier</th><th>Status</th><th>Account status</th><th>Documents</th><th>Submitted</th><th>Actions</th></tr></thead><tbody>${rows.map(r => {
+    const linked = profileByCnic.get(r.cnic);
+    let accountState = "No linked account found";
+    if (linked) {
+      const bits = [];
+      if (!linked.profile_completed) bits.push("profile incomplete");
+      if (linked.identity_duplicate_allowed) bits.push("duplicate-exempt");
+      if (linked.profile_completion_override) bits.push("admin override on");
+      accountState = bits.length ? bits.join(", ") : "OK";
     }
-    if (!positions.length) setStatus("No recruitment seats are currently open. JLSC Administration must activate a phase before applications can be submitted.", "error");
-  } catch (error) {
-    activeRecruitment = { tiers: [], positions: [] };
-    fillRecruitmentSelect(tierSelect, "Active recruitment options unavailable", []);
-    fillRecruitmentSelect(positionSelect, "Active recruitment options unavailable", []);
-    const timing = $("#jlsc-recruitment-timing");
-    if (timing) timing.innerHTML = "<strong>Recruitment timing</strong><span>Active recruitment timing is temporarily unavailable.</span>";
-    setStatus(error.message || "Active recruitment options are temporarily unavailable.", "error");
-  }
+    return `
+    <tr data-reg-id="${esc(r.id)}" data-cnic="${esc(r.cnic || "")}">
+      <td><strong>${esc(r.full_name)}</strong><div class="row-sub">${esc(r.reference_code || r.reference_number || "")} · CNIC ${esc(r.cnic || "—")}</div></td>
+      <td>${esc(r.applied_position || "")}<div class="row-sub">${esc(r.tier_level || "")}</div></td>
+      <td>
+        <select class="input jlsc-reg-status-select" style="width:auto">
+          ${STATUS_OPTIONS.map(s => `<option value="${esc(s)}" ${s === r.status ? "selected" : ""}>${esc(STATUS_LABEL[s])}</option>`).join("")}
+        </select>
+      </td>
+      <td>${esc(accountState)}</td>
+      <td><button class="btn btn-ghost btn-sm" data-act="jlsc-reg-view-docs" data-id="${esc(r.id)}">View documents</button></td>
+      <td>${r.created_at ? esc(new Date(r.created_at).toLocaleDateString()) : ""}</td>
+      <td>
+        <input class="input jlsc-reg-note" style="width:140px;display:inline-block" placeholder="Review note" value="${esc(r.review_note || "")}">
+        <button class="btn btn-primary btn-sm" data-act="jlsc-reg-save" data-id="${esc(r.id)}">Save</button>
+        ${linked ? `<button class="btn btn-ghost btn-sm" data-act="jlsc-reg-fix-duplicate" data-id="${esc(linked.id)}" title="Exempt this account from the one-CNIC-per-account rule">Allow duplicate ID</button>
+        <button class="btn btn-ghost btn-sm" data-act="jlsc-reg-fix-incomplete" data-id="${esc(linked.id)}" title="Unlock the account even though required fields are missing">Force-complete profile</button>` : ""}
+      </td>
+      <td><div class="jlsc-reg-docs" id="jlsc-reg-docs-${esc(r.id)}" hidden></div></td>
+    </tr>`;
+  }).join("")}</tbody></table></div>`;
 }
 
-async function currentUser() {
-  const { data } = await supabase.auth.getUser();
-  return data?.user || null;
+async function saveJlscRegistrationRow(id) {
+  const row = document.querySelector(`tr[data-reg-id="${CSS.escape(id)}"]`); if (!row) return;
+  const status = row.querySelector(".jlsc-reg-status-select")?.value;
+  const review_note = row.querySelector(".jlsc-reg-note")?.value.trim() || null;
+  const { data: userData } = await supabase.auth.getUser();
+  const { error } = await supabase.from("jlsc_registration_submissions").update({
+    status, review_note, reviewed_at: new Date().toISOString(), reviewed_by: userData.user?.id || null,
+  }).eq("id", id);
+  if (error) { alert(error.message); return; }
+  loadJlscRegistrationAdminList();
 }
 
-async function loadSummary() {
-  const box = $("#jlsc-registration-summary");
-  if (!box) return;
-  const user = await currentUser();
-  if (!user) return;
-  const { data, error } = await supabase.from("jlsc_registration_submissions")
-    .select("id,reference_code,tier_level,applied_position,applicant_category,status,created_at,review_note,cv_file")
-    .eq("applicant_id", user.id).order("created_at", { ascending: false }).limit(50);
-  if (error) { box.textContent = "Your submission summary is temporarily unavailable."; return; }
-  const complete = (data || []).filter((row) => row.cv_file);
-  if (!complete.length) { box.textContent = "No registration submissions are connected to this account yet."; return; }
-  box.innerHTML = `<table class="jlsc-summary-table"><thead><tr><th>Reference</th><th>Tier</th><th>Position</th><th>Category</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody>${complete.map((row) => `<tr><td><strong>${esc(row.reference_code || row.id.slice(0, 8).toUpperCase())}</strong></td><td>${esc(row.tier_level)}</td><td>${esc(row.applied_position)}</td><td>${esc(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${esc(statusLabel[row.status] || row.status)}</td><td>${esc(new Date(row.created_at).toLocaleDateString())}</td><td>${esc(row.review_note || "—")}</td></tr>`).join("")}</tbody></table>`;
+async function viewJlscRegistrationDocuments(id) {
+  const box = document.getElementById(`jlsc-reg-docs-${id}`); if (!box) return;
+  const showing = !box.hidden;
+  if (showing) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = "Loading…";
+  const { data, error } = await supabase.from("jlsc_registration_submissions").select("cv_file,certificates_files,projects_files").eq("id", id).single();
+  if (error) { box.innerHTML = esc(error.message); return; }
+  const [cv, certs, projects] = await Promise.all([
+    signedLinks(data.cv_file), signedLinks(data.certificates_files), signedLinks(data.projects_files),
+  ]);
+  const all = [...cv.map(x => ({ ...x, group: "CV" })), ...certs.map(x => ({ ...x, group: "Certificate" })), ...projects.map(x => ({ ...x, group: "Project" }))];
+  box.innerHTML = all.length
+    ? all.map(d => `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">${esc(d.group)}: ${esc(d.name)}</a>`).join(" ")
+    : "No documents attached.";
 }
 
-function uploadPath(userId, submissionId, group, file) {
-  const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-").slice(-100) || "document";
-  return `${userId}/${submissionId}/${group}/${crypto.randomUUID()}-${safeName}`;
+async function resolveDuplicateIdentity(profileId) {
+  if (!window.confirm("Allow this account to share its CNIC with another account? This is an admin-only exception.")) return;
+  const { error } = await supabase.from("profiles").update({ identity_duplicate_allowed: true }).eq("id", profileId);
+  if (error) { alert(error.message); return; }
+  loadJlscRegistrationAdminList();
 }
 
-function uploadWithProgress(path, file, contentType, accessToken, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
-    xhr.open("POST", `${SUPABASE_URL}/storage/v1/object/${DOCUMENT_BUCKET}/${encodedPath}`);
-    xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
-    xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
-    xhr.setRequestHeader("Content-Type", contentType);
-    xhr.setRequestHeader("x-upsert", "false");
-    xhr.upload.addEventListener("progress", (event) => {
-      if (event.lengthComputable) onProgress(event.loaded);
-    });
-    xhr.addEventListener("load", () => {
-      let body = {};
-      try { body = JSON.parse(xhr.responseText || "{}"); } catch { /* the status code remains authoritative */ }
-      if (xhr.status >= 200 && xhr.status < 300) resolve();
-      else reject(new Error(body.message || body.error || `Upload failed (${xhr.status}).`));
-    });
-    xhr.addEventListener("error", () => reject(new Error("Network error while uploading the file.")));
-    xhr.addEventListener("abort", () => reject(new Error("File upload was cancelled.")));
-    xhr.send(file);
-  });
+async function resolveIncompleteProfile(profileId) {
+  if (!window.confirm("Force this account's profile to be treated as complete, even though required fields are missing?")) return;
+  const { error } = await supabase.from("profiles").update({ profile_completion_override: true }).eq("id", profileId);
+  if (error) { alert(error.message); return; }
+  loadJlscRegistrationAdminList();
 }
 
-function updateProgress(label, percent) {
-  const bar = $("#jlsc-upload-progress");
-  const text = $("#jlsc-upload-progress-label");
-  if (bar) { bar.hidden = false; bar.value = Math.max(0, Math.min(100, percent)); }
-  if (text) text.textContent = label;
+document.addEventListener("click", async (e) => {
+  const save = e.target.closest("[data-act='jlsc-reg-save']"); if (save) { await saveJlscRegistrationRow(save.dataset.id); return; }
+  const view = e.target.closest("[data-act='jlsc-reg-view-docs']"); if (view) { await viewJlscRegistrationDocuments(view.dataset.id); return; }
+  const dup = e.target.closest("[data-act='jlsc-reg-fix-duplicate']"); if (dup) { await resolveDuplicateIdentity(dup.dataset.id); return; }
+  const inc = e.target.closest("[data-act='jlsc-reg-fix-incomplete']"); if (inc) { await resolveIncompleteProfile(inc.dataset.id); return; }
+});
+
+export async function initJlscRegistrationAdmin() {
+  if (!ensureContainer()) return;
+  await loadJlscRegistrationAdminList();
 }
-
-async function wireAttachments(user, submissionId, fileGroups, payload) {
-  const allFiles = fileGroups.flatMap(({ group, files }) => files.map((file) => ({ group, file })));
-  const totalBytes = allFiles.reduce((sum, item) => sum + item.file.size, 0);
-  const attachmentData = { cv: null, certificates: [], projects: [] };
-  const failures = [];
-  let completedBytes = 0;
-  let uploadedCount = 0;
-  const { data: sessionData } = await supabase.auth.getSession();
-  const accessToken = sessionData.session?.access_token;
-  if (allFiles.length && !accessToken) throw new Error("Your sign-in session expired. Sign in again before uploading files.");
-
-  for (let index = 0; index < allFiles.length; index += 1) {
-    const { group, file } = allFiles[index];
-    const path = uploadPath(user.id, submissionId, group.key, file);
-    const contentType = MIME_BY_EXTENSION[file.name.split(".").pop()?.toLowerCase() || ""];
-    updateProgress(`Uploading ${group.label}: ${file.name} (${index + 1} of ${allFiles.length})`, totalBytes ? (completedBytes / totalBytes) * 100 : 0);
-    try {
-      await uploadWithProgress(path, file, contentType, accessToken, (loaded) => {
-        updateProgress(`Uploading ${group.label}: ${file.name} (${index + 1} of ${allFiles.length})`, totalBytes ? ((completedBytes + loaded) / totalBytes) * 100 : 0);
-      });
-      const metadata = { path, name: file.name, size: file.size, content_type: contentType };
-      if (group.key === "cv") attachmentData.cv = metadata;
-      else attachmentData[group.key].push(metadata);
-      uploadedCount += 1;
-    } catch (error) {
-      failures.push(`${file.name}: ${error.message || "upload failed"}`);
-    }
-    completedBytes += file.size;
-  }
-  if (allFiles.length) updateProgress(failures.length ? `Uploaded ${uploadedCount} of ${allFiles.length} file(s).` : "All files uploaded.", failures.length ? (completedBytes / totalBytes) * 100 : 100);
-
-  const { error } = await supabase.rpc("jlsc_registration_attach_documents", {
-    p_submission_id: submissionId,
-    p_cv_file: attachmentData.cv,
-    p_certificates_files: attachmentData.certificates,
-    p_projects_files: attachmentData.projects,
-    p_project_link: payload.project_link,
-    p_project_description: payload.project_description,
-  });
-  if (error) throw error;
-  return { uploadedCount, totalCount: allFiles.length, failures };
-}
-
-function wireForm() {
-  const form = $("#jlsc-registration-form");
-  if (!form) return;
-  const source = form.elements.source_attribution;
-  const otherWrap = $("#source-other-wrap");
-  source?.addEventListener("change", () => { if (otherWrap) otherWrap.hidden = source.value !== "other"; });
-  UPLOAD_GROUPS.forEach((group) => $(group.input)?.addEventListener("change", () => renderSelection(group)));
-  form.addEventListener("reset", () => setTimeout(() => UPLOAD_GROUPS.forEach(renderSelection), 0));
-
-  restoreDraft(form);
-  form.addEventListener("input", () => saveDraft(form));
-  form.addEventListener("change", () => saveDraft(form));
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const fileGroups = UPLOAD_GROUPS.map((group) => ({ group, files: Array.from($(group.input)?.files || []) }));
-    const fileIssues = fileGroups.flatMap(({ group, files }) => validateGroup(group, files).map((issue) => `${group.label}: ${issue}`));
-    const totalBytes = fileGroups.flatMap(({ files }) => files).reduce((sum, file) => sum + file.size, 0);
-    if (fileIssues.length) { setStatus(fileIssues.join(" "), "error"); UPLOAD_GROUPS.forEach(renderSelection); return; }
-    if (totalBytes > TOTAL_UPLOAD_LIMIT) { setStatus("Combined attachments must be 50 MB or less.", "error"); return; }
-
-    const user = await currentUser();
-    if (!user) { setStatus("Please sign in before submitting your registration.", "error"); sessionStorage.setItem("jc_registration_return", "/jlsc-registration"); window.location.href = "/login"; return; }
-    const fd = new FormData(form);
-    const payload = Object.fromEntries(["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "statement_of_purpose", "source_attribution", "source_other"].map((key) => [key, String(fd.get(key) || "").trim() || null]));
-    payload.leadership_experience = String(fd.get("leadership_experience") || "").trim();
-    payload.project_link = String(fd.get("project_link") || "").trim() || null;
-    payload.project_description = String(fd.get("project_description") || "").trim();
-    if (!SOURCE_ATTRIBUTION_VALUES.has(payload.source_attribution)) {
-      setStatus("Select a valid source for how you heard about JLSC.", "error");
-      return;
-    }
-    if (!activeRecruitment.tiers.includes(payload.tier_level) || !activeRecruitment.positions.includes(payload.applied_position)) {
-      setStatus("Select a currently active recruitment tier and position.", "error");
-      return;
-    }
-    const lengthRules = [
-      ["full_name", 2, 160, "Full name"], ["fathers_name", 2, 160, "Father's name"],
-      ["cnic", 5, 40, "CNIC / identification"], ["residential_address", 5, 800, "Residential address"],
-      ["phone_whatsapp", 7, 40, "Phone / WhatsApp"], ["university_or_bar", 2, 240, "University / bar"],
-      ["semester_or_practice", 1, 120, "Semester / practice"], ["statement_of_purpose", 20, 4000, "Statement of purpose"],
-    ];
-    const invalidLength = lengthRules.find(([key, min, max]) => {
-      const length = String(payload[key] || "").length;
-      return length < min || length > max;
-    });
-    if (invalidLength) {
-      setStatus(`${invalidLength[3]} must be between ${invalidLength[1]} and ${invalidLength[2]} characters.`, "error");
-      return;
-    }
-    if (payload.project_link) {
-      if (payload.project_link.length > 2048) { setStatus("Project link must be 2048 characters or fewer.", "error"); return; }
-      try {
-        const link = new URL(payload.project_link);
-        if (!["http:", "https:"].includes(link.protocol)) throw new Error();
-      } catch { setStatus("Project link must be a valid HTTP or HTTPS URL.", "error"); return; }
-    }
-    payload.applicant_id = user.id;
-    if (!payload.email) payload.email = user.email;
-
-    const button = $("#jlsc-registration-submit");
-    const progress = $("#jlsc-upload-progress");
-    if (progress) { progress.hidden = true; progress.value = 0; }
-    button.disabled = true;
-    setStatus("Saving your registration securely…");
-    let submission = null;
-    try {
-      const inserted = await supabase.from("jlsc_registration_submissions").insert(payload).select("id,reference_code").single();
-      if (inserted.error) throw inserted.error;
-      submission = inserted.data;
-      const reference = submission.reference_code || submission.id.slice(0, 8).toUpperCase();
-      setStatus(fileGroups.some(({ files }) => files.length) ? `Registration ${reference} saved. Uploading your CV and attachments…` : `Registration ${reference} saved. Uploading your CV…`);
-      const result = await wireAttachments(user, submission.id, fileGroups, payload);
-      form.reset();
-      if (otherWrap) otherWrap.hidden = true;
-      UPLOAD_GROUPS.forEach(renderSelection);
-      clearDraft();
-      if (result.failures.length) {
-        setStatus(`Registration ${reference} was received, but your CV could not be confirmed: ${result.failures.join(" ")} Please try submitting again.`, "error");
-      } else {
-        setStatus(`Submitted successfully. Your permanent reference is ${reference}${result.uploadedCount ? `; ${result.uploadedCount} attachment(s) uploaded` : ""}. Keep this reference for your records.`, "success");
-      }
-      await loadSummary();
-    } catch (error) {
-      // Surface every failure explicitly — never fail silently. If the submission row was
-      // created but never received its required CV, discard it so the applicant gets a clean
-      // retry instead of a dangling, invisible-to-review application.
-      if (submission?.id) {
-        try { await supabase.from("jlsc_registration_submissions").delete().eq("id", submission.id).is("cv_file", null); } catch { /* best-effort cleanup; the error below is still shown */ }
-      }
-      setStatus(error?.message || "Your registration could not be submitted. Please try again.", "error");
-    } finally {
-      button.disabled = false;
-    }
-  });
-}
-
-async function boot() {
-  await Promise.all([loadBanner(), loadRecruitmentOptions()]);
-  wireForm();
-  const user = await currentUser();
-  const emailField = $("[name=email]");
-  if (user?.email && emailField && !emailField.value) emailField.value = user.email;
-  await loadSummary();
-}
-boot();
