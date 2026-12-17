@@ -2363,7 +2363,7 @@ var PostgrestQueryBuilder = class {
   * @remarks
   * When using `count` with `.range()` or `.limit()`, the returned `count` is the total number of rows
   * that match your filters, not the number of rows in the current page. Use this to build pagination UI.
-
+  
   * - By default, Supabase projects return a maximum of 1,000 rows. This setting can be changed in your project's [API settings](/dashboard/project/_/settings/api). It's recommended that you keep it low to limit the payload size of accidental or malicious requests. You can use `range()` queries to paginate through your data.
   * - `select()` can be combined with [Filters](/docs/reference/javascript/using-filters)
   * - `select()` can be combined with [Modifiers](/docs/reference/javascript/using-modifiers)
@@ -2622,7 +2622,7 @@ var PostgrestQueryBuilder = class {
   *       name
   *     )
   *   `)
-  *
+  *   
   * ```
   *
   * @exampleSql Query referenced tables through a join table
@@ -2691,7 +2691,7 @@ var PostgrestQueryBuilder = class {
   *     "status": 200,
   *     "statusText": "OK"
   *   }
-  *
+  *   
   * ```
   *
   * @exampleDescription Query the same referenced table multiple times
@@ -2782,7 +2782,7 @@ var PostgrestQueryBuilder = class {
   *         )
   *       )
   *     `)
-  *
+  *   
   * ```
   *
   * @exampleSql Query nested foreign tables through a join table
@@ -2870,7 +2870,7 @@ var PostgrestQueryBuilder = class {
   *     "status": 200,
   *     "statusText": "OK"
   *   }
-  *
+  *   
   * ```
   *
   * @exampleDescription Filtering through referenced tables

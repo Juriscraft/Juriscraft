@@ -33,12 +33,55 @@
   <meta name="twitter:description" content="Explore JLSC national office duties and public profile status, with personal details shown only after approval.">
   <meta name="twitter:image" content="https://juriscraftpakistan.com/icons/og-image.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://juriscraftpakistan.com/#jlsc","name":"JurisCraft Law Students Councils (JLSC)","url":"https://juriscraftpakistan.com/law-students-councils","areaServed":{"@type":"Country","name":"Pakistan"}},{"@type":"WebPage","@id":"https://juriscraftpakistan.com/central-cabinet#webpage","url":"https://juriscraftpakistan.com/central-cabinet","name":"JLSC Central Cabinet Directory | Pakistan","description":"Explore the JLSC Central Cabinet directory, published national office duties, accountability and public profiles approved by JLSC administration.","inLanguage":"en-PK","publisher":{"@id":"https://juriscraftpakistan.com/#jlsc"},"breadcrumb":{"@id":"https://juriscraftpakistan.com/central-cabinet#breadcrumb"},"mainEntity":{"@id":"https://juriscraftpakistan.com/central-cabinet#offices"}},{"@type":"BreadcrumbList","@id":"https://juriscraftpakistan.com/central-cabinet#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"JurisCraft","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"Law Students Councils","item":"https://juriscraftpakistan.com/law-students-councils"},{"@type":"ListItem","position":3,"name":"Central Cabinet","item":"https://juriscraftpakistan.com/central-cabinet"}]},{"@type":"ItemList","@id":"https://juriscraftpakistan.com/central-cabinet#offices","name":"JLSC National Central Cabinet offices","numberOfItems":10,"itemListElement":[{"@type":"ListItem","position":1,"name":"National President","item":{"@type":"WebPage","name":"National President Duties | JLSC Central Cabinet","url":"https://juriscraftpakistan.com/jlsc/national-president"}},{"@type":"ListItem","position":2,"name":"Senior National Vice President","item":{"@type":"WebPage","name":"Senior National Vice President Duties | JLSC","url":"https://juriscraftpakistan.com/jlsc/senior-national-vice-president"}},{"@type":"ListItem","position":3,"name":"National General Secretary","item":{"@type":"WebPage","name":"National General Secretary Duties | JLSC","url":"https://juriscraftpakistan.com/jlsc/national-general-secretary"}},{"@type":"ListItem","position":4,"name":"National Joint Secretary","item":{"@type":"WebPage","name":"National Joint Secretary Duties | JLSC Cabinet","url":"https://juriscraftpakistan.com/jlsc/national-joint-secretary"}},{"@type":"ListItem","position":5,"name":"National Finance Secretary / Treasurer","item":{"@type":"WebPage","name":"National Finance Secretary Duties | JLSC Treasurer","url":"https://juriscraftpakistan.com/jlsc/national-finance-secretary-treasurer"}},{"@type":"ListItem","position":6,"name":"National Membership & Registration Secretary","item":{"@type":"WebPage","name":"Membership & Registration Secretary Duties | JLSC","url":"https://juriscraftpakistan.com/jlsc/national-membership-registration-secretary"}},{"@type":"ListItem","position":7,"name":"National Societies & Training Secretary","item":{"@type":"WebPage","name":"Societies & Training Secretary Duties | JLSC","url":"https://juriscraftpakistan.com/jlsc/national-societies-training-secretary"}},{"@type":"ListItem","position":8,"name":"National Student Support & Rights Secretary","item":{"@type":"WebPage","name":"Student Support & Rights Secretary Duties | JLSC","url":"https://juriscraftpakistan.com/jlsc/national-student-support-rights-secretary"}},{"@type":"ListItem","position":9,"name":"National Media & Communications Secretary","item":{"@type":"WebPage","name":"Media & Communications Secretary Duties | JLSC","url":"https://juriscraftpakistan.com/jlsc/national-media-communications-secretary"}},{"@type":"ListItem","position":10,"name":"National IT, Audit & Compliance Secretary","item":{"@type":"WebPage","name":"IT, Audit & Compliance Secretary Duties | JLSC","url":"https://juriscraftpakistan.com/jlsc/national-it-audit-compliance-secretary"}}]}]}</script>
+  <style id="jlsc-cabinet-table-form-style">
+    .jlsc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .jlsc-table-wrap{margin-top:1.5rem;overflow-x:auto;border:1px solid #d9e3e8;border-radius:12px;background:#fff}
+    .jlsc-table{width:100%;min-width:720px;border-collapse:collapse}
+    .jlsc-table th,.jlsc-table td{text-align:left;padding:.75rem 1rem;border-bottom:1px solid #d9e3e8;font-size:.92rem}
+    .jlsc-table th{background:#102c42;color:#fff;font-weight:700}
+    .jlsc-table tbody tr:nth-child(even){background:#f4f8f9}
+    .jlsc-table-btn{display:inline-flex;align-items:center;gap:.3rem;color:#087f83;font-weight:700;text-decoration:none}
+    .jlsc-table-btn:hover{text-decoration:underline}
+    .jlsc-cabinet-next-step-section{margin-top:2.5rem}
+    .jlsc-cabinet-next-step-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem;margin-top:1rem}
+    .jlsc-cabinet-next-step-form .jlsc-field{display:flex;flex-direction:column;gap:.3rem;min-width:260px;flex:1}
+    .jlsc-cabinet-next-step-form label{font-weight:700;font-size:.9rem;color:#172532}
+    .jlsc-cabinet-next-step-form select{padding:.68rem .78rem;border:1px solid #b9cbd3;border-radius:8px;color:#172532;background:#fff;font:inherit}
+    .jlsc-required{color:#a52a34}
+    .jlsc-cabinet-next-step-status{font-size:.85rem;color:#607180;min-height:1.2rem}
+    .jlsc-cabinet-next-step-status.is-error{color:#a52a34;font-weight:600}
+    @media(max-width:700px){
+      .jlsc-table-wrap{border:0;background:transparent}
+      .jlsc-table{min-width:0}
+      .jlsc-table thead{position:absolute;left:-9999px;top:-9999px}
+      .jlsc-table tbody tr{display:block;margin-bottom:1rem;border:1px solid #d9e3e8;border-radius:12px;background:#fff;overflow:hidden}
+      .jlsc-table td{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #eef3f5}
+      .jlsc-table td:last-child{border-bottom:0}
+      .jlsc-table td::before{content:attr(data-label);font-weight:700;color:#607180;padding-right:1rem}
+      .jlsc-cabinet-next-step-form{flex-direction:column;align-items:stretch}
+      .jlsc-cabinet-next-step-form .jlsc-field{min-width:0}
+      .jlsc-cabinet-next-step-form .jlsc-primary-btn{width:100%}
+    }
+  </style>
   <meta name="twitter:url" content="https://juriscraftpakistan.com/central-cabinet.html">
-  <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"JLSC Central Cabinet Directory | Pakistan","url":"https://juriscraftpakistan.com/central-cabinet.html","description":"Explore the JLSC Central Cabinet directory, published national office duties, accountability and public profiles approved by JLSC administration.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"JLSC Central Cabinet Directory","item":"https://juriscraftpakistan.com/central-cabinet.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is this Juris Craft Pakistan page?","acceptedAnswer":{"@type":"Answer","text":"Juris Craft Pakistan provides this jlsc central cabinet directory | pakistan resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details."}}]}]}</script>
+  <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"JLSC Central Cabinet Directory","url":"https://juriscraftpakistan.com/central-cabinet.html","description":"Explore the JLSC Central Cabinet directory, published national office duties, accountability and public profiles approved by JLSC administration.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"JLSC Central Cabinet Directory","item":"https://juriscraftpakistan.com/central-cabinet.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is this Juris Craft Pakistan page?","acceptedAnswer":{"@type":"Answer","text":"Juris Craft Pakistan provides this jlsc central cabinet directory resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details."}}]}]}</script>
 </head>
 <body class="jlsc-page jlsc-office-page jlsc-cabinet-directory-page">
-  <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this jlsc central cabinet directory | pakistan resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside>
-<main id="main-content">
+  <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this jlsc central cabinet directory resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside>
+  <header class="jlsc-site-header">
+    <div class="jlsc-shell">
+      <a class="jlsc-brand" href="/law-students-councils" aria-label="JurisCraft Law Students Councils home">
+        <span class="jlsc-brand-mark">JC</span><span><strong>JurisCraft</strong><small>Law Students Councils</small></span>
+      </a>
+      <nav class="mainnav jlsc-nav" aria-label="Primary navigation">
+        <a href="/law-students-councils">JLSC home</a>
+        <a href="/central-cabinet" aria-current="page">Central Cabinet</a>
+        <a href="/law-students-councils#documents">Governance documents</a>
+      </nav>
+      <div class="jlsc-header-actions"><a class="jlsc-primary-btn" href="/index.html#login">Sign in</a></div>
+    </div>
+  </header>
+  <main id="main-content">
     <section class="jlsc-cabinet-hero">
       <div class="jlsc-shell">
         <nav class="jlsc-office-breadcrumb" aria-label="Breadcrumb">
@@ -144,6 +187,101 @@
             <a class="jlsc-cabinet-card-link" href="/jlsc/national-it-audit-compliance-secretary">View duties and profile status <span aria-hidden="true">→</span></a>
           </article>
         </div>
+        <div class="jlsc-table-wrap" role="region" aria-label="Central Cabinet offices, tabular view" tabindex="0">
+          <table class="jlsc-table">
+            <caption class="jlsc-sr-only">All ten JLSC Central Cabinet national office designations with their published responsibility and public-profile status.</caption>
+            <thead><tr><th scope="col">Office</th><th scope="col">Designation</th><th scope="col">Published responsibility</th><th scope="col">Public profile</th><th scope="col">Details</th></tr></thead>
+            <tbody>
+            <tr>
+              <td data-label="Office">01</td>
+              <td data-label="Designation"><a href="/jlsc/national-president">National President</a></td>
+              <td data-label="Published responsibility">National leadership and approved representation.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-president">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">02</td>
+              <td data-label="Designation"><a href="/jlsc/senior-national-vice-president">Senior National Vice President</a></td>
+              <td data-label="Published responsibility">Continuity and provincial coordination.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/senior-national-vice-president">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">03</td>
+              <td data-label="Designation"><a href="/jlsc/national-general-secretary">National General Secretary</a></td>
+              <td data-label="Published responsibility">Constitution records, meetings and notices.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-general-secretary">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">04</td>
+              <td data-label="Designation"><a href="/jlsc/national-joint-secretary">National Joint Secretary</a></td>
+              <td data-label="Published responsibility">Task follow-up and cabinet coordination.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-joint-secretary">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">05</td>
+              <td data-label="Designation"><a href="/jlsc/national-finance-secretary-treasurer">National Finance Secretary / Treasurer</a></td>
+              <td data-label="Published responsibility">Approved budgets, receipts and reports.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-finance-secretary-treasurer">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">06</td>
+              <td data-label="Designation"><a href="/jlsc/national-membership-registration-secretary">National Membership &amp; Registration Secretary</a></td>
+              <td data-label="Published responsibility">Verification, renewals and member records.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-membership-registration-secretary">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">07</td>
+              <td data-label="Designation"><a href="/jlsc/national-societies-training-secretary">National Societies &amp; Training Secretary</a></td>
+              <td data-label="Published responsibility">Legal societies, webinars and training links.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-societies-training-secretary">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">08</td>
+              <td data-label="Designation"><a href="/jlsc/national-student-support-rights-secretary">National Student Support &amp; Rights Secretary</a></td>
+              <td data-label="Published responsibility">Support referral and rights information.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-student-support-rights-secretary">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">09</td>
+              <td data-label="Designation"><a href="/jlsc/national-media-communications-secretary">National Media &amp; Communications Secretary</a></td>
+              <td data-label="Published responsibility">Verified notices and public communication.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-media-communications-secretary">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            <tr>
+              <td data-label="Office">10</td>
+              <td data-label="Designation"><a href="/jlsc/national-it-audit-compliance-secretary">National IT, Audit &amp; Compliance Secretary</a></td>
+              <td data-label="Published responsibility">Access review, audit and data quality.</td>
+              <td data-label="Public profile"><span class="jlsc-profile-status">Profile not published</span></td>
+              <td data-label="Details"><a class="jlsc-table-btn" href="/jlsc/national-it-audit-compliance-secretary">View duties <span aria-hidden="true">→</span></a></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="jlsc-cabinet-next-step-section" aria-labelledby="cabinet-next-step-heading">
+      <div class="jlsc-shell jlsc-cabinet-policy-card">
+        <div><p class="jlsc-kicker">Next step</p><h2 id="cabinet-next-step-heading">Apply for a Central Cabinet office</h2></div>
+        <p>Choose a published designation below and continue straight to the secure JLSC registration form. Recruitment positions shown there are always the currently active ones.</p>
+        <form id="jlsc-cabinet-next-step-form" class="jlsc-cabinet-next-step-form" novalidate>
+          <div class="jlsc-field">
+            <label for="jlsc-cabinet-next-step-position">Office designation <span class="jlsc-required">*</span></label>
+            <select id="jlsc-cabinet-next-step-position" name="position" required>
+              <option value="">Select a designation</option>
+              <option value="National President">National President</option><option value="Senior National Vice President">Senior National Vice President</option><option value="National General Secretary">National General Secretary</option><option value="National Joint Secretary">National Joint Secretary</option><option value="National Finance Secretary / Treasurer">National Finance Secretary / Treasurer</option><option value="National Membership &amp; Registration Secretary">National Membership &amp; Registration Secretary</option><option value="National Societies &amp; Training Secretary">National Societies &amp; Training Secretary</option><option value="National Student Support &amp; Rights Secretary">National Student Support &amp; Rights Secretary</option><option value="National Media &amp; Communications Secretary">National Media &amp; Communications Secretary</option><option value="National IT, Audit &amp; Compliance Secretary">National IT, Audit &amp; Compliance Secretary</option>
+            </select>
+          </div>
+          <button class="jlsc-primary-btn" type="submit">Continue to registration <span aria-hidden="true">→</span></button>
+          <span id="jlsc-cabinet-next-step-status" class="jlsc-cabinet-next-step-status" role="status" aria-live="polite"></span>
+        </form>
       </div>
     </section>
     <section class="jlsc-cabinet-policy-section" aria-labelledby="profile-policy-heading">
@@ -157,5 +295,35 @@
   <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div><div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">JurisCraft Law Students Councils</a></span></div>
 </footer>
   <script src="/scripts/public-nav.js?v=5" defer></script>
+  <script>
+    (function () {
+      // Every element lookup is null-checked before any .classList access: this page has no
+      // authentication, session, RLS, RPC, or edge-function dependency, so a missing element
+      // (e.g. a future markup change) must never throw and break the rest of the page.
+      document.addEventListener("DOMContentLoaded", function () {
+        var form = document.getElementById("jlsc-cabinet-next-step-form");
+        var select = document.getElementById("jlsc-cabinet-next-step-position");
+        var status = document.getElementById("jlsc-cabinet-next-step-status");
+        if (!form || !select) return;
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var value = select.value ? select.value.trim() : "";
+          if (!value) {
+            if (status) {
+              status.textContent = "Select a designation to continue.";
+              status.classList && status.classList.add("is-error");
+            }
+            select.focus();
+            return;
+          }
+          if (status) {
+            status.textContent = "Opening registration…";
+            status.classList && status.classList.remove("is-error");
+          }
+          window.location.href = "/jlsc-registration.html?position=" + encodeURIComponent(value);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,0 +1,164 @@
+/* =========================================================================
+   Admin Premium Theme
+   Scope: ONLY the admin-exclusive panels (#pn-admin, #pn-adminoverview,
+   #pn-admincontrol + the per-role "...control" panels, #pn-site,
+   #pn-useraccess, #pn-reportslog, #pn-profilemgmt, #pn-coursebatchmgmt,
+   #pn-studentids, #pn-apptemplates, #pn-jlsccontent, #pn-jlscaccounts).
+   Nothing here redefines a global selector (body, .card, .btn, table, …)
+   — every rule is prefixed with one of the admin panel IDs below, so
+   student/lawyer/teacher/client panels and shared components are
+   completely unaffected. This file loads AFTER the existing stylesheets
+   so its scoped rules take precedence only inside those panels.
+   ========================================================================= */
+
+:root{
+  --admin-navy:#111A2E;
+  --admin-navy-soft:#1C2A46;
+  --admin-gold:#B8902F;
+  --admin-gold-soft:#F4E6C6;
+  --admin-ink:#0E1420;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --admin-gold-soft:#3A3115; }
+}
+
+#pn-admin, #pn-adminoverview, #pn-admincontrol, #pn-studentcontrol,
+#pn-teachercontrol, #pn-lawyercontrol, #pn-clientcontrol, #pn-staffcontrol,
+#pn-coordinatorcontrol, #pn-moderatorcontrol, #pn-attendeecontrol,
+#pn-site, #pn-useraccess, #pn-reportslog, #pn-profilemgmt,
+#pn-coursebatchmgmt, #pn-studentids, #pn-apptemplates,
+#pn-jlsccontent, #pn-jlscaccounts{
+
+  /* Premium panel header: deep navy band with a thin gold rule */
+}
+#pn-admin > .panel-head, #pn-adminoverview > .panel-head,
+#pn-admincontrol > .panel-head, #pn-studentcontrol > .panel-head,
+#pn-teachercontrol > .panel-head, #pn-lawyercontrol > .panel-head,
+#pn-clientcontrol > .panel-head, #pn-staffcontrol > .panel-head,
+#pn-coordinatorcontrol > .panel-head, #pn-moderatorcontrol > .panel-head,
+#pn-attendeecontrol > .panel-head, #pn-site > .panel-head,
+#pn-useraccess > .panel-head, #pn-reportslog > .panel-head,
+#pn-profilemgmt > .panel-head, #pn-coursebatchmgmt > .panel-head,
+#pn-studentids > .panel-head, #pn-apptemplates > .panel-head,
+#pn-jlsccontent > .panel-head, #pn-jlscaccounts > .panel-head{
+  background:linear-gradient(135deg,var(--admin-navy) 0%,var(--admin-navy-soft) 100%);
+  border-radius:14px;
+  padding:16px 20px;
+  margin-bottom:14px;
+  border-bottom:3px solid var(--admin-gold);
+  box-shadow:0 4px 14px rgba(17,26,46,.18);
+}
+#pn-admin > .panel-head h2, #pn-adminoverview > .panel-head h2,
+#pn-admincontrol > .panel-head h2, #pn-studentcontrol > .panel-head h2,
+#pn-teachercontrol > .panel-head h2, #pn-lawyercontrol > .panel-head h2,
+#pn-clientcontrol > .panel-head h2, #pn-staffcontrol > .panel-head h2,
+#pn-coordinatorcontrol > .panel-head h2, #pn-moderatorcontrol > .panel-head h2,
+#pn-attendeecontrol > .panel-head h2, #pn-site > .panel-head h2,
+#pn-useraccess > .panel-head h2, #pn-reportslog > .panel-head h2,
+#pn-profilemgmt > .panel-head h2, #pn-coursebatchmgmt > .panel-head h2,
+#pn-studentids > .panel-head h2, #pn-apptemplates > .panel-head h2,
+#pn-jlsccontent > .panel-head h2, #pn-jlscaccounts > .panel-head h2{
+  color:#fff;
+  letter-spacing:.01em;
+}
+#pn-admin > .panel-head .panel-sub, #pn-adminoverview > .panel-head .panel-sub,
+#pn-admincontrol > .panel-head .panel-sub, #pn-studentcontrol > .panel-head .panel-sub,
+#pn-teachercontrol > .panel-head .panel-sub, #pn-lawyercontrol > .panel-head .panel-sub,
+#pn-clientcontrol > .panel-head .panel-sub, #pn-staffcontrol > .panel-head .panel-sub,
+#pn-coordinatorcontrol > .panel-head .panel-sub, #pn-moderatorcontrol > .panel-head .panel-sub,
+#pn-attendeecontrol > .panel-head .panel-sub, #pn-site > .panel-head .panel-sub,
+#pn-useraccess > .panel-head .panel-sub, #pn-reportslog > .panel-head .panel-sub,
+#pn-profilemgmt > .panel-head .panel-sub, #pn-coursebatchmgmt > .panel-head .panel-sub,
+#pn-studentids > .panel-head .panel-sub, #pn-apptemplates > .panel-head .panel-sub,
+#pn-jlsccontent > .panel-head .panel-sub, #pn-jlscaccounts > .panel-head .panel-sub{
+  color:#C7CEDC;
+}
+
+/* Premium tables inside admin panels: gold-on-navy header, crisper rows */
+#pn-admin table, #pn-adminoverview table, #pn-admincontrol table,
+#pn-studentcontrol table, #pn-teachercontrol table, #pn-lawyercontrol table,
+#pn-clientcontrol table, #pn-staffcontrol table, #pn-coordinatorcontrol table,
+#pn-moderatorcontrol table, #pn-attendeecontrol table,
+#pn-site table, #pn-useraccess table, #pn-reportslog table,
+#pn-profilemgmt table, #pn-coursebatchmgmt table, #pn-studentids table,
+#pn-apptemplates table, #pn-jlsccontent table, #pn-jlscaccounts table{
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 1px 3px rgba(17,26,46,.08);
+}
+#pn-admin table th, #pn-adminoverview table th, #pn-admincontrol table th,
+#pn-studentcontrol table th, #pn-teachercontrol table th, #pn-lawyercontrol table th,
+#pn-clientcontrol table th, #pn-staffcontrol table th, #pn-coordinatorcontrol table th,
+#pn-moderatorcontrol table th, #pn-attendeecontrol table th,
+#pn-site table th, #pn-useraccess table th, #pn-reportslog table th,
+#pn-profilemgmt table th, #pn-coursebatchmgmt table th, #pn-studentids table th,
+#pn-apptemplates table th, #pn-jlsccontent table th, #pn-jlscaccounts table th{
+  background:var(--admin-navy) !important;
+  color:var(--admin-gold-soft) !important;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  font-size:11px;
+}
+#pn-admin table tbody tr:nth-child(even), #pn-adminoverview table tbody tr:nth-child(even),
+#pn-admincontrol table tbody tr:nth-child(even), #pn-site table tbody tr:nth-child(even),
+#pn-useraccess table tbody tr:nth-child(even), #pn-reportslog table tbody tr:nth-child(even),
+#pn-profilemgmt table tbody tr:nth-child(even), #pn-coursebatchmgmt table tbody tr:nth-child(even),
+#pn-studentids table tbody tr:nth-child(even), #pn-apptemplates table tbody tr:nth-child(even),
+#pn-jlsccontent table tbody tr:nth-child(even), #pn-jlscaccounts table tbody tr:nth-child(even){
+  background:var(--admin-gold-soft);
+}
+#pn-admin table tbody tr:hover, #pn-adminoverview table tbody tr:hover,
+#pn-admincontrol table tbody tr:hover, #pn-site table tbody tr:hover,
+#pn-useraccess table tbody tr:hover, #pn-reportslog table tbody tr:hover,
+#pn-profilemgmt table tbody tr:hover, #pn-coursebatchmgmt table tbody tr:hover,
+#pn-studentids table tbody tr:hover, #pn-apptemplates table tbody tr:hover,
+#pn-jlsccontent table tbody tr:hover, #pn-jlscaccounts table tbody tr:hover{
+  background:color-mix(in srgb, var(--admin-gold) 16%, transparent);
+}
+#pn-studentcontrol .jc-perm-grid th, #pn-teachercontrol .jc-perm-grid th, #pn-lawyercontrol .jc-perm-grid th,
+#pn-clientcontrol .jc-perm-grid th, #pn-staffcontrol .jc-perm-grid th, #pn-coordinatorcontrol .jc-perm-grid th,
+#pn-moderatorcontrol .jc-perm-grid th, #pn-attendeecontrol .jc-perm-grid th, #pn-admincontrol .jc-perm-grid th{
+  background:var(--admin-navy) !important;
+  color:var(--admin-gold-soft) !important;
+}
+
+/* Admin tab buttons: gold active state instead of the generic accent */
+#pn-admin .tab-btn.active, #pn-adminoverview .tab-btn.active,
+#pn-admincontrol .tab-btn.active, #pn-site .tab-btn.active,
+#pn-useraccess .tab-btn.active, #pn-reportslog .tab-btn.active,
+#pn-profilemgmt .tab-btn.active, #pn-coursebatchmgmt .tab-btn.active,
+#pn-studentids .tab-btn.active, #pn-apptemplates .tab-btn.active,
+#pn-jlsccontent .tab-btn.active, #pn-jlscaccounts .tab-btn.active{
+  background:var(--admin-navy);
+  color:var(--admin-gold-soft);
+  border-color:var(--admin-navy);
+}
+
+/* Admin-only primary buttons get the gold-on-navy premium treatment */
+#pn-admin .btn.btn-primary, #pn-adminoverview .btn.btn-primary,
+#pn-admincontrol .btn.btn-primary, #pn-site .btn.btn-primary,
+#pn-useraccess .btn.btn-primary, #pn-reportslog .btn.btn-primary,
+#pn-profilemgmt .btn.btn-primary, #pn-coursebatchmgmt .btn.btn-primary,
+#pn-studentids .btn.btn-primary, #pn-apptemplates .btn.btn-primary,
+#pn-jlsccontent .btn.btn-primary, #pn-jlscaccounts .btn.btn-primary{
+  background:var(--admin-navy);
+  border-color:var(--admin-navy);
+}
+#pn-admin .btn.btn-primary:hover, #pn-adminoverview .btn.btn-primary:hover,
+#pn-admincontrol .btn.btn-primary:hover, #pn-site .btn.btn-primary:hover,
+#pn-useraccess .btn.btn-primary:hover, #pn-reportslog .btn.btn-primary:hover,
+#pn-profilemgmt .btn.btn-primary:hover, #pn-coursebatchmgmt .btn.btn-primary:hover,
+#pn-studentids .btn.btn-primary:hover, #pn-apptemplates .btn.btn-primary:hover,
+#pn-jlsccontent .btn.btn-primary:hover, #pn-jlscaccounts .btn.btn-primary:hover{
+  background:var(--admin-navy-soft);
+  border-color:var(--admin-navy-soft);
+}
+
+/* Responsive: on small screens the stacked dtable rows keep the gold header label */
+@media (max-width:760px){
+  #pn-admin table.dtable td::before, #pn-adminoverview table.dtable td::before,
+  #pn-admincontrol table.dtable td::before{
+    color:var(--admin-gold);
+    font-weight:700;
+  }
+}

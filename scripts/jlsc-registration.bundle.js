@@ -21465,7 +21465,7 @@ function wireForm() {
     }
   });
 }
-let trackerCooldownUntil = 0;
+var trackerCooldownUntil = 0;
 function wireTracker() {
   const form = $("#jlsc-tracker-form");
   if (!form) return;
@@ -21491,11 +21491,14 @@ function wireTracker() {
     }
     const button = $("#jlsc-tracker-submit");
     const originalLabel = button?.textContent;
-    if (button) { button.disabled = true; button.textContent = "Checking…"; }
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Checking\u2026";
+    }
     resultEl.hidden = true;
     resultEl.innerHTML = "";
-    setTrackerStatus("Checking your application…", "");
-    trackerCooldownUntil = now + 4000;
+    setTrackerStatus("Checking your application\u2026", "");
+    trackerCooldownUntil = now + 4e3;
     try {
       const { data, error } = await supabase.rpc("jlsc_track_application", {
         p_reference_code: reference,
@@ -21509,11 +21512,14 @@ function wireTracker() {
       }
       setTrackerStatus("", "");
       resultEl.hidden = false;
-      resultEl.innerHTML = `<table class="jlsc-summary-table"><thead><tr><th>Reference</th><th>Applicant</th><th>Tier</th><th>Position</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody><tr><td><strong>${esc(row.reference_code)}</strong></td><td>${esc(row.full_name)}</td><td>${esc(row.tier_level)}</td><td>${esc(row.applied_position)}</td><td>${esc(statusLabel[row.status] || row.status)}</td><td>${esc(new Date(row.created_at).toLocaleDateString())}</td><td>${esc(row.review_note || "—")}</td></tr></tbody></table>`;
+      resultEl.innerHTML = `<table class="jlsc-summary-table"><thead><tr><th>Reference</th><th>Applicant</th><th>Tier</th><th>Position</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody><tr><td><strong>${esc(row.reference_code)}</strong></td><td>${esc(row.full_name)}</td><td>${esc(row.tier_level)}</td><td>${esc(row.applied_position)}</td><td>${esc(statusLabel[row.status] || row.status)}</td><td>${esc(new Date(row.created_at).toLocaleDateString())}</td><td>${esc(row.review_note || "\u2014")}</td></tr></tbody></table>`;
     } catch (error) {
       setTrackerStatus(error?.message || "Your application status is temporarily unavailable. Please try again shortly.", "error");
     } finally {
-      if (button) { button.disabled = false; button.textContent = originalLabel; }
+      if (button) {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
     }
   });
 }

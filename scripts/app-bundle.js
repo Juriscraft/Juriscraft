@@ -44210,7 +44210,7 @@ async function fixGrammarFor(ta2, btn, status) {
 }
 window.attachMicButtons = attachMicButtons;
 document.querySelectorAll(".yr").forEach((e) => e.textContent = (/* @__PURE__ */ new Date()).getFullYear());
-var VIEWS = { home: "#v-home", login: "#v-auth", signup: "#v-auth", dashboard: "#v-app", privacy: "#v-privacy", terms: "#v-terms", verify: "#v-verify", about: "#v-about", services: "#v-services", contact: "#v-contact", "courses-public": "#v-courses-public", track: "#v-track" };
+var VIEWS = { home: "#v-home", login: "#v-auth", signup: "#v-auth", dashboard: "#v-app", "complete-profile": "#v-complete-profile", privacy: "#v-privacy", terms: "#v-terms", verify: "#v-verify", about: "#v-about", services: "#v-services", contact: "#v-contact", "courses-public": "#v-courses-public", track: "#v-track" };
 var TRACK_LABELS = {
   llb_course: "LL.B Course",
   judiciary_prep: "Bar Vocational Course",
@@ -44485,6 +44485,7 @@ function jcCleanRoute() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
   if (path === "/login") return "login";
   if (path === "/signup") return "signup";
+  if (path === "/complete-profile") return "complete-profile";
   if (path === "/dashboard" || path.startsWith("/dashboard/")) return path.slice(1);
   if (/^\/courses\/(training|webinar|workshop|seminar)$/.test(path)) return "courses-public/" + path.split("/").pop();
   if (/^\/courses\/track\/(lat|llb|gat|bar-vocational|llm|phd-law)$/.test(path)) return "track/" + path.split("/").pop();
@@ -44585,8 +44586,17 @@ function route() {
     jcNavigate("/dashboard", { replace: true });
     return;
   }
+  if (base2 === "complete-profile" && !session) {
+    jcNavigate("/login", { replace: true });
+    return;
+  }
+  if (session && jcProfileCompleted === false && base2 !== "complete-profile" && base2 !== "login" && base2 !== "signup") {
+    jcNavigate("/complete-profile", { replace: true });
+    return;
+  }
   const name = Object.hasOwn(VIEWS, base2) ? base2 : "home";
   show(name);
+  if (name === "complete-profile") jcOpenCompleteProfile();
   if (name === "login") jcShowPendingPanelNote();
   if (name === "dashboard") {
     const requestedPanel = slashAt === -1 ? null : h.slice(slashAt + 1);
@@ -44930,6 +44940,8 @@ async function loadDash(requestedPanel) {
     $("#admin-nav-link").style.display = "";
     $("#site-nav-link").style.display = "";
     $("#studentids-nav-link").style.display = "";
+    $("#idverify-nav-link").style.display = "";
+    $("#instapprove-nav-link").style.display = "";
     $("#administration-nav-label").style.display = "";
     $("#useraccess-nav-link").style.display = "";
     $("#apptemplates-nav-link").style.display = "";
@@ -45294,7 +45306,209 @@ async function saveMyProfile() {
   }
   loadDash();
 }
+function jcCnicFormat(raw) {
+  const digits = String(raw || "").replace(/\D/g, "").slice(0, 13);
+  let out = digits.slice(0, 5);
+  if (digits.length > 5) out += "-" + digits.slice(5, 12);
+  if (digits.length > 12) out += "-" + digits.slice(12, 13);
+  return out;
+}
+function jcCnicValid(v) {
+  return /^\d{5}-\d{7}-\d$/.test(v || "");
+}
+$("#su-cnic")?.addEventListener("input", (e) => {
+  e.target.value = jcCnicFormat(e.target.value);
+});
+$("#su-cnic")?.addEventListener("blur", (e) => {
+  const note = $("#su-cnic-note");
+  const v = e.target.value.trim();
+  if (note) note.style.display = v && !jcCnicValid(v) ? "" : "none";
+});
+var jcInstSearchTimer = null;
+$("#su-institution-search")?.addEventListener("input", (e) => {
+  $("#su-institution-id").value = "";
+  const q = e.target.value.trim();
+  clearTimeout(jcInstSearchTimer);
+  const box = $("#su-institution-results");
+  if (!q) {
+    if (box) box.style.display = "none";
+    return;
+  }
+  jcInstSearchTimer = setTimeout(async () => {
+    const { data, error } = await sb.from("institutions").select("id,name,short_name,city").or(`name.ilike.%${q}%,short_name.ilike.%${q}%,city.ilike.%${q}%`).limit(12);
+    if (!box) return;
+    if (error || !data || !data.length) {
+      box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">No match \u2014 try \u201C+ My institution isn\u2019t listed\u201D below.</div>`;
+      box.style.display = "";
+      return;
+    }
+    box.innerHTML = data.map((i) => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
+    box.style.display = "";
+  }, 300);
+});
+$("#su-institution-results")?.addEventListener("click", (e) => {
+  const item = e.target.closest(".su-inst-result-item[data-id]");
+  if (!item) return;
+  $("#su-institution-id").value = item.dataset.id;
+  $("#su-institution-search").value = item.dataset.name;
+  const sel = $("#su-institution-selected");
+  if (sel) {
+    sel.textContent = "Selected: " + item.dataset.name;
+    sel.style.display = "";
+  }
+  $("#su-institution-results").style.display = "none";
+  const grp = $("#su-institution-new-group");
+  if (grp) grp.style.display = "none";
+  const newInput = $("#su-institution-new");
+  if (newInput) newInput.value = "";
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#su-institution-search") && !e.target.closest("#su-institution-results")) {
+    const box = $("#su-institution-results");
+    if (box) box.style.display = "none";
+  }
+});
+$("#su-institution-add-toggle")?.addEventListener("click", () => {
+  const grp = $("#su-institution-new-group");
+  if (!grp) return;
+  const show2 = grp.style.display === "none";
+  grp.style.display = show2 ? "" : "none";
+  if (show2) {
+    $("#su-institution-id").value = "";
+    $("#su-institution-search").value = "";
+    const sel = $("#su-institution-selected");
+    if (sel) sel.style.display = "none";
+  }
+});
+var JC_FACE_MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js-models@master";
+var jcLivenessModelsLoaded = false;
+function jcEar(pts) {
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  return (d(pts[1], pts[5]) + d(pts[2], pts[4])) / (2 * d(pts[0], pts[3]));
+}
+function jcCreateLivenessController(prefix) {
+  const ctl = { stream: null, loopId: null, blinkCount: 0, eyesClosed: false, verified: false, blob: null };
+  const el = (suffix) => $(`#${prefix}-liveness-${suffix}`);
+  ctl.start = async () => {
+    const status = el("status");
+    try {
+      if (!jcLivenessModelsLoaded) {
+        if (status) status.textContent = "Loading face model\u2026";
+        await faceapi.nets.tinyFaceDetector.loadFromUri(JC_FACE_MODEL_URL + "/tiny_face_detector");
+        await faceapi.nets.faceLandmark68TinyNet.loadFromUri(JC_FACE_MODEL_URL + "/face_landmark_68_tiny");
+        jcLivenessModelsLoaded = true;
+      }
+      const video = el("video");
+      ctl.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+      video.srcObject = ctl.stream;
+      ctl.blinkCount = 0;
+      ctl.eyesClosed = false;
+      ctl.verified = false;
+      ctl.blob = null;
+      if (status) {
+        status.style.color = "";
+        status.textContent = "Look at the camera and blink twice (0 of 2 blinks).";
+      }
+      const EAR_CLOSED = 0.21, EAR_OPEN = 0.25;
+      const loop = async () => {
+        if (!video.srcObject) return;
+        const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true);
+        if (det) {
+          const ear = (jcEar(det.landmarks.getLeftEye()) + jcEar(det.landmarks.getRightEye())) / 2;
+          if (!ctl.eyesClosed && ear < EAR_CLOSED) {
+            ctl.eyesClosed = true;
+          } else if (ctl.eyesClosed && ear > EAR_OPEN) {
+            ctl.eyesClosed = false;
+            ctl.blinkCount++;
+            if (status) status.textContent = `Blink detected (${Math.min(ctl.blinkCount, 2)} of 2 blinks)\u2026`;
+            if (ctl.blinkCount >= 2 && !ctl.verified) {
+              ctl.verified = true;
+              if (status) {
+                status.style.color = "var(--ok)";
+                status.textContent = "Liveness check passed \u2014 press \u201CCapture & verify\u201D to finish.";
+              }
+              const cap = el("capture");
+              if (cap) cap.disabled = false;
+            }
+          }
+        }
+        ctl.loopId = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) {
+      if (status) {
+        status.style.color = "var(--danger)";
+        status.textContent = "Could not access camera: " + (e.message || e);
+      }
+    }
+  };
+  ctl.stopCamera = () => {
+    if (ctl.loopId) cancelAnimationFrame(ctl.loopId);
+    if (ctl.stream) ctl.stream.getTracks().forEach((t) => t.stop());
+    ctl.stream = null;
+  };
+  ctl.capture = async () => {
+    const video = el("video"), canvas = el("canvas"), status = el("status");
+    if (!ctl.verified || !video?.videoWidth) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    ctl.blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.9));
+    ctl.stopCamera();
+    if (status) {
+      status.style.color = "var(--ok)";
+      status.textContent = "Face verified \u2713 (" + ctl.blinkCount + " blinks detected).";
+    }
+    const startBtn = el("start");
+    if (startBtn) startBtn.textContent = "Restart camera";
+    const cap = el("capture");
+    if (cap) cap.disabled = true;
+  };
+  ctl.save = async (userId) => {
+    if (!ctl.blob) return;
+    const path = `${userId}/liveness-${Date.now()}.jpg`;
+    const up = await sb.storage.from("student-photos").upload(path, ctl.blob, { upsert: true, contentType: "image/jpeg" });
+    const selfieUrl = up.error ? null : sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+    await sb.from("identity_verifications").insert({
+      user_id: userId,
+      role: "lawyer",
+      method: "face_liveness",
+      liveness_passed: true,
+      blink_count: ctl.blinkCount,
+      selfie_url: selfieUrl,
+      status: "pending"
+    });
+  };
+  $(`#${prefix}-liveness-start`)?.addEventListener("click", ctl.start);
+  $(`#${prefix}-liveness-capture`)?.addEventListener("click", ctl.capture);
+  return ctl;
+}
+var jcSuLiveness = jcCreateLivenessController("su");
+var jcCpLiveness = jcCreateLivenessController("cp");
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
+  const role = val("su-role") || "student";
+  const cnic = $("#su-cnic")?.value.trim() || "";
+  if (cnic && !jcCnicValid(cnic)) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Please enter CNIC as XXXXX-XXXXXXX-X.";
+    return;
+  }
+  const institutionId = $("#su-institution-id")?.value || "";
+  const institutionNew = $("#su-institution-new")?.value.trim() || "";
+  const studentCardFile = $("#su-student-card-file")?.files?.[0];
+  if (studentCardFile) {
+    const err = jcValidateUploadFile(studentCardFile);
+    if (err || !studentCardFile.type.startsWith("image/")) {
+      msg.style.color = "var(--danger)";
+      msg.textContent = err || "Student card photo must be an image.";
+      return;
+    }
+  }
+  if (role === "lawyer" && (!jcSuLiveness.verified || !jcSuLiveness.blob)) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Please complete the face verification (blink twice on camera) before creating a lawyer account.";
+    return;
+  }
   const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
   const emailRedirectTo = JC_PUBLIC_ORIGIN + "/login";
   try {
@@ -45303,7 +45517,18 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
       password: $("#su-password").value,
       options: {
         emailRedirectTo,
-        data: { full_name: $("#su-name").value.trim(), role: val("su-role") || "student" },
+        data: {
+          full_name: $("#su-name").value.trim(),
+          role,
+          fathers_name: $("#su-fathers-name")?.value.trim() || "",
+          cnic,
+          whatsapp_number: $("#su-whatsapp")?.value.trim() || "",
+          default_event_category: val("su-event-category") || "",
+          institution_id: role === "student" ? institutionId : "",
+          institution_pending_name: role === "student" ? institutionNew : "",
+          student_id_number: role === "student" ? $("#su-student-id")?.value.trim() || "" : "",
+          manual_signup: "true"
+        },
         captchaToken
       }
     });
@@ -45311,7 +45536,15 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
     if (data.session) {
       session = data.session;
       const avatarUrl = await jcUploadAvatar(data.user.id);
-      if (avatarUrl) await sb.from("profiles").update({ avatar_url: avatarUrl }).eq("id", data.user.id);
+      const patch = {};
+      if (avatarUrl) patch.avatar_url = avatarUrl;
+      if (role === "student" && studentCardFile) {
+        const path = `${data.user.id}/student-card-${Date.now()}-${studentCardFile.name}`;
+        const up = await sb.storage.from("student-photos").upload(path, studentCardFile, { upsert: true });
+        if (!up.error) patch.student_card_url = sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+      }
+      if (role === "lawyer") await jcSuLiveness.save(data.user.id);
+      if (Object.keys(patch).length) await sb.from("profiles").update(patch).eq("id", data.user.id);
       const pending = jcTakePendingPanel();
       jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
       return;
@@ -45327,6 +45560,11 @@ $("#su-role")?.addEventListener("change", (e) => {
   if (note) note.style.display = e.target.value === "lawyer" || e.target.value === "teacher" ? "" : "none";
   const cnote = $("#su-role-note-client");
   if (cnote) cnote.style.display = e.target.value === "client" ? "" : "none";
+  const block = $("#su-student-block");
+  if (block) block.style.display = e.target.value === "student" ? "" : "none";
+  const lawyerBlock = $("#su-lawyer-block");
+  if (lawyerBlock) lawyerBlock.style.display = e.target.value === "lawyer" ? "" : "none";
+  if (e.target.value !== "lawyer") jcSuLiveness.stopCamera();
 });
 async function signInWithProvider(provider) {
   if (!["google", "facebook", "github"].includes(provider)) return;
@@ -45346,6 +45584,175 @@ async function signInWithProvider(provider) {
     }
   }
 }
+var jcProfileCompleted = null;
+async function jcLoadProfileCompletion() {
+  if (!session) {
+    jcProfileCompleted = null;
+    return;
+  }
+  const { data } = await sb.from("profiles").select("profile_completed").eq("id", session.user.id).maybeSingle();
+  jcProfileCompleted = data ? !!data.profile_completed : true;
+}
+async function jcOpenCompleteProfile() {
+  if (!session) return;
+  const { data: prof } = await sb.from("profiles").select("full_name, avatar_url, role").eq("id", session.user.id).maybeSingle();
+  if ($("#cp-name")) $("#cp-name").value = prof?.full_name || session.user.user_metadata?.full_name || "";
+  if (prof?.avatar_url) {
+    const img = $("#cp-avatar-preview");
+    if (img) {
+      img.src = prof.avatar_url;
+      img.style.display = "";
+    }
+  }
+  const role = prof?.role || "student";
+  if ($("#cp-role")) $("#cp-role").value = role;
+  $("#cp-role")?.dispatchEvent(new Event("change"));
+}
+$("#cp-role")?.addEventListener("change", (e) => {
+  const block = $("#cp-student-block");
+  if (block) block.style.display = e.target.value === "student" ? "" : "none";
+  const lawyerBlock = $("#cp-lawyer-block");
+  if (lawyerBlock) lawyerBlock.style.display = e.target.value === "lawyer" ? "" : "none";
+  if (e.target.value !== "lawyer") jcCpLiveness.stopCamera();
+});
+$("#cp-cnic")?.addEventListener("input", (e) => {
+  e.target.value = jcCnicFormat(e.target.value);
+});
+$("#cp-cnic")?.addEventListener("blur", (e) => {
+  const note = $("#cp-cnic-note");
+  const v = e.target.value.trim();
+  if (note) note.style.display = v && !jcCnicValid(v) ? "" : "none";
+});
+$("#cp-photo-file")?.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const img = $("#cp-avatar-preview");
+  if (img) {
+    img.src = URL.createObjectURL(file);
+    img.style.display = "";
+  }
+});
+var jcCpInstSearchTimer = null;
+$("#cp-institution-search")?.addEventListener("input", (e) => {
+  $("#cp-institution-id").value = "";
+  const q = e.target.value.trim();
+  clearTimeout(jcCpInstSearchTimer);
+  const box = $("#cp-institution-results");
+  if (!q) {
+    if (box) box.style.display = "none";
+    return;
+  }
+  jcCpInstSearchTimer = setTimeout(async () => {
+    const { data, error } = await sb.from("institutions").select("id,name,short_name,city").or(`name.ilike.%${q}%,short_name.ilike.%${q}%,city.ilike.%${q}%`).limit(12);
+    if (!box) return;
+    if (error || !data || !data.length) {
+      box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">No match \u2014 try \u201C+ My institution isn\u2019t listed\u201D below.</div>`;
+      box.style.display = "";
+      return;
+    }
+    box.innerHTML = data.map((i) => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
+    box.style.display = "";
+  }, 300);
+});
+$("#cp-institution-results")?.addEventListener("click", (e) => {
+  const item = e.target.closest(".su-inst-result-item[data-id]");
+  if (!item) return;
+  $("#cp-institution-id").value = item.dataset.id;
+  $("#cp-institution-search").value = item.dataset.name;
+  const sel = $("#cp-institution-selected");
+  if (sel) {
+    sel.textContent = "Selected: " + item.dataset.name;
+    sel.style.display = "";
+  }
+  $("#cp-institution-results").style.display = "none";
+  const grp = $("#cp-institution-new-group");
+  if (grp) grp.style.display = "none";
+  const newInput = $("#cp-institution-new");
+  if (newInput) newInput.value = "";
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#cp-institution-search") && !e.target.closest("#cp-institution-results")) {
+    const box = $("#cp-institution-results");
+    if (box) box.style.display = "none";
+  }
+});
+$("#cp-institution-add-toggle")?.addEventListener("click", () => {
+  const grp = $("#cp-institution-new-group");
+  if (!grp) return;
+  const show2 = grp.style.display === "none";
+  grp.style.display = show2 ? "" : "none";
+  if (show2) {
+    $("#cp-institution-id").value = "";
+    $("#cp-institution-search").value = "";
+    const sel = $("#cp-institution-selected");
+    if (sel) sel.style.display = "none";
+  }
+});
+wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
+  const role = val("cp-role") || "student";
+  const cnic = $("#cp-cnic")?.value.trim() || "";
+  if (cnic && !jcCnicValid(cnic)) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Please enter CNIC as XXXXX-XXXXXXX-X.";
+    return;
+  }
+  const institutionId = $("#cp-institution-id")?.value || "";
+  const institutionNew = $("#cp-institution-new")?.value.trim() || "";
+  const studentCardFile = $("#cp-student-card-file")?.files?.[0];
+  if (studentCardFile) {
+    const err = jcValidateUploadFile(studentCardFile);
+    if (err || !studentCardFile.type.startsWith("image/")) {
+      msg.style.color = "var(--danger)";
+      msg.textContent = err || "Student card photo must be an image.";
+      return;
+    }
+  }
+  if (role === "lawyer" && (!jcCpLiveness.verified || !jcCpLiveness.blob)) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Please complete the face verification (blink twice on camera) before continuing.";
+    return;
+  }
+  const userId = session.user.id;
+  const patch = {
+    full_name: $("#cp-name")?.value.trim() || null,
+    fathers_name: $("#cp-fathers-name")?.value.trim() || null,
+    cnic: cnic || null,
+    whatsapp_number: $("#cp-whatsapp")?.value.trim() || null,
+    role,
+    default_event_category: val("cp-event-category") || null,
+    institution_id: role === "student" ? institutionId || null : null,
+    institution_pending_name: role === "student" ? institutionNew || null : null,
+    student_id_number: role === "student" ? $("#cp-student-id")?.value.trim() || null : null,
+    profile_completed: true
+  };
+  const avatarFile = $("#cp-photo-file")?.files?.[0];
+  if (avatarFile) {
+    const err = jcValidateUploadFile(avatarFile);
+    if (err || !avatarFile.type.startsWith("image/")) {
+      msg.style.color = "var(--danger)";
+      msg.textContent = err || "Profile photo must be an image.";
+      return;
+    }
+    const path = `${userId}/${Date.now()}-${avatarFile.name}`;
+    const up = await sb.storage.from("student-photos").upload(path, avatarFile, { upsert: true });
+    if (!up.error) patch.avatar_url = sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+  }
+  if (role === "student" && studentCardFile) {
+    const path = `${userId}/student-card-${Date.now()}-${studentCardFile.name}`;
+    const up = await sb.storage.from("student-photos").upload(path, studentCardFile, { upsert: true });
+    if (!up.error) patch.student_card_url = sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+  }
+  if (role === "lawyer") await jcCpLiveness.save(userId);
+  const r = await sb.from("profiles").update(patch).eq("id", userId);
+  if (r.error) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = jcErrMsg(r.error);
+    return;
+  }
+  jcProfileCompleted = true;
+  const pending = jcTakePendingPanel();
+  jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
+});
 (function() {
   const terms = document.getElementById("su-terms");
   const btn = document.getElementById("su-btn");
@@ -46692,7 +47099,7 @@ function initPanels() {
       <div class="card" style="padding:14px;margin-bottom:12px">
         <div class="fc-head" style="margin-bottom:6px"><h3 style="margin:0;font-size:13px">What each section needs</h3><button class="btn-icon" data-act="adm-import-schema-toggle" title="Show/hide"><span class="ic ic-sm ic-chev" id="adm-import-schema-chev"></span></button></div>
         <div id="adm-import-schema" style="display:none;font-size:12px;line-height:1.7">
-          <table style="width:100%;border-collapse:collapse">
+          <table class="dtable" style="width:100%;border-collapse:collapse">
             <tr style="color:var(--muted);text-align:left"><th style="padding:3px 6px">Section</th><th>Required fields</th><th>Links to\u2026</th></tr>
             <tr><td style="padding:3px 6px"><code>practice_areas</code></td><td><code>name</code></td><td>\u2014 (give it a <code>temp_id</code> so other rows can reference it)</td></tr>
             <tr><td style="padding:3px 6px"><code>statutes</code></td><td><code>name</code>, <code>jurisdiction</code></td><td>\u2014 (give it a <code>temp_id</code> too)</td></tr>
@@ -46867,6 +47274,24 @@ function initPanels() {
    </div>
    <div class="toolbar-row"><div class="search-wrap" style="max-width:280px"><span class="ic ic-search"></span><input class="search-input" style="background:var(--surface)" id="sid-search" placeholder="Search issued cards\u2026"></div></div>
    <div class="card"><div class="table-scroll"><div id="sid-list"><div class="state-msg">Loading\u2026</div></div></div></div>`);
+  mk("pn-idverify", `
+   <div class="panel-head"><div><h2>Identity Verifications</h2><p class="panel-sub">Review lawyer face-liveness selfies and student ID cards submitted at signup or on "Complete your profile". Only admins can see this page.</p></div></div>
+   <div class="toolbar-row">
+     <div class="tabs-sm" id="idv-status-tabs">
+       <button type="button" class="tab-sm is-active" data-idv-status="pending">Pending</button>
+       <button type="button" class="tab-sm" data-idv-status="approved">Approved</button>
+       <button type="button" class="tab-sm" data-idv-status="rejected">Rejected</button>
+       <button type="button" class="tab-sm" data-idv-status="all">All</button>
+     </div>
+     <div class="search-wrap" style="max-width:280px"><span class="ic ic-search"></span><input class="search-input" style="background:var(--surface)" id="idv-search" placeholder="Search by name or email\u2026"></div>
+   </div>
+   <div id="idv-list"><div class="state-msg">Loading\u2026</div></div>`);
+  mk("pn-instapprove", `
+   <div class="panel-head"><div><h2>Institution Approvals</h2><p class="panel-sub">Approve a user-submitted college or university name into the institutions directory, or reject it. Only admins can see this page.</p></div></div>
+   <div class="toolbar-row"><div class="search-wrap" style="max-width:280px"><span class="ic ic-search"></span><input class="search-input" style="background:var(--surface)" id="inst-search" placeholder="Search pending submissions\u2026"></div></div>
+   <div id="inst-pending-list"><div class="state-msg">Loading\u2026</div></div>
+   <div class="panel-head" style="margin-top:24px"><div><h3>Approved institutions directory</h3><p class="panel-sub">Every institution students can currently select at signup.</p></div></div>
+   <div class="card"><div class="table-scroll"><div id="inst-approved-list"><div class="state-msg">Loading\u2026</div></div></div></div>`);
   mk("pn-certmgr", `
    <div class="panel-head"><div><h2>Certificates</h2><p class="panel-sub" id="cert-hub-sub">Course-completion certificates auto-issue on a passing Course Final Test; you can also issue or edit one manually here. Only Admin can create, edit or issue \u2014 recipients only ever view/download what's issued to them.</p></div></div>
    <!-- Read-only view for every non-Admin role (Teacher, Student, Lawyer, Client, etc.) \u2014
@@ -46928,8 +47353,10 @@ function initPanels() {
       <div class="field-group"><label class="field-label">Recording link (after it ends)</label><input class="input" id="wb-recording" placeholder="YouTube link, optional"></div>
     </div>
     <div class="field-row" style="grid-template-columns:1fr 1fr">
+      <div class="field-group"><label class="field-label">Duration (minutes)</label><input class="input" id="wb-duration" type="number" min="1" placeholder="e.g. 60"></div>
       <div class="field-group"><label class="field-label">WhatsApp contact (so attendees can message you)</label><input class="input" id="wb-whatsapp" placeholder="923001234567 \u2014 country code, no + or spaces"></div>
     </div>
+    <p class="panel-sub" style="margin:4px 0 0">Attendance opens automatically when the webinar ends (duration after the start time) and stays open for 10 minutes. You can change this later from each webinar's attendance roster.</p>
     <div class="field-row" style="grid-template-columns:2fr 2fr">
       <div class="field-group"><label class="field-label">Description</label><textarea class="input" id="wb-desc" rows="3"></textarea></div>
       <div class="field-group"><label class="field-label">Advertisement / Poster</label><input class="input" id="wb-poster" type="file" accept="image/*"></div>
@@ -46937,6 +47364,49 @@ function initPanels() {
     <div class="form-actions"><button class="btn btn-primary btn-sm" data-act="wb-save">Save webinar</button><span id="wb-msg" class="field-msg"></span></div>
    </div>
    <div id="webinars-list"><div class="state-msg">Loading\u2026</div></div>`);
+  mk("pn-attendance", `
+   <!-- Unified Attendance & Timetable Management System \u2014 one shared module for
+        Webinars, Workshops, Classes and Trainings (event_sessions + session_attendance,
+        migration 2026-12-17). Attendees get a Mark Attendance button that is only live
+        inside the session's time window + grace period; Admin/Teacher get Extend,
+        Roster (manual override with mandatory reason, logged to attendance_audit_log),
+        Bulk mark-absent and CSV export. -->
+   <div class="panel-head studio-subhead">
+     <div><p class="panel-sub" style="margin:0">One shared attendance system for Webinars, Workshops, Classes and Trainings.</p></div>
+     <div class="toolbar-row" style="gap:6px" id="att-cat-tabs">
+       <button type="button" class="btn btn-sm att-cat-btn active" data-cat="all">All</button>
+       <button type="button" class="btn btn-sm att-cat-btn" data-cat="webinar">Webinars</button>
+       <button type="button" class="btn btn-sm att-cat-btn" data-cat="workshop">Workshops</button>
+       <button type="button" class="btn btn-sm att-cat-btn" data-cat="class">Classes</button>
+       <button type="button" class="btn btn-sm att-cat-btn" data-cat="training">Trainings</button>
+     </div>
+   </div>
+   <div class="card form-card" id="att-form" style="display:none">
+    <div class="fc-head"><h3>Schedule a session</h3></div>
+    <div class="field-row" style="grid-template-columns:1fr 2fr 1fr">
+      <div class="field-group"><label class="field-label">Category *</label>
+        <select class="input" id="att-category"><option value="webinar">Webinar</option><option value="workshop">Workshop</option><option value="class">Class</option><option value="training">Training</option></select>
+      </div>
+      <div class="field-group"><label class="field-label">Title *</label><input class="input" id="att-title" placeholder="e.g. Civil Procedure \u2014 Week 4"></div>
+      <div class="field-group"><label class="field-label">Speaker / Teacher</label><input class="input" id="att-speaker"></div>
+    </div>
+    <div class="field-row" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="field-group"><label class="field-label">Start time *</label><input class="input" id="att-start" type="datetime-local"></div>
+      <div class="field-group"><label class="field-label">End time *</label><input class="input" id="att-end" type="datetime-local"></div>
+      <div class="field-group"><label class="field-label">Grace period (minutes)</label><input class="input" id="att-grace" type="number" min="0" value="15"></div>
+    </div>
+    <div class="field-row" style="grid-template-columns:2fr 2fr">
+      <div class="field-group"><label class="field-label">Join link (live)</label><input class="input" id="att-join" placeholder="Zoom / Meet / YouTube live link"></div>
+      <div class="field-group"><label class="field-label">Recording link</label><input class="input" id="att-recording" placeholder="optional"></div>
+    </div>
+    <div class="field-row" style="grid-template-columns:2fr 2fr">
+      <div class="field-group"><label class="field-label">Description</label><textarea class="input" id="att-desc" rows="2"></textarea></div>
+      <div class="field-group"><label class="field-label">WhatsApp contact</label><input class="input" id="att-whatsapp" placeholder="923001234567"></div>
+    </div>
+    <p class="panel-sub" style="margin:4px 0 0">Attendance opens at start time and stays open until end time + grace period \u2014 extend it anytime from the roster below.</p>
+    <div class="form-actions"><button class="btn btn-primary btn-sm" data-act="att-save">Save session</button><span id="att-msg" class="field-msg"></span></div>
+   </div>
+   <div id="attendance-sessions-list"><div class="state-msg">Loading\u2026</div></div>`);
   mk("pn-assignments", `
    <!-- Teaching Hub tab 2/3 \u2014 a flat, webinar-independent list of all assignments,
         so members don't have to open each webinar to find one. Reuses the exact
@@ -47852,15 +48322,51 @@ async function cbmRenderMembers(batchId) {
   const box = $("#cbm-members-" + batchId);
   if (!box) return;
   box.innerHTML = `<div class="state-msg">Loading members\u2026</div>`;
-  const { data, error } = await supabase.from("batch_members").select("id,user_id,role_in_batch").eq("batch_id", batchId);
+  const [{ data, error }, { data: batchRow }] = await Promise.all([
+    supabase.from("batch_members").select("id,user_id,role_in_batch").eq("batch_id", batchId),
+    supabase.from("batches").select("course_id").eq("id", batchId).single()
+  ]);
   if (error) {
     box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="cbmRenderMembers('${String(batchId).replace(/'/g, "\\'")}')">Try again</button></div>`;
     return;
   }
   const rows = data || [];
   await repResolveNames(rows.map((r) => r.user_id));
-  box.innerHTML = `<div class="table-scroll">${rows.length ? `<table class="data-table"><thead><tr><th>Name</th><th>Role in batch</th><th></th></tr></thead><tbody>${rows.map((m) => `<tr><td>${esc(repNameCache[m.user_id] || "\u2014")}</td><td style="text-transform:capitalize">${esc(m.role_in_batch)}</td><td><button class="btn btn-sm btn-danger-text" data-act="cbm-remove-member" data-id="${esc(m.id)}" data-bid="${esc(batchId)}">Remove</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty-box">No members yet.</div>`}</div><div class="toolbar-row" style="margin-top:10px"><input class="input" id="cbm-adduser-${esc(batchId)}" placeholder="Search user by name\u2026"><select class="input" id="cbm-addrole-${esc(batchId)}" style="max-width:140px"><option value="student">Student</option><option value="coordinator">Coordinator</option></select><button class="btn btn-ghost btn-sm" data-act="cbm-search-user" data-bid="${esc(batchId)}">Search</button></div><div id="cbm-adduser-results-${esc(batchId)}"></div>`;
+  const courseId = batchRow?.course_id || null;
+  let enrollMap = {};
+  if (courseId && rows.length) {
+    const { data: enrollRows } = await supabase.from("student_enrollments").select("id,user_id,verified").eq("course_id", courseId).in("user_id", rows.map((r) => r.user_id));
+    (enrollRows || []).forEach((e) => {
+      enrollMap[e.user_id] = e;
+    });
+  }
+  const verifyCell = (m) => {
+    if (!courseId) return `<span class="panel-sub">\u2014</span>`;
+    const e = enrollMap[m.user_id];
+    if (!e) return `<span class="panel-sub">Not enrolled</span>`;
+    const badge = statusBadge(e.verified ? "verified" : "pending");
+    const btn = e.verified ? `<button class="btn btn-ghost btn-sm" data-act="cbm-unverify-enrollment" data-eid="${esc(e.id)}" data-bid="${esc(batchId)}">Unverify</button>` : `<button class="btn btn-primary btn-sm" data-act="cbm-verify-enrollment" data-eid="${esc(e.id)}" data-bid="${esc(batchId)}">Verify</button>`;
+    return `${badge} ${btn}`;
+  };
+  box.innerHTML = `<div class="table-scroll">${rows.length ? `<table class="data-table"><thead><tr><th>Name</th><th>Role in batch</th><th>Enrollment</th><th></th></tr></thead><tbody>${rows.map((m) => `<tr><td>${esc(repNameCache[m.user_id] || "\u2014")}</td><td style="text-transform:capitalize">${esc(m.role_in_batch)}</td><td>${verifyCell(m)}</td><td><button class="btn btn-sm btn-danger-text" data-act="cbm-remove-member" data-id="${esc(m.id)}" data-bid="${esc(batchId)}">Remove</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty-box">No members yet.</div>`}</div><div class="toolbar-row" style="margin-top:10px"><input class="input" id="cbm-adduser-${esc(batchId)}" placeholder="Search user by name\u2026"><select class="input" id="cbm-addrole-${esc(batchId)}" style="max-width:140px"><option value="student">Student</option><option value="coordinator">Coordinator</option></select><button class="btn btn-ghost btn-sm" data-act="cbm-search-user" data-bid="${esc(batchId)}">Search</button></div><div id="cbm-adduser-results-${esc(batchId)}"></div>`;
 }
+async function cbmSetEnrollmentVerified(enrollmentId, verified, batchId) {
+  const key = "verify-enrollment:" + enrollmentId;
+  if (JC_CBM_ACTIONS.has(key)) return;
+  JC_CBM_ACTIONS.add(key);
+  try {
+    const { error } = await supabase.rpc("jc_admin_verify_enrollment", { p_enrollment_id: enrollmentId, p_verified: verified });
+    if (error) {
+      toast(jcErrMsg(error), true);
+      return;
+    }
+    toast(verified ? "Enrollment verified." : "Verification removed.");
+    await cbmRenderMembers(batchId);
+  } finally {
+    JC_CBM_ACTIONS.delete(key);
+  }
+}
+window.cbmSetEnrollmentVerified = cbmSetEnrollmentVerified;
 async function cbmSearchUserForBatch(batchId) {
   const q = ($("#cbm-adduser-" + batchId)?.value || "").trim();
   const box = $("#cbm-adduser-results-" + batchId);
@@ -48126,6 +48632,16 @@ document.addEventListener("click", async (e) => {
   const cbr = e.target.closest("[data-act='cbm-remove-member']");
   if (cbr) {
     await cbmRemoveMember(cbr.dataset.id, cbr.dataset.bid);
+    return;
+  }
+  const cbve = e.target.closest("[data-act='cbm-verify-enrollment']");
+  if (cbve) {
+    await cbmSetEnrollmentVerified(cbve.dataset.eid, true, cbve.dataset.bid);
+    return;
+  }
+  const cbuve = e.target.closest("[data-act='cbm-unverify-enrollment']");
+  if (cbuve) {
+    await cbmSetEnrollmentVerified(cbuve.dataset.eid, false, cbuve.dataset.bid);
     return;
   }
   if (e.target.closest("[data-act='cbm-payment-refresh']")) {
@@ -50827,10 +51343,10 @@ function initPublicCoursesSync() {
     if (h.startsWith("track/")) trkShow(h.slice(6));
   }).subscribe();
 }
-var CRUMBS = { overview: "Overview", adminoverview: "Admin Overview", reportslog: "Reports & Activity Logs", profilemgmt: "Profile Management", coursebatchmgmt: "Course & Batch Management", cases: "My Cases", succession: "Succession / Inheritance", parties: "Parties", schedule: "Daily Schedule", ingest: "AI Ingestion Hub", tasks: "Tasks", notes: "Notes", drafting: "Drafting Studio", useraccess: "User & Access Management", admin: "Legal Content", applications: "Applications", moot: "Moot Memorial (Prototype)", library: "Legal Library", site: "Site Settings", myid: "My Profile", mycourses: "My Courses", studentids: "Student IDs", certmgr: "Teaching Hub \u2014 Certificates", coursehub: "Teaching Hub \u2014 Courses", traininghub: "Teaching Hub \u2014 Trainings", workshophub: "Teaching Hub \u2014 Workshops", webinars: "Teaching Hub \u2014 Webinars & Sessions", assignments: "Teaching Hub \u2014 Assignments", results: "Teaching Hub \u2014 Results", courses: "Courses", mycase: "My Case", batches: "My Batches", modqueue: "Moderation Queue", apptemplates: "Application Templates", coursenotes: "Teaching Hub \u2014 Course Notes", admincontrol: "Admin Control", studentcontrol: "Student Control", teachercontrol: "Teacher Control", lawyercontrol: "Lawyer Control", clientcontrol: "Client Control", staffcontrol: "Staff Control", coordinatorcontrol: "Coordinator Control", moderatorcontrol: "Moderator Control", attendeecontrol: "Attendee Control", teachercoursenotes: "Course Notes Management", publications: "Publications", jlsccontent: "JLSC Governance Control", jlscaccounts: "JLSC Accounts & Documents", jlscportal: "My JLSC Portal" };
+var CRUMBS = { overview: "Overview", adminoverview: "Admin Overview", reportslog: "Reports & Activity Logs", profilemgmt: "Profile Management", coursebatchmgmt: "Course & Batch Management", cases: "My Cases", succession: "Succession / Inheritance", parties: "Parties", schedule: "Daily Schedule", ingest: "AI Ingestion Hub", tasks: "Tasks", notes: "Notes", drafting: "Drafting Studio", useraccess: "User & Access Management", admin: "Legal Content", applications: "Applications", moot: "Moot Memorial (Prototype)", library: "Legal Library", site: "Site Settings", myid: "My Profile", mycourses: "My Courses", studentids: "Student IDs", idverify: "Identity Verifications", instapprove: "Institution Approvals", certmgr: "Teaching Hub \u2014 Certificates", coursehub: "Teaching Hub \u2014 Courses", traininghub: "Teaching Hub \u2014 Trainings", workshophub: "Teaching Hub \u2014 Workshops", webinars: "Teaching Hub \u2014 Webinars & Sessions", attendance: "Teaching Hub \u2014 Attendance", assignments: "Teaching Hub \u2014 Assignments", results: "Teaching Hub \u2014 Results", courses: "Courses", mycase: "My Case", batches: "My Batches", modqueue: "Moderation Queue", apptemplates: "Application Templates", coursenotes: "Teaching Hub \u2014 Course Notes", admincontrol: "Admin Control", studentcontrol: "Student Control", teachercontrol: "Teacher Control", lawyercontrol: "Lawyer Control", clientcontrol: "Client Control", staffcontrol: "Staff Control", coordinatorcontrol: "Coordinator Control", moderatorcontrol: "Moderator Control", attendeecontrol: "Attendee Control", teachercoursenotes: "Course Notes Management", publications: "Publications", jlsccontent: "JLSC Governance Control", jlscaccounts: "JLSC Accounts & Documents", jlscportal: "My JLSC Portal" };
 var STUDIO_SUBPANELS = ["drafting", "applications", "moot"];
-var HUB_SUBPANELS = ["mycourses", "coursehub", "traininghub", "workshophub", "webinars", "assignments", "results", "coursenotes", "certmgr"];
-var ALL_PANELS = ["cases", "succession", "parties", "schedule", "ingest", "tasks", "notes", "drafting", "useraccess", "admin", "applications", "moot", "library", "site", "myid", "mycourses", "studentids", "certmgr", "coursehub", "traininghub", "workshophub", "webinars", "assignments", "results", "courses", "mycase", "batches", "modqueue", "apptemplates", "coursenotes", "admincontrol", "studentcontrol", "teachercontrol", "lawyercontrol", "clientcontrol", "staffcontrol", "coordinatorcontrol", "moderatorcontrol", "attendeecontrol", "adminoverview", "reportslog", "profilemgmt", "coursebatchmgmt", "teachercoursenotes", "publications", "jlsccontent", "jlscaccounts", "jlscportal"];
+var HUB_SUBPANELS = ["mycourses", "coursehub", "traininghub", "workshophub", "webinars", "attendance", "assignments", "results", "coursenotes", "certmgr"];
+var ALL_PANELS = ["cases", "succession", "parties", "schedule", "ingest", "tasks", "notes", "drafting", "useraccess", "admin", "applications", "moot", "library", "site", "myid", "mycourses", "studentids", "idverify", "instapprove", "certmgr", "coursehub", "traininghub", "workshophub", "webinars", "attendance", "assignments", "results", "courses", "mycase", "batches", "modqueue", "apptemplates", "coursenotes", "admincontrol", "studentcontrol", "teachercontrol", "lawyercontrol", "clientcontrol", "staffcontrol", "coordinatorcontrol", "moderatorcontrol", "attendeecontrol", "adminoverview", "reportslog", "profilemgmt", "coursebatchmgmt", "teachercoursenotes", "publications", "jlsccontent", "jlscaccounts", "jlscportal"];
 function jcEffectivePanelKey(name) {
   if (STUDIO_SUBPANELS.includes(name)) return "drafting";
   if (HUB_SUBPANELS.includes(name)) return "webinars";
@@ -50914,11 +51430,14 @@ function renderPanel(name) {
   else if (name === "myid") initMyId();
   else if (name === "mycourses") initMyCourses();
   else if (name === "studentids") initStudentIdsAdmin();
+  else if (name === "idverify") initIdentityVerificationsAdmin();
+  else if (name === "instapprove") initInstitutionApprovalsAdmin();
   else if (name === "certmgr") openCertificatesHub();
   else if (name === "coursehub") loadHubFormatCourses("course", "course");
   else if (name === "traininghub") loadHubFormatCourses("training", "training");
   else if (name === "workshophub") loadHubFormatCourses("workshop", "workshop");
   else if (name === "webinars") initWebinars();
+  else if (name === "attendance") initAttendanceHub();
   else if (name === "assignments") initAssignmentsHub();
   else if (name === "results") loadResults();
   else if (name === "courses") initCoursesAdmin();
@@ -53606,6 +54125,166 @@ async function issueStudentId() {
   $("#sid-valid-until").value = "";
   loadStudentIdsList();
 }
+var JC_IDV_STATUS = "pending";
+async function initIdentityVerificationsAdmin() {
+  JC_IDV_STATUS = "pending";
+  document.querySelectorAll("#idv-status-tabs [data-idv-status]").forEach((t) => t.classList.toggle("is-active", t.dataset.idvStatus === "pending"));
+  loadIdvList();
+}
+async function loadIdvList() {
+  const box = $("#idv-list");
+  if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
+  let query = supabase.from("identity_verifications").select("*").order("created_at", { ascending: false });
+  if (JC_IDV_STATUS !== "all") query = query.eq("status", JC_IDV_STATUS);
+  const { data, error } = await query;
+  if (error) {
+    box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="loadIdvList()">Try again</button></div>`;
+    return;
+  }
+  if (!data || !data.length) {
+    box.innerHTML = `<div class="state-msg">No ${JC_IDV_STATUS === "all" ? "" : esc(JC_IDV_STATUS) + " "}identity verifications.</div>`;
+    return;
+  }
+  const userIds = [...new Set(data.map((r) => r.user_id).filter(Boolean))];
+  const { data: profs } = userIds.length ? await supabase.from("profiles").select("id, full_name, role, email, student_card_url, verification_status").in("id", userIds) : { data: [] };
+  const pmap = {};
+  (profs || []).forEach((p) => pmap[p.id] = p);
+  const q = ($("#idv-search")?.value || "").trim().toLowerCase();
+  const rows = data.filter((r) => {
+    if (!q) return true;
+    const p = pmap[r.user_id] || {};
+    return (p.full_name || "").toLowerCase().includes(q) || (p.email || "").toLowerCase().includes(q);
+  });
+  if (!rows.length) {
+    box.innerHTML = `<div class="state-msg">No matching identity verifications.</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="idv-grid">${rows.map((r) => {
+    const p = pmap[r.user_id] || {};
+    return `
+    <div class="card idv-card" data-idv-id="${esc(r.id)}">
+      <div class="idv-card-head">
+        <div><strong>${esc(p.full_name || r.user_id)}</strong><div class="panel-sub" style="margin:2px 0 0">${esc(p.email || "")} \xB7 ${esc(p.role || r.role)}</div></div>
+        ${statusBadge(r.status)}
+      </div>
+      <div class="idv-card-media">
+        ${r.selfie_url ? `<a href="${esc(r.selfie_url)}" target="_blank" rel="noopener"><img src="${esc(r.selfie_url)}" alt="Liveness selfie" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Liveness selfie</span>` : `<div class="idv-thumb idv-thumb-empty">No selfie</div>`}
+        ${p.student_card_url ? `<a href="${esc(p.student_card_url)}" target="_blank" rel="noopener"><img src="${esc(p.student_card_url)}" alt="Student card" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Student card</span>` : ""}
+      </div>
+      <div class="panel-sub" style="margin:8px 0">Method: ${esc(r.method)} \xB7 Blinks detected: <strong>${esc(r.blink_count)}</strong> \xB7 Liveness passed: ${r.liveness_passed ? "Yes" : "No"} \xB7 Submitted ${new Date(r.created_at).toLocaleString()}</div>
+      ${r.notes ? `<div class="panel-sub">Note: ${esc(r.notes)}</div>` : ""}
+      ${r.status === "pending" ? `
+        <div class="form-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-act="idv-approve" data-id="${esc(r.id)}">Approve</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-act="idv-reject" data-id="${esc(r.id)}">Reject</button>
+        </div>` : `<div class="panel-sub">Reviewed ${r.reviewed_at ? new Date(r.reviewed_at).toLocaleString() : ""}</div>`}
+    </div>`;
+  }).join("")}</div>`;
+}
+async function reviewIdentityVerification(id, approve) {
+  let notes = null;
+  if (!approve) {
+    notes = prompt("Reason for rejecting this identity verification (optional):") || null;
+  }
+  const { error } = await supabase.rpc("jc_admin_review_identity_verification", { p_id: id, p_approve: approve, p_notes: notes });
+  if (error) {
+    toast(jcErrMsg(error), true);
+    return;
+  }
+  toast(approve ? "Identity verification approved." : "Identity verification rejected.");
+  loadIdvList();
+}
+document.addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-idv-status]");
+  if (tab) {
+    document.querySelectorAll("#idv-status-tabs [data-idv-status]").forEach((t) => t.classList.remove("is-active"));
+    tab.classList.add("is-active");
+    JC_IDV_STATUS = tab.dataset.idvStatus;
+    loadIdvList();
+  }
+  const ia = e.target.closest("[data-act='idv-approve']");
+  if (ia) reviewIdentityVerification(ia.dataset.id, true);
+  const ir = e.target.closest("[data-act='idv-reject']");
+  if (ir) reviewIdentityVerification(ir.dataset.id, false);
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "idv-search") loadIdvList();
+});
+async function initInstitutionApprovalsAdmin() {
+  loadInstPendingList();
+  loadInstApprovedList();
+}
+async function loadInstPendingList() {
+  const box = $("#inst-pending-list");
+  if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
+  const { data, error } = await supabase.from("profiles").select("id, full_name, email, role, institution_pending_name, created_at").not("institution_pending_name", "is", null).order("created_at", { ascending: false });
+  if (error) {
+    box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="loadInstPendingList()">Try again</button></div>`;
+    return;
+  }
+  const q = ($("#inst-search")?.value || "").trim().toLowerCase();
+  const rows = (data || []).filter((r) => (r.institution_pending_name || "").trim().length > 0 && (!q || (r.full_name || "").toLowerCase().includes(q) || (r.institution_pending_name || "").toLowerCase().includes(q)));
+  if (!rows.length) {
+    box.innerHTML = `<div class="state-msg">No pending institution submissions.</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>Submitted by</th><th>Role</th><th>Institution name</th><th>City (optional)</th><th>Submitted</th><th></th></tr></thead><tbody>${rows.map((r) => `
+    <tr data-inst-profile="${esc(r.id)}">
+      <td>${esc(r.full_name || r.id)}<div class="panel-sub" style="margin:2px 0 0">${esc(r.email || "")}</div></td>
+      <td>${esc(r.role || "")}</td>
+      <td><strong>${esc(r.institution_pending_name)}</strong></td>
+      <td><input class="input" style="max-width:160px" placeholder="City" id="inst-city-${esc(r.id)}"></td>
+      <td>${new Date(r.created_at).toLocaleDateString()}</td>
+      <td><button class="btn btn-primary btn-sm" type="button" data-act="inst-approve" data-id="${esc(r.id)}">Approve</button> <button class="btn btn-ghost btn-sm" type="button" data-act="inst-reject" data-id="${esc(r.id)}">Reject</button></td>
+    </tr>`).join("")}</tbody></table></div></div>`;
+}
+async function loadInstApprovedList() {
+  const box = $("#inst-approved-list");
+  if (!box) return;
+  const { data, error } = await supabase.from("institutions").select("id,name,short_name,city,created_at").order("created_at", { ascending: false }).limit(200);
+  if (error) {
+    box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}</div>`;
+    return;
+  }
+  if (!data || !data.length) {
+    box.innerHTML = `<div class="state-msg">No institutions approved yet.</div>`;
+    return;
+  }
+  box.innerHTML = `<table class="data-table"><thead><tr><th>Name</th><th>Short name</th><th>City</th><th>Added</th></tr></thead><tbody>${data.map((i) => `
+    <tr><td>${esc(i.name)}</td><td>${esc(i.short_name || "\u2014")}</td><td>${esc(i.city || "\u2014")}</td><td>${new Date(i.created_at).toLocaleDateString()}</td></tr>`).join("")}</tbody></table>`;
+}
+async function approveInstitutionPending(profileId) {
+  const city = $(`#inst-city-${profileId}`)?.value.trim() || null;
+  const { error } = await supabase.rpc("jc_admin_approve_institution", { p_profile_id: profileId, p_short_name: null, p_city: city });
+  if (error) {
+    toast(jcErrMsg(error), true);
+    return;
+  }
+  toast("Institution approved and linked.");
+  loadInstPendingList();
+  loadInstApprovedList();
+}
+async function rejectInstitutionPending(profileId) {
+  if (!confirm("Reject this institution submission? The user will need to resubmit.")) return;
+  const { error } = await supabase.rpc("jc_admin_reject_institution_pending", { p_profile_id: profileId });
+  if (error) {
+    toast(jcErrMsg(error), true);
+    return;
+  }
+  toast("Submission rejected.");
+  loadInstPendingList();
+}
+document.addEventListener("click", (e) => {
+  const ap = e.target.closest("[data-act='inst-approve']");
+  if (ap) approveInstitutionPending(ap.dataset.id);
+  const rj = e.target.closest("[data-act='inst-reject']");
+  if (rj) rejectInstitutionPending(rj.dataset.id);
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "inst-search") loadInstPendingList();
+});
 async function revokeStudentId(id) {
   const r = await supabase.from("student_ids").update({ status: "revoked" }).eq("id", id).select("id");
   if (r.error) {
@@ -53819,6 +54498,12 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-act='wb-save']")) saveWebinar();
   const wa = e.target.closest("[data-act='wb-attend']");
   if (wa) markAttendance(wa.dataset.id);
+  const wbsw = e.target.closest("[data-act='wb-save-window']");
+  if (wbsw) wbSaveAttendanceWindow(wbsw.dataset.id);
+  const wbva = e.target.closest("[data-act='wb-verify-att']");
+  if (wbva) wbSetAttendanceVerified(wbva.dataset.id, true, wbva.dataset.wid);
+  const wbuva = e.target.closest("[data-act='wb-unverify-att']");
+  if (wbuva) wbSetAttendanceVerified(wbuva.dataset.id, false, wbuva.dataset.wid);
   if (e.target.closest("[data-act='pe-save']")) saveMyProfile();
   const wbExp = e.target.closest("[data-act='wb-assign-toggle']");
   if (wbExp) toggleWbAssignments(wbExp.dataset.id);
@@ -53866,6 +54551,15 @@ async function loadWebinars() {
   const now = /* @__PURE__ */ new Date();
   const upcoming = data.filter((w) => new Date(w.scheduled_at) >= now);
   const past = data.filter((w) => new Date(w.scheduled_at) < now);
+  const attendanceButton = (w) => {
+    if (!user) return "";
+    if (attended.has(w.id)) return `<span class="field-msg" style="color:var(--ok);margin-left:8px">Attendance marked</span>`;
+    if (!w.attendance_opens_at || !w.attendance_closes_at) return `<span class="panel-sub" style="margin-left:8px">Attendance window not set yet</span>`;
+    const opens = new Date(w.attendance_opens_at), closes = new Date(w.attendance_closes_at);
+    if (now < opens) return `<span class="panel-sub" style="margin-left:8px">Attendance opens at ${opens.toLocaleTimeString()}</span>`;
+    if (now > closes) return `<span class="panel-sub" style="margin-left:8px;color:var(--danger)">Attendance window closed</span>`;
+    return `<button class="btn btn-ghost btn-sm" data-act="wb-attend" data-id="${w.id}" style="margin-left:8px">I attended this</button>`;
+  };
   const card = (w) => `<div class="card" style="margin-bottom:10px;padding:14px">
     ${w.poster_url ? `<img src="${esc(w.poster_url)}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-bottom:10px">` : ""}
     <div style="font-weight:600">${esc(w.title)}</div>
@@ -53873,16 +54567,303 @@ async function loadWebinars() {
     ${w.description ? `<p style="font-size:13px;margin:6px 0">${esc(w.description)}</p>` : ""}
     ${new Date(w.scheduled_at) >= now && w.join_url ? `<a class="btn btn-primary btn-sm" href="${esc(w.join_url)}" target="_blank" rel="noopener">Join live</a>` : ""}
     ${new Date(w.scheduled_at) < now && w.recording_url ? `<a class="btn btn-sm" href="${esc(w.recording_url)}" target="_blank" rel="noopener">Watch recording</a>` : ""}
-    ${user ? attended.has(w.id) ? `<span class="field-msg" style="color:var(--ok);margin-left:8px">Attendance marked</span>` : `<button class="btn btn-ghost btn-sm" data-act="wb-attend" data-id="${w.id}" style="margin-left:8px">I attended this</button>` : ""}
+    ${attendanceButton(w)}
     ${w.whatsapp_number ? `<a class="btn btn-ghost btn-sm" style="margin-left:8px;color:#25d366" href="${jcWaLink(w.whatsapp_number, "Hi, regarding the webinar: " + w.title)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
     ${user ? `<button class="btn btn-ghost btn-sm" style="margin-left:8px" data-act="wb-assign-toggle" data-id="${w.id}">Assignments</button>` : ""}
     ${user ? `<button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="jcToggleWebinarNotes('${w.id}')">Notes</button>` : ""}
     ${isAdminLike ? `<button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="tcnOpenFromWebinar('${w.id}')">Manage notes</button>` : ""}
+    ${isAdminLike ? `<button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="wbOpenAttendanceAdmin('${w.id}')">\u{1F465} Attendance roster</button>` : ""}
     <div id="wb-assign-${w.id}" style="display:none;margin-top:10px"></div>
     <div id="wb-notes-${w.id}" style="display:none;margin-top:10px"></div>
+    <div id="wb-att-admin-${w.id}" style="display:none;margin-top:10px"></div>
   </div>`;
   box.innerHTML = (upcoming.length ? `<h3>Upcoming</h3>${upcoming.map(card).join("")}` : `<div class="state-msg">No upcoming webinars.</div>`) + (past.length ? `<h3 style="margin-top:18px">Past</h3>${past.map(card).join("")}` : "");
 }
+var ATTENDANCE_SERVICE_URL = SUPABASE_URL + "/functions/v1/attendance-services";
+async function callAttendanceService(action, payload) {
+  const { data: sessData } = await supabase.auth.getSession();
+  const token = sessData?.session?.access_token;
+  if (!token) throw new Error("You must be signed in.");
+  const r = await fetch(ATTENDANCE_SERVICE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token },
+    body: JSON.stringify({ action, ...payload })
+  });
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(out.error || "HTTP " + r.status);
+  return out;
+}
+var JC_ATT_CAT_FILTER = "all";
+async function initAttendanceHub() {
+  const user = session?.user;
+  const formEl = $("#att-form");
+  let isAdminLike = false;
+  if (user) {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    isAdminLike = profile?.role === "admin" || profile?.role === "teacher";
+  }
+  if (formEl) formEl.style.display = isAdminLike ? "" : "none";
+  $("#att-cat-tabs")?.querySelectorAll(".att-cat-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.cat === JC_ATT_CAT_FILTER);
+  });
+  loadAttendanceSessions();
+}
+async function loadAttendanceSessions() {
+  const box = $("#attendance-sessions-list");
+  if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
+  const user = session?.user;
+  let q = supabase.from("event_sessions").select("*").order("start_time", { ascending: true });
+  if (JC_ATT_CAT_FILTER !== "all") q = q.eq("category", JC_ATT_CAT_FILTER);
+  const { data, error } = await q;
+  if (error) {
+    box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(jcErrMsg(error))}</div>`;
+    return;
+  }
+  if (!data || !data.length) {
+    box.innerHTML = `<div class="state-msg">No sessions scheduled yet.</div>`;
+    return;
+  }
+  let mySet = /* @__PURE__ */ new Set();
+  let myRows = /* @__PURE__ */ new Map();
+  let isAdminLike = false;
+  if (user) {
+    const { data: mine } = await supabase.from("session_attendance").select("*").eq("user_id", user.id);
+    (mine || []).forEach((a) => {
+      mySet.add(a.session_id);
+      myRows.set(a.session_id, a);
+    });
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    isAdminLike = profile?.role === "admin" || profile?.role === "teacher";
+  }
+  const now = /* @__PURE__ */ new Date();
+  const closesAt = (s) => {
+    const base2 = new Date(new Date(s.end_time).getTime() + s.grace_period_minutes * 6e4);
+    const ext = s.extended_until ? new Date(s.extended_until) : null;
+    return ext && ext > base2 ? ext : base2;
+  };
+  const upcoming = data.filter((s) => closesAt(s) >= now);
+  const past = data.filter((s) => closesAt(s) < now);
+  const catLabel = { webinar: "Webinar", workshop: "Workshop", class: "Class", training: "Training" };
+  const attendanceArea = (s) => {
+    if (!user) return "";
+    const mine = myRows.get(s.id);
+    if (mine) {
+      const label = mine.status === "late" ? "Marked Late" : mine.status === "absent" ? "Marked Absent" : "Attendance marked";
+      const color = mine.status === "absent" ? "var(--danger)" : "var(--ok)";
+      return `<span class="field-msg" style="color:${color};margin-left:8px">${label}${mine.source === "manual" ? " (adjusted by staff)" : ""}</span>`;
+    }
+    if (now < new Date(s.start_time)) return `<span class="panel-sub" style="margin-left:8px">Attendance opens at ${new Date(s.start_time).toLocaleTimeString()}</span>`;
+    if (now > closesAt(s)) return `<span class="panel-sub" style="margin-left:8px;color:var(--danger)">Attendance window closed</span>`;
+    return `<button class="btn btn-ghost btn-sm" data-act="att-mark" data-id="${s.id}" style="margin-left:8px">Mark Attendance</button>`;
+  };
+  const card = (s) => `<div class="card" style="margin-bottom:10px;padding:14px">
+    ${s.poster_url ? `<img src="${esc(s.poster_url)}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-bottom:10px">` : ""}
+    <span class="badge" style="font-size:11px;padding:2px 8px;border-radius:999px;background:var(--surface-2,#eef2f0);margin-right:6px">${catLabel[s.category] || s.category}</span>
+    <span style="font-weight:600">${esc(s.title)}</span>
+    <div class="panel-sub" style="margin:2px 0">${s.speaker_name ? esc(s.speaker_name) + " \xB7 " : ""}${new Date(s.start_time).toLocaleString()} \u2014 ${new Date(s.end_time).toLocaleTimeString()} <span style="opacity:.7">(grace ${s.grace_period_minutes}m${s.extended_until ? ", extended to " + new Date(s.extended_until).toLocaleTimeString() : ""})</span></div>
+    ${s.description ? `<p style="font-size:13px;margin:6px 0">${esc(s.description)}</p>` : ""}
+    ${new Date(s.start_time) <= now && new Date(s.end_time) >= now && s.join_url ? `<a class="btn btn-primary btn-sm" href="${esc(s.join_url)}" target="_blank" rel="noopener">Join live</a>` : ""}
+    ${closesAt(s) < now && s.recording_url ? `<a class="btn btn-sm" href="${esc(s.recording_url)}" target="_blank" rel="noopener">Watch recording</a>` : ""}
+    ${attendanceArea(s)}
+    ${s.whatsapp_number ? `<a class="btn btn-ghost btn-sm" style="margin-left:8px;color:#25d366" href="${jcWaLink(s.whatsapp_number, "Hi, regarding: " + s.title)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+    ${isAdminLike ? `<button class="btn btn-ghost btn-sm" style="margin-left:8px" data-act="att-roster-toggle" data-id="${s.id}">\u{1F465} Attendance roster</button>` : ""}
+    <div id="att-roster-${s.id}" style="display:none;margin-top:10px"></div>
+  </div>`;
+  box.innerHTML = (upcoming.length ? `<h3>Upcoming / Open</h3>${upcoming.map(card).join("")}` : `<div class="state-msg">No upcoming sessions.</div>`) + (past.length ? `<h3 style="margin-top:18px">Past</h3>${past.map(card).join("")}` : "");
+}
+async function saveAttendanceSession() {
+  const msg = $("#att-msg");
+  msg.textContent = "";
+  const title = val("att-title"), start = val("att-start"), end = val("att-end");
+  if (!title || !start || !end) {
+    msg.textContent = "Category, title, start and end time are required.";
+    return;
+  }
+  const r = await supabase.from("event_sessions").insert({
+    category: val("att-category") || "webinar",
+    title,
+    speaker_name: val("att-speaker") || null,
+    start_time: new Date(start).toISOString(),
+    end_time: new Date(end).toISOString(),
+    grace_period_minutes: Number(val("att-grace")) || 15,
+    join_url: val("att-join") || null,
+    recording_url: val("att-recording") || null,
+    description: val("att-desc") || null,
+    whatsapp_number: val("att-whatsapp") || null
+  });
+  if (r.error) {
+    msg.textContent = jcErrMsg(r.error);
+    return;
+  }
+  msg.textContent = "Session saved.";
+  ["att-title", "att-speaker", "att-start", "att-end", "att-join", "att-recording", "att-desc", "att-whatsapp"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  $("#att-grace").value = 15;
+  loadAttendanceSessions();
+}
+async function markMySessionAttendance(sessionId) {
+  try {
+    await callAttendanceService("mark-attendance", { sessionId });
+    toast("Attendance marked.");
+  } catch (e) {
+    toast(e.message || "Could not mark attendance.", true);
+  }
+  loadAttendanceSessions();
+}
+async function toggleSessionRoster(sessionId) {
+  const box = $("#att-roster-" + sessionId);
+  if (!box) return;
+  const show2 = box.style.display === "none";
+  box.style.display = show2 ? "" : "none";
+  if (show2) await renderSessionRoster(sessionId);
+}
+async function renderSessionRoster(sessionId) {
+  const box = $("#att-roster-" + sessionId);
+  if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
+  const [{ data: s }, { data: rows, error }] = await Promise.all([
+    supabase.from("event_sessions").select("*").eq("id", sessionId).maybeSingle(),
+    supabase.from("session_attendance").select("*").eq("session_id", sessionId).order("marked_at", { ascending: false })
+  ]);
+  if (error) {
+    box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(jcErrMsg(error))}</div>`;
+    return;
+  }
+  const userIds = [...new Set((rows || []).map((r) => r.user_id))];
+  let profileById = {};
+  if (userIds.length) {
+    const { data: profs } = await supabase.from("profiles").select("id, full_name, roll_no, whatsapp_number").in("id", userIds);
+    (profs || []).forEach((p) => {
+      profileById[p.id] = p;
+    });
+  }
+  const statusColor = { present: "var(--ok)", late: "#b58900", absent: "var(--danger)" };
+  const rowHtml = (r) => `<tr>
+    <td>${esc(profileById[r.user_id]?.full_name || r.user_id)}</td>
+    <td>${esc(profileById[r.user_id]?.roll_no || "\u2014")}</td>
+    <td style="color:${statusColor[r.status] || ""}">${r.status}${r.source === "manual" ? " (manual)" : ""}</td>
+    <td>${r.marked_at ? new Date(r.marked_at).toLocaleString() : "\u2014"}</td>
+    <td>${esc(r.ip_address || "\u2014")}</td>
+    <td>
+      <button class="btn btn-sm" data-act="att-override" data-id="${r.id}" data-cur="${r.status}">Change</button>
+    </td>
+  </tr>`;
+  box.innerHTML = `
+    <div class="toolbar-row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn btn-sm" data-act="att-extend" data-id="${sessionId}" data-mins="15">Extend +15 min</button>
+      <button class="btn btn-sm" data-act="att-extend" data-id="${sessionId}" data-mins="30">Extend +30 min</button>
+      <button class="btn btn-sm" data-act="att-extend-custom" data-id="${sessionId}">Custom extend\u2026</button>
+      <button class="btn btn-sm" data-act="att-mark-absentees" data-id="${sessionId}">Mark everyone else Absent</button>
+      <button class="btn btn-sm" data-act="att-export-csv" data-id="${sessionId}">Export CSV</button>
+    </div>
+    <div class="panel-sub" style="margin:0 0 6px">Window: ${s ? new Date(s.start_time).toLocaleString() + " \u2192 " + new Date(s.end_time).toLocaleTimeString() + " (+" + s.grace_period_minutes + "m grace" + (s.extended_until ? ", extended to " + new Date(s.extended_until).toLocaleTimeString() : "") + ")" : "\u2014"}</div>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th>Name</th><th>Roll No</th><th>Status</th><th>Marked at</th><th>IP</th><th></th></tr></thead>
+    <tbody>${rows && rows.length ? rows.map(rowHtml).join("") : `<tr><td colspan="6" class="state-msg">No one has checked in yet.</td></tr>`}</tbody></table></div>`;
+  box.dataset.rows = JSON.stringify((rows || []).map((r) => ({ ...r, _name: profileById[r.user_id]?.full_name || r.user_id, _roll_no: profileById[r.user_id]?.roll_no || "", _whatsapp: profileById[r.user_id]?.whatsapp_number || "" })));
+}
+async function extendAttendanceSession(sessionId, minutes) {
+  try {
+    await callAttendanceService("extend-session", { sessionId, extraMinutes: minutes });
+    toast("Attendance window extended by " + minutes + " minutes.");
+  } catch (e) {
+    toast(e.message || "Could not extend.", true);
+  }
+  await renderSessionRoster(sessionId);
+  loadAttendanceSessions();
+}
+async function extendAttendanceSessionCustom(sessionId) {
+  const mins = Number(prompt("Extend by how many minutes?", "20"));
+  if (!mins || mins <= 0) return;
+  await extendAttendanceSession(sessionId, mins);
+}
+async function overrideAttendanceStatus(attendanceId, currentStatus) {
+  const next = prompt("New status \u2014 type present, late or absent:", currentStatus === "absent" ? "present" : "absent");
+  if (!next || !["present", "late", "absent"].includes(next.trim().toLowerCase())) {
+    if (next !== null) toast("Status must be present, late or absent.", true);
+    return;
+  }
+  const reason = prompt("Reason for this manual change (required, shown in the audit log):", "");
+  if (!reason || reason.trim().length < 3) {
+    toast("A reason (at least 3 characters) is required.", true);
+    return;
+  }
+  try {
+    const out = await callAttendanceService("override-attendance", { attendanceId, newStatus: next.trim().toLowerCase(), reason: reason.trim() });
+    toast("Attendance updated.");
+    const sid = out?.attendance?.session_id;
+    if (sid) {
+      await renderSessionRoster(sid);
+      loadAttendanceSessions();
+    }
+  } catch (e) {
+    toast(e.message || "Could not update attendance.", true);
+  }
+}
+async function bulkMarkAbsentees(sessionId) {
+  if (!confirm("Mark everyone who never checked in for this session as Absent?")) return;
+  try {
+    const out = await callAttendanceService("mark-absentees", { sessionId });
+    toast((out.marked_absent || 0) + " attendee(s) marked Absent.");
+  } catch (e) {
+    toast(e.message || "Could not run bulk action.", true);
+  }
+  await renderSessionRoster(sessionId);
+}
+function exportAttendanceCsv(sessionId) {
+  const box = $("#att-roster-" + sessionId);
+  let rows = [];
+  try {
+    rows = JSON.parse(box?.dataset?.rows || "[]");
+  } catch (_) {
+    rows = [];
+  }
+  if (!rows.length) {
+    toast("Nothing to export yet.", true);
+    return;
+  }
+  const header = ["Name", "Roll No", "WhatsApp", "Status", "Source", "Marked At", "IP Address"];
+  const lines = [header.join(",")].concat(rows.map((r) => [
+    r._name,
+    r._roll_no,
+    r._whatsapp,
+    r.status,
+    r.source,
+    r.marked_at || "",
+    r.ip_address || ""
+  ].map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "attendance-" + sessionId + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+document.addEventListener("click", (e) => {
+  const catBtn = e.target.closest(".att-cat-btn");
+  if (catBtn) {
+    JC_ATT_CAT_FILTER = catBtn.dataset.cat;
+    $("#att-cat-tabs")?.querySelectorAll(".att-cat-btn").forEach((b) => b.classList.toggle("active", b === catBtn));
+    loadAttendanceSessions();
+  }
+  if (e.target.closest("[data-act='att-save']")) saveAttendanceSession();
+  const am = e.target.closest("[data-act='att-mark']");
+  if (am) markMySessionAttendance(am.dataset.id);
+  const art = e.target.closest("[data-act='att-roster-toggle']");
+  if (art) toggleSessionRoster(art.dataset.id);
+  const ae = e.target.closest("[data-act='att-extend']");
+  if (ae) extendAttendanceSession(ae.dataset.id, Number(ae.dataset.mins));
+  const aec = e.target.closest("[data-act='att-extend-custom']");
+  if (aec) extendAttendanceSessionCustom(aec.dataset.id);
+  const ao = e.target.closest("[data-act='att-override']");
+  if (ao) overrideAttendanceStatus(ao.dataset.id, ao.dataset.cur);
+  const aba = e.target.closest("[data-act='att-mark-absentees']");
+  if (aba) bulkMarkAbsentees(aba.dataset.id);
+  const aec2 = e.target.closest("[data-act='att-export-csv']");
+  if (aec2) exportAttendanceCsv(aec2.dataset.id);
+});
 async function loadResults() {
   const box = $("#results-list");
   if (!box) return;
@@ -53951,12 +54932,87 @@ async function markAttendance(webinarId) {
   if (!user) return;
   const r = await supabase.from("webinar_attendance").insert({ webinar_id: webinarId, user_id: user.id });
   if (r.error) {
-    toast(jcErrMsg(r.error), true);
+    if (/row-level security|policy/i.test(r.error.message || "")) {
+      toast("Attendance window is closed for this webinar \u2014 contact admin if you missed it.", true);
+    } else {
+      toast(jcErrMsg(r.error), true);
+    }
     return;
   }
   toast("Attendance marked \u2014 your certificate will follow admin review.");
   loadWebinars();
 }
+async function wbOpenAttendanceAdmin(webinarId) {
+  const box = $("#wb-att-admin-" + webinarId);
+  if (!box) return;
+  if (box.style.display !== "none") {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "";
+  await wbRenderAttendanceAdmin(webinarId);
+}
+async function wbRenderAttendanceAdmin(webinarId) {
+  const box = $("#wb-att-admin-" + webinarId);
+  if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading attendance\u2026</div>`;
+  const [{ data: w, error: wErr }, { data: rows, error: rErr }] = await Promise.all([
+    supabase.from("webinars").select("id,attendance_opens_at,attendance_closes_at").eq("id", webinarId).single(),
+    supabase.from("webinar_attendance").select("id,user_id,marked_at,verified,certificate_issued").eq("webinar_id", webinarId).order("marked_at", { ascending: false })
+  ]);
+  if (wErr || rErr) {
+    box.innerHTML = `<div class="state-msg" style="color:var(--danger)">${esc(jcErrMsg(wErr || rErr))}</div>`;
+    return;
+  }
+  const list = rows || [];
+  await repResolveNames(list.map((r) => r.user_id));
+  const windowRow = `<div class="card" style="padding:10px;margin-bottom:10px;border-color:var(--accent)">
+    <div class="field-row" style="grid-template-columns:1fr 1fr auto">
+      <div class="field-group"><label class="field-label">Opens</label><input class="input" type="datetime-local" id="wb-win-open-${webinarId}" value="${w?.attendance_opens_at ? new Date(w.attendance_opens_at).toISOString().slice(0, 16) : ""}"></div>
+      <div class="field-group"><label class="field-label">Closes</label><input class="input" type="datetime-local" id="wb-win-close-${webinarId}" value="${w?.attendance_closes_at ? new Date(w.attendance_closes_at).toISOString().slice(0, 16) : ""}"></div>
+      <div class="field-group" style="justify-content:flex-end;display:flex;align-items:flex-end"><button class="btn btn-primary btn-sm" data-act="wb-save-window" data-id="${webinarId}">Save / Extend window</button></div>
+    </div>
+    <div class="field-msg" id="wb-win-msg-${webinarId}"></div>
+  </div>`;
+  const tableHtml = list.length ? `<table class="data-table"><thead><tr><th>Student</th><th>Marked at</th><th>Status</th><th></th></tr></thead><tbody>${list.map((a) => `<tr>
+    <td>${esc(repNameCache[a.user_id] || "\u2014")}</td>
+    <td>${a.marked_at ? new Date(a.marked_at).toLocaleString() : "\u2014"}</td>
+    <td>${statusBadge(a.verified ? "verified" : "pending")}</td>
+    <td>${a.verified ? `<button class="btn btn-ghost btn-sm" data-act="wb-unverify-att" data-id="${esc(a.id)}" data-wid="${webinarId}">Unverify</button>` : `<button class="btn btn-primary btn-sm" data-act="wb-verify-att" data-id="${esc(a.id)}" data-wid="${webinarId}">Verify</button>`}</td>
+  </tr>`).join("")}</tbody></table>` : `<div class="empty-box">No attendance marked yet.</div>`;
+  box.innerHTML = windowRow + tableHtml;
+}
+async function wbSaveAttendanceWindow(webinarId) {
+  const msg = $("#wb-win-msg-" + webinarId);
+  const openVal = $("#wb-win-open-" + webinarId)?.value;
+  const closeVal = $("#wb-win-close-" + webinarId)?.value;
+  if (!openVal || !closeVal) {
+    if (msg) msg.textContent = "Both opening and closing times are required.";
+    return;
+  }
+  const { error } = await supabase.rpc("jc_admin_set_webinar_window", { p_webinar_id: webinarId, p_opens_at: new Date(openVal).toISOString(), p_closes_at: new Date(closeVal).toISOString() });
+  if (error) {
+    if (msg) {
+      msg.style.color = "var(--danger)";
+      msg.textContent = jcErrMsg(error);
+    }
+    return;
+  }
+  toast("Attendance window updated.");
+  await wbRenderAttendanceAdmin(webinarId);
+}
+async function wbSetAttendanceVerified(attendanceId, verified, webinarId) {
+  const { error } = await supabase.rpc("jc_admin_verify_attendance", { p_attendance_id: attendanceId, p_verified: verified });
+  if (error) {
+    toast(jcErrMsg(error), true);
+    return;
+  }
+  toast(verified ? "Attendance verified." : "Verification removed.");
+  await wbRenderAttendanceAdmin(webinarId);
+}
+window.wbOpenAttendanceAdmin = wbOpenAttendanceAdmin;
+window.wbSaveAttendanceWindow = wbSaveAttendanceWindow;
+window.wbSetAttendanceVerified = wbSetAttendanceVerified;
 async function saveWebinar() {
   const msg = $("#wb-msg");
   msg.textContent = "";
@@ -53974,13 +55030,14 @@ async function saveWebinar() {
       return;
     }
   }
-  const r = await supabase.from("webinars").insert({ title, speaker_name: val("wb-speaker") || null, scheduled_at: new Date(when).toISOString(), join_url: val("wb-join") || null, recording_url: val("wb-recording") || null, description: val("wb-desc") || null, whatsapp_number: val("wb-whatsapp") || null, poster_url: posterUrl });
+  const durationVal = val("wb-duration");
+  const r = await supabase.from("webinars").insert({ title, speaker_name: val("wb-speaker") || null, scheduled_at: new Date(when).toISOString(), duration_minutes: durationVal ? Number(durationVal) : null, join_url: val("wb-join") || null, recording_url: val("wb-recording") || null, description: val("wb-desc") || null, whatsapp_number: val("wb-whatsapp") || null, poster_url: posterUrl });
   if (r.error) {
     msg.textContent = jcErrMsg(r.error);
     return;
   }
-  msg.textContent = "Saved.";
-  ["wb-title", "wb-speaker", "wb-when", "wb-join", "wb-recording", "wb-desc", "wb-whatsapp"].forEach((id) => {
+  msg.textContent = "Saved. Attendance window auto-set to 10 minutes after the webinar ends (editable from the roster).";
+  ["wb-title", "wb-speaker", "wb-when", "wb-duration", "wb-join", "wb-recording", "wb-desc", "wb-whatsapp"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
@@ -57987,13 +59044,15 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "moot-writ") MOOT.writ = e.target.value;
 });
 var __realtimeStarted = false;
-sb.auth.onAuthStateChange((event, s) => {
+sb.auth.onAuthStateChange(async (event, s) => {
   session = s;
+  await jcLoadProfileCompletion();
   if (event === "PASSWORD_RECOVERY") {
     jcRecoveryActive = true;
     if (location.pathname !== "/login") history.replaceState({}, "", "/login?mode=recovery");
     route();
   }
+  if (event === "SIGNED_IN") route();
   if (s && !__realtimeStarted) {
     __realtimeStarted = true;
     initRealtimeSync();
@@ -58004,8 +59063,9 @@ window.addEventListener("popstate", route);
 window.addEventListener("hashchange", jcMountVisibleAuthCaptcha);
 window.addEventListener("popstate", jcMountVisibleAuthCaptcha);
 applyPublicSiteSettings();
-sb.auth.getSession().then(({ data }) => {
+sb.auth.getSession().then(async ({ data }) => {
   session = data.session;
+  await jcLoadProfileCompletion();
   if (session && !__realtimeStarted) {
     __realtimeStarted = true;
     initRealtimeSync();
@@ -58359,7 +59419,7 @@ async function initJlscMemberPortal() {
     return data?.signedUrl ? `<a class="btn btn-ghost btn-sm" href="${esc(data.signedUrl)}" target="_blank" rel="noopener noreferrer">Open securely</a>` : "Access pending";
   }));
   const presidents = roles.filter((r) => r.status === "active" && (r.designation_code === "JLSC-01" || r.designation_code === "SCOPED-PRESIDENT"));
-  box.innerHTML = `${jlscPortalTrackerMarkup()}<div class="card detail-card"><h3>Your JLSC roles / portal access</h3>${roles.length ? `<table class="table"><tbody>${roles.map((r) => `<tr><td>${esc(r.designation_title)} \xB7 ${esc(nm.get(r.unit_id) || "JLSC unit")}</td><td>${statusBadge(r.status)}</td><td>${r.status === "active" ? "Portal active" : "Waiting for Admin approval"}</td></tr>`).join("")}</tbody></table>` : `<p>No JLSC role is assigned yet. Apply to join an approved society or unit.</p>`}</div>${presidents.length ? `<div class="card detail-card"><h3>President document desk</h3><p class="panel-sub">Save privately as a draft, then submit to Admin. It will not appear publicly until approved and issued.</p><div class="field-group"><label class="field-label">Assignment</label><select class="input" id="jlsc-president-assignment">${presidents.map((r) => `<option value="${esc(r.id)}">${esc(r.designation_title)} \xB7 ${esc(nm.get(r.unit_id) || "JLSC unit")}</option>`).join("")}</select></div><div class="field-row" style="grid-template-columns:1fr 2fr"><div class="field-group"><label class="field-label">Document type</label><select class="input" id="jlsc-president-doc-type"><option value="appointment">Appointment</option><option value="rejection">Rejection</option><option value="leave_application">Leave application</option><option value="general_notice">General notice</option></select></div><div class="field-group"><label class="field-label">Title</label><input class="input" id="jlsc-president-doc-title" maxlength="180"></div></div><div class="field-group"><label class="field-label">Description / official text</label><textarea class="input" id="jlsc-president-doc-description" rows="5"></textarea></div><div class="field-group"><label class="field-label">Attachment URL (optional; use an approved public asset URL)</label><input class="input" id="jlsc-president-doc-attachment" type="url"></div><div class="form-actions"><button class="btn btn-ghost btn-sm" data-act="jlsc-president-save">Save draft</button><button class="btn btn-primary btn-sm" data-act="jlsc-president-submit">Submit for Admin review</button><span id="jlsc-president-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div></div>` : ""}<div class="card detail-card"><h3>Your approved portal documents</h3>${docs.length ? docs.map((d, i) => `<p><strong>${esc(d.title)}</strong> \xB7 ${esc(d.file_name)} ${links[i]}</p>`).join("") : `<p>No issued private documents are linked to your active JLSC assignments yet.</p>`}</div><div class="card detail-card"><h3>Membership / society applications</h3>${apps.data?.length ? apps.data.map((a) => `<p>Application ${esc(a.id.slice(0, 8))} \xB7 ${statusBadge(a.status)}</p>`).join("") : `<p>No applications yet.</p>`}<a class="btn btn-ghost btn-sm" href="/law-students-councils.html#registration">Join a society / submit application</a></div><div class="card detail-card"><h3>JLSC notifications</h3>${notifs.data?.length ? notifs.data.map((n) => `<p>${n.is_read ? "" : "<strong>New \xB7 </strong>"}<strong>${esc(n.title)}</strong> \xB7 ${esc(n.body)}</p>`).join("") : `<p>No JLSC notifications.</p>`}</div>`;
+  box.innerHTML = `${jlscPortalTrackerMarkup()}<div class="card detail-card"><h3>Your JLSC roles / portal access</h3>${roles.length ? `<table class="table"><tbody>${roles.map((r) => `<tr><td>${esc(r.designation_title)} \xB7 ${esc(nm.get(r.unit_id) || "JLSC unit")}</td><td>${statusBadge(r.status)}</td><td>${r.status === "active" ? "Portal active" : "Waiting for Admin approval"}</td></tr>`).join("")}</tbody></table>` : `<p>No JLSC role is assigned yet. Apply to join an approved society or unit.</p>`}</div>${presidents.length ? `<div class="card detail-card"><h3>President document desk</h3><p class="panel-sub">Save privately as a draft, then submit to Admin. It will not appear publicly until approved and issued.</p><div class="field-group"><label class="field-label">Assignment</label><select class="input" id="jlsc-president-assignment">${presidents.map((r) => `<option value="${esc(r.id)}">${esc(r.designation_title)} \xB7 ${esc(nm.get(r.unit_id) || "JLSC unit")}</option>`).join("")}</select></div><div class="field-row" style="grid-template-columns:1fr 2fr"><div class="field-group"><label class="field-label">Document type</label><select class="input" id="jlsc-president-doc-type"><option value="appointment">Appointment</option><option value="rejection">Rejection</option><option value="leave_application">Leave application</option><option value="general_notice">General notice</option></select></div><div class="field-group"><label class="field-label">Title</label><input class="input" id="jlsc-president-doc-title" maxlength="180"></div></div><div class="field-group"><label class="field-label">Description / official text</label><textarea class="input" id="jlsc-president-doc-description" rows="5"></textarea></div><div class="field-group"><label class="field-label">Attachment URL (optional; use an approved public asset URL)</label><input class="input" id="jlsc-president-doc-attachment" type="url"></div><div class="form-actions"><button class="btn btn-ghost btn-sm" data-act="jlsc-president-save">Save draft</button><button class="btn btn-primary btn-sm" data-act="jlsc-president-submit">Submit for Admin review</button><span id="jlsc-president-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div></div>` : ""}<div class="card detail-card"><h3>Your approved portal documents</h3>${docs.length ? docs.map((d, i) => `<div class="list-row"><div class="main"><div class="t">${esc(d.title)}</div><div class="d">${esc(d.file_name)}</div></div>${links[i]}</div>`).join("") : `<div class="empty-box">No issued private documents are linked to your active JLSC assignments yet.</div>`}</div><div class="card detail-card"><h3>Membership / society applications</h3>${apps.data?.length ? apps.data.map((a) => `<div class="list-row"><div class="main"><div class="t">Application ${esc(a.id.slice(0, 8))}</div><div class="d">Submitted ${fmtDate(a.submitted_at)}</div></div>${statusBadge(a.status)}</div>`).join("") : `<div class="empty-box">No applications yet.</div>`}<a class="btn btn-ghost btn-sm" href="/law-students-councils.html#registration">Join a society / submit application</a></div><div class="card detail-card"><h3>JLSC notifications</h3>${notifs.data?.length ? notifs.data.map((n) => `<div class="list-row"><div class="main"><div class="t">${n.is_read ? "" : `<span class="tag">New</span> `}${esc(n.title)}</div><div class="d">${esc(n.body)}</div></div><div class="d">${fmtDate(n.created_at)}</div></div>`).join("") : `<div class="empty-box">No JLSC notifications.</div>`}</div>`;
   const trackerForm = $("#jlsc-portal-tracker-form");
   trackerForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
