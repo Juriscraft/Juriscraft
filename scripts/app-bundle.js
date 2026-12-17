@@ -14537,8 +14537,8 @@ var WebAuthnApi = class {
         if (!user.name) {
           const nameToUse = friendlyName;
           if (!nameToUse) {
-            const currentUser2 = await this.client.getUser();
-            const userData = currentUser2.data.user;
+            const currentUser = await this.client.getUser();
+            const userData = currentUser.data.user;
             const fallbackName = ((_a = userData === null || userData === void 0 ? void 0 : userData.user_metadata) === null || _a === void 0 ? void 0 : _a.name) || (userData === null || userData === void 0 ? void 0 : userData.email) || (userData === null || userData === void 0 ? void 0 : userData.id) || "User";
             user.name = `${user.id}:${fallbackName}`;
           } else {
@@ -23064,384 +23064,186 @@ async function initJlscCabinetElectionAdmin() {
 var supabase3 = createJurisCraftClient();
 var $2 = (selector) => document.querySelector(selector);
 var esc3 = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
-var statusLabel = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
-var SOURCE_ATTRIBUTION_VALUES = /* @__PURE__ */ new Set(["whatsapp", "facebook", "instagram", "linkedin", "university_bar", "friend_referral", "other"]);
 var DOCUMENT_BUCKET = "jlsc-applicant-documents";
-var MIB = 1024 * 1024;
-var DEFAULT_BANNER_TITLE = "National Leadership Team Recruitment \u2014 JurisCraft Pakistan Law Students Council";
-var DEFAULT_BANNER_DESCRIPTION = "Applications are invited for the JurisCraft Pakistan Law Students Council for the positions of National President, General Secretary, and Media Secretary. Step forward. Lead with purpose.";
-var LEGACY_BANNER_TITLE = "JLSC Recruitment is open";
-var LEGACY_BANNER_DESCRIPTION = "Apply for President and office-bearer selections.";
-var ELECTION_FUNCTION = "jlsc-cabinet-elections";
-var TOTAL_UPLOAD_LIMIT = 50 * MIB;
-var MIME_BY_EXTENSION = {
-  pdf: "application/pdf",
-  doc: "application/msword",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  png: "image/png",
-  webp: "image/webp"
-};
-var UPLOAD_GROUPS = [
-  { key: "cv", input: "#jlsc-cv-file", output: "#jlsc-cv-selected", maxFiles: 1, minFiles: 1, required: true, maxSize: 10 * MIB, extensions: ["pdf", "doc", "docx"], label: "CV / Resume" },
-  { key: "certificates", input: "#jlsc-certificates-files", output: "#jlsc-certificates-selected", maxFiles: 8, minFiles: 0, required: false, maxSize: 10 * MIB, extensions: ["pdf", "jpg", "jpeg", "png", "webp"], label: "Certificates & achievements" },
-  { key: "projects", input: "#jlsc-project-files", output: "#jlsc-projects-selected", maxFiles: 5, minFiles: 0, required: false, maxSize: 25 * MIB, extensions: ["pdf", "doc", "docx", "jpg", "jpeg", "png", "webp"], label: "Related projects / experience proof" }
-];
-var activeRecruitment = { tiers: [], positions: [] };
-var DRAFT_STORAGE_KEY = "jc_jlsc_registration_draft_v1";
-var DRAFT_FIELD_NAMES = ["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "leadership_experience", "statement_of_purpose", "source_attribution", "source_other", "project_link", "project_description"];
-function saveDraft(form) {
-  if (!form) return;
-  try {
-    const draft = {};
-    DRAFT_FIELD_NAMES.forEach((name) => {
-      const field = form.elements[name];
-      if (field) draft[name] = field.value;
+var STATUS_LABEL = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
+var STATUS_OPTIONS = Object.keys(STATUS_LABEL);
+var JC_REG_STATUS = "all";
+function ensureContainer() {
+  const panel = $2("#pn-jlscaccounts");
+  if (!panel) return null;
+  let wrap2 = $2("#jlsc-registration-admin-wrap");
+  if (!wrap2) {
+    wrap2 = document.createElement("div");
+    wrap2.id = "jlsc-registration-admin-wrap";
+    wrap2.className = "card detail-card";
+    wrap2.style.marginTop = "14px";
+    wrap2.innerHTML = `
+      <h3>Registration applicants</h3>
+      <p class="panel-sub">Review recruitment registrations, change status, and resolve a stuck account's duplicate-identity or incomplete-profile error from here.</p>
+      <div class="field-row" style="grid-template-columns:1fr auto">
+        <div class="field-group" style="margin-bottom:0"><input class="input" id="jlsc-reg-search" placeholder="Search by name or CNIC"></div>
+        <select class="input" id="jlsc-reg-status-filter" style="width:auto">
+          <option value="all">All statuses</option>
+          ${STATUS_OPTIONS.map((s) => `<option value="${esc3(s)}">${esc3(STATUS_LABEL[s])}</option>`).join("")}
+        </select>
+      </div>
+      <div id="jlsc-reg-admin-list"><div class="state-msg">Loading\u2026</div></div>`;
+    panel.appendChild(wrap2);
+    $2("#jlsc-reg-status-filter").addEventListener("change", (e) => {
+      JC_REG_STATUS = e.target.value;
+      loadJlscRegistrationAdminList();
     });
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
-  } catch {
+    $2("#jlsc-reg-search").addEventListener("input", () => loadJlscRegistrationAdminList());
   }
+  return wrap2;
 }
-function restoreDraft(form) {
-  if (!form) return;
-  let draft;
-  try {
-    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (!raw) return;
-    draft = JSON.parse(raw);
-  } catch {
-    return;
-  }
-  if (!draft || typeof draft !== "object") return;
-  DRAFT_FIELD_NAMES.forEach((name) => {
-    const field = form.elements[name];
-    if (field && typeof draft[name] === "string" && draft[name]) field.value = draft[name];
-  });
-  const source = form.elements.source_attribution;
-  const otherWrap = $2("#source-other-wrap");
-  if (otherWrap && source) otherWrap.hidden = source.value !== "other";
+async function signedLinks(files) {
+  const list = Array.isArray(files) ? files : files ? [files] : [];
+  const links = await Promise.all(list.map(async (f) => {
+    const path = f?.path || f?.storage_path || f;
+    if (!path || typeof path !== "string") return null;
+    const { data } = await supabase3.storage.from(DOCUMENT_BUCKET).createSignedUrl(path, 300);
+    return data?.signedUrl ? { url: data.signedUrl, name: f?.name || path.split("/").pop() } : null;
+  }));
+  return links.filter(Boolean);
 }
-function clearDraft() {
-  try {
-    localStorage.removeItem(DRAFT_STORAGE_KEY);
-  } catch {
-  }
-}
-function setStatus(text, type = "") {
-  const el = $2("#jlsc-registration-status");
-  if (!el) return;
-  el.textContent = text;
-  el.className = `jlsc-form-status${type ? ` is-${type}` : ""}`;
-}
-function formatBytes(bytes) {
-  if (bytes < MIB) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / MIB).toFixed(1)} MB`;
-}
-function validateGroup(group, files) {
-  const issues = [];
-  if (group.required && files.length < (group.minFiles || 1)) issues.push("This file is required.");
-  if (files.length > group.maxFiles) issues.push(`Choose up to ${group.maxFiles} file${group.maxFiles === 1 ? "" : "s"}.`);
-  for (const file of files) {
-    const extension = file.name.split(".").pop()?.toLowerCase() || "";
-    if (!group.extensions.includes(extension)) issues.push(`${file.name}: unsupported format.`);
-    if (file.size > group.maxSize) issues.push(`${file.name}: maximum size is ${formatBytes(group.maxSize)}.`);
-    if (file.size === 0) issues.push(`${file.name}: empty files are not allowed.`);
-  }
-  return issues;
-}
-function renderSelection(group) {
-  const files = Array.from($2(group.input)?.files || []);
-  const output = $2(group.output);
-  if (!output) return;
-  const issues = validateGroup(group, files);
-  if (!files.length) {
-    output.textContent = group.required ? "No file selected \u2014 CV / resume is required" : "No file selected";
-    output.classList.toggle("is-error", Boolean(group.required));
-    return;
-  }
-  const summary = files.map((file) => `${file.name} (${formatBytes(file.size)})`).join(" \xB7 ");
-  output.textContent = issues.length ? `${summary} \u2014 ${issues.join(" ")}` : `${summary} selected`;
-  output.classList.toggle("is-error", issues.length > 0);
-}
-async function loadBanner() {
-  const box = $2("#jlsc-recruitment-banner");
+async function loadJlscRegistrationAdminList() {
+  const box = $2("#jlsc-reg-admin-list");
   if (!box) return;
-  const { data, error } = await supabase3.from("jlsc_registration_banner_settings").select("title,subtitle,storage_path,image_url,alt_text,is_active").eq("id", true).eq("is_active", true).maybeSingle();
-  if (error || !data) return;
-  const storedTitle = String(data.title || "").trim();
-  const storedDescription = String(data.subtitle || "").trim();
-  const title = !storedTitle || storedTitle === LEGACY_BANNER_TITLE ? DEFAULT_BANNER_TITLE : storedTitle;
-  const description = !storedDescription || storedDescription === LEGACY_BANNER_DESCRIPTION ? DEFAULT_BANNER_DESCRIPTION : storedDescription;
-  const storagePath = String(data.storage_path || "").trim().replace(/^\/+/, "");
-  const derivedUrl = storagePath ? supabase3.storage.from("site-assets").getPublicUrl(storagePath).data?.publicUrl || "" : "";
-  const imageUrl = String(data.image_url || "").trim() || derivedUrl;
-  const copy2 = `<div class="jlsc-banner-copy"><span class="jlsc-banner-badge">ADVERTISEMENT / RECRUITMENT</span><h2>${esc3(title)}</h2><p>${esc3(description)}</p></div>`;
-  box.innerHTML = imageUrl ? `<div class="jlsc-banner-media"><img src="${esc3(imageUrl)}" alt="${esc3(data.alt_text || title)}"></div>${copy2}` : `<div class="jlsc-banner-placeholder">${copy2}</div>`;
-}
-function fillRecruitmentSelect(select, placeholder, options) {
-  if (!select) return;
-  select.replaceChildren(new Option(placeholder, ""), ...options.map((option) => new Option(option.label || option.value || option, option.value || option)));
-  select.disabled = options.length === 0;
-}
-async function loadRecruitmentOptions() {
-  const tierSelect = $2("[name=tier_level]");
-  const positionSelect = $2("[name=applied_position]");
-  if (!tierSelect || !positionSelect) return;
-  try {
-    const { data, error } = await supabase3.functions.invoke(ELECTION_FUNCTION, { body: { action: "bootstrap" } });
-    if (error || !data?.ok) throw error || new Error(data?.error || "Active recruitment options are unavailable.");
-    const openStages = (data.data?.stages || []).filter((stage) => stage.status === "open" && stage.can_apply === true && Array.isArray(stage.positions));
-    const positions = [...new Set(openStages.flatMap((stage) => stage.positions.map((position) => String(position).trim()).filter(Boolean)))];
-    const positionOptions = positions.map((value) => ({ value, label: value.replace(/^National\s+/, "") }));
-    activeRecruitment = { tiers: ["nationwide"], positions };
-    fillRecruitmentSelect(tierSelect, "Select an active national tier", [{ value: "nationwide", label: "Nationwide" }]);
-    fillRecruitmentSelect(positionSelect, positions.length ? "Select an active recruitment position" : "No active recruitment position", positionOptions);
-    const timing = $2("#jlsc-recruitment-timing");
-    if (timing) {
-      const stage = openStages[0];
-      const deadline = stage?.closes_at ? new Date(stage.closes_at).toLocaleString(void 0, { dateStyle: "long", timeStyle: "short" }) : "To be announced";
-      timing.innerHTML = `<strong>${esc3(stage?.title || "Recruitment timing")}</strong><span>${esc3(stage?.announcement || "Applications are currently open nationwide.")}</span><b>Deadline: ${esc3(deadline)}</b>`;
-    }
-    if (!positions.length) setStatus("No recruitment seats are currently open. JLSC Administration must activate a phase before applications can be submitted.", "error");
-  } catch (error) {
-    activeRecruitment = { tiers: [], positions: [] };
-    fillRecruitmentSelect(tierSelect, "Active recruitment options unavailable", []);
-    fillRecruitmentSelect(positionSelect, "Active recruitment options unavailable", []);
-    const timing = $2("#jlsc-recruitment-timing");
-    if (timing) timing.innerHTML = "<strong>Recruitment timing</strong><span>Active recruitment timing is temporarily unavailable.</span>";
-    setStatus(error.message || "Active recruitment options are temporarily unavailable.", "error");
-  }
-}
-async function currentUser() {
-  const { data } = await supabase3.auth.getUser();
-  return data?.user || null;
-}
-async function loadSummary() {
-  const box = $2("#jlsc-registration-summary");
-  if (!box) return;
-  const user = await currentUser();
-  if (!user) return;
-  const { data, error } = await supabase3.from("jlsc_registration_submissions").select("id,reference_code,tier_level,applied_position,applicant_category,status,created_at,review_note,cv_file").eq("applicant_id", user.id).order("created_at", { ascending: false }).limit(50);
+  box.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
+  let query = supabase3.from("jlsc_registration_submissions").select("*").order("created_at", { ascending: false }).limit(200);
+  if (JC_REG_STATUS !== "all") query = query.eq("status", JC_REG_STATUS);
+  const { data, error } = await query;
   if (error) {
-    box.textContent = "Your submission summary is temporarily unavailable.";
+    box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc3(error.message)}</div>`;
     return;
   }
-  const complete = (data || []).filter((row) => row.cv_file);
-  if (!complete.length) {
-    box.textContent = "No registration submissions are connected to this account yet.";
+  const q = ($2("#jlsc-reg-search")?.value || "").trim().toLowerCase();
+  const rows = (data || []).filter((r) => !q || (r.full_name || "").toLowerCase().includes(q) || (r.cnic || "").toLowerCase().includes(q));
+  if (!rows.length) {
+    box.innerHTML = `<div class="empty-box">No matching registrations.</div>`;
     return;
   }
-  box.innerHTML = `<table class="jlsc-summary-table"><thead><tr><th>Reference</th><th>Tier</th><th>Position</th><th>Category</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody>${complete.map((row) => `<tr><td><strong>${esc3(row.reference_code || row.id.slice(0, 8).toUpperCase())}</strong></td><td>${esc3(row.tier_level)}</td><td>${esc3(row.applied_position)}</td><td>${esc3(row.applicant_category === "law_student" ? "Law Student" : "Advocate")}</td><td>${esc3(statusLabel[row.status] || row.status)}</td><td>${esc3(new Date(row.created_at).toLocaleDateString())}</td><td>${esc3(row.review_note || "\u2014")}</td></tr>`).join("")}</tbody></table>`;
+  const cnicList = [...new Set(rows.map((r) => r.cnic).filter(Boolean))];
+  const { data: linkedProfiles } = cnicList.length ? await supabase3.from("profiles").select("id,cnic,role,profile_completed,identity_duplicate_allowed,profile_completion_override").in("cnic", cnicList) : { data: [] };
+  const profileByCnic = new Map((linkedProfiles || []).map((p) => [p.cnic, p]));
+  box.innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>Applicant</th><th>Position / tier</th><th>Status</th><th>Account status</th><th>Documents</th><th>Submitted</th><th>Actions</th></tr></thead><tbody>${rows.map((r) => {
+    const linked = profileByCnic.get(r.cnic);
+    let accountState = "No linked account found";
+    if (linked) {
+      const bits = [];
+      if (!linked.profile_completed) bits.push("profile incomplete");
+      if (linked.identity_duplicate_allowed) bits.push("duplicate-exempt");
+      if (linked.profile_completion_override) bits.push("admin override on");
+      accountState = bits.length ? bits.join(", ") : "OK";
+    }
+    return `
+    <tr data-reg-id="${esc3(r.id)}" data-cnic="${esc3(r.cnic || "")}">
+      <td><strong>${esc3(r.full_name)}</strong><div class="row-sub">${esc3(r.reference_code || r.reference_number || "")} \xB7 CNIC ${esc3(r.cnic || "\u2014")}</div></td>
+      <td>${esc3(r.applied_position || "")}<div class="row-sub">${esc3(r.tier_level || "")}</div></td>
+      <td>
+        <select class="input jlsc-reg-status-select" style="width:auto">
+          ${STATUS_OPTIONS.map((s) => `<option value="${esc3(s)}" ${s === r.status ? "selected" : ""}>${esc3(STATUS_LABEL[s])}</option>`).join("")}
+        </select>
+      </td>
+      <td>${esc3(accountState)}</td>
+      <td><button class="btn btn-ghost btn-sm" data-act="jlsc-reg-view-docs" data-id="${esc3(r.id)}">View documents</button></td>
+      <td>${r.created_at ? esc3(new Date(r.created_at).toLocaleDateString()) : ""}</td>
+      <td>
+        <input class="input jlsc-reg-note" style="width:140px;display:inline-block" placeholder="Review note" value="${esc3(r.review_note || "")}">
+        <button class="btn btn-primary btn-sm" data-act="jlsc-reg-save" data-id="${esc3(r.id)}">Save</button>
+        ${linked ? `<button class="btn btn-ghost btn-sm" data-act="jlsc-reg-fix-duplicate" data-id="${esc3(linked.id)}" title="Exempt this account from the one-CNIC-per-account rule">Allow duplicate ID</button>
+        <button class="btn btn-ghost btn-sm" data-act="jlsc-reg-fix-incomplete" data-id="${esc3(linked.id)}" title="Unlock the account even though required fields are missing">Force-complete profile</button>` : ""}
+      </td>
+      <td><div class="jlsc-reg-docs" id="jlsc-reg-docs-${esc3(r.id)}" hidden></div></td>
+    </tr>`;
+  }).join("")}</tbody></table></div>`;
 }
-function uploadPath(userId, submissionId, group, file) {
-  const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-").slice(-100) || "document";
-  return `${userId}/${submissionId}/${group}/${crypto.randomUUID()}-${safeName}`;
-}
-function uploadWithProgress(path, file, contentType, accessToken, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
-    xhr.open("POST", `${SUPABASE_URL}/storage/v1/object/${DOCUMENT_BUCKET}/${encodedPath}`);
-    xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
-    xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
-    xhr.setRequestHeader("Content-Type", contentType);
-    xhr.setRequestHeader("x-upsert", "false");
-    xhr.upload.addEventListener("progress", (event) => {
-      if (event.lengthComputable) onProgress(event.loaded);
-    });
-    xhr.addEventListener("load", () => {
-      let body = {};
-      try {
-        body = JSON.parse(xhr.responseText || "{}");
-      } catch {
-      }
-      if (xhr.status >= 200 && xhr.status < 300) resolve();
-      else reject(new Error(body.message || body.error || `Upload failed (${xhr.status}).`));
-    });
-    xhr.addEventListener("error", () => reject(new Error("Network error while uploading the file.")));
-    xhr.addEventListener("abort", () => reject(new Error("File upload was cancelled.")));
-    xhr.send(file);
-  });
-}
-function updateProgress(label, percent) {
-  const bar = $2("#jlsc-upload-progress");
-  const text = $2("#jlsc-upload-progress-label");
-  if (bar) {
-    bar.hidden = false;
-    bar.value = Math.max(0, Math.min(100, percent));
+async function saveJlscRegistrationRow(id) {
+  const row = document.querySelector(`tr[data-reg-id="${CSS.escape(id)}"]`);
+  if (!row) return;
+  const status = row.querySelector(".jlsc-reg-status-select")?.value;
+  const review_note = row.querySelector(".jlsc-reg-note")?.value.trim() || null;
+  const { data: userData } = await supabase3.auth.getUser();
+  const { error } = await supabase3.from("jlsc_registration_submissions").update({
+    status,
+    review_note,
+    reviewed_at: (/* @__PURE__ */ new Date()).toISOString(),
+    reviewed_by: userData.user?.id || null
+  }).eq("id", id);
+  if (error) {
+    alert(error.message);
+    return;
   }
-  if (text) text.textContent = label;
+  loadJlscRegistrationAdminList();
 }
-async function wireAttachments(user, submissionId, fileGroups, payload) {
-  const allFiles = fileGroups.flatMap(({ group, files }) => files.map((file) => ({ group, file })));
-  const totalBytes = allFiles.reduce((sum, item) => sum + item.file.size, 0);
-  const attachmentData = { cv: null, certificates: [], projects: [] };
-  const failures = [];
-  let completedBytes = 0;
-  let uploadedCount = 0;
-  const { data: sessionData } = await supabase3.auth.getSession();
-  const accessToken = sessionData.session?.access_token;
-  if (allFiles.length && !accessToken) throw new Error("Your sign-in session expired. Sign in again before uploading files.");
-  for (let index = 0; index < allFiles.length; index += 1) {
-    const { group, file } = allFiles[index];
-    const path = uploadPath(user.id, submissionId, group.key, file);
-    const contentType = MIME_BY_EXTENSION[file.name.split(".").pop()?.toLowerCase() || ""];
-    updateProgress(`Uploading ${group.label}: ${file.name} (${index + 1} of ${allFiles.length})`, totalBytes ? completedBytes / totalBytes * 100 : 0);
-    try {
-      await uploadWithProgress(path, file, contentType, accessToken, (loaded) => {
-        updateProgress(`Uploading ${group.label}: ${file.name} (${index + 1} of ${allFiles.length})`, totalBytes ? (completedBytes + loaded) / totalBytes * 100 : 0);
-      });
-      const metadata = { path, name: file.name, size: file.size, content_type: contentType };
-      if (group.key === "cv") attachmentData.cv = metadata;
-      else attachmentData[group.key].push(metadata);
-      uploadedCount += 1;
-    } catch (error2) {
-      failures.push(`${file.name}: ${error2.message || "upload failed"}`);
-    }
-    completedBytes += file.size;
+async function viewJlscRegistrationDocuments(id) {
+  const box = document.getElementById(`jlsc-reg-docs-${id}`);
+  if (!box) return;
+  const showing = !box.hidden;
+  if (showing) {
+    box.hidden = true;
+    return;
   }
-  if (allFiles.length) updateProgress(failures.length ? `Uploaded ${uploadedCount} of ${allFiles.length} file(s).` : "All files uploaded.", failures.length ? completedBytes / totalBytes * 100 : 100);
-  const { error } = await supabase3.rpc("jlsc_registration_attach_documents", {
-    p_submission_id: submissionId,
-    p_cv_file: attachmentData.cv,
-    p_certificates_files: attachmentData.certificates,
-    p_projects_files: attachmentData.projects,
-    p_project_link: payload.project_link,
-    p_project_description: payload.project_description
-  });
-  if (error) throw error;
-  return { uploadedCount, totalCount: allFiles.length, failures };
+  box.hidden = false;
+  box.innerHTML = "Loading\u2026";
+  const { data, error } = await supabase3.from("jlsc_registration_submissions").select("cv_file,certificates_files,projects_files").eq("id", id).single();
+  if (error) {
+    box.innerHTML = esc3(error.message);
+    return;
+  }
+  const [cv, certs, projects] = await Promise.all([
+    signedLinks(data.cv_file),
+    signedLinks(data.certificates_files),
+    signedLinks(data.projects_files)
+  ]);
+  const all = [...cv.map((x) => ({ ...x, group: "CV" })), ...certs.map((x) => ({ ...x, group: "Certificate" })), ...projects.map((x) => ({ ...x, group: "Project" }))];
+  box.innerHTML = all.length ? all.map((d) => `<a href="${esc3(d.url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">${esc3(d.group)}: ${esc3(d.name)}</a>`).join(" ") : "No documents attached.";
 }
-function wireForm() {
-  const form = $2("#jlsc-registration-form");
-  if (!form) return;
-  const source = form.elements.source_attribution;
-  const otherWrap = $2("#source-other-wrap");
-  source?.addEventListener("change", () => {
-    if (otherWrap) otherWrap.hidden = source.value !== "other";
-  });
-  UPLOAD_GROUPS.forEach((group) => $2(group.input)?.addEventListener("change", () => renderSelection(group)));
-  form.addEventListener("reset", () => setTimeout(() => UPLOAD_GROUPS.forEach(renderSelection), 0));
-  restoreDraft(form);
-  form.addEventListener("input", () => saveDraft(form));
-  form.addEventListener("change", () => saveDraft(form));
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const fileGroups = UPLOAD_GROUPS.map((group) => ({ group, files: Array.from($2(group.input)?.files || []) }));
-    const fileIssues = fileGroups.flatMap(({ group, files }) => validateGroup(group, files).map((issue) => `${group.label}: ${issue}`));
-    const totalBytes = fileGroups.flatMap(({ files }) => files).reduce((sum, file) => sum + file.size, 0);
-    if (fileIssues.length) {
-      setStatus(fileIssues.join(" "), "error");
-      UPLOAD_GROUPS.forEach(renderSelection);
-      return;
-    }
-    if (totalBytes > TOTAL_UPLOAD_LIMIT) {
-      setStatus("Combined attachments must be 50 MB or less.", "error");
-      return;
-    }
-    const user = await currentUser();
-    if (!user) {
-      setStatus("Please sign in before submitting your registration.", "error");
-      sessionStorage.setItem("jc_registration_return", "/jlsc-registration");
-      window.location.href = "/login";
-      return;
-    }
-    const fd = new FormData(form);
-    const payload = Object.fromEntries(["tier_level", "applied_position", "applicant_category", "full_name", "fathers_name", "cnic", "residential_address", "email", "phone_whatsapp", "university_or_bar", "semester_or_practice", "statement_of_purpose", "source_attribution", "source_other"].map((key) => [key, String(fd.get(key) || "").trim() || null]));
-    payload.leadership_experience = String(fd.get("leadership_experience") || "").trim();
-    payload.project_link = String(fd.get("project_link") || "").trim() || null;
-    payload.project_description = String(fd.get("project_description") || "").trim();
-    if (!SOURCE_ATTRIBUTION_VALUES.has(payload.source_attribution)) {
-      setStatus("Select a valid source for how you heard about JLSC.", "error");
-      return;
-    }
-    if (!activeRecruitment.tiers.includes(payload.tier_level) || !activeRecruitment.positions.includes(payload.applied_position)) {
-      setStatus("Select a currently active recruitment tier and position.", "error");
-      return;
-    }
-    const lengthRules = [
-      ["full_name", 2, 160, "Full name"],
-      ["fathers_name", 2, 160, "Father's name"],
-      ["cnic", 5, 40, "CNIC / identification"],
-      ["residential_address", 5, 800, "Residential address"],
-      ["phone_whatsapp", 7, 40, "Phone / WhatsApp"],
-      ["university_or_bar", 2, 240, "University / bar"],
-      ["semester_or_practice", 1, 120, "Semester / practice"],
-      ["statement_of_purpose", 20, 4e3, "Statement of purpose"]
-    ];
-    const invalidLength = lengthRules.find(([key, min, max]) => {
-      const length = String(payload[key] || "").length;
-      return length < min || length > max;
-    });
-    if (invalidLength) {
-      setStatus(`${invalidLength[3]} must be between ${invalidLength[1]} and ${invalidLength[2]} characters.`, "error");
-      return;
-    }
-    if (payload.project_link) {
-      if (payload.project_link.length > 2048) {
-        setStatus("Project link must be 2048 characters or fewer.", "error");
-        return;
-      }
-      try {
-        const link = new URL(payload.project_link);
-        if (!["http:", "https:"].includes(link.protocol)) throw new Error();
-      } catch {
-        setStatus("Project link must be a valid HTTP or HTTPS URL.", "error");
-        return;
-      }
-    }
-    payload.applicant_id = user.id;
-    if (!payload.email) payload.email = user.email;
-    const button = $2("#jlsc-registration-submit");
-    const progress = $2("#jlsc-upload-progress");
-    if (progress) {
-      progress.hidden = true;
-      progress.value = 0;
-    }
-    button.disabled = true;
-    setStatus("Saving your registration securely\u2026");
-    let submission = null;
-    try {
-      const inserted = await supabase3.from("jlsc_registration_submissions").insert(payload).select("id,reference_code").single();
-      if (inserted.error) throw inserted.error;
-      submission = inserted.data;
-      const reference = submission.reference_code || submission.id.slice(0, 8).toUpperCase();
-      setStatus(fileGroups.some(({ files }) => files.length) ? `Registration ${reference} saved. Uploading your CV and attachments\u2026` : `Registration ${reference} saved. Uploading your CV\u2026`);
-      const result = await wireAttachments(user, submission.id, fileGroups, payload);
-      form.reset();
-      if (otherWrap) otherWrap.hidden = true;
-      UPLOAD_GROUPS.forEach(renderSelection);
-      clearDraft();
-      if (result.failures.length) {
-        setStatus(`Registration ${reference} was received, but your CV could not be confirmed: ${result.failures.join(" ")} Please try submitting again.`, "error");
-      } else {
-        setStatus(`Submitted successfully. Your permanent reference is ${reference}${result.uploadedCount ? `; ${result.uploadedCount} attachment(s) uploaded` : ""}. Keep this reference for your records.`, "success");
-      }
-      await loadSummary();
-    } catch (error) {
-      if (submission?.id) {
-        try {
-          await supabase3.from("jlsc_registration_submissions").delete().eq("id", submission.id).is("cv_file", null);
-        } catch {
-        }
-      }
-      setStatus(error?.message || "Your registration could not be submitted. Please try again.", "error");
-    } finally {
-      button.disabled = false;
-    }
-  });
+async function resolveDuplicateIdentity(profileId) {
+  if (!window.confirm("Allow this account to share its CNIC with another account? This is an admin-only exception.")) return;
+  const { error } = await supabase3.from("profiles").update({ identity_duplicate_allowed: true }).eq("id", profileId);
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  loadJlscRegistrationAdminList();
 }
-async function boot() {
-  await Promise.all([loadBanner(), loadRecruitmentOptions()]);
-  wireForm();
-  const user = await currentUser();
-  const emailField = $2("[name=email]");
-  if (user?.email && emailField && !emailField.value) emailField.value = user.email;
-  await loadSummary();
+async function resolveIncompleteProfile(profileId) {
+  if (!window.confirm("Force this account's profile to be treated as complete, even though required fields are missing?")) return;
+  const { error } = await supabase3.from("profiles").update({ profile_completion_override: true }).eq("id", profileId);
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  loadJlscRegistrationAdminList();
 }
-boot();
+document.addEventListener("click", async (e) => {
+  const save = e.target.closest("[data-act='jlsc-reg-save']");
+  if (save) {
+    await saveJlscRegistrationRow(save.dataset.id);
+    return;
+  }
+  const view = e.target.closest("[data-act='jlsc-reg-view-docs']");
+  if (view) {
+    await viewJlscRegistrationDocuments(view.dataset.id);
+    return;
+  }
+  const dup = e.target.closest("[data-act='jlsc-reg-fix-duplicate']");
+  if (dup) {
+    await resolveDuplicateIdentity(dup.dataset.id);
+    return;
+  }
+  const inc = e.target.closest("[data-act='jlsc-reg-fix-incomplete']");
+  if (inc) {
+    await resolveIncompleteProfile(inc.dataset.id);
+    return;
+  }
+});
+async function initJlscRegistrationAdmin() {
+  if (!ensureContainer()) return;
+  await loadJlscRegistrationAdminList();
+}
 
 // node_modules/orderedmap/dist/index.js
 function OrderedMap(content) {
@@ -26930,55 +26732,6 @@ var StepMap = class _StepMap {
     return new _StepMap(this.ranges, !this.inverted);
   }
   /**
-  Create a step map that contains both the replaced ranges in
-  `this` and those in `other`, which should start from the
-  document produced by `this`. Will merge overlapping ranges. Note
-  that composed ranges may not map positions precisely the same as
-  separate ranges. They are mostly useful to inspect the form of
-  the combined changes made by a group of steps.
-  */
-  compose(other) {
-    if (!this.ranges.length)
-      return other;
-    if (!other.ranges.length)
-      return this;
-    let cur0 = new RangeCursor(this), cur1 = new RangeCursor(other);
-    let result = [];
-    for (; ; ) {
-      if (cur0.fromA == 1e9 && cur1.fromA == 1e9)
-        return new _StepMap(result);
-      let fromA, toMid, del2, ins;
-      if (cur0.fromB < cur1.fromA) {
-        ({ fromA, del: del2, ins } = cur0);
-        toMid = cur0.fromB + ins;
-        cur0.next();
-      } else {
-        ({ del: del2, ins } = cur1);
-        fromA = cur1.fromA - cur0.off;
-        toMid = cur1.fromA + del2;
-        cur1.next();
-      }
-      for (; ; ) {
-        if (cur0.fromB < cur1.fromA && cur0.fromB < toMid) {
-          let overlap = Math.min(cur0.fromB + cur0.ins, toMid) - cur0.fromB;
-          del2 += cur0.del - overlap;
-          ins += cur0.ins - overlap;
-          toMid = Math.max(toMid, cur0.fromB + cur0.ins);
-          cur0.next();
-        } else if (cur1.fromA < toMid) {
-          let overlap = Math.min(cur1.fromA + cur1.del, toMid) - cur1.fromA;
-          del2 += cur1.del - overlap;
-          ins += cur1.ins - overlap;
-          toMid = Math.max(toMid, cur1.fromA + cur1.del);
-          cur1.next();
-        } else {
-          break;
-        }
-      }
-      result.push(fromA, del2, ins);
-    }
-  }
-  /**
   @internal
   */
   toString() {
@@ -26994,37 +26747,6 @@ var StepMap = class _StepMap {
   }
 };
 StepMap.empty = new StepMap([]);
-var RangeCursor = class {
-  constructor(map2) {
-    this.fromA = -1;
-    this.fromB = -1;
-    this.del = 0;
-    this.ins = 0;
-    this.off = 0;
-    this.i = 0;
-    this.ranges = map2.ranges;
-    this.inverted = map2.inverted;
-    this.next();
-  }
-  next() {
-    this.off += this.ins - this.del;
-    if (this.i == this.ranges.length) {
-      this.fromA = this.fromB = 1e9;
-      this.ins = this.del = 0;
-    } else if (this.inverted) {
-      this.fromB = this.ranges[this.i++];
-      this.ins = this.ranges[this.i++];
-      this.del = this.ranges[this.i++];
-      this.fromA = this.fromB - this.off;
-    } else {
-      this.fromA = this.ranges[this.i++];
-      this.del = this.ranges[this.i++];
-      this.ins = this.ranges[this.i++];
-      this.fromB = this.fromA + this.off;
-    }
-    return this;
-  }
-};
 var Mapping = class _Mapping {
   /**
   Create a new mapping with the given position maps.
@@ -29758,7 +29480,7 @@ function scanFor(node, off, targetNode, targetOff, dir) {
       return true;
     if (off == (dir < 0 ? 0 : nodeSize(node))) {
       let parent = node.parentNode;
-      if (!parent || !isElt(parent) || isElt(node) && hasNodeDesc(node) || atomElements.test(node.nodeName) || node.contentEditable == "false")
+      if (!parent || !isElt(parent) || hasNodeDesc(node) || atomElements.test(node.nodeName) || node.contentEditable == "false")
         return false;
       off = domIndex(node) + (dir < 0 ? 0 : 1);
       node = parent;
@@ -29769,7 +29491,7 @@ function scanFor(node, off, targetNode, targetOff, dir) {
           off += dir;
         else
           return false;
-      } else if (isElt(child) && hasNodeDesc(child) || atomElements.test(child.nodeName)) {
+      } else if (hasNodeDesc(child) || atomElements.test(child.nodeName)) {
         return false;
       } else {
         node = child;
@@ -30051,7 +29773,7 @@ function findOffsetInNode(node, coords) {
   let closest;
   let dxClosest = 2e8, coordsClosest, offset = 0;
   let rowBot = coords.top, rowTop = coords.top;
-  let firstBelow;
+  let firstBelow, coordsBelow;
   for (let child = node.firstChild, childIndex = 0; child; child = child.nextSibling, childIndex++) {
     let rects;
     if (isElt(child))
@@ -30077,23 +29799,18 @@ function findOffsetInNode(node, coords) {
             offset = childIndex + (coords.left >= (rect.left + rect.right) / 2 ? 1 : 0);
           continue;
         }
-      } else if (rect.top > coords.top && (!firstBelow || firstBelow.rect.top < rect.top - 20)) {
-        let dx = horizDist(coords.left, rect);
-        if (!firstBelow || (!dx == !firstBelow.dx ? firstBelow.rect.top > rect.top : !dx))
-          firstBelow = { node: child, rect, dx, index: childIndex };
+      } else if (rect.top > coords.top && !firstBelow && rect.left <= coords.left && rect.right >= coords.left) {
+        firstBelow = child;
+        coordsBelow = { left: Math.max(rect.left, Math.min(rect.right, coords.left)), top: rect.top };
       }
       if (!closest && (coords.left >= rect.right && coords.top >= rect.top || coords.left >= rect.left && coords.top >= rect.bottom))
         offset = childIndex + 1;
     }
   }
   if (!closest && firstBelow) {
-    closest = firstBelow.node;
-    coordsClosest = {
-      left: Math.max(firstBelow.rect.left, Math.min(firstBelow.rect.right, coords.left)),
-      top: firstBelow.rect.top
-    };
-    offset = firstBelow.index;
-    dxClosest = firstBelow.dx;
+    closest = firstBelow;
+    coordsClosest = coordsBelow;
+    dxClosest = 0;
   }
   if (closest && isText(closest))
     return findOffsetInText(closest, coordsClosest);
@@ -30159,13 +29876,8 @@ function posFromCaret(view, node, offset, coords) {
         let before = desc.node.isBlock ? coords.top < (rect.top + rect.bottom) / 2 : coords.left < (rect.left + rect.right) / 2;
         return { pos: before ? desc.posBefore : desc.posAfter, affinity: before ? 1 : -1 };
       }
-      if (desc.node.isBlock) {
-        if (desc.parent && (coords.top < rect.top || coords.top > rect.bottom)) {
-          if (!/^T(R|BODY|HEAD|FOOT)$/.test(desc.dom.nodeName))
-            [outsideBlock, outsideAffinity] = coords.top < rect.top ? [desc.posBefore, 1] : [desc.posAfter, -1];
-        } else {
-          break;
-        }
+      if (desc.node.isBlock && desc.parent && !/^T(R|BODY|HEAD|FOOT)$/.test(desc.dom.nodeName) && (coords.top < rect.top || coords.top > rect.bottom)) {
+        [outsideBlock, outsideAffinity] = coords.top < rect.top ? [desc.posBefore, 1] : [desc.posAfter, -1];
       }
     }
     cur = desc.dom.parentNode;
@@ -32193,9 +31905,8 @@ function readHTML(html) {
   if (metas)
     html = html.slice(metas[0].length);
   let doc3 = detachedDoc(), elt = doc3.body;
-  let match = /<([a-z][^>\s]+)/i.exec(html), firstTag = match && match[1].toLowerCase();
-  let wrap2 = firstTag && Object.prototype.hasOwnProperty.call(wrapMap, firstTag) && wrapMap[firstTag];
-  if (wrap2)
+  let firstTag = /<([a-z][^>\s]+)/i.exec(html), wrap2;
+  if (wrap2 = firstTag && wrapMap[firstTag[1].toLowerCase()])
     html = wrap2.map((n) => "<" + n + ">").join("") + html + wrap2.map((n) => "</" + n + ">").reverse().join("");
   elt.innerHTML = maybeWrapTrusted(html);
   if (wrap2)
@@ -32506,9 +32217,8 @@ function setSelection(anchor, head2, anchorDOM, headDOM, view, force) {
     if (after && after.contentEditable == "false")
       force = true;
   }
-  if (!(force || brKludge && safari) && isEquivalentPosition(anchorDOM.node, anchorDOM.offset, selRange.anchorNode, selRange.anchorOffset) && isEquivalentPosition(headDOM.node, headDOM.offset, selRange.focusNode, selRange.focusOffset)) {
+  if (!(force || brKludge && safari) && isEquivalentPosition(anchorDOM.node, anchorDOM.offset, selRange.anchorNode, selRange.anchorOffset) && isEquivalentPosition(headDOM.node, headDOM.offset, selRange.focusNode, selRange.focusOffset))
     return;
-  }
   let domSel = view.domSelection(), mouse = view.input.mouseSelecting;
   if (mouse && mouse.affinity && anchor == head2 && mouse.pos == anchor) {
     let { affinity } = mouse;
@@ -32649,6 +32359,7 @@ var InputState = class {
     this.lastKeyCode = null;
     this.lastKeyCodeTime = 0;
     this.lastKeyDispatched = false;
+    this.lastClick = { time: 0, x: 0, y: 0, type: "", button: 0 };
     this.lastSelectionOrigin = null;
     this.lastSelectionTime = 0;
     this.lastIOSEnter = 0;
@@ -32794,6 +32505,10 @@ function touchCoords(event) {
     return null;
   let touch = event.touches[0];
   return { left: touch.clientX, top: touch.clientY };
+}
+function isNear(event, click) {
+  let dx = click.x - event.clientX, dy = click.y - event.clientY;
+  return dx * dx + dy * dy < 100;
 }
 function runHandlerOnContext(view, propName, pos, inside, event) {
   if (inside == -1)
@@ -32962,8 +32677,14 @@ handlers.mousedown = (view, _event) => {
     }
     return;
   }
-  let clickCount = typeof event.detail == "number" ? event.detail : 1;
-  let type = clickCount >= 3 ? "tripleClick" : event.detail == 2 ? "doubleClick" : "singleClick";
+  let type = "singleClick";
+  if (now - view.input.lastClick.time < 500 && isNear(event, view.input.lastClick) && !event[selectNodeModifier] && view.input.lastClick.button == event.button) {
+    if (view.input.lastClick.type == "singleClick")
+      type = "doubleClick";
+    else if (view.input.lastClick.type == "doubleClick")
+      type = "tripleClick";
+  }
+  view.input.lastClick = { time: now, x: event.clientX, y: event.clientY, type, button: event.button };
   if (view.input.mouseDown)
     view.input.mouseDown.done();
   let pos = view.posAtCoords(coords);
@@ -33120,25 +32841,15 @@ var MouseDown = class {
     }
   }
   restoreAnchor() {
-    let range = this.anchorRange;
-    if (!range)
-      return;
-    let oldDoc = this.anchorDoc, newDoc = this.view.state.doc;
-    let diffStart = oldDoc.content.findDiffStart(newDoc.content), diffEnd;
-    if (diffStart != null && diffStart >= range.to) ;
-    else if ((diffEnd = oldDoc.content.findDiffEnd(newDoc.content)) && diffEnd.a <= range.from) {
-      let offset = newDoc.content.size - oldDoc.content.size;
-      this.anchorRange = { from: range.from + offset, to: range.to + offset };
+    let base2 = docBase(this.view);
+    let pos = this.view.posAtCoords({ left: this.anchorOffset.x + base2.x, top: this.anchorOffset.y + base2.y });
+    if (!pos) {
+      this.anchorRange = null;
     } else {
-      let base2 = docBase(this.view);
-      let pos = this.view.posAtCoords({ left: this.anchorOffset.x + base2.x, top: this.anchorOffset.y + base2.y });
-      if (!pos) {
-        this.anchorRange = null;
-      } else {
-        this.anchorRange = this.type == "singleClick" ? clickedRange(this.view, newDoc, pos) : this.type == "doubleClick" ? getWordAt(newDoc, pos.pos) : selectionForTripleClick(newDoc, pos.inside, false);
-      }
+      let { doc: doc3 } = this.view.state;
+      this.anchorRange = this.type == "singleClick" ? clickedRange(this.view, doc3, pos) : this.type == "doubleClick" ? getWordAt(doc3, pos.pos) : selectionForTripleClick(doc3, pos.inside, false);
+      this.anchorDoc = this.view.state.doc;
     }
-    this.anchorDoc = newDoc;
   }
 };
 function docBase(view) {
@@ -33761,32 +33472,27 @@ var DecorationSet = class _DecorationSet {
   document.
   */
   map(mapping, doc3, options) {
-    var _a;
     if (this == empty || mapping.maps.length == 0)
       return this;
-    let composed = StepMap.empty;
-    for (let i = mapping.from; i < mapping.to; i++)
-      composed = composed.compose(mapping.maps[i]);
-    return this.mapInner(doc3, 0, 0, { mapping, composed, onRemove: (_a = options === null || options === void 0 ? void 0 : options.onRemove) !== null && _a !== void 0 ? _a : () => {
-    } });
+    return this.mapInner(mapping, doc3, 0, 0, options || noSpec);
   }
   /**
   @internal
   */
-  mapInner(node, offset, oldOffset, cx) {
+  mapInner(mapping, node, offset, oldOffset, options) {
     let newLocal;
     if (this.local.length) {
       let cur = new FragmentCursor(node.content);
       for (let i = 0; i < this.local.length; i++) {
-        let mapped = this.local[i].map(cx.mapping, offset, oldOffset);
+        let mapped = this.local[i].map(mapping, offset, oldOffset);
         if (mapped && mapped.type.valid(node, mapped, cur))
           (newLocal || (newLocal = [])).push(mapped);
-        else if (cx.onRemove)
-          cx.onRemove(this.local[i].spec);
+        else if (options.onRemove)
+          options.onRemove(this.local[i].spec);
       }
     }
     if (this.children.length)
-      return mapChildren(this.children, newLocal || [], node, offset, oldOffset, cx);
+      return mapChildren(this.children, newLocal || [], mapping, node, offset, oldOffset, options);
     else
       return newLocal ? new _DecorationSet(newLocal.sort(byPos), none) : empty;
   }
@@ -34020,25 +33726,27 @@ var DecorationGroup = class _DecorationGroup {
       this.members[i].forEachSet(f);
   }
 };
-function mapChildren(oldChildren, newLocal, node, offset, oldOffset, cx) {
-  let children = oldChildren.slice(), rs = cx.composed.ranges;
-  for (let i = 0; i < children.length; i += 3) {
-    let start = children[i], end = children[i + 1];
-    let startPos = start + oldOffset, endPos = end + oldOffset;
-    for (let j = 0; j < rs.length; ) {
-      let from2 = rs[j++], del2 = rs[j++], ins = rs[j++], to = from2 + del2;
-      if (from2 > endPos)
-        break;
-      if (to >= startPos) {
-        end = Math.min(end, from2 <= startPos ? -2 : -1);
-      } else if (from2 >= oldOffset && ins != del2) {
-        start += ins - del2;
-        if (end > -1)
-          end += ins - del2;
+function mapChildren(oldChildren, newLocal, mapping, node, offset, oldOffset, options) {
+  let children = oldChildren.slice();
+  for (let i = 0, baseOffset = oldOffset; i < mapping.maps.length; i++) {
+    let moved = 0;
+    mapping.maps[i].forEach((oldStart, oldEnd, newStart, newEnd) => {
+      let dSize = newEnd - newStart - (oldEnd - oldStart);
+      for (let i2 = 0; i2 < children.length; i2 += 3) {
+        let end = children[i2 + 1];
+        if (end < 0 || oldStart > end + baseOffset - moved)
+          continue;
+        let start = children[i2] + baseOffset - moved;
+        if (oldEnd >= start) {
+          children[i2 + 1] = oldStart <= start ? -2 : -1;
+        } else if (oldStart >= baseOffset && dSize) {
+          children[i2] += dSize;
+          children[i2 + 1] += dSize;
+        }
       }
-    }
-    children[i] = start;
-    children[i + 1] = end;
+      moved += dSize;
+    });
+    baseOffset = mapping.maps[i].map(baseOffset, -1);
   }
   let mustRebuild = false;
   for (let i = 0; i < children.length; i += 3)
@@ -34048,16 +33756,16 @@ function mapChildren(oldChildren, newLocal, node, offset, oldOffset, cx) {
         children[i + 1] = -1;
         continue;
       }
-      let from2 = cx.mapping.map(oldChildren[i] + oldOffset), fromLocal = from2 - offset;
+      let from2 = mapping.map(oldChildren[i] + oldOffset), fromLocal = from2 - offset;
       if (fromLocal < 0 || fromLocal >= node.content.size) {
         mustRebuild = true;
         continue;
       }
-      let to = cx.mapping.map(oldChildren[i + 1] + oldOffset, -1), toLocal = to - offset;
+      let to = mapping.map(oldChildren[i + 1] + oldOffset, -1), toLocal = to - offset;
       let { index, offset: childOffset } = node.content.findIndex(fromLocal);
       let childNode = node.maybeChild(index);
       if (childNode && childOffset == fromLocal && childOffset + childNode.nodeSize == toLocal) {
-        let mapped = children[i + 2].mapInner(childNode, from2 + 1, oldChildren[i] + oldOffset + 1, cx);
+        let mapped = children[i + 2].mapInner(mapping, childNode, from2 + 1, oldChildren[i] + oldOffset + 1, options);
         if (mapped != empty) {
           children[i] = fromLocal;
           children[i + 1] = toLocal;
@@ -34071,8 +33779,8 @@ function mapChildren(oldChildren, newLocal, node, offset, oldOffset, cx) {
       }
     }
   if (mustRebuild) {
-    let decorations = mapAndGatherRemainingDecorations(children, oldChildren, newLocal, offset, oldOffset, cx);
-    let built = buildTree(decorations, node, 0, cx);
+    let decorations = mapAndGatherRemainingDecorations(children, oldChildren, newLocal, mapping, offset, oldOffset, options);
+    let built = buildTree(decorations, node, 0, options);
     newLocal = built.local;
     for (let i = 0; i < children.length; i += 3)
       if (children[i + 1] < 0) {
@@ -34098,14 +33806,14 @@ function moveSpans(spans, offset) {
   }
   return result;
 }
-function mapAndGatherRemainingDecorations(children, oldChildren, decorations, offset, oldOffset, cx) {
+function mapAndGatherRemainingDecorations(children, oldChildren, decorations, mapping, offset, oldOffset, options) {
   function gather(set, oldOffset2) {
     for (let i = 0; i < set.local.length; i++) {
-      let mapped = set.local[i].map(cx.mapping, offset, oldOffset2);
+      let mapped = set.local[i].map(mapping, offset, oldOffset2);
       if (mapped)
         decorations.push(mapped);
-      else if (cx.onRemove)
-        cx.onRemove(set.local[i].spec);
+      else if (options.onRemove)
+        options.onRemove(set.local[i].spec);
     }
     for (let i = 0; i < set.children.length; i += 3)
       gather(set.children[i + 2], set.children[i] + oldOffset2 + 1);
@@ -54241,7 +53949,7 @@ async function loadIdvList() {
     return;
   }
   const userIds = [...new Set(data.map((r) => r.user_id).filter(Boolean))];
-  const { data: profs } = userIds.length ? await supabase.from("profiles").select("id, full_name, role, email, student_card_url, verification_status").in("id", userIds) : { data: [] };
+  const { data: profs } = userIds.length ? await supabase.from("profiles").select("id, full_name, role, student_card_url, verification_status").in("id", userIds) : { data: [] };
   const pmap = {};
   (profs || []).forEach((p) => pmap[p.id] = p);
   const q = ($("#idv-search")?.value || "").trim().toLowerCase();
@@ -54259,12 +53967,12 @@ async function loadIdvList() {
     return `
     <div class="card idv-card" data-idv-id="${esc(r.id)}">
       <div class="idv-card-head">
-        <div><strong>${esc(p.full_name || r.user_id)}</strong><div class="panel-sub" style="margin:2px 0 0">${esc(p.email || "")} \xB7 ${esc(p.role || r.role)}</div></div>
+        <div><strong>${esc(p.full_name || r.user_id)}</strong><div class="panel-sub" style="margin:2px 0 0">${esc(p.role || r.role)}</div></div>
         ${statusBadge(r.status)}
       </div>
       <div class="idv-card-media">
         ${r.selfie_url ? `<a href="${esc(r.selfie_url)}" target="_blank" rel="noopener"><img src="${esc(r.selfie_url)}" alt="Liveness selfie" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Liveness selfie</span>` : `<div class="idv-thumb idv-thumb-empty">No selfie</div>`}
-        ${p.student_card_url ? `<a href="${esc(p.student_card_url)}" target="_blank" rel="noopener"><img src="${esc(p.student_card_url)}" alt="Student card" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Student card</span>` : ""}
+        ${p.student_card_url ? `<a href="${esc(p.student_card_url)}" target="_blank" rel="noopener"><img src="${esc(p.student_card_url)}" alt="Student card" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Student card</span>` : `<div class="idv-thumb idv-thumb-empty">No document</div>`}
       </div>
       <div class="panel-sub" style="margin:8px 0">Method: ${esc(r.method)} \xB7 Blinks detected: <strong>${esc(r.blink_count)}</strong> \xB7 Liveness passed: ${r.liveness_passed ? "Yes" : "No"} \xB7 Submitted ${new Date(r.created_at).toLocaleString()}</div>
       ${r.notes ? `<div class="panel-sub">Note: ${esc(r.notes)}</div>` : ""}
@@ -54313,7 +54021,7 @@ async function loadInstPendingList() {
   const box = $("#inst-pending-list");
   if (!box) return;
   box.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
-  const { data, error } = await supabase.from("profiles").select("id, full_name, email, role, institution_pending_name, created_at").not("institution_pending_name", "is", null).order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("profiles").select("id, full_name, role, institution_pending_name, created_at").not("institution_pending_name", "is", null).order("created_at", { ascending: false });
   if (error) {
     box.innerHTML = `<div class="state-msg jc-admin-state is-error">${esc(jcErrMsg(error))}<br><button class="btn btn-ghost btn-sm" type="button" onclick="loadInstPendingList()">Try again</button></div>`;
     return;
@@ -54326,7 +54034,7 @@ async function loadInstPendingList() {
   }
   box.innerHTML = `<div class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>Submitted by</th><th>Role</th><th>Institution name</th><th>City (optional)</th><th>Submitted</th><th></th></tr></thead><tbody>${rows.map((r) => `
     <tr data-inst-profile="${esc(r.id)}">
-      <td>${esc(r.full_name || r.id)}<div class="panel-sub" style="margin:2px 0 0">${esc(r.email || "")}</div></td>
+      <td>${esc(r.full_name || r.id)}</td>
       <td>${esc(r.role || "")}</td>
       <td><strong>${esc(r.institution_pending_name)}</strong></td>
       <td><input class="input" style="max-width:160px" placeholder="City" id="inst-city-${esc(r.id)}"></td>
@@ -59327,15 +59035,112 @@ async function loadJlscAdminAssignments() {
     return;
   }
   const rows = data || [], ids = [...new Set(rows.map((x) => x.user_id))], unitIds = [...new Set(rows.map((x) => x.unit_id))];
-  const [profiles, units, documents] = await Promise.all([ids.length ? supabase.from("profiles").select("id,full_name,role").in("id", ids) : Promise.resolve({ data: [] }), unitIds.length ? supabase.from("jlsc_directory_units").select("id,name,unit_level").in("id", unitIds) : Promise.resolve({ data: [] }), supabase.from("jlsc_controlled_documents").select("id,role_assignment_id,title,lifecycle_status,created_at").not("role_assignment_id", "is", null).order("created_at", { ascending: false }).limit(100)]);
+  const [profiles, units, documents] = await Promise.all([ids.length ? supabase.from("profiles").select("id,full_name,role").in("id", ids) : Promise.resolve({ data: [] }), unitIds.length ? supabase.from("jlsc_directory_units").select("id,name,unit_level").in("id", unitIds) : Promise.resolve({ data: [] }), supabase.from("jlsc_controlled_documents").select("id,role_assignment_id,title,document_type,file_name,storage_path,lifecycle_status,created_at").not("role_assignment_id", "is", null).order("created_at", { ascending: false }).limit(100)]);
   const people = new Map((profiles.data || []).map((x) => [x.id, x.full_name])), unitMap = new Map((units.data || []).map((x) => [x.id, x.name]));
   list.innerHTML = rows.length ? `<div class="table-scroll"><table class="table"><thead><tr><th>Account</th><th>Designation / unit</th><th>Portal state</th><th>Term</th><th>Approval</th><th>Documents</th><th>Action</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(people.get(r.user_id) || r.user_id)}</td><td>${esc(r.designation_title)}<div class="row-sub">${esc(unitMap.get(r.unit_id) || "Unit")}</div></td><td>${statusBadge(r.status)}</td><td>${esc(r.starts_at || "Open")} \u2013 ${esc(r.ends_at || "Open")}</td><td>${r.approved_at ? esc(new Date(r.approved_at).toLocaleDateString()) : "Pending Admin"}</td><td>${(documents.data || []).filter((d) => d.role_assignment_id === r.id).length}</td><td>${r.status === "pending" ? `<button class="btn btn-primary btn-sm" data-act="jlsc-admin-approve" data-id="${esc(r.id)}">Approve / activate</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-admin-reject" data-id="${esc(r.id)}">Reject</button>` : "Active"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-box">No JLSC appointments yet.</div>`;
   if (sel) sel.innerHTML = `<option value="">Select assignment</option>${rows.filter((x) => x.status === "active").map((r) => `<option value="${esc(r.id)}">${esc(people.get(r.user_id) || "Account")} \xB7 ${esc(r.designation_title)} \xB7 ${esc(unitMap.get(r.unit_id) || "Unit")}</option>`).join("")}`;
   const profileSel = $("#jlsc-profile-assignment");
   if (profileSel) profileSel.innerHTML = `<option value="">Select active assignment</option>${rows.filter((x) => x.status === "active").map((r) => `<option value="${esc(r.id)}">${esc(people.get(r.user_id) || "Account")} \xB7 ${esc(r.designation_title)}</option>`).join("")}`;
   await loadJlscPendingDocuments();
-  if (docs) docs.innerHTML = "";
+  if (docs) {
+    const assignmentNames = new Map(rows.map((r) => [r.id, people.get(r.user_id) || "Account"]));
+    renderJlscAdminDocList(docs, documents.data || [], assignmentNames);
+  }
 }
+function renderJlscAdminDocList(docs, docRows, assignmentNames) {
+  if (!docs) return;
+  if (!docRows.length) {
+    docs.innerHTML = `<div class="empty-box" style="margin-top:10px">No documents issued yet.</div>`;
+    return;
+  }
+  docs.innerHTML = `<div class="table-scroll" style="margin-top:10px"><table class="table"><thead><tr><th>Title</th><th>Account</th><th>Type</th><th>Issued</th><th>Actions</th></tr></thead><tbody>${docRows.map((d) => `<tr data-doc-id="${esc(d.id)}" data-doc-path="${esc(d.storage_path)}"><td>${esc(d.title)}<div class="row-sub">${esc(d.file_name || "")}</div></td><td>${esc(assignmentNames.get(d.role_assignment_id) || "")}</td><td>${esc(d.document_type || "")}</td><td>${d.created_at ? esc(new Date(d.created_at).toLocaleDateString()) : ""}</td><td><button class="btn btn-ghost btn-sm" data-act="jlsc-doc-view" data-id="${esc(d.id)}" data-path="${esc(d.storage_path)}">View</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-doc-rename" data-id="${esc(d.id)}">Edit</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-doc-delete" data-id="${esc(d.id)}" data-path="${esc(d.storage_path)}">Delete</button></td></tr>`).join("")}</tbody></table></div>`;
+}
+async function viewJlscControlledDocument(path) {
+  const { data, error } = await supabase.storage.from("jlsc-private-documents").createSignedUrl(path, 300);
+  if (error || !data?.signedUrl) {
+    toast(error?.message || "Could not open document.", true);
+    return;
+  }
+  window.open(data.signedUrl, "_blank", "noopener");
+}
+async function renameJlscControlledDocument(id) {
+  const current = document.querySelector(`tr[data-doc-id="${CSS.escape(id)}"] td:first-child`)?.firstChild?.textContent?.trim() || "";
+  const title = window.prompt("New document title:", current);
+  if (!title || !title.trim()) return;
+  const { error } = await supabase.from("jlsc_controlled_documents").update({ title: title.trim() }).eq("id", id);
+  if (error) {
+    toast(error.message, true);
+    return;
+  }
+  toast("Document title updated.");
+  await loadJlscAdminAssignments();
+}
+async function replaceJlscControlledDocumentFile(id, oldPath) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".pdf,.doc,.docx,.txt";
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      toast("Maximum file size is 25 MB.", true);
+      return;
+    }
+    const ext = file.name.split(".").pop().toLowerCase(), mime = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", txt: "text/plain" }[ext];
+    if (!mime) {
+      toast("Use PDF, DOC, DOCX or TXT.", true);
+      return;
+    }
+    const newPath = `${oldPath.split("/").slice(0, -1).join("/")}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100)}`;
+    const up = await supabase.storage.from("jlsc-private-documents").upload(newPath, file, { upsert: false, contentType: mime });
+    if (up.error) {
+      toast(up.error.message, true);
+      return;
+    }
+    const { error } = await supabase.from("jlsc_controlled_documents").update({ storage_path: newPath, file_name: file.name, mime_type: mime, file_size_bytes: file.size }).eq("id", id);
+    if (error) {
+      await supabase.storage.from("jlsc-private-documents").remove([newPath]);
+      toast(error.message, true);
+      return;
+    }
+    await supabase.storage.from("jlsc-private-documents").remove([oldPath]);
+    toast("Document file replaced.");
+    await loadJlscAdminAssignments();
+  };
+  input.click();
+}
+async function deleteJlscControlledDocument(id, path) {
+  if (!window.confirm("Delete this document permanently? This cannot be undone.")) return;
+  const { error } = await supabase.from("jlsc_controlled_documents").delete().eq("id", id);
+  if (error) {
+    toast(error.message, true);
+    return;
+  }
+  if (path) await supabase.storage.from("jlsc-private-documents").remove([path]);
+  toast("Document deleted.");
+  await loadJlscAdminAssignments();
+}
+document.addEventListener("click", async (e) => {
+  const v = e.target.closest("[data-act='jlsc-doc-view']");
+  if (v) {
+    await viewJlscControlledDocument(v.dataset.path);
+    return;
+  }
+  const r = e.target.closest("[data-act='jlsc-doc-rename']");
+  if (r) {
+    if (window.confirm("Press OK to edit the title, or Cancel to replace the file instead.")) await renameJlscControlledDocument(r.dataset.id);
+    else {
+      const row = r.closest("tr");
+      await replaceJlscControlledDocumentFile(r.dataset.id, row?.dataset.docPath);
+    }
+    return;
+  }
+  const d = e.target.closest("[data-act='jlsc-doc-delete']");
+  if (d) {
+    await deleteJlscControlledDocument(d.dataset.id, d.dataset.path);
+    return;
+  }
+});
 var jlscLines = (value) => String(value || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 async function loadJlscRoleProfile(id) {
   if (!id) return;
@@ -59442,7 +59247,7 @@ async function initJlscAdminAccounts() {
   updateJlscAppointmentChoices();
   await loadJlscAdminAssignments();
   jlscAdminPortalReady = true;
-  await (void 0)();
+  await initJlscRegistrationAdmin();
 }
 async function createJlscAssignment() {
   const userId = $("#jlsc-admin-user")?.value, unitId = $("#jlsc-admin-unit")?.value, code = $("#jlsc-admin-code")?.value, central = $("#jlsc-admin-scope")?.value === "central";
