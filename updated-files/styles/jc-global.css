@@ -1,0 +1,428 @@
+/* JurisCraft global visual system — Batch 1
+   This file is intentionally late-loaded after existing surface styles.
+   It changes presentation only; routes, handlers, panel IDs and data flow remain untouched. */
+:root {
+  --jc-ink-950: #18222b;
+  --jc-ink-800: #2b3945;
+  --jc-ink-600: #5a6875;
+  --jc-ink-400: #8d99a5;
+  --jc-surface: #ffffff;
+  --jc-surface-muted: #f5f7f8;
+  --jc-surface-raised: #eef2f3;
+  --jc-border: #d8e0e4;
+  --jc-border-strong: #becbd1;
+  --jc-brand: #2f6f62;
+  --jc-brand-strong: #24584e;
+  --jc-brand-soft: #e7f1ee;
+  --jc-brass: #a47732;
+  --jc-brass-soft: #fbf3e5;
+  --jc-success: #2f7650;
+  --jc-warning: #8a641f;
+  --jc-danger: #a13b3b;
+  --jc-focus: 0 0 0 3px rgb(47 111 98 / 24%);
+  --jc-radius-sm: 8px;
+  --jc-radius-md: 12px;
+  --jc-radius-lg: 18px;
+  --jc-shadow-sm: 0 1px 2px rgb(24 34 43 / 7%);
+  --jc-shadow-md: 0 12px 32px rgb(24 34 43 / 10%);
+  --jc-content: 72rem;
+  --jc-reading: 50rem;
+  --jc-space-1: 0.25rem;
+  --jc-space-2: 0.5rem;
+  --jc-space-3: 0.75rem;
+  --jc-space-4: 1rem;
+  --jc-space-5: 1.25rem;
+  --jc-space-6: 1.5rem;
+  --jc-space-8: 2rem;
+  --jc-space-10: 2.5rem;
+}
+
+[data-theme="dark"] {
+  --jc-ink-950: #f1f4f4;
+  --jc-ink-800: #d6dfe0;
+  --jc-ink-600: #a6b2b5;
+  --jc-ink-400: #78868a;
+  --jc-surface: #1b2428;
+  --jc-surface-muted: #141b1e;
+  --jc-surface-raised: #243034;
+  --jc-border: #344348;
+  --jc-border-strong: #4b5b61;
+  --jc-brand: #7bb7a8;
+  --jc-brand-strong: #9bcabd;
+  --jc-brand-soft: #203a34;
+  --jc-brass: #d4ad68;
+  --jc-brass-soft: #3b3020;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { text-rendering: optimizeLegibility; }
+body {
+  color: var(--jc-ink-950);
+  background: var(--jc-surface-muted);
+  font-family: Inter, DM Sans, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+h1, h2, h3, h4 { color: var(--jc-ink-950); letter-spacing: -0.015em; }
+a { text-underline-offset: 0.16em; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [tabindex]:focus-visible { outline: none !important; box-shadow: var(--jc-focus) !important; }
+
+/* Shared app and public containers */
+.container, #content, .wrap, main.wrap, .pl-grid, .pl-hero, .syl-content-wrap { width: min(100% - 2rem, var(--jc-content)); }
+#content { padding-top: clamp(1.5rem, 3vw, 2.75rem); }
+.wrap, main.wrap { margin-inline: auto; }
+
+/* Public and app navigation */
+.jc-nav, .mainnav, header.top { background: color-mix(in srgb, var(--jc-surface) 94%, transparent); border-bottom: 1px solid var(--jc-border); }
+.jc-nav { box-shadow: var(--jc-shadow-sm); }
+.jc-wordmark, .brand { color: var(--jc-brand-strong) !important; font-weight: 750; }
+.jc-navlinks, .mainnav { gap: 0.35rem; }
+.jc-navlinks > a, .mainnav > a, .mainnav .dropdown > a { border-radius: var(--jc-radius-sm); padding: 0.5rem 0.7rem; }
+.jc-navlinks > a:hover, .mainnav > a:hover, .mainnav .dropdown > a:hover { background: var(--jc-brand-soft); color: var(--jc-brand-strong); }
+.dd-menu, .dropdown-menu { border: 1px solid var(--jc-border) !important; border-radius: var(--jc-radius-md) !important; box-shadow: var(--jc-shadow-md) !important; background: var(--jc-surface) !important; padding: 0.45rem !important; }
+.dd-item, .dropdown-menu a { border-radius: var(--jc-radius-sm); }
+.dd-item:hover, .dropdown-menu a:hover { background: var(--jc-brand-soft) !important; }
+#app-nav { box-shadow: 6px 0 24px rgb(0 0 0 / 8%); }
+.nav-group-label { color: var(--jc-ink-400); }
+.side-link { border: 1px solid transparent; }
+.side-link.active { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* Buttons, cards and actions */
+.btn, button, .button, a.cta {
+  min-height: 2.5rem;
+  border-radius: var(--jc-radius-sm);
+  font-weight: 650;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.btn:hover, button:hover, .button:hover, a.cta:hover { transform: translateY(-1px); }
+.btn-primary, button.primary, a.cta, .button { background: var(--jc-brand) !important; border-color: var(--jc-brand) !important; color: #fff !important; }
+.btn-primary:hover, button.primary:hover, a.cta:hover, .button:hover { background: var(--jc-brand-strong) !important; border-color: var(--jc-brand-strong) !important; }
+.btn-ghost, .btn-secondary, button.secondary { background: var(--jc-surface) !important; border: 1px solid var(--jc-border-strong) !important; color: var(--jc-brand-strong) !important; }
+.btn-ghost:hover, .btn-secondary:hover, button.secondary:hover { background: var(--jc-brand-soft) !important; }
+.btn-sm {
+  min-height: 2rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.86rem;
+}
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--jc-border-strong);
+  border-radius: var(--jc-radius-sm);
+  background: var(--jc-surface);
+  color: var(--jc-ink-800);
+}
+.btn-icon:hover { background: var(--jc-brand-soft); color: var(--jc-brand-strong); }
+.card, .panel, .section-card, .hero, .jc-cap-card, .pl-card, .syl-card, .syl-exam-card {
+  border-color: var(--jc-border) !important;
+  border-radius: var(--jc-radius-md) !important;
+  box-shadow: var(--jc-shadow-sm);
+}
+.card:hover, .jc-cap-card:hover, .pl-card:hover, .syl-exam-card:hover { box-shadow: var(--jc-shadow-md); }
+
+/* Forms */
+input, select, textarea, .input, .search-input {
+  border-color: var(--jc-border-strong) !important;
+  border-radius: var(--jc-radius-sm) !important;
+  background: var(--jc-surface) !important;
+  color: var(--jc-ink-950) !important;
+}
+label, .field-label { color: var(--jc-ink-800); font-weight: 650; }
+.field-row, .row { gap: var(--jc-space-4); }
+
+/* Tables and dense data — complete, consistent styling for every table on
+   every page that loads this stylesheet. Presentation only: no markup,
+   column, or data changes are implied by this rule. */
+.table-wrap, .table-scroll {
+  border: 1px solid var(--jc-border);
+  border-radius: var(--jc-radius-md);
+  background: var(--jc-surface);
+  overflow-x: auto;
+  box-shadow: var(--jc-shadow-sm);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-color: var(--jc-border);
+  font-size: 0.93rem;
+}
+table caption {
+  text-align: left;
+  padding: var(--jc-space-3) var(--jc-space-4) var(--jc-space-2);
+  color: var(--jc-ink-600);
+  font-weight: 650;
+}
+table thead th {
+  background: var(--jc-surface-raised);
+  color: var(--jc-ink-800);
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  padding: var(--jc-space-3) var(--jc-space-4);
+  border-bottom: 2px solid var(--jc-border-strong);
+}
+table td, table th {
+  border-color: var(--jc-border);
+  border-bottom: 1px solid var(--jc-border);
+  padding: var(--jc-space-3) var(--jc-space-4);
+  vertical-align: middle;
+}
+table tbody tr:last-child td { border-bottom: none; }
+table tbody tr:nth-child(even) { background: var(--jc-surface-muted); }
+table tbody tr:hover { background: var(--jc-brand-soft); }
+table tbody tr:hover td { color: var(--jc-ink-950); }
+/* Preserve any row the page itself marked as a total/summary row —
+   just make the existing inline font-weight:600 also get the raised
+   background and a stronger top border for visual separation. */
+table tbody tr[style*="font-weight:600"],
+table tbody tr[style*="font-weight: 600"] {
+  background: var(--jc-surface-raised) !important;
+  border-top: 2px solid var(--jc-border-strong);
+}
+table tbody tr[style*="font-weight:600"] td,
+table tbody tr[style*="font-weight: 600"] td {
+  color: var(--jc-ink-950);
+}
+@media (max-width: 640px) {
+  table { font-size: 0.86rem; }
+  table td, table th { padding: var(--jc-space-2) var(--jc-space-3); }
+}
+
+/* Status, badges and state containers */
+.badge, .tag, .plan-tag, .jc-badge { border-radius: 999px; }
+.badge--open, .badge--active, .badge--approved, .jc-badge--free { background: var(--jc-brand-soft); color: var(--jc-brand-strong); }
+.badge--pending, .badge--review, .jc-badge--paid { background: var(--jc-brass-soft); color: var(--jc-warning); }
+.alert, .warning, .status, .state-msg, .empty-box, .empty { border-radius: var(--jc-radius-sm); }
+.state-msg, .empty-box, .empty { background: var(--jc-surface-raised); border: 1px dashed var(--jc-border-strong); color: var(--jc-ink-600); }
+.loading, [aria-busy="true"] { color: var(--jc-ink-600); }
+
+/* Tabs and accordions */
+.tabs, .syl-tabbar, .modes { gap: 0.35rem; }
+.tab-btn, .syl-tab-btn, .ss-tab-btn, [data-mode] { border-radius: var(--jc-radius-sm) !important; }
+.tab-btn.active, .syl-tab-btn.active, .ss-tab-btn.active, [aria-pressed="true"] { color: var(--jc-brand-strong) !important; }
+.tab-btn.active, .syl-tab-btn.active { background: var(--jc-brand-soft); }
+details { border: 1px solid var(--jc-border); border-radius: var(--jc-radius-md); background: var(--jc-surface); padding: var(--jc-space-4); }
+details + details { margin-top: var(--jc-space-3); }
+summary { cursor: pointer; font-weight: 700; color: var(--jc-ink-800); }
+
+/* Reading and public pages */
+.pl-hero { padding-block: clamp(2.5rem, 6vw, 5rem) 1.25rem; }
+.pl-grid { gap: var(--jc-space-5); }
+.jc-grid2 { gap: clamp(2rem, 6vw, 5rem); }
+.jc-section { padding-block: clamp(2.5rem, 6vw, 5rem); }
+
+@media (max-width: 760px) {
+  .container, #content, .wrap, main.wrap, .pl-grid, .pl-hero, .syl-content-wrap { width: min(100% - 1.25rem, var(--jc-content)); }
+  #content { padding-inline: 0.625rem; }
+  .toolbar-row, .form-actions, .actions { align-items: stretch; }
+  .toolbar-row > *, .form-actions > *, .actions > * { max-width: none; }
+  .card, .panel, .section-card { padding: var(--jc-space-4); }
+  .table-scroll { overflow-x: auto; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: clamp(1.7rem, 9vw, 2.2rem); }
+  h2 { font-size: clamp(1.35rem, 7vw, 1.75rem); }
+  .btn, button, .button, a.cta { min-height: 2.75rem; }
+  .jc-hero-actions, .actions, .form-actions { flex-direction: column; }
+  .jc-hero-actions > *, .actions > *, .form-actions > * { width: 100%; }
+  .tabs, .syl-tabbar, .modes { overflow-x: auto; padding-bottom: 0.25rem; }
+  .tab-btn, .syl-tab-btn, .ss-tab-btn, [data-mode] { flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* Professional motion layer — presentation only. No DOM, route or data behavior changes. */
+:root {
+  --jc-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --jc-ease-standard: cubic-bezier(.2, .8, .2, 1);
+  --jc-motion-fast: 160ms;
+  --jc-motion-base: 280ms;
+  --jc-motion-slow: 620ms;
+}
+
+@keyframes jc-rise-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes jc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes jc-soft-scale {
+  from { opacity: 0; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes jc-shimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+/* First-paint rhythm for public page sections and the authenticated workspace. */
+.jc-section,
+.jlsc-hero,
+.jlsc-section,
+.jlsc-cta-section,
+#content > .panel.active,
+#content > .panel[style*="display: block"] {
+  animation: jc-rise-in var(--jc-motion-slow) var(--jc-ease-out) both;
+}
+.jc-section:nth-of-type(2), .jlsc-section:nth-of-type(2) { animation-delay: 70ms; }
+.jc-section:nth-of-type(3), .jlsc-section:nth-of-type(3) { animation-delay: 120ms; }
+.jc-section:nth-of-type(4), .jlsc-section:nth-of-type(4) { animation-delay: 170ms; }
+
+/* Deliberate stagger keeps card grids feeling responsive without becoming distracting. */
+.jc-cap-card, .pl-card, .stat-card, .section-card,
+.jlsc-role-card, .jlsc-feature-card, .jlsc-document-card {
+  transition: transform var(--jc-motion-base) var(--jc-ease-out),
+              box-shadow var(--jc-motion-base) var(--jc-ease-out),
+              border-color var(--jc-motion-fast) ease,
+              background-color var(--jc-motion-fast) ease;
+}
+.jc-cap-card:hover, .pl-card:hover, .stat-card:hover,
+.jlsc-role-card:hover, .jlsc-feature-card:hover, .jlsc-document-card:hover {
+  transform: translateY(-4px);
+}
+.jc-cap-card:active, .pl-card:active, .jlsc-feature-card:active,
+.jlsc-document-card:active, .btn:active, button:active, a.cta:active {
+  transform: translateY(0) scale(.985);
+}
+
+.jc-cap-card:nth-child(2), .stat-card:nth-child(2), .jlsc-role-card:nth-child(2) { transition-delay: 25ms; }
+.jc-cap-card:nth-child(3), .stat-card:nth-child(3), .jlsc-role-card:nth-child(3) { transition-delay: 50ms; }
+.jc-cap-card:nth-child(4), .stat-card:nth-child(4), .jlsc-role-card:nth-child(4) { transition-delay: 75ms; }
+
+/* Navigation and menus use a short, stable motion that does not shift layout. */
+.jc-nav, .mainnav, header.top, #toolbar { transition: background-color var(--jc-motion-base) ease, box-shadow var(--jc-motion-base) ease; }
+.jc-navlinks > a, .mainnav > a, .mainnav .dropdown > a, .side-link,
+.dd-item, .dropdown-menu a { transition: color var(--jc-motion-fast) ease, background-color var(--jc-motion-fast) ease, transform var(--jc-motion-fast) var(--jc-ease-out); }
+.jc-navlinks > a:hover, .mainnav > a:hover, .mainnav .dropdown > a:hover, .side-link:hover { transform: translateX(2px); }
+.dd-menu, .dropdown-menu { transform-origin: top center; animation: jc-soft-scale 180ms var(--jc-ease-out) both; }
+
+/* Premium but restrained control feedback. */
+.btn, button, .button, a.cta, .jlsc-primary-btn, .jlsc-secondary-btn, .jlsc-link-btn,
+input, select, textarea { transition-duration: var(--jc-motion-fast); transition-timing-function: var(--jc-ease-standard); }
+.btn:focus-visible, button:focus-visible, a.cta:focus-visible,
+.jlsc-primary-btn:focus-visible, .jlsc-secondary-btn:focus-visible, .jlsc-link-btn:focus-visible {
+  animation: jc-soft-scale 180ms var(--jc-ease-out) both;
+}
+
+/* Loading surfaces stay quiet and useful rather than flashing. */
+.loading, [aria-busy="true"] { background-image: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 32%) 50%, transparent 80%); background-size: 220% 100%; animation: jc-shimmer 1.8s ease-in-out infinite; }
+
+/* JLSC-specific hierarchy and document rhythm. */
+.jlsc-hero-card { animation: jc-soft-scale 700ms var(--jc-ease-out) 120ms both; }
+.jlsc-hierarchy-row { animation: jc-rise-in 420ms var(--jc-ease-out) both; }
+.jlsc-hierarchy-row:nth-of-type(2) { animation-delay: 70ms; }
+.jlsc-hierarchy-row:nth-of-type(3) { animation-delay: 140ms; }
+.jlsc-hierarchy-row:nth-of-type(4) { animation-delay: 210ms; }
+.jlsc-hierarchy-row:nth-of-type(5) { animation-delay: 280ms; }
+.jlsc-select-field select { transition: border-color var(--jc-motion-fast) ease, box-shadow var(--jc-motion-fast) ease, background-color var(--jc-motion-fast) ease; }
+.jlsc-select-field select:hover:not(:disabled) { border-color: var(--jc-brand) !important; }
+.jlsc-selection-status { animation: jc-fade-in 240ms ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-section, .jlsc-hero, .jlsc-section, .jlsc-cta-section,
+  #content > .panel.active, #content > .panel[style*="display: block"],
+  .jlsc-hero-card, .jlsc-hierarchy-row, .dd-menu, .dropdown-menu,
+  .loading, [aria-busy="true"] { animation: none !important; }
+  .jc-cap-card:hover, .pl-card:hover, .stat-card:hover,
+  .jlsc-role-card:hover, .jlsc-feature-card:hover, .jlsc-document-card:hover,
+  .jc-navlinks > a:hover, .mainnav > a:hover, .mainnav .dropdown > a:hover, .side-link:hover { transform: none; }
+}
+
+
+/* Runtime motion states: classes are applied to existing elements only. */
+.jc-motion-enabled .jc-motion-reveal {
+  opacity: 1;
+  transform: none;
+}
+.jc-motion-enabled .jc-motion-reveal.jc-motion-visible {
+  animation: jc-rise-in 560ms var(--jc-ease-out) both;
+  animation-delay: var(--jc-reveal-delay, 0ms);
+}
+.jc-motion-enabled .jc-motion-enter { animation: jc-rise-in 520ms var(--jc-ease-out) both; }
+.jc-motion-enabled .jc-motion-pop { animation: jc-soft-scale 300ms var(--jc-ease-out) both; }
+.jc-motion-enabled body.jc-page-exit { animation: jc-fade-out 180ms ease both; }
+@keyframes jc-fade-out { to { opacity: .72; transform: translateY(-4px); } }
+
+/* Stronger interaction feedback for touch and pointer users. */
+.jc-motion-enabled .jc-cap-card,
+.jc-motion-enabled .pl-card,
+.jc-motion-enabled .jlsc-role-card,
+.jc-motion-enabled .jlsc-feature-card,
+.jc-motion-enabled .jlsc-document-card,
+.jc-motion-enabled .stat-card { will-change: transform; }
+.jc-motion-enabled .jc-cap-card:hover,
+.jc-motion-enabled .pl-card:hover,
+.jc-motion-enabled .jlsc-role-card:hover,
+.jc-motion-enabled .jlsc-feature-card:hover,
+.jc-motion-enabled .jlsc-document-card:hover,
+.jc-motion-enabled .stat-card:hover { transform: translate3d(0, -7px, 0) scale(1.012); }
+.jc-motion-enabled .btn:hover,
+.jc-motion-enabled button:hover,
+.jc-motion-enabled .button:hover,
+.jc-motion-enabled a.cta:hover,
+.jc-motion-enabled .jlsc-primary-btn:hover,
+.jc-motion-enabled .jlsc-secondary-btn:hover,
+.jc-motion-enabled .jlsc-link-btn:hover { box-shadow: 0 10px 24px rgb(23 61 55 / 16%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-motion-enabled .jc-motion-reveal,
+  .jc-motion-enabled .jc-motion-reveal.jc-motion-visible { opacity: 1; transform: none; transition: none; }
+  .jc-motion-enabled .jc-motion-enter,
+  .jc-motion-enabled .jc-motion-pop,
+  .jc-motion-enabled body.jc-page-exit { animation: none !important; }
+  .jc-motion-enabled .jc-cap-card:hover,
+  .jc-motion-enabled .pl-card:hover,
+  .jc-motion-enabled .jlsc-role-card:hover,
+  .jc-motion-enabled .jlsc-feature-card:hover,
+  .jc-motion-enabled .jlsc-document-card:hover,
+  .jc-motion-enabled .stat-card:hover { transform: none; }
+}
+
+
+/* Authenticated JurisCraft workspace shell */
+#app-nav {
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  box-shadow: 8px 0 28px rgb(16 24 32 / 9%);
+}
+#app-nav .app-logo { min-height: var(--header-h); }
+#app-nav .logo-mark { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+#app-navigation { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--sidebar-muted) 42%, transparent) transparent; }
+#app-navigation .nav-section { margin-block: 3px 8px; }
+#app-navigation .nav-group-label { min-height: 34px; }
+#app-navigation .side-link { min-height: 38px; border-radius: 9px; }
+#app-navigation .side-link.active {
+  position: relative;
+  background: color-mix(in srgb, var(--accent) 17%, var(--sidebar-active));
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  color: var(--sidebar-ink);
+}
+#app-navigation .side-link.active::before {
+  content: ""; position: absolute; inset-block: 7px; inset-inline-start: -12px;
+  width: 3px; border-radius: 0 4px 4px 0; background: var(--accent);
+}
+#toolbar {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+}
+#content { min-height: calc(100vh - var(--header-h)); }
+#dash-greeting { letter-spacing: -.025em; }
+
+@media (max-width: 980px) {
+  #app-nav { box-shadow: 14px 0 44px rgb(0 0 0 / 20%); padding-bottom: env(safe-area-inset-bottom); }
+  #app-overlay.show { backdrop-filter: blur(2px); }
+  #toolbar { padding-top: env(safe-area-inset-top); }
+  #app-navigation .side-link.active::before { inset-inline-start: -12px; }
+}
+@media (max-width: 480px) {
+  #content { min-height: calc(100svh - var(--header-h)); }
+  .tb-right { gap: 2px; }
+  #toolbar > .btn[data-global-new-case] { padding-inline: 9px; font-size: 12px; }
+}
