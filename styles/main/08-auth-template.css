@@ -161,3 +161,23 @@
 @media (prefers-reduced-motion: reduce) {
   #v-auth *, #v-auth *::before, #v-auth *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* The public navigation sits above the auth view. Reserve its space instead of
+   centering a nearly viewport-height card underneath it. The face itself scrolls
+   when a short viewport or the longer sign-up form needs more room. */
+@media (min-width: 521px) {
+  #v-auth .auth-stage { min-height: 100%; padding: 88px 20px 24px; }
+  #v-auth .auth-card {
+    height: min(760px, calc(100dvh - 112px));
+    min-height: min(560px, calc(100dvh - 112px));
+  }
+}
+
+@media (max-width: 520px) {
+  #v-auth .auth-stage { min-height: 100%; align-items: flex-start; padding: 76px 10px 16px; }
+  #v-auth .auth-card {
+    height: min(700px, calc(100dvh - 92px));
+    min-height: min(480px, calc(100dvh - 92px));
+  }
+  #v-auth .auth-face { padding: 22px 18px; }
+}
