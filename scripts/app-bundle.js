@@ -26930,6 +26930,55 @@ var StepMap = class _StepMap {
     return new _StepMap(this.ranges, !this.inverted);
   }
   /**
+  Create a step map that contains both the replaced ranges in
+  `this` and those in `other`, which should start from the
+  document produced by `this`. Will merge overlapping ranges. Note
+  that composed ranges may not map positions precisely the same as
+  separate ranges. They are mostly useful to inspect the form of
+  the combined changes made by a group of steps.
+  */
+  compose(other) {
+    if (!this.ranges.length)
+      return other;
+    if (!other.ranges.length)
+      return this;
+    let cur0 = new RangeCursor(this), cur1 = new RangeCursor(other);
+    let result = [];
+    for (; ; ) {
+      if (cur0.fromA == 1e9 && cur1.fromA == 1e9)
+        return new _StepMap(result);
+      let fromA, toMid, del2, ins;
+      if (cur0.fromB < cur1.fromA) {
+        ({ fromA, del: del2, ins } = cur0);
+        toMid = cur0.fromB + ins;
+        cur0.next();
+      } else {
+        ({ del: del2, ins } = cur1);
+        fromA = cur1.fromA - cur0.off;
+        toMid = cur1.fromA + del2;
+        cur1.next();
+      }
+      for (; ; ) {
+        if (cur0.fromB < cur1.fromA && cur0.fromB < toMid) {
+          let overlap = Math.min(cur0.fromB + cur0.ins, toMid) - cur0.fromB;
+          del2 += cur0.del - overlap;
+          ins += cur0.ins - overlap;
+          toMid = Math.max(toMid, cur0.fromB + cur0.ins);
+          cur0.next();
+        } else if (cur1.fromA < toMid) {
+          let overlap = Math.min(cur1.fromA + cur1.del, toMid) - cur1.fromA;
+          del2 += cur1.del - overlap;
+          ins += cur1.ins - overlap;
+          toMid = Math.max(toMid, cur1.fromA + cur1.del);
+          cur1.next();
+        } else {
+          break;
+        }
+      }
+      result.push(fromA, del2, ins);
+    }
+  }
+  /**
   @internal
   */
   toString() {
@@ -26945,6 +26994,37 @@ var StepMap = class _StepMap {
   }
 };
 StepMap.empty = new StepMap([]);
+var RangeCursor = class {
+  constructor(map2) {
+    this.fromA = -1;
+    this.fromB = -1;
+    this.del = 0;
+    this.ins = 0;
+    this.off = 0;
+    this.i = 0;
+    this.ranges = map2.ranges;
+    this.inverted = map2.inverted;
+    this.next();
+  }
+  next() {
+    this.off += this.ins - this.del;
+    if (this.i == this.ranges.length) {
+      this.fromA = this.fromB = 1e9;
+      this.ins = this.del = 0;
+    } else if (this.inverted) {
+      this.fromB = this.ranges[this.i++];
+      this.ins = this.ranges[this.i++];
+      this.del = this.ranges[this.i++];
+      this.fromA = this.fromB - this.off;
+    } else {
+      this.fromA = this.ranges[this.i++];
+      this.del = this.ranges[this.i++];
+      this.ins = this.ranges[this.i++];
+      this.fromB = this.fromA + this.off;
+    }
+    return this;
+  }
+};
 var Mapping = class _Mapping {
   /**
   Create a new mapping with the given position maps.
@@ -29678,7 +29758,7 @@ function scanFor(node, off, targetNode, targetOff, dir) {
       return true;
     if (off == (dir < 0 ? 0 : nodeSize(node))) {
       let parent = node.parentNode;
-      if (!parent || !isElt(parent) || hasNodeDesc(node) || atomElements.test(node.nodeName) || node.contentEditable == "false")
+      if (!parent || !isElt(parent) || isElt(node) && hasNodeDesc(node) || atomElements.test(node.nodeName) || node.contentEditable == "false")
         return false;
       off = domIndex(node) + (dir < 0 ? 0 : 1);
       node = parent;
@@ -29689,7 +29769,7 @@ function scanFor(node, off, targetNode, targetOff, dir) {
           off += dir;
         else
           return false;
-      } else if (hasNodeDesc(child) || atomElements.test(child.nodeName)) {
+      } else if (isElt(child) && hasNodeDesc(child) || atomElements.test(child.nodeName)) {
         return false;
       } else {
         node = child;
@@ -29971,7 +30051,7 @@ function findOffsetInNode(node, coords) {
   let closest;
   let dxClosest = 2e8, coordsClosest, offset = 0;
   let rowBot = coords.top, rowTop = coords.top;
-  let firstBelow, coordsBelow;
+  let firstBelow;
   for (let child = node.firstChild, childIndex = 0; child; child = child.nextSibling, childIndex++) {
     let rects;
     if (isElt(child))
@@ -29997,18 +30077,23 @@ function findOffsetInNode(node, coords) {
             offset = childIndex + (coords.left >= (rect.left + rect.right) / 2 ? 1 : 0);
           continue;
         }
-      } else if (rect.top > coords.top && !firstBelow && rect.left <= coords.left && rect.right >= coords.left) {
-        firstBelow = child;
-        coordsBelow = { left: Math.max(rect.left, Math.min(rect.right, coords.left)), top: rect.top };
+      } else if (rect.top > coords.top && (!firstBelow || firstBelow.rect.top < rect.top - 20)) {
+        let dx = horizDist(coords.left, rect);
+        if (!firstBelow || (!dx == !firstBelow.dx ? firstBelow.rect.top > rect.top : !dx))
+          firstBelow = { node: child, rect, dx, index: childIndex };
       }
       if (!closest && (coords.left >= rect.right && coords.top >= rect.top || coords.left >= rect.left && coords.top >= rect.bottom))
         offset = childIndex + 1;
     }
   }
   if (!closest && firstBelow) {
-    closest = firstBelow;
-    coordsClosest = coordsBelow;
-    dxClosest = 0;
+    closest = firstBelow.node;
+    coordsClosest = {
+      left: Math.max(firstBelow.rect.left, Math.min(firstBelow.rect.right, coords.left)),
+      top: firstBelow.rect.top
+    };
+    offset = firstBelow.index;
+    dxClosest = firstBelow.dx;
   }
   if (closest && isText(closest))
     return findOffsetInText(closest, coordsClosest);
@@ -30074,8 +30159,13 @@ function posFromCaret(view, node, offset, coords) {
         let before = desc.node.isBlock ? coords.top < (rect.top + rect.bottom) / 2 : coords.left < (rect.left + rect.right) / 2;
         return { pos: before ? desc.posBefore : desc.posAfter, affinity: before ? 1 : -1 };
       }
-      if (desc.node.isBlock && desc.parent && !/^T(R|BODY|HEAD|FOOT)$/.test(desc.dom.nodeName) && (coords.top < rect.top || coords.top > rect.bottom)) {
-        [outsideBlock, outsideAffinity] = coords.top < rect.top ? [desc.posBefore, 1] : [desc.posAfter, -1];
+      if (desc.node.isBlock) {
+        if (desc.parent && (coords.top < rect.top || coords.top > rect.bottom)) {
+          if (!/^T(R|BODY|HEAD|FOOT)$/.test(desc.dom.nodeName))
+            [outsideBlock, outsideAffinity] = coords.top < rect.top ? [desc.posBefore, 1] : [desc.posAfter, -1];
+        } else {
+          break;
+        }
       }
     }
     cur = desc.dom.parentNode;
@@ -32103,8 +32193,9 @@ function readHTML(html) {
   if (metas)
     html = html.slice(metas[0].length);
   let doc3 = detachedDoc(), elt = doc3.body;
-  let firstTag = /<([a-z][^>\s]+)/i.exec(html), wrap2;
-  if (wrap2 = firstTag && wrapMap[firstTag[1].toLowerCase()])
+  let match = /<([a-z][^>\s]+)/i.exec(html), firstTag = match && match[1].toLowerCase();
+  let wrap2 = firstTag && Object.prototype.hasOwnProperty.call(wrapMap, firstTag) && wrapMap[firstTag];
+  if (wrap2)
     html = wrap2.map((n) => "<" + n + ">").join("") + html + wrap2.map((n) => "</" + n + ">").reverse().join("");
   elt.innerHTML = maybeWrapTrusted(html);
   if (wrap2)
@@ -32415,8 +32506,9 @@ function setSelection(anchor, head2, anchorDOM, headDOM, view, force) {
     if (after && after.contentEditable == "false")
       force = true;
   }
-  if (!(force || brKludge && safari) && isEquivalentPosition(anchorDOM.node, anchorDOM.offset, selRange.anchorNode, selRange.anchorOffset) && isEquivalentPosition(headDOM.node, headDOM.offset, selRange.focusNode, selRange.focusOffset))
+  if (!(force || brKludge && safari) && isEquivalentPosition(anchorDOM.node, anchorDOM.offset, selRange.anchorNode, selRange.anchorOffset) && isEquivalentPosition(headDOM.node, headDOM.offset, selRange.focusNode, selRange.focusOffset)) {
     return;
+  }
   let domSel = view.domSelection(), mouse = view.input.mouseSelecting;
   if (mouse && mouse.affinity && anchor == head2 && mouse.pos == anchor) {
     let { affinity } = mouse;
@@ -32557,7 +32649,6 @@ var InputState = class {
     this.lastKeyCode = null;
     this.lastKeyCodeTime = 0;
     this.lastKeyDispatched = false;
-    this.lastClick = { time: 0, x: 0, y: 0, type: "", button: 0 };
     this.lastSelectionOrigin = null;
     this.lastSelectionTime = 0;
     this.lastIOSEnter = 0;
@@ -32703,10 +32794,6 @@ function touchCoords(event) {
     return null;
   let touch = event.touches[0];
   return { left: touch.clientX, top: touch.clientY };
-}
-function isNear(event, click) {
-  let dx = click.x - event.clientX, dy = click.y - event.clientY;
-  return dx * dx + dy * dy < 100;
 }
 function runHandlerOnContext(view, propName, pos, inside, event) {
   if (inside == -1)
@@ -32875,14 +32962,8 @@ handlers.mousedown = (view, _event) => {
     }
     return;
   }
-  let type = "singleClick";
-  if (now - view.input.lastClick.time < 500 && isNear(event, view.input.lastClick) && !event[selectNodeModifier] && view.input.lastClick.button == event.button) {
-    if (view.input.lastClick.type == "singleClick")
-      type = "doubleClick";
-    else if (view.input.lastClick.type == "doubleClick")
-      type = "tripleClick";
-  }
-  view.input.lastClick = { time: now, x: event.clientX, y: event.clientY, type, button: event.button };
+  let clickCount = typeof event.detail == "number" ? event.detail : 1;
+  let type = clickCount >= 3 ? "tripleClick" : event.detail == 2 ? "doubleClick" : "singleClick";
   if (view.input.mouseDown)
     view.input.mouseDown.done();
   let pos = view.posAtCoords(coords);
@@ -33039,15 +33120,25 @@ var MouseDown = class {
     }
   }
   restoreAnchor() {
-    let base2 = docBase(this.view);
-    let pos = this.view.posAtCoords({ left: this.anchorOffset.x + base2.x, top: this.anchorOffset.y + base2.y });
-    if (!pos) {
-      this.anchorRange = null;
+    let range = this.anchorRange;
+    if (!range)
+      return;
+    let oldDoc = this.anchorDoc, newDoc = this.view.state.doc;
+    let diffStart = oldDoc.content.findDiffStart(newDoc.content), diffEnd;
+    if (diffStart != null && diffStart >= range.to) ;
+    else if ((diffEnd = oldDoc.content.findDiffEnd(newDoc.content)) && diffEnd.a <= range.from) {
+      let offset = newDoc.content.size - oldDoc.content.size;
+      this.anchorRange = { from: range.from + offset, to: range.to + offset };
     } else {
-      let { doc: doc3 } = this.view.state;
-      this.anchorRange = this.type == "singleClick" ? clickedRange(this.view, doc3, pos) : this.type == "doubleClick" ? getWordAt(doc3, pos.pos) : selectionForTripleClick(doc3, pos.inside, false);
-      this.anchorDoc = this.view.state.doc;
+      let base2 = docBase(this.view);
+      let pos = this.view.posAtCoords({ left: this.anchorOffset.x + base2.x, top: this.anchorOffset.y + base2.y });
+      if (!pos) {
+        this.anchorRange = null;
+      } else {
+        this.anchorRange = this.type == "singleClick" ? clickedRange(this.view, newDoc, pos) : this.type == "doubleClick" ? getWordAt(newDoc, pos.pos) : selectionForTripleClick(newDoc, pos.inside, false);
+      }
     }
+    this.anchorDoc = newDoc;
   }
 };
 function docBase(view) {
@@ -33670,27 +33761,32 @@ var DecorationSet = class _DecorationSet {
   document.
   */
   map(mapping, doc3, options) {
+    var _a;
     if (this == empty || mapping.maps.length == 0)
       return this;
-    return this.mapInner(mapping, doc3, 0, 0, options || noSpec);
+    let composed = StepMap.empty;
+    for (let i = mapping.from; i < mapping.to; i++)
+      composed = composed.compose(mapping.maps[i]);
+    return this.mapInner(doc3, 0, 0, { mapping, composed, onRemove: (_a = options === null || options === void 0 ? void 0 : options.onRemove) !== null && _a !== void 0 ? _a : () => {
+    } });
   }
   /**
   @internal
   */
-  mapInner(mapping, node, offset, oldOffset, options) {
+  mapInner(node, offset, oldOffset, cx) {
     let newLocal;
     if (this.local.length) {
       let cur = new FragmentCursor(node.content);
       for (let i = 0; i < this.local.length; i++) {
-        let mapped = this.local[i].map(mapping, offset, oldOffset);
+        let mapped = this.local[i].map(cx.mapping, offset, oldOffset);
         if (mapped && mapped.type.valid(node, mapped, cur))
           (newLocal || (newLocal = [])).push(mapped);
-        else if (options.onRemove)
-          options.onRemove(this.local[i].spec);
+        else if (cx.onRemove)
+          cx.onRemove(this.local[i].spec);
       }
     }
     if (this.children.length)
-      return mapChildren(this.children, newLocal || [], mapping, node, offset, oldOffset, options);
+      return mapChildren(this.children, newLocal || [], node, offset, oldOffset, cx);
     else
       return newLocal ? new _DecorationSet(newLocal.sort(byPos), none) : empty;
   }
@@ -33924,27 +34020,25 @@ var DecorationGroup = class _DecorationGroup {
       this.members[i].forEachSet(f);
   }
 };
-function mapChildren(oldChildren, newLocal, mapping, node, offset, oldOffset, options) {
-  let children = oldChildren.slice();
-  for (let i = 0, baseOffset = oldOffset; i < mapping.maps.length; i++) {
-    let moved = 0;
-    mapping.maps[i].forEach((oldStart, oldEnd, newStart, newEnd) => {
-      let dSize = newEnd - newStart - (oldEnd - oldStart);
-      for (let i2 = 0; i2 < children.length; i2 += 3) {
-        let end = children[i2 + 1];
-        if (end < 0 || oldStart > end + baseOffset - moved)
-          continue;
-        let start = children[i2] + baseOffset - moved;
-        if (oldEnd >= start) {
-          children[i2 + 1] = oldStart <= start ? -2 : -1;
-        } else if (oldStart >= baseOffset && dSize) {
-          children[i2] += dSize;
-          children[i2 + 1] += dSize;
-        }
+function mapChildren(oldChildren, newLocal, node, offset, oldOffset, cx) {
+  let children = oldChildren.slice(), rs = cx.composed.ranges;
+  for (let i = 0; i < children.length; i += 3) {
+    let start = children[i], end = children[i + 1];
+    let startPos = start + oldOffset, endPos = end + oldOffset;
+    for (let j = 0; j < rs.length; ) {
+      let from2 = rs[j++], del2 = rs[j++], ins = rs[j++], to = from2 + del2;
+      if (from2 > endPos)
+        break;
+      if (to >= startPos) {
+        end = Math.min(end, from2 <= startPos ? -2 : -1);
+      } else if (from2 >= oldOffset && ins != del2) {
+        start += ins - del2;
+        if (end > -1)
+          end += ins - del2;
       }
-      moved += dSize;
-    });
-    baseOffset = mapping.maps[i].map(baseOffset, -1);
+    }
+    children[i] = start;
+    children[i + 1] = end;
   }
   let mustRebuild = false;
   for (let i = 0; i < children.length; i += 3)
@@ -33954,16 +34048,16 @@ function mapChildren(oldChildren, newLocal, mapping, node, offset, oldOffset, op
         children[i + 1] = -1;
         continue;
       }
-      let from2 = mapping.map(oldChildren[i] + oldOffset), fromLocal = from2 - offset;
+      let from2 = cx.mapping.map(oldChildren[i] + oldOffset), fromLocal = from2 - offset;
       if (fromLocal < 0 || fromLocal >= node.content.size) {
         mustRebuild = true;
         continue;
       }
-      let to = mapping.map(oldChildren[i + 1] + oldOffset, -1), toLocal = to - offset;
+      let to = cx.mapping.map(oldChildren[i + 1] + oldOffset, -1), toLocal = to - offset;
       let { index, offset: childOffset } = node.content.findIndex(fromLocal);
       let childNode = node.maybeChild(index);
       if (childNode && childOffset == fromLocal && childOffset + childNode.nodeSize == toLocal) {
-        let mapped = children[i + 2].mapInner(mapping, childNode, from2 + 1, oldChildren[i] + oldOffset + 1, options);
+        let mapped = children[i + 2].mapInner(childNode, from2 + 1, oldChildren[i] + oldOffset + 1, cx);
         if (mapped != empty) {
           children[i] = fromLocal;
           children[i + 1] = toLocal;
@@ -33977,8 +34071,8 @@ function mapChildren(oldChildren, newLocal, mapping, node, offset, oldOffset, op
       }
     }
   if (mustRebuild) {
-    let decorations = mapAndGatherRemainingDecorations(children, oldChildren, newLocal, mapping, offset, oldOffset, options);
-    let built = buildTree(decorations, node, 0, options);
+    let decorations = mapAndGatherRemainingDecorations(children, oldChildren, newLocal, offset, oldOffset, cx);
+    let built = buildTree(decorations, node, 0, cx);
     newLocal = built.local;
     for (let i = 0; i < children.length; i += 3)
       if (children[i + 1] < 0) {
@@ -34004,14 +34098,14 @@ function moveSpans(spans, offset) {
   }
   return result;
 }
-function mapAndGatherRemainingDecorations(children, oldChildren, decorations, mapping, offset, oldOffset, options) {
+function mapAndGatherRemainingDecorations(children, oldChildren, decorations, offset, oldOffset, cx) {
   function gather(set, oldOffset2) {
     for (let i = 0; i < set.local.length; i++) {
-      let mapped = set.local[i].map(mapping, offset, oldOffset2);
+      let mapped = set.local[i].map(cx.mapping, offset, oldOffset2);
       if (mapped)
         decorations.push(mapped);
-      else if (options.onRemove)
-        options.onRemove(set.local[i].spec);
+      else if (cx.onRemove)
+        cx.onRemove(set.local[i].spec);
     }
     for (let i = 0; i < set.children.length; i += 3)
       gather(set.children[i + 2], set.children[i] + oldOffset2 + 1);
@@ -56261,6 +56355,30 @@ async function applyPublicSiteSettings() {
   }
   const navLogo = isJcDark() ? s.logo_dark_url || s.logo_url : s.logo_url || s.logo_dark_url;
   const sidebarLogo = s.logo_dark_url || s.logo_url;
+  if (s.site_title) {
+    document.querySelectorAll(".jc-dynamic-brand-title").forEach((el) => {
+      el.textContent = s.site_title;
+    });
+    const profileBrandName = $("#cp-brand-name");
+    if (profileBrandName) profileBrandName.textContent = s.site_title;
+  }
+  if (navLogo) {
+    document.querySelectorAll(".jc-dynamic-brand-logo").forEach((img) => {
+      img.src = navLogo;
+      img.alt = "";
+      img.hidden = false;
+      const fallback = img.parentElement?.querySelector(".jc-brand-logo-fallback");
+      if (fallback) fallback.hidden = true;
+    });
+    const profileLogo = $("#cp-brand-logo");
+    if (profileLogo) {
+      profileLogo.src = navLogo;
+      profileLogo.alt = "";
+      profileLogo.hidden = false;
+      const profileFallback = $("#cp-brand-fallback");
+      if (profileFallback) profileFallback.hidden = true;
+    }
+  }
   if (navLogo) {
     const img = $("#site-logo-img");
     if (img) {

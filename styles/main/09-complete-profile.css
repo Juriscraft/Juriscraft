@@ -1,0 +1,346 @@
+/* Post-OAuth profile completion: branded, responsive, and visually distinct from the legacy auth card. */
+#v-complete-profile {
+  min-height: calc(100dvh - var(--header-h, 64px));
+  padding: clamp(20px, 4vw, 52px) 16px;
+  background:
+    radial-gradient(circle at 5% 8%, rgba(201,162,75,.13), transparent 22rem),
+    radial-gradient(circle at 95% 94%, rgba(47,111,98,.12), transparent 25rem),
+    #f4f7f6;
+}
+#v-complete-profile *, #v-complete-profile *::before, #v-complete-profile *::after { box-sizing: border-box; }
+#v-complete-profile button, #v-complete-profile input, #v-complete-profile select { font: inherit; }
+#v-complete-profile .jc-complete-profile-card {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(245px, .78fr) minmax(0, 1.62fr);
+  overflow: hidden;
+  border: 1px solid rgba(20,49,45,.09);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(21,46,42,.12), 0 3px 12px rgba(21,46,42,.05);
+}
+#v-complete-profile .jc-profile-rail {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3.4vw, 38px) clamp(21px, 3vw, 34px);
+  overflow: hidden;
+  color: #f5f7f4;
+  background: linear-gradient(155deg, #183d38 0%, #23584e 62%, #2f6f62 100%);
+}
+#v-complete-profile .jc-profile-rail::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 250px;
+  height: 250px;
+  right: -128px;
+  bottom: -116px;
+  border: 1px solid rgba(241,213,148,.24);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgba(241,213,148,.045), 0 0 0 52px rgba(241,213,148,.035);
+}
+#v-complete-profile .jc-profile-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: clamp(35px, 5vw, 66px);
+}
+#v-complete-profile .jc-profile-brand-mark {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.38);
+  border-radius: 14px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 6px 18px rgba(4,24,20,.2);
+}
+#v-complete-profile .jc-profile-brand-mark img {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+}
+#v-complete-profile .jc-profile-brand-fallback {
+  color: #23584e;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+#v-complete-profile .jc-profile-brand-name {
+  color: #fff;
+  font-family: var(--font-head, "Manrope", sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+#v-complete-profile .jc-profile-rail .jc-profile-kicker {
+  margin: 0 0 11px;
+  color: #e9cc83;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+#v-complete-profile .jc-profile-rail h1 {
+  max-width: 9ch;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-head, "Manrope", sans-serif);
+  font-size: clamp(29px, 3vw, 39px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+#v-complete-profile .jc-profile-rail-copy {
+  margin: 16px 0 24px;
+  color: rgba(245,247,244,.82);
+  font-size: 13px;
+  line-height: 1.7;
+}
+#v-complete-profile .jc-profile-trust {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: auto;
+  padding: 14px 13px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px;
+  background: rgba(7,25,22,.18);
+}
+#v-complete-profile .jc-profile-trust-mark {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #1b4e43;
+  background: #e9cc83;
+  font-size: 13px;
+  font-weight: 800;
+}
+#v-complete-profile .jc-profile-trust strong { display: block; margin-bottom: 3px; color: #fff; font-size: 11px; }
+#v-complete-profile .jc-profile-trust span:last-child { display: block; color: rgba(245,247,244,.75); font-size: 10px; line-height: 1.55; }
+#v-complete-profile .jc-profile-content { min-width: 0; padding: clamp(23px, 4vw, 42px); }
+#v-complete-profile .jc-profile-content-head { margin-bottom: 21px; }
+#v-complete-profile .jc-profile-content-head .eyebrow {
+  margin: 0 0 6px;
+  color: #2f6f62;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+#v-complete-profile .jc-profile-content-head h2 {
+  margin: 0 0 7px;
+  color: #172d29;
+  font-family: var(--font-head, "Manrope", sans-serif);
+  font-size: clamp(22px, 2.6vw, 29px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+#v-complete-profile .jc-profile-content-head p:last-child { max-width: 58ch; margin: 0; color: #687773; font-size: 12px; line-height: 1.65; }
+#v-complete-profile #cp-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 14px;
+}
+#v-complete-profile #cp-form > .jc-profile-fields { grid-column: 1 / -1; }
+#v-complete-profile .jc-profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 13px;
+  min-width: 0;
+}
+#v-complete-profile .jc-profile-fields #cp-cnic-note { grid-column: 1 / -1; }
+#v-complete-profile .jc-profile-account-fields .upload-label { align-self: end; margin: 0 0 -6px; }
+#v-complete-profile .jc-profile-account-fields .auth-select { align-self: start; }
+#v-complete-profile #cp-form > .jc-profile-photo,
+#v-complete-profile #cp-form > #cp-cnic-note,
+#v-complete-profile #cp-form > #cp-student-block,
+#v-complete-profile #cp-form > #cp-lawyer-block,
+#v-complete-profile #cp-form > #cp-msg,
+#v-complete-profile #cp-form > #cp-btn { grid-column: 1 / -1; }
+#v-complete-profile .jc-profile-photo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: 0 0 3px;
+  padding: 12px 14px;
+  border: 1px solid #e5ece9;
+  border-radius: 15px;
+  background: #f8faf9;
+}
+#v-complete-profile #cp-avatar-preview {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e8efec;
+  box-shadow: 0 0 0 1px #d7e3de, 0 4px 12px rgba(30,66,58,.12);
+}
+#v-complete-profile .jc-profile-photo-copy { min-width: 0; }
+#v-complete-profile .jc-profile-photo-copy strong { display: block; margin-bottom: 4px; color: #263d37; font-size: 12px; }
+#v-complete-profile .jc-profile-photo-copy .upload-label { margin: 0 0 5px; color: #263d37; font-size: 11px; font-weight: 700; }
+#v-complete-profile .jc-profile-photo-copy .role-note { margin: 0; color: #71817b; font-size: 10px; line-height: 1.45; }
+#v-complete-profile .input-group { position: relative; width: 100%; min-width: 0; height: 58px; }
+#v-complete-profile .input-group input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 58px;
+  padding: 20px 13px 7px;
+  border: 1px solid #dce6e2;
+  border-radius: 12px;
+  outline: 0;
+  color: #233832;
+  background: #fff;
+  font-size: 12px;
+  box-shadow: 0 1px 2px rgba(22,52,45,.025);
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+#v-complete-profile .input-group input:focus {
+  border-color: #4f8a7c;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(47,111,98,.12);
+}
+#v-complete-profile .input-group input[type="hidden"] { display: none; }
+#v-complete-profile .input-group label {
+  position: absolute;
+  top: 6px;
+  left: 13px;
+  z-index: 1;
+  max-width: calc(100% - 26px);
+  overflow: hidden;
+  color: #71817b;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#v-complete-profile .upload-label {
+  display: block;
+  align-self: end;
+  margin: 2px 0 -7px;
+  color: #33443e;
+  font-size: 10px;
+  font-weight: 700;
+}
+#v-complete-profile .upload-label span { color: #78847f; font-weight: 400; }
+#v-complete-profile .auth-select,
+#v-complete-profile .auth-file-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #dce6e2;
+  border-radius: 12px;
+  outline: none;
+  color: #263d37;
+  background: #fbfcfb;
+  font-size: 11px;
+}
+#v-complete-profile .auth-select:focus,
+#v-complete-profile .auth-file-input:focus { border-color: #4f8a7c; box-shadow: 0 0 0 3px rgba(47,111,98,.1); }
+#v-complete-profile .auth-file-input { padding: 7px; }
+#v-complete-profile .role-note { color: #72817b; font-size: 10px; line-height: 1.5; }
+#v-complete-profile #cp-cnic-note { margin: -6px 0 0; color: #a8483f; }
+#v-complete-profile .jc-role-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 13px;
+  align-content: start;
+  padding: 15px;
+  border: 1px solid #e3ebe7;
+  border-radius: 15px;
+  background: #f8faf9;
+}
+#v-complete-profile .jc-role-fields > .jc-role-heading { grid-column: 1 / -1; margin: 0; color: #29443c; font-size: 12px; font-weight: 700; }
+#v-complete-profile .jc-role-fields > .jc-role-description { grid-column: 1 / -1; margin: -7px 0 1px; color: #75837d; font-size: 10px; line-height: 1.5; }
+#v-complete-profile .jc-role-fields > .input-group,
+#v-complete-profile .jc-role-fields > .upload-label,
+#v-complete-profile .jc-role-fields > .auth-file-input,
+#v-complete-profile .jc-role-fields > .jc-liveness-box,
+#v-complete-profile .jc-role-fields > .su-inst-results,
+#v-complete-profile .jc-role-fields > .role-note,
+#v-complete-profile .jc-role-fields > button { grid-column: 1 / -1; }
+#v-complete-profile .jc-role-fields .input-group { margin-top: 2px; }
+#v-complete-profile .jc-role-fields .btn { justify-self: start; }
+#v-complete-profile #cp-institution-selected { margin: -5px 0 0; color: #2f6f62 !important; }
+#v-complete-profile .su-inst-results { z-index: 20; overflow: auto; max-height: 220px; border: 1px solid #dce6e2; border-radius: 12px; background: #fff; box-shadow: 0 12px 26px rgba(22,52,45,.12); }
+#v-complete-profile .su-inst-result-item { padding: 10px 12px; color: #263d37; cursor: pointer; }
+#v-complete-profile .su-inst-result-item:hover { background: #edf5f1; }
+#v-complete-profile .su-inst-result-sub { margin-top: 3px; color: #78847f; font-size: 10px; }
+#v-complete-profile .jc-liveness-box { padding: 12px; border: 1px dashed #cad9d3; border-radius: 13px; background: #fff; }
+#v-complete-profile .jc-liveness-box video { display: block; width: min(100%, 300px); aspect-ratio: 4 / 3; margin: 0 auto; object-fit: cover; background: #102522; }
+#v-complete-profile .jc-liveness-box > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#v-complete-profile #cp-msg { min-height: 1.35em; margin: -2px 0 0; color: #42524b; font-size: 11px; line-height: 1.45; }
+#v-complete-profile #cp-btn {
+  min-height: 48px;
+  border: 0;
+  border-radius: 13px;
+  color: #fff;
+  background: linear-gradient(110deg, #24584e, #2f6f62);
+  box-shadow: 0 8px 18px rgba(47,111,98,.2);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+#v-complete-profile #cp-btn:hover { transform: translateY(-1px); box-shadow: 0 11px 22px rgba(47,111,98,.24); filter: saturate(1.05); }
+#v-complete-profile #cp-btn:focus-visible,
+#v-complete-profile button:focus-visible,
+#v-complete-profile input:focus-visible,
+#v-complete-profile select:focus-visible { outline: 3px solid rgba(201,162,75,.7); outline-offset: 2px; }
+#v-complete-profile .jc-profile-footnote { margin: 12px 0 0; color: #83908b; font-size: 9px; line-height: 1.5; text-align: center; }
+
+/* Use the same current logo source for the login/signup brand marks. */
+#v-auth .brand-logo .jc-dynamic-brand-logo { width: 100%; height: 100%; padding: 5px; object-fit: contain; }
+#v-auth .brand-logo .jc-dynamic-brand-logo:not([hidden]) { display: block; }
+#v-auth .brand-logo .jc-dynamic-brand-logo[hidden] { display: none; }
+#v-auth .brand-logo .jc-brand-logo-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: #285d52; font-size: 18px; font-weight: 800; letter-spacing: -.06em; }
+#v-auth .brand-logo .jc-brand-logo-fallback[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  #v-complete-profile .jc-complete-profile-card { grid-template-columns: 1fr; border-radius: 22px; }
+  #v-complete-profile .jc-profile-rail { min-height: 0; padding: 22px 22px 24px; }
+  #v-complete-profile .jc-profile-brand { margin-bottom: 24px; }
+  #v-complete-profile .jc-profile-rail h1 { max-width: 15ch; font-size: 30px; }
+  #v-complete-profile .jc-profile-rail-copy { max-width: 62ch; margin: 10px 0 16px; }
+  #v-complete-profile .jc-profile-trust { margin-top: 0; }
+  #v-complete-profile .jc-profile-content { padding: 24px 22px 26px; }
+}
+@media (max-width: 520px) {
+  #v-complete-profile { padding: 16px 10px 24px; }
+  #v-complete-profile .jc-complete-profile-card { border-radius: 18px; }
+  #v-complete-profile .jc-profile-rail { padding: 19px 17px 21px; }
+  #v-complete-profile .jc-profile-brand { gap: 10px; margin-bottom: 19px; }
+  #v-complete-profile .jc-profile-brand-mark { width: 42px; height: 42px; flex-basis: 42px; border-radius: 12px; }
+  #v-complete-profile .jc-profile-brand-name { font-size: 12px; }
+  #v-complete-profile .jc-profile-rail h1 { font-size: 27px; }
+  #v-complete-profile .jc-profile-rail-copy { font-size: 12px; }
+  #v-complete-profile .jc-profile-content { padding: 20px 16px 22px; }
+  #v-complete-profile #cp-form { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #v-complete-profile #cp-form > * { grid-column: 1 / -1; }
+  #v-complete-profile .jc-profile-fields { grid-template-columns: minmax(0, 1fr); }
+  #v-complete-profile .jc-role-fields { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  #v-complete-profile .jc-profile-photo { gap: 11px; padding: 10px; }
+  #v-complete-profile .jc-profile-photo-copy .auth-file-input { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #v-complete-profile *, #v-complete-profile *::before, #v-complete-profile *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

@@ -10453,6 +10453,28 @@ async function applyPublicSiteSettings() {
   // the light-text ("dark background") variant.
   const navLogo = isJcDark() ? (s.logo_dark_url || s.logo_url) : (s.logo_url || s.logo_dark_url);
   const sidebarLogo = s.logo_dark_url || s.logo_url;
+  if (s.site_title) {
+    document.querySelectorAll(".jc-dynamic-brand-title").forEach(el => { el.textContent = s.site_title; });
+    const profileBrandName = $("#cp-brand-name");
+    if (profileBrandName) profileBrandName.textContent = s.site_title;
+  }
+  if (navLogo) {
+    document.querySelectorAll(".jc-dynamic-brand-logo").forEach(img => {
+      img.src = navLogo;
+      img.alt = "";
+      img.hidden = false;
+      const fallback = img.parentElement?.querySelector(".jc-brand-logo-fallback");
+      if (fallback) fallback.hidden = true;
+    });
+    const profileLogo = $("#cp-brand-logo");
+    if (profileLogo) {
+      profileLogo.src = navLogo;
+      profileLogo.alt = "";
+      profileLogo.hidden = false;
+      const profileFallback = $("#cp-brand-fallback");
+      if (profileFallback) profileFallback.hidden = true;
+    }
+  }
   if (navLogo) { const img = $("#site-logo-img"); if (img) { img.src = navLogo; img.alt = s.site_title || "Logo"; img.style.display = ""; } }
   if (sidebarLogo) {
     const img = $("#app-logo-img"); if (img) { img.src = sidebarLogo; img.alt = s.site_title || "Logo"; img.style.display = ""; }

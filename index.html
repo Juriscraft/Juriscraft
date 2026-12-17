@@ -126,6 +126,7 @@
 <link rel="stylesheet" href="/styles/main/06-components-lamp-login.css">
 <link rel="stylesheet" href="/styles/main/07-learning-teaching.css">
 <link rel="stylesheet" href="/styles/main/08-auth-template.css">
+<link rel="stylesheet" href="/styles/main/09-complete-profile.css">
 <link rel="stylesheet" href="/styles/syllabus.css">
 <link rel="stylesheet" href="/styles/jlsc-cabinet-elections.css">
 <link rel="stylesheet" href="/styles/jc-global.css">
@@ -2302,13 +2303,12 @@
       <div class="auth-card" id="authCard">
         <section class="auth-face login-panel" id="auth-login-face" data-auth-face="login" aria-label="Sign in">
           <div class="brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 100 100" role="img" aria-label="Scales of Justice">
-              <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
-              <path d="M50 20v57M34 78h32M41 28h18M50 23 31 31m19-8 19 8M31 31 21 52m0 0c2 8 18 8 20 0m9-29 20 8 10 20m0 0c2 8 18 8 20 0M50 78v6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M21 52h20m29 0h20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
+            <img class="jc-dynamic-brand-logo" src="" alt="" hidden>
+            <div class="jc-brand-logo-fallback">
+              <span>JC</span>
+            </div>
           </div>
-          <h2 class="brand-title">JURIS CRAFT PAKISTAN</h2>
+          <h2 class="brand-title jc-dynamic-brand-title">JURIS CRAFT PAKISTAN</h2>
           <p class="brand-subtitle">Your trusted legal workspace</p>
           <h3 class="form-title">Welcome back</h3>
           <p class="form-subtitle">Sign in to continue to your workspace.</p>
@@ -2361,13 +2361,12 @@
 
         <section class="auth-face signup-panel" id="auth-signup-face" data-auth-face="signup" aria-label="Create an account" aria-hidden="true" inert>
           <div class="brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 100 100" role="img" aria-label="Scales of Justice">
-              <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
-              <path d="M50 20v57M34 78h32M41 28h18M50 23 31 31m19-8 19 8M31 31 21 52m0 0c2 8 18 8 20 0m9-29 20 8 10 20m0 0c2 8 18 8 20 0M50 78v6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M21 52h20m29 0h20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
+            <img class="jc-dynamic-brand-logo" src="" alt="" hidden>
+            <div class="jc-brand-logo-fallback">
+              <span>JC</span>
+            </div>
           </div>
-          <h2 class="brand-title">JURIS CRAFT PAKISTAN</h2>
+          <h2 class="brand-title jc-dynamic-brand-title">JURIS CRAFT PAKISTAN</h2>
           <p class="brand-subtitle">Your trusted legal workspace</p>
           <h3 class="form-title">Create your workspace</h3>
           <p class="form-subtitle">Set up your personal legal workspace.</p>
@@ -2506,100 +2505,125 @@
   </main>
 </div>
 
-<div id="v-complete-profile" style="display:none;min-height:70vh;align-items:flex-start;justify-content:center;padding:40px 16px">
-  <main class="card detail-card" style="max-width:480px;width:100%;padding:clamp(22px,5vw,36px)">
-    <p class="eyebrow" style="margin:0 0 8px">ONE LAST STEP</p>
-    <h2 style="font-size:clamp(22px,5vw,28px);margin:0 0 6px">Complete your profile</h2>
-    <p class="panel-sub" style="margin:0 0 20px">You signed up with a social account — please fill in a few more details before continuing.</p>
-    <form class="auth-form" id="cp-form" novalidate>
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
-        <img id="cp-avatar-preview" src="" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--border,#333);display:none">
-        <div>
-          <label class="upload-label" for="cp-photo-file" style="margin:0">Profile photo</label>
-          <input class="auth-file-input" type="file" id="cp-photo-file" accept="image/*">
-        </div>
+<div id="v-complete-profile" style="display:none">
+  <main class="jc-complete-profile-card">
+    <aside class="jc-profile-rail">
+      <div class="jc-profile-brand">
+        <span class="jc-profile-brand-mark">
+          <img id="cp-brand-logo" src="" alt="" hidden>
+          <span class="jc-profile-brand-fallback" id="cp-brand-fallback">JC</span>
+        </span>
+        <span class="jc-profile-brand-name" id="cp-brand-name">Juris Craft Pakistan</span>
       </div>
-      <div class="input-group">
-        <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
-        <input type="text" id="cp-name" placeholder=" " autocomplete="name" aria-label="Full name">
-        <label for="cp-name">Full name</label>
+      <p class="jc-profile-kicker">ONE LAST STEP</p>
+      <h1>Complete your profile</h1>
+      <p class="jc-profile-rail-copy">Your sign-in is complete. Add the details needed to personalise your JurisCraft workspace and continue.</p>
+      <div class="jc-profile-trust">
+        <span class="jc-profile-trust-mark" aria-hidden="true">✓</span>
+        <div><strong>Secure profile setup</strong><span>Your details stay with your account and are used to provide the right workspace experience.</span></div>
       </div>
-      <div class="input-group">
-        <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
-        <input type="text" id="cp-fathers-name" placeholder=" " autocomplete="off" aria-label="Father's name">
-        <label for="cp-fathers-name">Father's name</label>
-      </div>
-      <div class="input-group">
-        <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
-        <input type="text" id="cp-whatsapp" placeholder=" " autocomplete="tel" inputmode="numeric" aria-label="WhatsApp number">
-        <label for="cp-whatsapp">WhatsApp number (e.g. 923001234567)</label>
-      </div>
-      <div class="input-group">
-        <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
-        <input type="text" id="cp-cnic" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="15" aria-label="CNIC">
-        <label for="cp-cnic">CNIC (XXXXX-XXXXXXX-X)</label>
-      </div>
-      <span class="role-note" id="cp-cnic-note" style="display:none">CNIC must be in the format XXXXX-XXXXXXX-X.</span>
-
-      <label class="upload-label" for="cp-role">I am a…</label>
-      <select class="auth-select" id="cp-role">
-        <option value="student">LL.B Student</option>
-        <option value="attendee">Webinar Attendee</option>
-        <option value="lawyer">Practicing Lawyer</option>
-        <option value="teacher">Teacher / Staff</option>
-        <option value="client">Client (of a lawyer here)</option>
-      </select>
-      <label class="upload-label" for="cp-event-category">Course / Event category</label>
-      <select class="auth-select" id="cp-event-category">
-        <option value="">Not sure yet / General</option>
-        <option value="webinar">Webinar</option>
-        <option value="workshop">Workshop</option>
-        <option value="class">Class</option>
-        <option value="training">Training</option>
-      </select>
-
-      <div id="cp-student-block" style="display:none">
-        <label class="upload-label" for="cp-institution-search">Institution (college / university)</label>
-        <div class="input-group" style="position:relative">
-          <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
-          <input type="text" id="cp-institution-search" placeholder=" " autocomplete="off" aria-label="Search institution">
-          <label for="cp-institution-search">Search your college / university…</label>
-          <input type="hidden" id="cp-institution-id">
-          <div id="cp-institution-results" class="su-inst-results" style="display:none"></div>
-        </div>
-        <div id="cp-institution-selected" class="role-note" style="display:none;color:var(--ok)"></div>
-        <button type="button" class="btn btn-ghost btn-sm" id="cp-institution-add-toggle" style="margin:6px 0">+ My institution isn't listed</button>
-        <div class="input-group" id="cp-institution-new-group" style="display:none">
-          <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
-          <input type="text" id="cp-institution-new" placeholder=" " autocomplete="off" aria-label="New institution name">
-          <label for="cp-institution-new">Institution name (will be submitted for approval)</label>
-        </div>
-        <label class="upload-label" for="cp-student-id">Student / Institution ID number</label>
-        <div class="input-group">
-          <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
-          <input type="text" id="cp-student-id" placeholder=" " autocomplete="off" aria-label="Student ID number">
-          <label for="cp-student-id">Student / Institution ID number</label>
-        </div>
-        <label class="upload-label" for="cp-student-card-file">Student card photo <span>(front side, for verification)</span></label>
-        <input class="auth-file-input" type="file" id="cp-student-card-file" accept="image/*">
-      </div>
-
-      <div id="cp-lawyer-block" style="display:none">
-        <label class="upload-label">Face verification <span>(live camera check — required for lawyer accounts)</span></label>
-        <div class="jc-liveness-box">
-          <video id="cp-liveness-video" autoplay muted playsinline style="width:100%;max-width:280px;border-radius:10px;background:#000"></video>
-          <canvas id="cp-liveness-canvas" style="display:none"></canvas>
-          <div id="cp-liveness-status" class="role-note" style="display:block;margin-top:6px">Press “Start camera”, look at the camera and blink twice.</div>
-          <div style="display:flex;gap:8px;margin-top:8px">
-            <button type="button" class="btn btn-ghost btn-sm" id="cp-liveness-start">Start camera</button>
-            <button type="button" class="btn btn-primary btn-sm" id="cp-liveness-capture" disabled>Capture &amp; verify</button>
+    </aside>
+    <section class="jc-profile-content">
+      <header class="jc-profile-content-head">
+        <p class="eyebrow">PROFILE DETAILS</p>
+        <h2>Tell us a little about you</h2>
+        <p>Complete the fields below to finish setting up your account. Choose the profile type that best describes you.</p>
+      </header>
+      <form class="auth-form" id="cp-form" novalidate>
+        <div class="jc-profile-photo">
+          <img id="cp-avatar-preview" src="" alt="Profile photo preview" style="display:none">
+          <div class="jc-profile-photo-copy">
+            <strong>Your profile photo</strong>
+            <label class="upload-label" for="cp-photo-file">Choose a photo <span>(optional)</span></label>
+            <input class="auth-file-input" type="file" id="cp-photo-file" accept="image/*">
+            <p class="role-note">A clear photo helps identify your profile across the workspace.</p>
           </div>
         </div>
-      </div>
 
-      <div id="cp-msg" class="auth-message" role="status" aria-live="polite"></div>
-      <button class="main-btn" type="submit" id="cp-btn">Save and continue</button>
-    </form>
+        <div class="jc-profile-fields">
+          <div class="input-group">
+            <input type="text" id="cp-name" placeholder=" " autocomplete="name" aria-label="Full name">
+            <label for="cp-name">Full name</label>
+          </div>
+          <div class="input-group">
+            <input type="text" id="cp-fathers-name" placeholder=" " autocomplete="off" aria-label="Father's name">
+            <label for="cp-fathers-name">Father's name</label>
+          </div>
+          <div class="input-group">
+            <input type="text" id="cp-whatsapp" placeholder=" " autocomplete="tel" inputmode="numeric" aria-label="WhatsApp number">
+            <label for="cp-whatsapp">WhatsApp number (e.g. 923001234567)</label>
+          </div>
+          <div class="input-group">
+            <input type="text" id="cp-cnic" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="15" aria-label="CNIC">
+            <label for="cp-cnic">CNIC (XXXXX-XXXXXXX-X)</label>
+          </div>
+          <span class="role-note" id="cp-cnic-note" style="display:none">CNIC must be in the format XXXXX-XXXXXXX-X.</span>
+        </div>
+
+        <div class="jc-profile-fields jc-profile-account-fields">
+          <label class="upload-label" for="cp-role">I am a…</label>
+          <select class="auth-select" id="cp-role">
+            <option value="student">LL.B Student</option>
+            <option value="attendee">Webinar Attendee</option>
+            <option value="lawyer">Practicing Lawyer</option>
+            <option value="teacher">Teacher / Staff</option>
+            <option value="client">Client (of a lawyer here)</option>
+          </select>
+          <label class="upload-label" for="cp-event-category">Course / Event category</label>
+          <select class="auth-select" id="cp-event-category">
+            <option value="">Not sure yet / General</option>
+            <option value="webinar">Webinar</option>
+            <option value="workshop">Workshop</option>
+            <option value="class">Class</option>
+            <option value="training">Training</option>
+          </select>
+        </div>
+
+        <div id="cp-student-block" class="jc-role-fields" style="display:none">
+          <p class="jc-role-heading">Student details</p>
+          <p class="jc-role-description">Add your institution and student identification details.</p>
+          <label class="upload-label" for="cp-institution-search">Institution (college / university)</label>
+          <div class="input-group" style="position:relative">
+            <input type="text" id="cp-institution-search" placeholder=" " autocomplete="off" aria-label="Search institution">
+            <label for="cp-institution-search">Search your college / university…</label>
+            <input type="hidden" id="cp-institution-id">
+            <div id="cp-institution-results" class="su-inst-results" style="display:none"></div>
+          </div>
+          <div id="cp-institution-selected" class="role-note" style="display:none"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="cp-institution-add-toggle">+ My institution isn't listed</button>
+          <div class="input-group" id="cp-institution-new-group" style="display:none">
+            <input type="text" id="cp-institution-new" placeholder=" " autocomplete="off" aria-label="New institution name">
+            <label for="cp-institution-new">Institution name (will be submitted for approval)</label>
+          </div>
+          <label class="upload-label" for="cp-student-id">Student / Institution ID number</label>
+          <div class="input-group">
+            <input type="text" id="cp-student-id" placeholder=" " autocomplete="off" aria-label="Student ID number">
+            <label for="cp-student-id">Student / Institution ID number</label>
+          </div>
+          <label class="upload-label" for="cp-student-card-file">Student card photo <span>(front side, for verification)</span></label>
+          <input class="auth-file-input" type="file" id="cp-student-card-file" accept="image/*">
+        </div>
+
+        <div id="cp-lawyer-block" class="jc-role-fields" style="display:none">
+          <p class="jc-role-heading">Lawyer verification</p>
+          <p class="jc-role-description">Complete the live face check to continue setting up a lawyer profile.</p>
+          <label class="upload-label">Face verification <span>(required for lawyer accounts)</span></label>
+          <div class="jc-liveness-box">
+            <video id="cp-liveness-video" autoplay muted playsinline></video>
+            <canvas id="cp-liveness-canvas" style="display:none"></canvas>
+            <div id="cp-liveness-status" class="role-note" style="display:block;margin-top:6px">Press “Start camera”, look at the camera and blink twice.</div>
+            <div>
+              <button type="button" class="btn btn-ghost btn-sm" id="cp-liveness-start">Start camera</button>
+              <button type="button" class="btn btn-primary btn-sm" id="cp-liveness-capture" disabled>Capture &amp; verify</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cp-msg" class="auth-message" role="status" aria-live="polite"></div>
+        <button class="main-btn" type="submit" id="cp-btn">Save and continue</button>
+        <p class="jc-profile-footnote">You can update your profile details later from your account settings.</p>
+      </form>
+    </section>
   </main>
 </div>
 

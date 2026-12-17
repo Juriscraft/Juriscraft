@@ -4,6 +4,7 @@ import fs from "node:fs";
 
 const read = (path) => fs.readFileSync(path, "utf8");
 const css = read("styles/main/08-auth-template.css");
+const profileCss = read("styles/main/09-complete-profile.css");
 const auth = read("scripts/app-main.js");
 const captcha = read("scripts/core/auth-turnstile.js");
 const index = read("index.html");
@@ -43,4 +44,19 @@ test("privacy policy explains how to request account and data deletion", () => {
   assert.match(privacy, /registered to your account/);
   assert.match(privacy, /delete or de-identify the account data we control/);
   assert.match(privacy, /payment-record obligations/);
+});
+
+test("OAuth profile completion uses live JurisCraft branding and responsive page styling", () => {
+  assert.match(index, /href="\/styles\/main\/09-complete-profile\.css"/);
+  assert.match(index, /id="cp-brand-logo"/);
+  assert.match(index, /id="cp-brand-name"/);
+  assert.match(index, /class="jc-dynamic-brand-logo"/);
+  assert.doesNotMatch(index, /Scales of Justice/);
+  assert.match(auth, /document\.querySelectorAll\("\.jc-dynamic-brand-logo"\)/);
+  assert.match(auth, /document\.querySelectorAll\("\.jc-dynamic-brand-title"\)/);
+  assert.match(profileCss, /@media \(max-width: 760px\)/);
+  assert.match(profileCss, /@media \(max-width: 520px\)/);
+  for (const id of ["cp-name", "cp-role", "cp-student-card-file", "cp-lawyer-block", "cp-btn"]) {
+    assert.match(index, new RegExp(`id="${id}"`));
+  }
 });
