@@ -8,7 +8,7 @@
 
 <!-- Primary title & description — overwritten at runtime from the Site Settings
      admin panel (see applyPublicSiteSettings()); these are just the first-paint fallback. -->
-<title id="meta-title">Juris Craft Pakistan — Legal Practice, Research, Drafting &amp; Law Student Councils</title>
+<title id="meta-title">Juris Craft Pakistan — Legal Research &amp; Law Student Councils</title>
 <meta id="meta-description" name="description" content="Juris Craft Pakistan is a legal practice, research, drafting, teaching, and Law Student Councils workspace for Pakistan.">
 <meta name="keywords" content="Juris Craft Pakistan, Pakistan Legal Library, Law Student Councils, JLSC, LAT Syllabus, LLB Pakistan, GAT Law, Legal Drafting Pakistan, Succession Calculator">
 <meta name="author" content="Juris Craft Pakistan">
@@ -126,6 +126,7 @@
 <link rel="stylesheet" href="/styles/main/06-components-lamp-login.css">
 <link rel="stylesheet" href="/styles/main/07-learning-teaching.css">
 <link rel="stylesheet" href="/styles/main/08-auth-template.css">
+<link rel="stylesheet" href="/styles/main/09-complete-profile.css">
 <link rel="stylesheet" href="/styles/syllabus.css">
 <link rel="stylesheet" href="/styles/jlsc-cabinet-elections.css">
 <link rel="stylesheet" href="/styles/jc-global.css">
@@ -210,95 +211,6 @@
 
   .jc-public-back:hover {
     color: var(--ink);
-  }
-
-  /* Footer: compact, left-to-right, aligned contact row */
-  footer .container.jc-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px 22px;
-    padding-block: 18px;
-  }
-
-  footer .jc-social {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .jc-foot-contact {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .jc-foot-contact-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 13px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    line-height: 1;
-    white-space: nowrap;
-    border: 1px solid color-mix(in srgb, var(--jc-gold, #d5a84b) 55%, transparent);
-    color: var(--jc-gold, #d5a84b);
-    background: color-mix(in srgb, var(--jc-gold, #d5a84b) 10%, transparent);
-    transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
-  }
-
-  .jc-foot-contact-btn:hover {
-    background: var(--jc-gold, #d5a84b);
-    color: #16222b;
-    transform: translateY(-1px);
-  }
-
-  .jc-foot-contact-btn svg {
-    width: 15px;
-    height: 15px;
-    flex: none;
-  }
-
-  .jc-foot-contact-whatsapp {
-    border-color: color-mix(in srgb, #25d366 55%, transparent);
-    color: #1f9c4e;
-    background: color-mix(in srgb, #25d366 10%, transparent);
-  }
-
-  .jc-foot-contact-whatsapp:hover {
-    background: #25d366;
-    color: #ffffff;
-  }
-
-  .jc-foot-contact-phone {
-    border-color: color-mix(in srgb, var(--jc-primary, #087f83) 55%, transparent);
-    color: var(--jc-primary, #087f83);
-    background: color-mix(in srgb, var(--jc-primary, #087f83) 10%, transparent);
-  }
-
-  .jc-foot-contact-phone:hover {
-    background: var(--jc-primary, #087f83);
-    color: #ffffff;
-  }
-
-  @media (max-width: 640px) {
-    footer .container.jc-foot {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .jc-foot-contact {
-      width: 100%;
-    }
-
-    .jc-foot-contact-btn {
-      flex: 1 1 auto;
-      justify-content: center;
-    }
   }
 
   .jc-public-title {
@@ -389,20 +301,32 @@
       color: #000000 !important;
     }
   }
+.su-inst-results{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--card-bg,#1a1a1a);border:1px solid var(--border,#333);border-radius:8px;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.su-inst-result-item{padding:9px 12px;cursor:pointer;font-size:13.5px}
+.su-inst-result-item:hover,.su-inst-result-item.active{background:var(--accent-soft,rgba(255,255,255,.08))}
+.su-inst-result-sub{font-size:11.5px;color:var(--muted,#888)}
+.tabs-sm{display:flex;gap:6px;flex-wrap:wrap}
+.tab-sm{padding:6px 14px;border-radius:999px;border:1px solid var(--border,#333);background:transparent;color:var(--text,#eee);font-size:13px;cursor:pointer}
+.tab-sm.is-active{background:var(--accent,#4f7cff);border-color:var(--accent,#4f7cff);color:#fff}
+.idv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.idv-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.idv-card-media{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.idv-thumb{width:110px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border,#333);display:block}
+.idv-thumb-empty{display:flex;align-items:center;justify-content:center;color:var(--muted,#888);font-size:12px}
+.idv-thumb-label{display:block;font-size:11px;color:var(--muted,#888);text-align:center;width:110px}
 </style>
 
 <script src="/scripts/jc-motion.js" defer></script>
   <link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
   <link rel="stylesheet" href="/styles/jc-public-theme.css?v=3">
-  <!-- The homepage's real title/description/OG/Twitter/JSON-LD tags are set
-       once, correctly, at the top of <head> (id="meta-title", id="og-title",
-       etc.). A generic per-page SEO auto-fill had duplicated weaker
-       "Index"-named tags here, later in the document, which silently
-       overrode the good ones (browsers/crawlers use the last matching meta
-       tag). Removed the duplicate block — no functional change, metadata
-       only, and the earlier canonical/robots/JSON-LD block is untouched. -->
-  <meta name="twitter:url" content="https://juriscraftpakistan.com/updated-files/index.html">
-  <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"Juris Craft Pakistan — Legal Practice, Research, Drafting & Law Student Councils","url":"https://juriscraftpakistan.com/updated-files/index.html","description":"Juris Craft Pakistan — Legal Practice, Research, Drafting & Law Student Councils — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"Juris Craft Pakistan — Legal Practice, Research, Drafting & Law Student Councils","item":"https://juriscraftpakistan.com/updated-files/index.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is this Juris Craft Pakistan page?","acceptedAnswer":{"@type":"Answer","text":"Juris Craft Pakistan provides this juris craft pakistan — legal practice, research, drafting & law student councils resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details."}}]}]}</script>
+  <meta name="description" content="Index — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.">
+  <meta property="og:title" content="Index">
+  <meta property="og:description" content="Index — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Index">
+  <meta name="twitter:description" content="Index — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.">
+  <meta name="twitter:url" content="https://juriscraftpakistan.com/">
+  <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"Index","url":"https://juriscraftpakistan.com/","description":"Index — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"Index","item":"https://juriscraftpakistan.com/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is this Juris Craft Pakistan page?","acceptedAnswer":{"@type":"Answer","text":"Juris Craft Pakistan provides this index resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details."}}]}]}</script>
 </head>
 <body>
   <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this index resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside>
@@ -646,20 +570,7 @@
       <li class="icon-content" id="jc-foot-social-facebook"><a href="https://www.facebook.com/share/1HFoED9qxm/" aria-label="Facebook" data-social="facebook" target="_blank" rel="noopener noreferrer"><div class="filled"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg></a><div class="tooltip">Facebook</div></li>
       <li class="icon-content" id="jc-foot-social-youtube"><a href="https://youtube.com/@juriscraftpakistan" aria-label="YouTube" data-social="youtube" target="_blank" rel="noopener noreferrer"><div class="filled"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z"/></svg></a><div class="tooltip">YouTube</div></li>
     </ul>
-    <div id="jc-foot-contact" class="jc-foot-contact">
-      <a class="jc-foot-contact-btn" href="mailto:info@juriscraftpakistan.com">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg>
-        <span>info@juriscraftpakistan.com</span>
-      </a>
-      <a class="jc-foot-contact-btn jc-foot-contact-whatsapp" href="https://wa.me/923106603523" target="_blank" rel="noopener noreferrer">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93a7.9 7.9 0 0 0-2.327-5.607M7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.447.099-.133.197-.512.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.447-1.076-.613-1.47-.16-.389-.323-.335-.447-.335a9 9 0 0 0-.38-.011c-.133 0-.347.05-.527.248-.183.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.336-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg>
-        <span>+92 310 6603523</span>
-      </a>
-      <a class="jc-foot-contact-btn jc-foot-contact-phone" href="tel:+923106603523">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58z"/></svg>
-        <span>+92 310 6603523</span>
-      </a>
-    </div>
+    <span id="jc-foot-contact" style="display:none"></span>
     <span>Secure, role-based access for every workspace</span>
     <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="#privacy">Privacy Policy</a><a href="#terms">Terms &amp; Conditions</a></nav>
   </div>
@@ -2392,13 +2303,12 @@
       <div class="auth-card" id="authCard">
         <section class="auth-face login-panel" id="auth-login-face" data-auth-face="login" aria-label="Sign in">
           <div class="brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 100 100" role="img" aria-label="Scales of Justice">
-              <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
-              <path d="M50 20v57M34 78h32M41 28h18M50 23 31 31m19-8 19 8M31 31 21 52m0 0c2 8 18 8 20 0m9-29 20 8 10 20m0 0c2 8 18 8 20 0M50 78v6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M21 52h20m29 0h20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
+            <img class="jc-dynamic-brand-logo" src="" alt="" hidden>
+            <div class="jc-brand-logo-fallback">
+              <span>JC</span>
+            </div>
           </div>
-          <h2 class="brand-title">JURIS CRAFT PAKISTAN</h2>
+          <h2 class="brand-title jc-dynamic-brand-title">JURIS CRAFT PAKISTAN</h2>
           <p class="brand-subtitle">Your trusted legal workspace</p>
           <h3 class="form-title">Welcome back</h3>
           <p class="form-subtitle">Sign in to continue to your workspace.</p>
@@ -2451,13 +2361,12 @@
 
         <section class="auth-face signup-panel" id="auth-signup-face" data-auth-face="signup" aria-label="Create an account" aria-hidden="true" inert>
           <div class="brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 100 100" role="img" aria-label="Scales of Justice">
-              <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
-              <path d="M50 20v57M34 78h32M41 28h18M50 23 31 31m19-8 19 8M31 31 21 52m0 0c2 8 18 8 20 0m9-29 20 8 10 20m0 0c2 8 18 8 20 0M50 78v6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M21 52h20m29 0h20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
+            <img class="jc-dynamic-brand-logo" src="" alt="" hidden>
+            <div class="jc-brand-logo-fallback">
+              <span>JC</span>
+            </div>
           </div>
-          <h2 class="brand-title">JURIS CRAFT PAKISTAN</h2>
+          <h2 class="brand-title jc-dynamic-brand-title">JURIS CRAFT PAKISTAN</h2>
           <p class="brand-subtitle">Your trusted legal workspace</p>
           <h3 class="form-title">Create your workspace</h3>
           <p class="form-subtitle">Set up your personal legal workspace.</p>
@@ -2467,6 +2376,11 @@
               <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
               <input type="text" id="su-name" placeholder=" " autocomplete="name" aria-label="Full name">
               <label for="su-name">Full name</label>
+            </div>
+            <div class="input-group">
+              <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+              <input type="text" id="su-fathers-name" placeholder=" " autocomplete="off" aria-label="Father's name">
+              <label for="su-fathers-name">Father's name</label>
             </div>
             <div class="input-group">
               <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
@@ -2482,6 +2396,17 @@
               <div class="password-meter-track"><div id="su-pw-meter-bar"></div></div>
               <span id="su-pw-meter-label"></span>
             </div>
+            <div class="input-group">
+              <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+              <input type="text" id="su-whatsapp" placeholder=" " autocomplete="tel" inputmode="numeric" aria-label="WhatsApp number">
+              <label for="su-whatsapp">WhatsApp number (e.g. 923001234567)</label>
+            </div>
+            <div class="input-group">
+              <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+              <input type="text" id="su-cnic" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="15" aria-label="CNIC">
+              <label for="su-cnic">CNIC (XXXXX-XXXXXXX-X)</label>
+            </div>
+            <span class="role-note" id="su-cnic-note" style="display:none">CNIC must be in the format XXXXX-XXXXXXX-X.</span>
             <label class="upload-label" for="su-photo-file">Profile photo <span>(optional)</span></label>
             <input class="auth-file-input" type="file" id="su-photo-file" accept="image/*">
             <label class="upload-label" for="su-role">I am a…</label>
@@ -2492,8 +2417,56 @@
               <option value="teacher">Teacher / Staff</option>
               <option value="client">Client (of a lawyer here)</option>
             </select>
+            <label class="upload-label" for="su-event-category">Course / Event category</label>
+            <select class="auth-select" id="su-event-category">
+              <option value="">Not sure yet / General</option>
+              <option value="webinar">Webinar</option>
+              <option value="workshop">Workshop</option>
+              <option value="class">Class</option>
+              <option value="training">Training</option>
+            </select>
             <span class="role-note" id="su-role-note" style="display:none">Lawyer and Teacher/Staff accounts need admin verification — your ID card will show as “under review” until approved.</span>
             <span class="role-note" id="su-role-note-client" style="display:none">Your account won't show any case until your lawyer links it to you — please share your account email with them.</span>
+
+            <div id="su-student-block" style="display:none">
+              <label class="upload-label" for="su-institution-search">Institution (college / university)</label>
+              <div class="input-group" style="position:relative">
+                <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+                <input type="text" id="su-institution-search" placeholder=" " autocomplete="off" aria-label="Search institution">
+                <label for="su-institution-search">Search your college / university…</label>
+                <input type="hidden" id="su-institution-id">
+                <div id="su-institution-results" class="su-inst-results" style="display:none"></div>
+              </div>
+              <div id="su-institution-selected" class="role-note" style="display:none;color:var(--ok)"></div>
+              <button type="button" class="btn btn-ghost btn-sm" id="su-institution-add-toggle" style="margin:6px 0">+ My institution isn't listed</button>
+              <div class="input-group" id="su-institution-new-group" style="display:none">
+                <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+                <input type="text" id="su-institution-new" placeholder=" " autocomplete="off" aria-label="New institution name">
+                <label for="su-institution-new">Institution name (will be submitted for approval)</label>
+              </div>
+
+              <label class="upload-label" for="su-student-id">Student / Institution ID number</label>
+              <div class="input-group">
+                <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+                <input type="text" id="su-student-id" placeholder=" " autocomplete="off" aria-label="Student ID number">
+                <label for="su-student-id">Student / Institution ID number</label>
+              </div>
+              <label class="upload-label" for="su-student-card-file">Student card photo <span>(front side, for verification)</span></label>
+              <input class="auth-file-input" type="file" id="su-student-card-file" accept="image/*">
+            </div>
+
+            <div id="su-lawyer-block" style="display:none">
+              <label class="upload-label">Face verification <span>(live camera check — required for lawyer accounts)</span></label>
+              <div class="jc-liveness-box">
+                <video id="su-liveness-video" autoplay muted playsinline style="width:100%;max-width:280px;border-radius:10px;background:#000"></video>
+                <canvas id="su-liveness-canvas" style="display:none"></canvas>
+                <div id="su-liveness-status" class="role-note" style="display:block;margin-top:6px">Press “Start camera”, look at the camera and blink twice.</div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <button type="button" class="btn btn-ghost btn-sm" id="su-liveness-start">Start camera</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="su-liveness-capture" disabled>Capture &amp; verify</button>
+                </div>
+              </div>
+            </div>
             <label class="terms-check">
               <input type="checkbox" id="su-terms" required>
               <span>I agree to the <a href="#terms" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a> and <a href="#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
@@ -2529,6 +2502,128 @@
     </form>
     <p id="verify-help" class="panel-sub" style="font-size:12px;text-align:left;margin:8px 0 0">Verification checks Juris Craft Pakistan’s public verification record only.</p>
     <div id="verify-result" aria-live="polite" style="margin-top:20px"></div>
+  </main>
+</div>
+
+<div id="v-complete-profile" style="display:none">
+  <main class="jc-complete-profile-card">
+    <aside class="jc-profile-rail">
+      <div class="jc-profile-brand">
+        <span class="jc-profile-brand-mark">
+          <img id="cp-brand-logo" src="" alt="" hidden>
+          <span class="jc-profile-brand-fallback" id="cp-brand-fallback">JC</span>
+        </span>
+        <span class="jc-profile-brand-name" id="cp-brand-name">Juris Craft Pakistan</span>
+      </div>
+      <p class="jc-profile-kicker">ONE LAST STEP</p>
+      <h1>Complete your profile</h1>
+      <p class="jc-profile-rail-copy">Your sign-in is complete. Add the details needed to personalise your JurisCraft workspace and continue.</p>
+      <div class="jc-profile-trust">
+        <span class="jc-profile-trust-mark" aria-hidden="true">✓</span>
+        <div><strong>Secure profile setup</strong><span>Your details stay with your account and are used to provide the right workspace experience.</span></div>
+      </div>
+    </aside>
+    <section class="jc-profile-content">
+      <header class="jc-profile-content-head">
+        <p class="eyebrow">PROFILE DETAILS</p>
+        <h2>Tell us a little about you</h2>
+        <p>Complete the fields below to finish setting up your account. Choose the profile type that best describes you.</p>
+      </header>
+      <form class="auth-form" id="cp-form" novalidate>
+        <div class="jc-profile-photo">
+          <img id="cp-avatar-preview" src="" alt="Profile photo preview" style="display:none">
+          <div class="jc-profile-photo-copy">
+            <strong>Your profile photo</strong>
+            <label class="upload-label" for="cp-photo-file">Choose a photo <span>(optional)</span></label>
+            <input class="auth-file-input" type="file" id="cp-photo-file" accept="image/*">
+            <p class="role-note">A clear photo helps identify your profile across the workspace.</p>
+          </div>
+        </div>
+
+        <div class="jc-profile-fields">
+          <div class="input-group">
+            <input type="text" id="cp-name" placeholder=" " autocomplete="name" aria-label="Full name">
+            <label for="cp-name">Full name</label>
+          </div>
+          <div class="input-group">
+            <input type="text" id="cp-fathers-name" placeholder=" " autocomplete="off" aria-label="Father's name">
+            <label for="cp-fathers-name">Father's name</label>
+          </div>
+          <div class="input-group">
+            <input type="text" id="cp-whatsapp" placeholder=" " autocomplete="tel" inputmode="numeric" aria-label="WhatsApp number">
+            <label for="cp-whatsapp">WhatsApp number (e.g. 923001234567)</label>
+          </div>
+          <div class="input-group">
+            <input type="text" id="cp-cnic" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="15" aria-label="CNIC">
+            <label for="cp-cnic">CNIC (XXXXX-XXXXXXX-X)</label>
+          </div>
+          <span class="role-note" id="cp-cnic-note" style="display:none">CNIC must be in the format XXXXX-XXXXXXX-X.</span>
+        </div>
+
+        <div class="jc-profile-fields jc-profile-account-fields">
+          <label class="upload-label" for="cp-role">I am a…</label>
+          <select class="auth-select" id="cp-role">
+            <option value="student">LL.B Student</option>
+            <option value="attendee">Webinar Attendee</option>
+            <option value="lawyer">Practicing Lawyer</option>
+            <option value="teacher">Teacher / Staff</option>
+            <option value="client">Client (of a lawyer here)</option>
+          </select>
+          <label class="upload-label" for="cp-event-category">Course / Event category</label>
+          <select class="auth-select" id="cp-event-category">
+            <option value="">Not sure yet / General</option>
+            <option value="webinar">Webinar</option>
+            <option value="workshop">Workshop</option>
+            <option value="class">Class</option>
+            <option value="training">Training</option>
+          </select>
+        </div>
+
+        <div id="cp-student-block" class="jc-role-fields" style="display:none">
+          <p class="jc-role-heading">Student details</p>
+          <p class="jc-role-description">Add your institution and student identification details.</p>
+          <label class="upload-label" for="cp-institution-search">Institution (college / university)</label>
+          <div class="input-group" style="position:relative">
+            <input type="text" id="cp-institution-search" placeholder=" " autocomplete="off" aria-label="Search institution">
+            <label for="cp-institution-search">Search your college / university…</label>
+            <input type="hidden" id="cp-institution-id">
+            <div id="cp-institution-results" class="su-inst-results" style="display:none"></div>
+          </div>
+          <div id="cp-institution-selected" class="role-note" style="display:none"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="cp-institution-add-toggle">+ My institution isn't listed</button>
+          <div class="input-group" id="cp-institution-new-group" style="display:none">
+            <input type="text" id="cp-institution-new" placeholder=" " autocomplete="off" aria-label="New institution name">
+            <label for="cp-institution-new">Institution name (will be submitted for approval)</label>
+          </div>
+          <label class="upload-label" for="cp-student-id">Student / Institution ID number</label>
+          <div class="input-group">
+            <input type="text" id="cp-student-id" placeholder=" " autocomplete="off" aria-label="Student ID number">
+            <label for="cp-student-id">Student / Institution ID number</label>
+          </div>
+          <label class="upload-label" for="cp-student-card-file">Student card photo <span>(front side, for verification)</span></label>
+          <input class="auth-file-input" type="file" id="cp-student-card-file" accept="image/*">
+        </div>
+
+        <div id="cp-lawyer-block" class="jc-role-fields" style="display:none">
+          <p class="jc-role-heading">Lawyer verification</p>
+          <p class="jc-role-description">Complete the live face check to continue setting up a lawyer profile.</p>
+          <label class="upload-label">Face verification <span>(required for lawyer accounts)</span></label>
+          <div class="jc-liveness-box">
+            <video id="cp-liveness-video" autoplay muted playsinline></video>
+            <canvas id="cp-liveness-canvas" style="display:none"></canvas>
+            <div id="cp-liveness-status" class="role-note" style="display:block;margin-top:6px">Press “Start camera”, look at the camera and blink twice.</div>
+            <div>
+              <button type="button" class="btn btn-ghost btn-sm" id="cp-liveness-start">Start camera</button>
+              <button type="button" class="btn btn-primary btn-sm" id="cp-liveness-capture" disabled>Capture &amp; verify</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cp-msg" class="auth-message" role="status" aria-live="polite"></div>
+        <button class="main-btn" type="submit" id="cp-btn">Save and continue</button>
+        <p class="jc-profile-footnote">You can update your profile details later from your account settings.</p>
+      </form>
+    </section>
   </main>
 </div>
 
@@ -2621,6 +2716,8 @@
         <a class="side-link" data-panel="attendeecontrol" href="/dashboard" title="Control what Attendees can see and do, panel by panel"><span class="ic ic-user"></span> Attendee Control</a>
         <a class="side-link" data-panel="reportslog" href="/dashboard" id="reportslog-nav-link" title="Read-only legal-content and student-ID/certificate audit trails"><span class="ic ic-book"></span> Reports &amp; Activity Logs</a>
         <a class="side-link" data-panel="studentids" href="/dashboard" id="studentids-nav-link" style="display:none" title="Issue, renew or revoke student ID cards"><span class="ic ic-grad"></span> Student IDs</a>
+        <a class="side-link" data-panel="idverify" href="/dashboard" id="idverify-nav-link" style="display:none" title="Review face-liveness selfies and student cards; approve or reject identity verifications"><span class="ic ic-user"></span> Identity Verifications</a>
+        <a class="side-link" data-panel="instapprove" href="/dashboard" id="instapprove-nav-link" style="display:none" title="Approve user-submitted colleges and universities into the institutions directory"><span class="ic ic-grad"></span> Institution Approvals</a>
       </div>
     </div>
     <!-- Sign Out is a bottom utility, not a business module. -->
@@ -2665,7 +2762,7 @@
           <span class="ic ic-chev" style="width:10px;height:10px;color:var(--faint)"></span>
         </div>
         <div class="dd-menu" id="user-dd-menu">
-          <a class="dd-item" href="/dashboard"><span class="ic ic-sm ic-user"></span>Profile</a>
+          <a class="dd-item" href="/dashboard" data-panel="myid" id="menu-myprofile"><span class="ic ic-sm ic-user"></span>My Profile</a>
           <div class="dd-div"></div>
           <a class="dd-item danger" href="/logout" id="menu-signout"><span class="ic ic-sm ic-logout"></span>Sign out</a>
         </div>
@@ -2690,6 +2787,7 @@
     <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="traininghub">Trainings</button>
     <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="workshophub">Workshops</button>
     <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="webinars">Webinars &amp; Sessions</button>
+    <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="attendance">Attendance</button>
     <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="assignments">Assignments</button>
     <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="results">Results</button>
     <button type="button" class="jk-modal-tab" role="tab" data-hub-tab="coursenotes">Course Notes</button>
@@ -2931,6 +3029,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js" defer></script>
 <script src="/scripts/app-part1.js"></script>
 <script src="/scripts/app-part2.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
