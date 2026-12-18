@@ -13,9 +13,7 @@
     <button class="jc-public-mobile-toggle" type="button" aria-expanded="false" aria-controls="${NAV_ID}-links" aria-label="Open navigation"><span></span><span></span><span></span></button>
     <div class="jc-public-links" id="${NAV_ID}-links">
       <a href="/about">About</a>
-      <div class="jc-public-menu"><button type="button" aria-expanded="false">Services in Practice <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
-        <a href="/case-management">Case Management &amp; Litigation Support</a><a href="/succession">Succession &amp; Inheritance</a><a href="/drafting">Drafting &amp; Applications</a><a href="/legal-research">Legal Research</a><span class="jc-public-label">Practice Areas</span><a href="/practice-area?area=civil-law">Civil Law</a><a href="/practice-area?area=criminal-law">Criminal Law</a><a href="/practice-area?area=family-law">Family Law</a><a href="/practice-area?area=taxation-law">Taxation Law</a><a href="/practice-area?area=corporate-commercial-law">Corporate &amp; Commercial</a>
-      </div></div>
+      <a href="/services.html">Services</a>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teaching &amp; Training <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/courses">Courses</a><a href="/courses/training">Trainings</a><a href="/courses/webinar">Webinars</a><a href="/courses/workshop">Workshops</a><a href="/courses/seminar">Sessions &amp; Seminars</a><a href="/syllabus-overview">Syllabus</a>
       </div></div>

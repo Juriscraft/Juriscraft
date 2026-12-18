@@ -232,6 +232,13 @@ function closeAppNav(){
 }
 document.addEventListener("keydown", function(e){ if(e.key === "Escape" && document.getElementById("app-nav")?.classList.contains("open")) closeAppNav(); });
 
+// Phase 1 Services & Practice Areas admin surface. Keep the fixed app-bundle.js
+// unchanged; this source-side loader mounts the additive Site Settings tab.
+(() => {
+  const load = () => import("/scripts/services-admin-panel.js").catch((err) => console.warn("Services admin panel unavailable", err));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true }); else load();
+})();
+
 // ---- toast ----
 function toast(msg, isErr){
   var c = document.getElementById("toast-container");

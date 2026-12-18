@@ -39,19 +39,7 @@
 <nav class="mainnav">
   <a href="/">Home</a>
   <a href="/about">About</a>
-  <div class="dropdown">
-    <a href="/services">Services in Practice ▾</a>
-    <div class="dropdown-menu">
-      <a href="/case-management">Case Management &amp; Litigation Support</a>
-      <a href="/drafting">Drafting &amp; Applications</a>
-      <a href="/legal-research">Legal Research</a>
-      <a href="/succession">Succession &amp; Inheritance</a>
-      <div class="submenu">
-        <span>Practice Areas ▸</span>
-        <div class="dropdown-menu submenu-menu" id="nav-area-menu"></div>
-      </div>
-    </div>
-  </div>
+  <a href="/services.html">Services</a>
   <div class="dropdown">
     <a href="#">Teaching &amp; Training ▾</a>
     <div class="dropdown-menu">
@@ -91,35 +79,27 @@
 <h1>Services in Practice</h1>
 <p>Where the JurisCraft Pakistan workspace is used in active practice.</p>
 </div>
-<a class="card card-link" href="/case-management"><strong>Case Management &amp; Litigation Support</strong><p>Matters, hearings, parties and documents tracked from filing through disposal.</p></a>
-<a class="card card-link" href="/succession"><strong>Succession &amp; Inheritance</strong><p>Muslim (Hanafi) intestate succession calculation — free calculator, no sign-in needed.</p></a>
-<a class="card card-link" href="/drafting"><strong>Drafting &amp; Applications</strong><p>Notices, petitions, affidavits, bail/injunction applications and the Moot Memorial workflow.</p></a>
-<a class="card card-link" href="/legal-research"><strong>Legal Research</strong><p>Constitution, federal and provincial statutes, and case law — searchable, sourced and dated.</p></a>
-<div class="card"><strong>Teaching &amp; Training</strong><p>Structured courses, assignments, grading and certification for law students and trainees. See <a href="/courses">Courses</a> and <a href="/training">Training</a>.</p></div>
-
-<h2 class="h-section">Practice Areas</h2>
-<p>Choose a practice area for its overview, trial procedure, eligibility criteria, enrolment and a contact form.</p>
-<div class="jc-price-grid" id="practice-area-grid">Loading…</div>
+<h2 class="h-section">Services &amp; Practice Areas</h2>
+<p>One directory for the audited service, practice-area, learning, library and publication surfaces. Existing detail pages remain available at their current URLs.</p>
+<div class="jc-price-grid" id="legal-services-grid" aria-live="polite">Loading services…</div>
 <script type="module">
-  // Nav "Practice Areas" submenu is handled site-wide by /scripts/jc-nav-areas.js
-  // (included in <head>) — this block only fills the on-page grid below.
   import "/scripts/jc-supabase.js";
-  const grid = document.getElementById('practice-area-grid');
-  const { data, error } = await window.jcSupabase
-    .from('practice_areas')
-    .select('name,slug')
-    .order('sort_order');
+  const grid = document.getElementById('legal-services-grid');
+  const fallback = [
+    ['Case Management & Litigation Support','/case-management.html','Matters, hearings, parties and documents tracked from filing through disposal.'],
+    ['Succession & Inheritance','/succession.html','Muslim (Hanafi) intestate succession calculation and supporting workflow.'],
+    ['Drafting & Applications','/drafting.html','Notices, petitions, affidavits, bail/injunction applications and the Moot Memorial workflow.'],
+    ['Pakistan Legal Research','/legal-research.html','Constitution, federal and provincial statutes, and case law — searchable, sourced and dated.'],
+    ['Teaching & Training','/training.html','Structured courses, assignments, grading and certification for law students and trainees.']
+  ];
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeRoute = (value) => { const route = String(value || ''); return /^\/[A-Za-z0-9_./?#=&%-]+$/.test(route) ? route : '/services.html'; };
+  const card = (row) => { const title = row.title || row[0]; const summary = row.summary || row[2]; const category = row.category || 'Service'; const route = safeRoute(row.route || row[1]); return `<a class="card card-link" href="${route}"><span class="jc-eyebrow">${esc(category)}</span><strong>${esc(title)}</strong><p>${esc(summary)}</p></a>`; };
+  const { data, error } = await window.jcSupabase.from('legal_services').select('title,category,summary,route,sort_order').eq('is_published', true).order('sort_order');
   if (error || !data) {
-    grid.textContent = 'Practice areas are temporarily unavailable.';
+    grid.innerHTML = fallback.map(card).join('');
   } else {
-    grid.innerHTML = '';
-    data.forEach(function(row){
-      var a = document.createElement('a');
-      a.href = '/practice-area?area=' + encodeURIComponent(row.slug);
-      a.textContent = row.name;
-      a.style.cssText = 'display:block;padding:10px 12px;border:1px solid var(--border);border-radius:10px;color:var(--ink);text-decoration:none;font-size:.9rem';
-      grid.appendChild(a);
-    });
+    grid.innerHTML = data.length ? data.map(card).join('') : fallback.map(card).join('');
   }
 </script>
 
