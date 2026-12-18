@@ -44919,7 +44919,7 @@ function wire(formId, msgId, btnId, run3) {
       await run3(msg);
     } catch (err) {
       msg.style.color = "var(--danger)";
-      msg.textContent = err.message || "Something went wrong. Please try again.";
+      msg.textContent = jcErrMsg(err);
     } finally {
       btn.disabled = false;
     }
@@ -45072,7 +45072,15 @@ async function saveMyProfile() {
     if (msg) msg.textContent = "Name is required.";
     return;
   }
-  const patch = { full_name: name, whatsapp_number: val("pe-whatsapp") || null };
+  const cnic = val("pe-cnic");
+  if (cnic && !jcCnicValid(cnic)) {
+    if (msg) {
+      msg.style.color = "var(--danger)";
+      msg.textContent = "Please enter CNIC as XXXXX-XXXXXXX-X.";
+    }
+    return;
+  }
+  const patch = { full_name: name, whatsapp_number: val("pe-whatsapp") || null, cnic: cnic || null };
   const file = $("#pe-photo-file")?.files?.[0];
   if (file) {
     const err = jcValidateUploadFile(file);
@@ -45118,6 +45126,9 @@ function jcCnicFormat(raw) {
 function jcCnicValid(v) {
   return /^\d{5}-\d{7}-\d$/.test(v || "");
 }
+$("#pe-cnic")?.addEventListener("input", (e) => {
+  e.target.value = jcCnicFormat(e.target.value);
+});
 $("#su-cnic")?.addEventListener("input", (e) => {
   e.target.value = jcCnicFormat(e.target.value);
 });
@@ -46969,6 +46980,7 @@ function initPanels() {
     <div class="field-row" style="grid-template-columns:2fr 2fr">
      <div class="field-group"><label class="field-label">Full name</label><input class="input" id="pe-name"></div>
      <div class="field-group"><label class="field-label">WhatsApp number (so admins/teachers can message you)</label><input class="input" id="pe-whatsapp" placeholder="923001234567 \u2014 country code, no + or spaces"></div>
+     <div class="field-group"><label class="field-label">CNIC</label><input class="input" id="pe-cnic" placeholder="XXXXX-XXXXXXX-X"><div class="field-msg" id="pe-cnic-note"></div></div>
     </div>
     <div class="field-group"><label class="field-label">Profile photo (image, max 5MB)</label><input class="input" id="pe-photo-file" type="file" accept="image/*"></div>
     <div class="form-actions">
@@ -51433,9 +51445,10 @@ async function initMyId() {
   const { data: cards } = await supabase.from("student_ids").select("*").eq("user_id", user.id).in("status", ["active", "pending_approval"]).order("issued_at", { ascending: false }).limit(1);
   const card = (cards || []).find((c) => c.status === "active") || null;
   const pendingCard = !card ? (cards || []).find((c) => c.status === "pending_approval") : null;
-  const { data: profile } = await supabase.from("profiles").select("full_name, avatar_url, whatsapp_number").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("full_name, avatar_url, whatsapp_number, cnic").eq("id", user.id).maybeSingle();
   if ($("#pe-name")) $("#pe-name").value = profile?.full_name || "";
   if ($("#pe-whatsapp")) $("#pe-whatsapp").value = profile?.whatsapp_number || "";
+  if ($("#pe-cnic")) $("#pe-cnic").value = profile?.cnic || "";
   try {
     await applyPublicSiteSettings();
   } catch (e) {
@@ -55981,6 +55994,13 @@ function jcErrMsg(error) {
   if (/invalid key/i.test(m)) return "That file name has characters the storage service can't accept.";
   if (/row-level security/i.test(m) || /permission denied/i.test(m)) return "You don't have access to do that.";
   if (/network/i.test(m) || /fetch/i.test(m)) return "Network error \u2014 check your connection and try again.";
+  if (error.code === "23505" || /duplicate key value violates unique constraint/i.test(m)) {
+    if (/profiles_cnic_unique_restricted/.test(m)) return "This CNIC is already registered on another account.";
+    if (/profiles_member_id_key/.test(m)) return "That member ID is already assigned to another account.";
+    if (/profiles_pkey/.test(m)) return "An account for this user already exists.";
+    if (!error.code && /already exists/i.test(m)) return "A file with that name already exists.";
+    return "This already exists \u2014 please use a different value.";
+  }
   if (/duplicate/i.test(m)) return "A file with that name already exists.";
   return m;
 }
