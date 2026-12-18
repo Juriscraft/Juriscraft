@@ -23125,7 +23125,7 @@ async function loadJlscRegistrationAdminList() {
     return;
   }
   const cnicList = [...new Set(rows.map((r) => r.cnic).filter(Boolean))];
-  const { data: linkedProfiles } = cnicList.length ? await supabase3.from("profiles").select("id,cnic,role,profile_completed,identity_duplicate_allowed,profile_completion_override").in("cnic", cnicList) : { data: [] };
+  const { data: linkedProfiles } = cnicList.length ? await supabase3.from("profiles").select("id,cnic,role,profile_completed,identity_duplicate_allowed,profile_completion_override,member_id").in("cnic", cnicList) : { data: [] };
   const profileByCnic = new Map((linkedProfiles || []).map((p) => [p.cnic, p]));
   box.innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>Applicant</th><th>Position / tier</th><th>Status</th><th>Account status</th><th>Documents</th><th>Submitted</th><th>Actions</th></tr></thead><tbody>${rows.map((r) => {
     const linked = profileByCnic.get(r.cnic);
@@ -23135,7 +23135,7 @@ async function loadJlscRegistrationAdminList() {
       if (!linked.profile_completed) bits.push("profile incomplete");
       if (linked.identity_duplicate_allowed) bits.push("duplicate-exempt");
       if (linked.profile_completion_override) bits.push("admin override on");
-      accountState = bits.length ? bits.join(", ") : "OK";
+      accountState = (linked.member_id ? linked.member_id + " \u2014 " : "") + (bits.length ? bits.join(", ") : "OK");
     }
     return `
     <tr data-reg-id="${esc3(r.id)}" data-cnic="${esc3(r.cnic || "")}">
@@ -45080,7 +45080,14 @@ async function saveMyProfile() {
     }
     return;
   }
-  const patch = { full_name: name, whatsapp_number: val("pe-whatsapp") || null, cnic: cnic || null };
+  const patch = { full_name: name, whatsapp_number: val("pe-whatsapp") || null, cnic: cnic || null, fathers_name: val("pe-fathers-name") || null, student_id_number: val("pe-student-id") || null, default_event_category: val("pe-event-category") || null };
+  const isStudent = $("#pe-student-block") && $("#pe-student-block").style.display !== "none";
+  if (isStudent) {
+    const institutionId = $("#pe-institution-id")?.value || "";
+    const institutionNew = $("#pe-institution-new")?.value.trim() || "";
+    patch.institution_id = institutionId || null;
+    patch.institution_pending_name = institutionNew || null;
+  }
   const file = $("#pe-photo-file")?.files?.[0];
   if (file) {
     const err = jcValidateUploadFile(file);
@@ -45101,6 +45108,29 @@ async function saveMyProfile() {
       return;
     }
     patch.avatar_url = supabase.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+  }
+  if (isStudent) {
+    const cardFile = $("#pe-student-card-file")?.files?.[0];
+    if (cardFile) {
+      const err = jcValidateUploadFile(cardFile);
+      if (err || !cardFile.type.startsWith("image/")) {
+        if (msg) {
+          msg.style.color = "var(--danger)";
+          msg.textContent = err || "Student card photo must be an image.";
+        }
+        return;
+      }
+      const path = `${user.id}/student-card-${Date.now()}-${cardFile.name}`;
+      const up = await supabase.storage.from("student-photos").upload(path, cardFile, { upsert: true });
+      if (up.error) {
+        if (msg) {
+          msg.style.color = "var(--danger)";
+          msg.textContent = jcErrMsg(up.error);
+        }
+        return;
+      }
+      patch.student_card_url = supabase.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+    }
   }
   const r = await supabase.from("profiles").update(patch).eq("id", user.id);
   if (r.error) {
@@ -45128,6 +45158,43 @@ function jcCnicValid(v) {
 }
 $("#pe-cnic")?.addEventListener("input", (e) => {
   e.target.value = jcCnicFormat(e.target.value);
+});
+var jcPeInstSearchTimer = null;
+$("#pe-institution-search")?.addEventListener("input", (e) => {
+  $("#pe-institution-id").value = "";
+  const q = e.target.value.trim();
+  clearTimeout(jcPeInstSearchTimer);
+  const box = $("#pe-institution-results");
+  if (!q) { if (box) box.style.display = "none"; return; }
+  jcPeInstSearchTimer = setTimeout(async () => {
+    const { data, error } = await sb.from("institutions").select("id,name,short_name,city")
+      .or(`name.ilike.%${q}%,short_name.ilike.%${q}%,city.ilike.%${q}%`).limit(12);
+    if (!box) return;
+    if (error || !data || !data.length) { box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">No match \u2014 try \u201c+ My institution isn\u2019t listed\u201d below.</div>`; box.style.display = ""; return; }
+    box.innerHTML = data.map(i => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
+    box.style.display = "";
+  }, 300);
+});
+$("#pe-institution-results")?.addEventListener("click", (e) => {
+  const item = e.target.closest(".su-inst-result-item[data-id]"); if (!item) return;
+  $("#pe-institution-id").value = item.dataset.id;
+  $("#pe-institution-search").value = item.dataset.name;
+  const sel = $("#pe-institution-selected");
+  if (sel) { sel.textContent = "Selected: " + item.dataset.name; sel.style.display = ""; }
+  $("#pe-institution-results").style.display = "none";
+  const grp = $("#pe-institution-new-group"); if (grp) grp.style.display = "none";
+  const newInput = $("#pe-institution-new"); if (newInput) newInput.value = "";
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#pe-institution-search") && !e.target.closest("#pe-institution-results")) {
+    const box = $("#pe-institution-results"); if (box) box.style.display = "none";
+  }
+});
+$("#pe-institution-add-toggle")?.addEventListener("click", () => {
+  const grp = $("#pe-institution-new-group"); if (!grp) return;
+  const show = grp.style.display === "none";
+  grp.style.display = show ? "" : "none";
+  if (show) { $("#pe-institution-id").value = ""; $("#pe-institution-search").value = ""; const sel = $("#pe-institution-selected"); if (sel) sel.style.display = "none"; }
 });
 $("#su-cnic")?.addEventListener("input", (e) => {
   e.target.value = jcCnicFormat(e.target.value);
@@ -46977,11 +47044,32 @@ function initPanels() {
    <div class="panel-head"><div><h2>My Profile</h2><p class="panel-sub">Your profile and official student ID card. My Courses, Results and Certificates each have their own section \u2014 in the sidebar, or via the Teaching Hub shortcuts.</p></div></div>
    <div class="card form-card">
     <div class="fc-head"><h3>My Profile</h3></div>
+    <div class="field-group" id="pe-member-id-wrap" style="display:none;margin-bottom:10px"><label class="field-label">Member ID</label><div><span class="badge" id="pe-member-id"></span></div></div>
     <div class="field-row" style="grid-template-columns:2fr 2fr">
      <div class="field-group"><label class="field-label">Full name</label><input class="input" id="pe-name"></div>
+     <div class="field-group"><label class="field-label">Father's name</label><input class="input" id="pe-fathers-name"></div>
      <div class="field-group"><label class="field-label">WhatsApp number (so admins/teachers can message you)</label><input class="input" id="pe-whatsapp" placeholder="923001234567 \u2014 country code, no + or spaces"></div>
      <div class="field-group"><label class="field-label">CNIC</label><input class="input" id="pe-cnic" placeholder="XXXXX-XXXXXXX-X"><div class="field-msg" id="pe-cnic-note"></div></div>
+     <div class="field-group"><label class="field-label">Student ID number</label><input class="input" id="pe-student-id"></div>
+     <div class="field-group"><label class="field-label">Preferred event category</label><input class="input" id="pe-event-category"></div>
     </div>
+    <div class="field-group" id="pe-student-block" style="display:none">
+     <label class="field-label">Institution</label>
+     <div id="pe-institution-selected" class="field-msg" style="display:none;margin-bottom:4px"></div>
+     <input class="input" id="pe-institution-search" placeholder="Search your college/university" autocomplete="off">
+     <input type="hidden" id="pe-institution-id">
+     <div id="pe-institution-results" class="su-inst-results" style="display:none"></div>
+     <button type="button" class="btn btn-ghost btn-sm" id="pe-institution-add-toggle" style="margin-top:6px">+ My institution isn't listed</button>
+     <div id="pe-institution-new-group" style="display:none;margin-top:6px">
+      <input class="input" id="pe-institution-new" placeholder="Type your institution's name">
+      <div class="field-msg">Admin will review and add it to the directory.</div>
+     </div>
+     <div class="field-group" style="margin-top:10px"><label class="field-label">Student card (image)</label>
+      <div id="pe-student-card-current" style="display:none;margin-bottom:6px"></div>
+      <input class="input" id="pe-student-card-file" type="file" accept="image/*">
+     </div>
+    </div>
+    <p class="panel-sub" style="margin:4px 0 0">Changing your institution submits it for Admin review if it isn't already in our directory. Uploading a new student card replaces the old one.</p>
     <div class="field-group"><label class="field-label">Profile photo (image, max 5MB)</label><input class="input" id="pe-photo-file" type="file" accept="image/*"></div>
     <div class="form-actions">
       <button class="btn btn-primary btn-sm" data-act="pe-save">Save profile</button>
@@ -48597,14 +48685,68 @@ async function loadJlscPublicDocuments() {
   list.innerHTML = `<table class="table"><thead><tr><th>Title</th><th>Category</th><th>File</th><th>Visibility</th><th>Issued</th><th>Saved public URL</th><th>Action</th></tr></thead><tbody>${data.map((row) => {
     const visible = row.is_public && row.lifecycle_status === "issued";
     const publicUrl = visible && row.storage_path?.startsWith("jlsc/governance/") ? row.public_url || supabase.storage.from("site-assets").getPublicUrl(row.storage_path).data.publicUrl : "";
-    return `<tr data-pubdoc-id="${esc(row.id)}" data-pubdoc-path="${esc(row.storage_path)}"><td><strong>${esc(row.title)}</strong></td><td>${esc(row.document_type)}</td><td>${esc(row.file_name || "\u2014")}<div class="row-sub">${esc(formatJlscDocSize(row.file_size_bytes || 0))}</div></td><td>${visible ? statusBadge("issued") : statusBadge(row.lifecycle_status)}</td><td>${esc(row.issued_at ? new Date(row.issued_at).toLocaleDateString() : "\u2014")}</td><td>${publicUrl && visible ? `<a class="btn btn-ghost btn-sm" href="${esc(publicUrl)}" target="_blank" rel="noopener noreferrer">Open</a><div class="row-sub" style="max-width:280px;overflow-wrap:anywhere">${esc(publicUrl)}</div>` : "\u2014"}</td><td><button class="btn btn-ghost btn-sm" data-act="jlsc-pubdoc-delete" data-id="${esc(row.id)}" data-path="${esc(row.storage_path)}">Delete</button></td></tr>`;
+    return `<tr data-pubdoc-id="${esc(row.id)}" data-pubdoc-path="${esc(row.storage_path)}"><td><strong>${esc(row.title)}</strong></td><td>${esc(row.document_type)}</td><td>${esc(row.file_name || "\u2014")}<div class="row-sub">${esc(formatJlscDocSize(row.file_size_bytes || 0))}</div></td><td>${visible ? statusBadge("issued") : statusBadge(row.lifecycle_status)}</td><td>${esc(row.issued_at ? new Date(row.issued_at).toLocaleDateString() : "\u2014")}</td><td>${publicUrl && visible ? `<a class="btn btn-ghost btn-sm" href="${esc(publicUrl)}" target="_blank" rel="noopener noreferrer">Open</a><div class="row-sub" style="max-width:280px;overflow-wrap:anywhere">${esc(publicUrl)}</div>` : "\u2014"}</td><td><button class="btn btn-ghost btn-sm" data-act="jlsc-pubdoc-rename" data-id="${esc(row.id)}">Edit</button> <button class="btn btn-ghost btn-sm" data-act="jlsc-pubdoc-delete" data-id="${esc(row.id)}" data-path="${esc(row.storage_path)}">Delete</button></td></tr>`;
   }).join("")}</tbody></table>`;
+}
+async function renameJlscPublicDocument(id) {
+  const row = document.querySelector(`tr[data-pubdoc-id="${CSS.escape(id)}"]`);
+  if (!row) return;
+  const current = row.querySelector("td:first-child strong")?.textContent?.trim() || "";
+  const title = window.prompt("New document title:", current);
+  if (title && title.trim()) {
+    const { error } = await supabase.from("jlsc_controlled_documents").update({ title: title.trim() }).eq("id", id);
+    if (error) {
+      toast(jcErrMsg(error), true);
+      return;
+    }
+    toast("Document title updated.");
+    await loadJlscPublicDocuments();
+    return;
+  }
+  if (!window.confirm("Press OK to replace the file instead, or Cancel to leave it unchanged.")) return;
+  const oldPath = row.dataset.pubdocPath;
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".pdf,.doc,.docx,.txt";
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      toast("Maximum file size is 25 MB.", true);
+      return;
+    }
+    const ext = file.name.split(".").pop().toLowerCase();
+    const mime = jlscPublicDocumentMimes[ext];
+    if (!mime) {
+      toast("Use PDF, DOC, DOCX or TXT.", true);
+      return;
+    }
+    const originalName = String(file.name || "").split(/[\\/]/).pop();
+    const safeName = originalName.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(-120) || `document.${ext}`;
+    const newPath = `jlsc/governance/${crypto.randomUUID()}-${safeName}`;
+    const up = await supabase.storage.from("site-assets").upload(newPath, file, { upsert: false, contentType: mime, cacheControl: "3600" });
+    if (up.error) {
+      toast(jcErrMsg(up.error), true);
+      return;
+    }
+    const publicUrl = supabase.storage.from("site-assets").getPublicUrl(newPath).data?.publicUrl;
+    const { error } = await supabase.from("jlsc_controlled_documents").update({ storage_path: newPath, public_url: publicUrl, file_name: originalName, mime_type: mime, file_size_bytes: file.size }).eq("id", id);
+    if (error) {
+      await supabase.storage.from("site-assets").remove([newPath]);
+      toast(jcErrMsg(error), true);
+      return;
+    }
+    if (oldPath) await supabase.storage.from("site-assets").remove([oldPath]);
+    toast("Document file replaced.");
+    await loadJlscPublicDocuments();
+  };
+  input.click();
 }
 async function deleteJlscPublicDocument(id, path) {
   if (!window.confirm("Delete this public document permanently? Its public link will stop working immediately. This cannot be undone.")) return;
   const { error } = await supabase.from("jlsc_controlled_documents").delete().eq("id", id);
   if (error) {
-    toast(error.message, true);
+    toast(jcErrMsg(error), true);
     return;
   }
   if (path) await supabase.storage.from("site-assets").remove([path]);
@@ -48612,6 +48754,11 @@ async function deleteJlscPublicDocument(id, path) {
   await loadJlscPublicDocuments();
 }
 document.addEventListener("click", async (e) => {
+  const ren = e.target.closest("[data-act='jlsc-pubdoc-rename']");
+  if (ren) {
+    await renameJlscPublicDocument(ren.dataset.id);
+    return;
+  }
   const del2 = e.target.closest("[data-act='jlsc-pubdoc-delete']");
   if (del2) await deleteJlscPublicDocument(del2.dataset.id, del2.dataset.path);
 });
@@ -51445,10 +51592,43 @@ async function initMyId() {
   const { data: cards } = await supabase.from("student_ids").select("*").eq("user_id", user.id).in("status", ["active", "pending_approval"]).order("issued_at", { ascending: false }).limit(1);
   const card = (cards || []).find((c) => c.status === "active") || null;
   const pendingCard = !card ? (cards || []).find((c) => c.status === "pending_approval") : null;
-  const { data: profile } = await supabase.from("profiles").select("full_name, avatar_url, whatsapp_number, cnic").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("full_name, avatar_url, whatsapp_number, cnic, member_id, fathers_name, student_id_number, default_event_category, role, institution_id, institution_pending_name, student_card_url").eq("id", user.id).maybeSingle();
   if ($("#pe-name")) $("#pe-name").value = profile?.full_name || "";
   if ($("#pe-whatsapp")) $("#pe-whatsapp").value = profile?.whatsapp_number || "";
   if ($("#pe-cnic")) $("#pe-cnic").value = profile?.cnic || "";
+  if ($("#pe-fathers-name")) $("#pe-fathers-name").value = profile?.fathers_name || "";
+  if ($("#pe-student-id")) $("#pe-student-id").value = profile?.student_id_number || "";
+  if ($("#pe-event-category")) $("#pe-event-category").value = profile?.default_event_category || "";
+  if (profile?.member_id && $("#pe-member-id-wrap")) {
+    $("#pe-member-id-wrap").style.display = "";
+    $("#pe-member-id").textContent = profile.member_id;
+  }
+  const peStudentBlock = $("#pe-student-block");
+  if (peStudentBlock) {
+    const isStudent = profile?.role === "student";
+    peStudentBlock.style.display = isStudent ? "" : "none";
+    if (isStudent) {
+      const instSearch = $("#pe-institution-search"), instId = $("#pe-institution-id"), instSel = $("#pe-institution-selected");
+      if (profile?.institution_id) {
+        const { data: inst } = await supabase.from("institutions").select("id,name").eq("id", profile.institution_id).maybeSingle();
+        if (instId) instId.value = profile.institution_id;
+        if (instSearch) instSearch.value = inst?.name || "";
+        if (instSel && inst?.name) { instSel.textContent = "Selected: " + inst.name; instSel.style.display = ""; }
+      } else if (profile?.institution_pending_name) {
+        if (instSearch) instSearch.value = "";
+        const grp = $("#pe-institution-new-group"), newInput = $("#pe-institution-new");
+        if (grp) grp.style.display = "";
+        if (newInput) newInput.value = profile.institution_pending_name;
+      }
+      const cardCur = $("#pe-student-card-current");
+      if (cardCur) {
+        cardCur.innerHTML = profile?.student_card_url
+          ? `<a href="${esc(profile.student_card_url)}" target="_blank" rel="noopener">Current student card <span style="text-decoration:underline">(view)</span></a> \u2014 upload a new image below to replace it.`
+          : "No student card on file yet.";
+        cardCur.style.display = "";
+      }
+    }
+  }
   try {
     await applyPublicSiteSettings();
   } catch (e) {
@@ -53977,7 +54157,7 @@ async function loadIdvList() {
     return;
   }
   const userIds = [...new Set(data.map((r) => r.user_id).filter(Boolean))];
-  const { data: profs } = userIds.length ? await supabase.from("profiles").select("id, full_name, role, student_card_url, verification_status").in("id", userIds) : { data: [] };
+  const { data: profs } = userIds.length ? await supabase.from("profiles").select("id, full_name, role, student_card_url, verification_status, member_id").in("id", userIds) : { data: [] };
   const pmap = {};
   (profs || []).forEach((p) => pmap[p.id] = p);
   const q = ($("#idv-search")?.value || "").trim().toLowerCase();
@@ -53995,7 +54175,7 @@ async function loadIdvList() {
     return `
     <div class="card idv-card" data-idv-id="${esc(r.id)}">
       <div class="idv-card-head">
-        <div><strong>${esc(p.full_name || r.user_id)}</strong><div class="panel-sub" style="margin:2px 0 0">${esc(p.role || r.role)}</div></div>
+        <div><strong>${esc(p.full_name || r.user_id)}</strong><div class="panel-sub" style="margin:2px 0 0">${esc(p.role || r.role)}${p.member_id ? " \xB7 " + esc(p.member_id) : ""}</div></div>
         ${statusBadge(r.status)}
       </div>
       <div class="idv-card-media">
