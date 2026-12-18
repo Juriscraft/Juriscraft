@@ -48582,12 +48582,27 @@ async function loadJlscPublicDocuments() {
     list.innerHTML = `<div class="empty-box">No JLSC governance documents have been uploaded yet.</div>`;
     return;
   }
-  list.innerHTML = `<table class="table"><thead><tr><th>Title</th><th>Category</th><th>File</th><th>Visibility</th><th>Issued</th><th>Saved public URL</th></tr></thead><tbody>${data.map((row) => {
+  list.innerHTML = `<table class="table"><thead><tr><th>Title</th><th>Category</th><th>File</th><th>Visibility</th><th>Issued</th><th>Saved public URL</th><th>Action</th></tr></thead><tbody>${data.map((row) => {
     const visible = row.is_public && row.lifecycle_status === "issued";
     const publicUrl = visible && row.storage_path?.startsWith("jlsc/governance/") ? row.public_url || supabase.storage.from("site-assets").getPublicUrl(row.storage_path).data.publicUrl : "";
-    return `<tr><td><strong>${esc(row.title)}</strong></td><td>${esc(row.document_type)}</td><td>${esc(row.file_name || "\u2014")}<div class="row-sub">${esc(formatJlscDocSize(row.file_size_bytes || 0))}</div></td><td>${visible ? statusBadge("issued") : statusBadge(row.lifecycle_status)}</td><td>${esc(row.issued_at ? new Date(row.issued_at).toLocaleDateString() : "\u2014")}</td><td>${publicUrl && visible ? `<a class="btn btn-ghost btn-sm" href="${esc(publicUrl)}" target="_blank" rel="noopener noreferrer">Open</a><div class="row-sub" style="max-width:280px;overflow-wrap:anywhere">${esc(publicUrl)}</div>` : "\u2014"}</td></tr>`;
+    return `<tr data-pubdoc-id="${esc(row.id)}" data-pubdoc-path="${esc(row.storage_path)}"><td><strong>${esc(row.title)}</strong></td><td>${esc(row.document_type)}</td><td>${esc(row.file_name || "\u2014")}<div class="row-sub">${esc(formatJlscDocSize(row.file_size_bytes || 0))}</div></td><td>${visible ? statusBadge("issued") : statusBadge(row.lifecycle_status)}</td><td>${esc(row.issued_at ? new Date(row.issued_at).toLocaleDateString() : "\u2014")}</td><td>${publicUrl && visible ? `<a class="btn btn-ghost btn-sm" href="${esc(publicUrl)}" target="_blank" rel="noopener noreferrer">Open</a><div class="row-sub" style="max-width:280px;overflow-wrap:anywhere">${esc(publicUrl)}</div>` : "\u2014"}</td><td><button class="btn btn-ghost btn-sm" data-act="jlsc-pubdoc-delete" data-id="${esc(row.id)}" data-path="${esc(row.storage_path)}">Delete</button></td></tr>`;
   }).join("")}</tbody></table>`;
 }
+async function deleteJlscPublicDocument(id, path) {
+  if (!window.confirm("Delete this public document permanently? Its public link will stop working immediately. This cannot be undone.")) return;
+  const { error } = await supabase.from("jlsc_controlled_documents").delete().eq("id", id);
+  if (error) {
+    toast(error.message, true);
+    return;
+  }
+  if (path) await supabase.storage.from("site-assets").remove([path]);
+  toast("Document deleted.");
+  await loadJlscPublicDocuments();
+}
+document.addEventListener("click", async (e) => {
+  const del2 = e.target.closest("[data-act='jlsc-pubdoc-delete']");
+  if (del2) await deleteJlscPublicDocument(del2.dataset.id, del2.dataset.path);
+});
 async function uploadJlscPublicDocument() {
   const msg = $("#jlsc-doc-msg");
   const button = $(`[data-act='jlsc-doc-upload']`);
