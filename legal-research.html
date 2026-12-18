@@ -114,6 +114,7 @@
     <select id="jurisdiction-select">
       <option value="all">All jurisdictions (federal + provinces)</option>
       <option value="Federal">Federal</option>
+      <option value="provincial">All provinces (non-federal)</option>
       <option value="Punjab">Punjab</option>
       <option value="Sindh">Sindh</option>
       <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
@@ -279,7 +280,8 @@
         const page = Math.max(0, Number.isInteger(requestedPage) ? requestedPage : 0);
         const offset = page * STATUTE_PAGE_SIZE;
         let query = supabase.from('statutes').select('id,name,short_name,year,jurisdiction,source_url,pdf_url,verification_status', {count:'exact'}).order('display_order').order('name').range(offset, offset + STATUTE_PAGE_SIZE - 1);
-        if (selectedJurisdiction !== 'all') query = query.eq('jurisdiction', selectedJurisdiction);
+        if (selectedJurisdiction === 'provincial') query = query.neq('jurisdiction', 'Federal');
+        else if (selectedJurisdiction !== 'all') query = query.eq('jurisdiction', selectedJurisdiction);
         const folderTerms = FOLDER_TERMS[selectedFolder];
         if (selectedFolder === 'other') {
           Object.values(FOLDER_TERMS).flat().forEach(value => { query = query.not('name', 'ilike', `%${value}%`); });
@@ -300,7 +302,7 @@
         (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url, pdfUrl:row.pdf_url, verificationStatus:row.verification_status}));
         const firstShown = total ? offset + 1 : 0;
         const lastShown = offset + (data || []).length;
-        const scope = selectedJurisdiction === 'all' ? 'all jurisdictions' : selectedJurisdiction;
+        const scope = selectedJurisdiction === 'all' ? 'all jurisdictions' : selectedJurisdiction === 'provincial' ? 'all provinces' : selectedJurisdiction;
         statusEl.textContent = `Showing ${firstShown}–${lastShown} of ${total} statute record${total === 1 ? '' : 's'} for ${scope}${selectedFolder === 'all' ? '' : ` in ${FOLDERS.find(folder => folder.id === selectedFolder)?.label || 'this folder'}`}. Page ${statutePage + 1} of ${pageCount}. Verification status is shown on each record.`;
         if (!data?.length) showEmpty('No matching statute record is currently available for this jurisdiction and folder.');
         const pagination = document.createElement('nav'); pagination.className = 'lr-pagination'; pagination.setAttribute('aria-label', 'Statute pages');
@@ -373,6 +375,14 @@
       kind = match.dataset.kind;
       tabButtons.forEach(b => b.setAttribute('aria-pressed', String(b === match)));
     }
+  })();
+  // Homepage quick-search links: /legal-research?q=Constitution#statutes and ?jurisdiction=Federal|provincial
+  (function applyUrlParams() {
+    const params = new URLSearchParams(location.search);
+    const q = params.get('q');
+    if (q) searchInput.value = q.replace(/[\u0000-\u001f]/g, '').slice(0, 120);
+    const j = params.get('jurisdiction');
+    if (j && [...jurisdictionSelect.options].some(o => o.value === j)) { selectedJurisdiction = j; jurisdictionSelect.value = j; }
   })();
   load();
 </script>

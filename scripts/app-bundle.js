@@ -23068,6 +23068,12 @@ var DOCUMENT_BUCKET = "jlsc-applicant-documents";
 var STATUS_LABEL = { submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", selected: "Selected", rejected: "Not selected", changes_requested: "Changes requested" };
 var STATUS_OPTIONS = Object.keys(STATUS_LABEL);
 var JC_REG_STATUS = "all";
+var BANNER_TABLE = "jlsc_registration_banner_settings";
+var BANNER_BUCKET = "site-assets";
+var BANNER_PREFIX = "jlsc/registration/";
+var BANNER_MAX_BYTES = 30 * 1024 * 1024;
+var BANNER_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+var JC_REG_BANNER = null;
 function ensureContainer() {
   const panel = $2("#pn-jlscaccounts");
   if (!panel) return null;
@@ -23080,6 +23086,16 @@ function ensureContainer() {
     wrap2.innerHTML = `
       <h3>Registration applicants</h3>
       <p class="panel-sub">Review recruitment registrations, change status, and resolve a stuck account's duplicate-identity or incomplete-profile error from here.</p>
+      <div class="card detail-card" id="jlsc-reg-banner-editor" style="margin-bottom:14px">
+        <h4>Recruitment poster</h4>
+        <p class="panel-sub">Shown on the public registration page while it is switched on. Poster images (JPG, PNG or WebP) up to 30 MB.</p>
+        <div class="field-group"><label for="jlsc-reg-banner-title">Heading</label><input class="input" id="jlsc-reg-banner-title" maxlength="200"></div>
+        <div class="field-group"><label for="jlsc-reg-banner-subtitle">Description</label><textarea class="input" id="jlsc-reg-banner-subtitle" rows="3" maxlength="600"></textarea></div>
+        <div class="field-group"><label for="jlsc-reg-banner-alt">Image description (alt text)</label><input class="input" id="jlsc-reg-banner-alt" maxlength="200"></div>
+        <div class="field-group"><label for="jlsc-reg-banner-file">Poster image</label><input class="input" id="jlsc-reg-banner-file" type="file" accept="image/jpeg,image/png,image/webp"><div class="row-sub" id="jlsc-reg-banner-current"></div></div>
+        <label class="check-row"><input type="checkbox" id="jlsc-reg-banner-active"> Show the poster on the public registration page</label>
+        <div><button class="btn btn-primary btn-sm" data-act="jlsc-reg-banner-save">Save poster</button> <span class="row-sub" id="jlsc-reg-banner-status" role="status"></span></div>
+      </div>
       <div class="field-row" style="grid-template-columns:1fr auto">
         <div class="field-group" style="margin-bottom:0"><input class="input" id="jlsc-reg-search" placeholder="Search by name or CNIC"></div>
         <select class="input" id="jlsc-reg-status-filter" style="width:auto">
@@ -23097,15 +23113,97 @@ function ensureContainer() {
   }
   return wrap2;
 }
-async function signedLinks(files) {
+function documentEntries(files) {
   const list = Array.isArray(files) ? files : files ? [files] : [];
-  const links = await Promise.all(list.map(async (f) => {
+  return list.map((f) => {
     const path = f?.path || f?.storage_path || f;
     if (!path || typeof path !== "string") return null;
-    const { data } = await supabase3.storage.from(DOCUMENT_BUCKET).createSignedUrl(path, 300);
-    return data?.signedUrl ? { url: data.signedUrl, name: f?.name || path.split("/").pop() } : null;
-  }));
-  return links.filter(Boolean);
+    return { path, name: f?.name || path.split("/").pop() };
+  }).filter(Boolean);
+}
+async function openJlscRegistrationDocument(path) {
+  const win = window.open("about:blank", "_blank");
+  if (win) win.opener = null;
+  const { data, error } = await supabase3.storage.from(DOCUMENT_BUCKET).createSignedUrl(path, 300);
+  if (error || !data?.signedUrl) {
+    if (win) win.close();
+    alert(error?.message || "Could not create a secure link for this document.");
+    return;
+  }
+  if (win) win.location.href = data.signedUrl;
+  else window.location.href = data.signedUrl;
+}
+async function loadJlscRegistrationBanner() {
+  const status = $2("#jlsc-reg-banner-status");
+  const { data, error } = await supabase3.from(BANNER_TABLE).select("title,subtitle,storage_path,image_url,alt_text,is_active").eq("id", true).maybeSingle();
+  if (error) {
+    if (status) status.textContent = error.message;
+    return;
+  }
+  JC_REG_BANNER = data || {};
+  $2("#jlsc-reg-banner-title").value = JC_REG_BANNER.title || "";
+  $2("#jlsc-reg-banner-subtitle").value = JC_REG_BANNER.subtitle || "";
+  $2("#jlsc-reg-banner-alt").value = JC_REG_BANNER.alt_text || "";
+  $2("#jlsc-reg-banner-active").checked = JC_REG_BANNER.is_active === true;
+  const current = $2("#jlsc-reg-banner-current");
+  if (current) current.textContent = JC_REG_BANNER.image_url ? "A poster image is saved. Choose a file only to replace it." : "No poster image saved yet.";
+}
+async function saveJlscRegistrationBanner() {
+  const status = $2("#jlsc-reg-banner-status");
+  const say = (text) => {
+    if (status) status.textContent = text;
+  };
+  const file = $2("#jlsc-reg-banner-file").files?.[0] || null;
+  const oldPath = JC_REG_BANNER?.storage_path || "";
+  let path = oldPath;
+  let imageUrl = JC_REG_BANNER?.image_url || "";
+  let uploadedPath = "";
+  if (file) {
+    const ext = BANNER_TYPES[file.type];
+    if (!ext) {
+      say("Poster must be a JPG, PNG or WebP image.");
+      return;
+    }
+    if (file.size > 30 * 1024 * 1024) {
+      say("Poster is too large. The limit is 30 MB.");
+      return;
+    }
+    path = `${BANNER_PREFIX}poster-${crypto.randomUUID()}.${ext}`;
+    say("Uploading poster\u2026");
+    const up = await supabase3.storage.from(BANNER_BUCKET).upload(path, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
+    if (up.error) {
+      say(up.error.message);
+      return;
+    }
+    uploadedPath = path;
+    imageUrl = supabase3.storage.from(BANNER_BUCKET).getPublicUrl(path).data?.publicUrl || "";
+    if (!imageUrl) {
+      await supabase3.storage.from(BANNER_BUCKET).remove([uploadedPath]);
+      say("The poster uploaded but its public address could not be created. Nothing was saved.");
+      return;
+    }
+  }
+  const { data: userData } = await supabase3.auth.getUser();
+  const { error } = await supabase3.from(BANNER_TABLE).update({
+    title: $2("#jlsc-reg-banner-title").value.trim(),
+    subtitle: $2("#jlsc-reg-banner-subtitle").value.trim(),
+    alt_text: $2("#jlsc-reg-banner-alt").value.trim(),
+    storage_path: path || null,
+    image_url: imageUrl || null,
+    is_active: $2("#jlsc-reg-banner-active").checked,
+    updated_by: userData?.user?.id || null
+  }).eq("id", true);
+  if (error) {
+    if (uploadedPath) await supabase3.storage.from(BANNER_BUCKET).remove([uploadedPath]);
+    say(error.message);
+    return;
+  }
+  if (uploadedPath && oldPath && oldPath !== uploadedPath && oldPath.startsWith(BANNER_PREFIX)) {
+    await supabase3.storage.from(BANNER_BUCKET).remove([oldPath]);
+  }
+  $2("#jlsc-reg-banner-file").value = "";
+  await loadJlscRegistrationBanner();
+  say("Poster saved.");
 }
 async function loadJlscRegistrationAdminList() {
   const box = $2("#jlsc-reg-admin-list");
@@ -23187,18 +23285,19 @@ async function viewJlscRegistrationDocuments(id) {
   }
   box.hidden = false;
   box.innerHTML = "Loading\u2026";
-  const { data, error } = await supabase3.from("jlsc_registration_submissions").select("cv_file,certificates_files,projects_files").eq("id", id).single();
+  const { data, error } = await supabase3.from("jlsc_registration_submissions").select("cv_file,certificates_files,projects_files,project_link,project_description").eq("id", id).single();
   if (error) {
     box.innerHTML = esc3(error.message);
     return;
   }
-  const [cv, certs, projects] = await Promise.all([
-    signedLinks(data.cv_file),
-    signedLinks(data.certificates_files),
-    signedLinks(data.projects_files)
-  ]);
-  const all = [...cv.map((x) => ({ ...x, group: "CV" })), ...certs.map((x) => ({ ...x, group: "Certificate" })), ...projects.map((x) => ({ ...x, group: "Project" }))];
-  box.innerHTML = all.length ? all.map((d) => `<a href="${esc3(d.url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">${esc3(d.group)}: ${esc3(d.name)}</a>`).join(" ") : "No documents attached.";
+  const button = (entry, label) => `<button type="button" class="btn btn-ghost btn-sm jlsc-reg-document-open" data-act="jlsc-reg-open-doc" data-path="${esc3(entry.path)}" title="${esc3(entry.name)}">${esc3(label)}</button>`;
+  const cv = documentEntries(data.cv_file).map((entry) => button(entry, "View / Download CV"));
+  const certs = documentEntries(data.certificates_files).map((entry) => button(entry, `Certificate: ${entry.name}`));
+  const projects = documentEntries(data.projects_files).map((entry) => button(entry, `Project: ${entry.name}`));
+  const link = /^https?:\/\//i.test(data.project_link || "") ? `<a class="jlsc-reg-project-link" href="${esc3(data.project_link)}" target="_blank" rel="noopener noreferrer">Project link</a>` : "";
+  const description = data.project_description ? `<div class="jlsc-reg-project-description">${esc3(data.project_description)}</div>` : "";
+  const parts = [...cv, ...certs, ...projects];
+  box.innerHTML = parts.length || link || description ? `${parts.join("")}${link}${description}<div class="jlsc-reg-doc-status">Each click creates a fresh secure link that expires after 5 minutes.</div>` : "No documents attached.";
 }
 async function resolveDuplicateIdentity(profileId) {
   if (!window.confirm("Allow this account to share its CNIC with another account? This is an admin-only exception.")) return;
@@ -23229,6 +23328,16 @@ document.addEventListener("click", async (e) => {
     await viewJlscRegistrationDocuments(view.dataset.id);
     return;
   }
+  const open = e.target.closest("[data-act='jlsc-reg-open-doc']");
+  if (open) {
+    await openJlscRegistrationDocument(open.dataset.path);
+    return;
+  }
+  const banner = e.target.closest("[data-act='jlsc-reg-banner-save']");
+  if (banner) {
+    await saveJlscRegistrationBanner();
+    return;
+  }
   const dup = e.target.closest("[data-act='jlsc-reg-fix-duplicate']");
   if (dup) {
     await resolveDuplicateIdentity(dup.dataset.id);
@@ -23242,7 +23351,7 @@ document.addEventListener("click", async (e) => {
 });
 async function initJlscRegistrationAdmin() {
   if (!ensureContainer()) return;
-  await loadJlscRegistrationAdminList();
+  await Promise.all([loadJlscRegistrationBanner(), loadJlscRegistrationAdminList()]);
 }
 
 // node_modules/orderedmap/dist/index.js
@@ -43820,6 +43929,7 @@ var Placeholder = Extension.create({
 var JC_PUBLIC_ORIGIN = "https://juriscraftpakistan.com";
 window.JC_ANON_ID = getAnonymousLibraryId();
 var supabase = createJurisCraftClient(window.JC_ANON_ID);
+window.jcSupabaseClient = supabase;
 var sb = supabase;
 (function() {
   const AI_SERVICES_ACTIONS = /* @__PURE__ */ new Set(["extract-facts", "research-citations", "generate-draft", "verify-citation", "import-legal-content", "ingest-notes"]);
@@ -44567,20 +44677,19 @@ async function loadPublicPublications() {
   if (jcPubLoaded) return;
   jcPubLoaded = true;
   await Promise.all(PUB_SECTIONS.map(loadPublicPubSection));
+  window.dispatchEvent(new CustomEvent("jc:publications-loaded"));
 }
 async function loadPublicPubSection(section) {
   const grid = $("#" + section.grid);
   if (!grid) return;
-  grid.innerHTML = `<div class="state-msg">Loading\u2026</div>`;
-  const { data, error } = await supabase.from("news_articles").select("id,title,slug,excerpt,cover_image,published_at,event_date,event_location").in("content_type", section.types).order(section.isEvents ? "event_date" : "published_at", { ascending: section.isEvents }).limit(6);
-  if (error) {
-    grid.innerHTML = `<div class="empty-box">${esc(section.empty)}</div>`;
+  grid.dataset.count = "0";
+  const { data, error } = await supabase.from("news_articles").select("id,title,slug,excerpt,cover_image,published_at,event_date,event_location").in("content_type", section.types).not("published_at", "is", null).order(section.isEvents ? "event_date" : "published_at", { ascending: section.isEvents }).limit(6);
+  if (error || !data || !data.length) {
+    grid.innerHTML = "";
+    grid.dataset.count = "0";
     return;
   }
-  if (!data || !data.length) {
-    grid.innerHTML = `<div class="empty-box">${esc(section.empty)}</div>`;
-    return;
-  }
+  grid.dataset.count = String(data.length);
   grid.innerHTML = data.map((a) => `
     <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px">
       ${a.cover_image ? `<a href="/publications/${esc(a.slug || "")}"><img src="${esc(a.cover_image)}" alt="${esc(a.title)}" style="width:100%;height:120px;object-fit:cover;border-radius:var(--radius);margin:-16px -16px 0;width:calc(100% + 32px)"></a>` : ""}
@@ -45165,36 +45274,55 @@ $("#pe-institution-search")?.addEventListener("input", (e) => {
   const q = e.target.value.trim();
   clearTimeout(jcPeInstSearchTimer);
   const box = $("#pe-institution-results");
-  if (!q) { if (box) box.style.display = "none"; return; }
+  if (!q) {
+    if (box) box.style.display = "none";
+    return;
+  }
   jcPeInstSearchTimer = setTimeout(async () => {
-    const { data, error } = await sb.from("institutions").select("id,name,short_name,city")
-      .or(`name.ilike.%${q}%,short_name.ilike.%${q}%,city.ilike.%${q}%`).limit(12);
+    const { data, error } = await sb.from("institutions").select("id,name,short_name,city").or(`name.ilike.%${q}%,short_name.ilike.%${q}%,city.ilike.%${q}%`).limit(12);
     if (!box) return;
-    if (error || !data || !data.length) { box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">No match \u2014 try \u201c+ My institution isn\u2019t listed\u201d below.</div>`; box.style.display = ""; return; }
-    box.innerHTML = data.map(i => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
+    if (error || !data || !data.length) {
+      box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">No match \u2014 try \u201C+ My institution isn\u2019t listed\u201D below.</div>`;
+      box.style.display = "";
+      return;
+    }
+    box.innerHTML = data.map((i) => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
     box.style.display = "";
   }, 300);
 });
 $("#pe-institution-results")?.addEventListener("click", (e) => {
-  const item = e.target.closest(".su-inst-result-item[data-id]"); if (!item) return;
+  const item = e.target.closest(".su-inst-result-item[data-id]");
+  if (!item) return;
   $("#pe-institution-id").value = item.dataset.id;
   $("#pe-institution-search").value = item.dataset.name;
   const sel = $("#pe-institution-selected");
-  if (sel) { sel.textContent = "Selected: " + item.dataset.name; sel.style.display = ""; }
+  if (sel) {
+    sel.textContent = "Selected: " + item.dataset.name;
+    sel.style.display = "";
+  }
   $("#pe-institution-results").style.display = "none";
-  const grp = $("#pe-institution-new-group"); if (grp) grp.style.display = "none";
-  const newInput = $("#pe-institution-new"); if (newInput) newInput.value = "";
+  const grp = $("#pe-institution-new-group");
+  if (grp) grp.style.display = "none";
+  const newInput = $("#pe-institution-new");
+  if (newInput) newInput.value = "";
 });
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#pe-institution-search") && !e.target.closest("#pe-institution-results")) {
-    const box = $("#pe-institution-results"); if (box) box.style.display = "none";
+    const box = $("#pe-institution-results");
+    if (box) box.style.display = "none";
   }
 });
 $("#pe-institution-add-toggle")?.addEventListener("click", () => {
-  const grp = $("#pe-institution-new-group"); if (!grp) return;
-  const show = grp.style.display === "none";
-  grp.style.display = show ? "" : "none";
-  if (show) { $("#pe-institution-id").value = ""; $("#pe-institution-search").value = ""; const sel = $("#pe-institution-selected"); if (sel) sel.style.display = "none"; }
+  const grp = $("#pe-institution-new-group");
+  if (!grp) return;
+  const show2 = grp.style.display === "none";
+  grp.style.display = show2 ? "" : "none";
+  if (show2) {
+    $("#pe-institution-id").value = "";
+    $("#pe-institution-search").value = "";
+    const sel = $("#pe-institution-selected");
+    if (sel) sel.style.display = "none";
+  }
 });
 $("#su-cnic")?.addEventListener("input", (e) => {
   e.target.value = jcCnicFormat(e.target.value);
@@ -46402,6 +46530,7 @@ function initPanels() {
       <button type="button" class="ss-tab-btn" data-sstab="legal"><span class="ss-tab-num">8</span><span>Legal Pages</span><span class="ss-tab-dirty"></span></button>
       <button type="button" class="ss-tab-btn" data-sstab="maintenance"><span class="ss-tab-num">9</span><span>Maintenance Mode</span><span class="ss-tab-dirty" id="ss-maint-tab-badge"></span></button>
       <button type="button" class="ss-tab-btn" data-sstab="tools"><span class="ss-tab-num">10</span><span>Library &amp; Tools Visibility</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="homeman"><span class="ss-tab-num">11</span><span>Homepage &amp; Visual Manager</span><span class="ss-tab-dirty"></span></button>
     </nav>
 
     <div class="ss-content" id="ss-content">
@@ -46687,6 +46816,11 @@ function initPanels() {
        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px"><input type="checkbox" id="ss-tools-quickrefs" style="width:auto"> Quick References</label>
        <p class="ss-note">Statutes, Judgments &amp; Citations and Glossary stay public always \u2014 they are research reference, not tools.</p>
       </div>
+     </section>
+
+     <!-- 11. Homepage & Visual Manager (rendered by scripts/homepage-manager.js; saves to homepage_sections) -->
+     <section class="ss-section" data-sspanel="homeman">
+      <div id="hm-root" data-ss-ignore></div>
      </section>
 
     </div>
@@ -51613,7 +51747,10 @@ async function initMyId() {
         const { data: inst } = await supabase.from("institutions").select("id,name").eq("id", profile.institution_id).maybeSingle();
         if (instId) instId.value = profile.institution_id;
         if (instSearch) instSearch.value = inst?.name || "";
-        if (instSel && inst?.name) { instSel.textContent = "Selected: " + inst.name; instSel.style.display = ""; }
+        if (instSel && inst?.name) {
+          instSel.textContent = "Selected: " + inst.name;
+          instSel.style.display = "";
+        }
       } else if (profile?.institution_pending_name) {
         if (instSearch) instSearch.value = "";
         const grp = $("#pe-institution-new-group"), newInput = $("#pe-institution-new");
@@ -51622,9 +51759,7 @@ async function initMyId() {
       }
       const cardCur = $("#pe-student-card-current");
       if (cardCur) {
-        cardCur.innerHTML = profile?.student_card_url
-          ? `<a href="${esc(profile.student_card_url)}" target="_blank" rel="noopener">Current student card <span style="text-decoration:underline">(view)</span></a> \u2014 upload a new image below to replace it.`
-          : "No student card on file yet.";
+        cardCur.innerHTML = profile?.student_card_url ? `<a href="${esc(profile.student_card_url)}" target="_blank" rel="noopener">Current student card <span style="text-decoration:underline">(view)</span></a> \u2014 upload a new image below to replace it.` : "No student card on file yet.";
         cardCur.style.display = "";
       }
     }
@@ -56402,6 +56537,10 @@ async function applyPublicSiteSettings() {
     const el = $("#jc-terms-body");
     if (el) el.innerHTML = s.terms_of_service_html;
   }
+  try {
+    window.jcHomepageAfterSettings && window.jcHomepageAfterSettings(s);
+  } catch (_) {
+  }
 }
 function jcSetFooterSocial(key, url) {
   const li = $(`#jc-foot-social-${key}`);
@@ -56617,6 +56756,7 @@ function ssSerializeFormState() {
   const parts = [];
   document.querySelectorAll("#ss-content input, #ss-content textarea, #ss-content select").forEach((el) => {
     if (el.type === "file") return;
+    if (el.closest("[data-ss-ignore]")) return;
     parts.push(el.id + "=" + (el.type === "checkbox" ? el.checked : el.value));
   });
   parts.push("navlinks=" + JSON.stringify(SS_NAV_LINKS));

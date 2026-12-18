@@ -28,6 +28,8 @@ export const JC_PUBLIC_ORIGIN = "https://juriscraftpakistan.com";
 // any id; the header is checked against the row by Postgres, not by the client.
 window.JC_ANON_ID = getAnonymousLibraryId();
 export const supabase = createJurisCraftClient(window.JC_ANON_ID);
+// Lets the standalone Homepage Manager (scripts/homepage-manager.js) reuse the signed-in admin session.
+window.jcSupabaseClient = supabase;
 // Keep auth-specific Supabase calls under the requested `sb` client name; the rest
 // of the app continues to use its existing shared `supabase` binding.
 const sb = supabase;
@@ -749,21 +751,27 @@ async function loadPublicPublications() {
   if (jcPubLoaded) return;
   jcPubLoaded = true;
   await Promise.all(PUB_SECTIONS.map(loadPublicPubSection));
+  // The homepage Updates Hub (scripts/homepage-manager.js) listens for this to hide empty
+  // tabs — and the whole hub when all four are empty. Visitors never see placeholder text.
+  window.dispatchEvent(new CustomEvent("jc:publications-loaded"));
 }
 async function loadPublicPubSection(section) {
   const grid = $("#" + section.grid);
   if (!grid) return;
-  grid.innerHTML = `<div class="state-msg">Loading…</div>`;
+  grid.dataset.count = "0";
   // slug is now selected too: it drives the real, crawlable /publications/<slug> page
   // (publication.html) — SEO metadata, Open Graph tags and JSON-LD live there since a
   // JS modal has no URL of its own for a search engine or a social-share crawler to see.
   const { data, error } = await supabase.from("news_articles")
     .select("id,title,slug,excerpt,cover_image,published_at,event_date,event_location")
     .in("content_type", section.types)
+    .not("published_at", "is", null)
     .order(section.isEvents ? "event_date" : "published_at", { ascending: section.isEvents })
     .limit(6);
-  if (error) { grid.innerHTML = `<div class="empty-box">${esc(section.empty)}</div>`; return; }
-  if (!data || !data.length) { grid.innerHTML = `<div class="empty-box">${esc(section.empty)}</div>`; return; }
+  // AUTO-HIDE EMPTY CONTENT: an empty or failed section renders nothing (no "will appear here"
+  // placeholder); the hub reads data-count to hide the tab, or the whole section.
+  if (error || !data || !data.length) { grid.innerHTML = ""; grid.dataset.count = "0"; return; }
+  grid.dataset.count = String(data.length);
   grid.innerHTML = data.map(a => `
     <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px">
       ${a.cover_image ? `<a href="/publications/${esc(a.slug || "")}"><img src="${esc(a.cover_image)}" alt="${esc(a.title)}" style="width:100%;height:120px;object-fit:cover;border-radius:var(--radius);margin:-16px -16px 0;width:calc(100% + 32px)"></a>` : ""}
@@ -2457,6 +2465,7 @@ function initPanels() {
       <button type="button" class="ss-tab-btn" data-sstab="legal"><span class="ss-tab-num">8</span><span>Legal Pages</span><span class="ss-tab-dirty"></span></button>
       <button type="button" class="ss-tab-btn" data-sstab="maintenance"><span class="ss-tab-num">9</span><span>Maintenance Mode</span><span class="ss-tab-dirty" id="ss-maint-tab-badge"></span></button>
       <button type="button" class="ss-tab-btn" data-sstab="tools"><span class="ss-tab-num">10</span><span>Library &amp; Tools Visibility</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="homeman"><span class="ss-tab-num">11</span><span>Homepage &amp; Visual Manager</span><span class="ss-tab-dirty"></span></button>
     </nav>
 
     <div class="ss-content" id="ss-content">
@@ -2742,6 +2751,11 @@ function initPanels() {
        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px"><input type="checkbox" id="ss-tools-quickrefs" style="width:auto"> Quick References</label>
        <p class="ss-note">Statutes, Judgments &amp; Citations and Glossary stay public always — they are research reference, not tools.</p>
       </div>
+     </section>
+
+     <!-- 11. Homepage & Visual Manager (rendered by scripts/homepage-manager.js; saves to homepage_sections) -->
+     <section class="ss-section" data-sspanel="homeman">
+      <div id="hm-root" data-ss-ignore></div>
      </section>
 
     </div>
@@ -10731,6 +10745,9 @@ async function applyPublicSiteSettings() {
   // blank, the page keeps its built-in default text (nothing happens here).
   if (s.privacy_policy_html) { const el = $("#jc-privacy-body"); if (el) el.innerHTML = s.privacy_policy_html; }
   if (s.terms_of_service_html) { const el = $("#jc-terms-body"); if (el) el.innerHTML = s.terms_of_service_html; }
+
+  // Homepage & Visual Manager copy/SEO takes precedence over the legacy hero fields above.
+  try { window.jcHomepageAfterSettings && window.jcHomepageAfterSettings(s); } catch (_) {}
 }
 
 function jcSetFooterSocial(key, url) {
@@ -10904,6 +10921,7 @@ function ssSerializeFormState() {
   const parts = [];
   document.querySelectorAll("#ss-content input, #ss-content textarea, #ss-content select").forEach(el => {
     if (el.type === "file") return; // files are tracked separately via their change events below
+    if (el.closest("[data-ss-ignore]")) return; // Homepage Manager has its own Save button
     parts.push(el.id + "=" + (el.type === "checkbox" ? el.checked : el.value));
   });
   parts.push("navlinks=" + JSON.stringify(SS_NAV_LINKS));

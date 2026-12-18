@@ -8,8 +8,8 @@
 
 <!-- Primary title & description — overwritten at runtime from the Site Settings
      admin panel (see applyPublicSiteSettings()); these are just the first-paint fallback. -->
-<title id="meta-title">Juris Craft Pakistan — Legal Research &amp; Law Student Councils</title>
-<meta id="meta-description" name="description" content="Juris Craft Pakistan is a legal practice, research, drafting, teaching, and Law Student Councils workspace for Pakistan.">
+<title id="meta-title">Juris Craft Pakistan — Legal Tools, Research &amp; Law Student Councils</title>
+<meta id="meta-description" name="description" content="AI legal tools, research and drafting, webinars and workshops, free LAT, Law GAT, Judiciary and scholarship preparation, and Law Students Councils across Pakistan.">
 <meta name="keywords" content="Juris Craft Pakistan, Pakistan Legal Library, Law Student Councils, JLSC, LAT Syllabus, LLB Pakistan, GAT Law, Legal Drafting Pakistan, Succession Calculator">
 <meta name="author" content="Juris Craft Pakistan">
 
@@ -314,6 +314,50 @@
 .idv-thumb{width:110px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border,#333);display:block}
 .idv-thumb-empty{display:flex;align-items:center;justify-content:center;color:var(--muted,#888);font-size:12px}
 .idv-thumb-label{display:block;font-size:11px;color:var(--muted,#888);text-align:center;width:110px}
+/* ===== Homepage blueprint (hp-*) ===== */
+.hp-hidden{display:none!important}
+.hp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hp-hero-copy{max-width:760px}
+.hp-hero-copy h1{font-weight:800;letter-spacing:-.02em}
+.hp-hero-copy p{max-width:62ch}
+.hp-aud-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hp-aud{padding:22px;display:flex;flex-direction:column;gap:10px}
+.hp-aud h3{margin:0;font-size:17px}
+.hp-aud p{margin:0;color:var(--ink-soft,var(--muted));font-size:14px;line-height:1.6;flex:1}
+.hp-aud-links{display:flex;flex-direction:column;gap:6px}
+.hp-link{font-weight:600;font-size:13.5px;color:var(--accent);text-decoration:none}
+.hp-link:hover{text-decoration:underline}
+.hp-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.hp-bento .jc-cap-card{display:flex;flex-direction:column;gap:6px;min-height:150px}
+.hp-badge{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;vertical-align:middle;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.hp-badge[hidden]{display:none}
+.hp-spot{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;padding:28px;align-items:center}
+.hp-spot h2{margin:6px 0 12px}
+.hp-checks{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:9px;color:var(--ink-soft,var(--muted));font-size:14px;line-height:1.55}
+.hp-checks li::before{content:"✓";color:var(--accent);font-weight:700;margin-right:8px}
+.hp-spot-trust{padding:20px;border:1px dashed var(--border);border-radius:var(--radius,12px)}
+.hp-trust-title{font-weight:700;margin-bottom:6px}
+.hp-spot-trust p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.55}
+.hp-chips{display:flex;gap:8px;flex-wrap:wrap}
+.hp-chip{padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border)}
+.hp-chip-ok{color:#1b7f4b;background:rgba(27,127,75,.1);border-color:rgba(27,127,75,.35)}
+.hp-chip-warn{color:#b45309;background:rgba(180,83,9,.1);border-color:rgba(180,83,9,.35)}
+.hp-search{display:flex;gap:8px;max-width:640px;margin-top:14px}
+.hp-search .input{flex:1;min-width:0}
+.hp-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hp-quick a{padding:6px 14px;border:1px solid var(--border);border-radius:999px;font-size:13px;font-weight:600;color:inherit;text-decoration:none}
+.hp-quick a:hover{border-color:var(--accent);color:var(--accent)}
+.hp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.hp-tab{padding:7px 16px;border-radius:999px;border:1px solid var(--border);background:transparent;color:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.hp-tab[hidden]{display:none}
+.hp-tab.is-active,.hp-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.hp-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hp-cta{padding:34px;text-align:center}
+.hp-cta h2{margin:0 0 8px}
+.hp-cta p{margin:0 auto 16px;max-width:56ch;color:var(--ink-soft,var(--muted))}
+.hp-cta .jc-hero-actions{justify-content:center}
+@media (max-width:860px){.hp-aud-grid,.hp-bento{grid-template-columns:1fr 1fr}.hp-spot{grid-template-columns:1fr}}
+@media (max-width:560px){.hp-aud-grid,.hp-bento{grid-template-columns:1fr}.hp-search{flex-direction:column}.hp-cta{padding:24px 16px}}
 </style>
 
 <script src="/scripts/jc-motion.js" defer></script>
@@ -440,92 +484,153 @@
 </nav>
 
 <main id="home-main">
-<header class="jc-hero" id="site-hero" style="background-size:cover;background-position:center">
-  <div class="container jc-grid2">
-    <div>
-      <div class="jc-eyebrow" id="site-hero-eyebrow">Legal Practice &amp; Research Workspace · Pakistan</div>
-      <h1 id="site-hero-heading">Legal practice, research, drafting, and learning for Pakistan.</h1>
-      <p id="site-hero-subtext">Juris Craft Pakistan is a personal legal workspace for Pakistani legal practice, research, drafting, and teaching. Sign up or log in to get started.</p>
+<header class="jc-hero" id="site-hero" data-hp-section="hero" style="background-size:cover;background-position:center">
+  <div class="container">
+    <div class="hp-hero-copy">
+      <div class="jc-eyebrow" id="site-hero-eyebrow">Legal Practice, Research &amp; Law Student Councils · Pakistan</div>
+      <h1 id="site-hero-heading">Pakistan's legal workspace for lawyers, educators and law students.</h1>
+      <p id="site-hero-subtext">AI-assisted legal tools, research and drafting — plus webinars, workshops, virtual trainings and sessions, free LAT, Law GAT, Judiciary and scholarship preparation, and the Law Students Councils, all in one place.</p>
       <div class="jc-hero-actions">
         <a href="/signup" class="btn btn-primary" id="site-hero-cta">Sign up</a>
-        <a href="/login" class="btn btn-ghost">Log in</a>
-        <a href="/jlsc-registration" class="btn btn-ghost">JLSC Registration</a>
+        <a href="/law-students-councils" class="btn btn-ghost" id="site-hero-cta2">Explore Law Students Councils</a>
       </div>
     </div>
   </div>
 </header>
 
-<section class="jc-section" id="capabilities">
+<section class="jc-section" id="audiences" data-hp-section="audiences" aria-label="Who Juris Craft Pakistan is for">
+  <div class="container">
+    <div class="hp-aud-grid">
+      <article class="card hp-aud">
+        <span class="ic ic-case" aria-hidden="true"></span>
+        <h3>For Lawyers &amp; Educators</h3>
+        <p>Case management, a Pakistan legal library, a drafting studio and a teaching hub — one disciplined workspace for practice and instruction.</p>
+        <a class="hp-link" href="/legal-tools-hub">Explore the workspace →</a>
+      </article>
+      <article class="card hp-aud">
+        <span class="ic ic-grad" aria-hidden="true"></span>
+        <h3>For Law Students</h3>
+        <p>Free LAT, Law GAT, Judiciary and scholarship preparation, with webinars, workshops, virtual trainings and sessions.</p>
+        <a class="hp-link" href="/syllabus-overview">Start preparing →</a>
+      </article>
+      <article class="card hp-aud">
+        <span class="ic ic-user" aria-hidden="true"></span>
+        <h3>Membership &amp; Official Roles</h3>
+        <p>A free Professional ID, the Member Portal, and official roles across the country through the Law Students Councils.</p>
+        <div class="hp-aud-links"><a class="hp-link" href="/signup">Get your Professional ID →</a><a class="hp-link" href="/login">Member Portal →</a><a class="hp-link" href="/my-teams">Nationwide roles →</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="jc-section" id="capabilities" data-hp-section="workspace">
   <div class="container">
     <div class="jc-eyebrow">What the workspace holds</div>
     <h2>Every part of the practice, organised the way it is actually worked.</h2>
-    <div class="jc-cap-grid">
-      <a class="jc-cap-card" href="/case-management-overview.html"><span class="ic ic-case"></span><div class="t">Case Management</div><div class="d">Matters, hearings, parties and documents, from filing to disposal.</div></a>
-      <a class="jc-cap-card" href="/library-overview.html"><span class="ic ic-book"></span><div class="t">Pakistan Legal Library</div><div class="d">Constitution, federal and provincial Acts, ordinances and case law.</div></a>
-      <a class="jc-cap-card" href="/drafting-overview.html"><span class="ic ic-edit"></span><div class="t">Drafting Studio</div><div class="d">Notices, petitions, affidavits and agreements — generated, then reviewed.</div></a>
-      <a class="jc-cap-card" href="/teaching-overview.html"><span class="ic ic-grad"></span><div class="t">Teaching Hub</div><div class="d">Webinars, assignments and announced results — live and in use today.</div></a>
-      <a class="jc-cap-card" href="/publications-overview.html"><span class="ic ic-news"></span><div class="t">Publications</div><div class="d">Articles, commentary and research, drafted privately, published deliberately.</div></a>
+    <div class="hp-bento">
+      <a class="jc-cap-card" href="/case-management-overview.html"><span class="ic ic-case" aria-hidden="true"></span><div class="t">Case Management</div><div class="d">Matters, hearings, parties and documents, from filing to disposal.</div></a>
+      <a class="jc-cap-card" href="/library-overview.html"><span class="ic ic-book" aria-hidden="true"></span><div class="t">Pakistan Legal Library</div><div class="d">Constitution, federal and provincial Acts, ordinances and case law.</div></a>
+      <a class="jc-cap-card" href="/drafting-overview.html"><span class="ic ic-edit" aria-hidden="true"></span><div class="t">Drafting Studio</div><div class="d">Notices, petitions, affidavits and agreements — generated, then reviewed.</div></a>
+      <a class="jc-cap-card" href="/teaching-overview.html"><span class="ic ic-grad" aria-hidden="true"></span><div class="t">Teaching Hub</div><div class="d">Webinars, assignments and announced results — live and in use today.</div></a>
+      <a class="jc-cap-card" href="/publications-overview.html"><span class="ic ic-news" aria-hidden="true"></span><div class="t">Publications</div><div class="d">Articles, commentary and research, drafted privately, published deliberately.</div></a>
+      <a class="jc-cap-card" href="#research"><span class="ic ic-brain" aria-hidden="true"></span><div class="t">AI Legal Research <span class="hp-badge" data-hp-ai-badge>Coming Soon</span></div><div class="d">Document analysis that flags issues and marks every citation verified or unverified.</div></a>
     </div>
   </div>
 </section>
 
-<section class="jc-section" id="research">
-  <div class="container jc-grid2">
-    <div>
-      <div class="jc-eyebrow">AI Legal Research · coming soon</div>
-      <h2 style="margin-bottom:12px">Analysis that tells you what it isn't sure of.</h2>
-      <p style="color:var(--ink-soft);max-width:46ch;line-height:1.6;margin:0 0 16px">Upload a document and the workspace extracts facts, flags issues, and suggests arguments — through a resilient multi-provider pipeline, so one provider's outage never stops your work.</p>
-      <a href="/signup" class="btn btn-ghost">Create your workspace</a>
-    </div>
-    <div class="card" style="padding:20px">
-      <div style="font-weight:600;margin-bottom:5px;font-size:13.5px">Verified or flagged</div>
-      <div style="color:var(--muted);font-size:13px;line-height:1.55">Every citation is checked against the library. Anything that cannot be matched is visibly marked unverified.</div>
+<section class="jc-section" id="research" data-hp-section="ai_spotlight">
+  <div class="container">
+    <div class="hp-spot card">
+      <div class="hp-spot-copy">
+        <div class="jc-eyebrow">AI Legal Research <span class="hp-badge" data-hp-ai-badge>Coming Soon</span></div>
+        <h2>Analysis that tells you what it isn't sure of.</h2>
+        <ul class="hp-checks">
+          <li><strong>Document extraction</strong> — upload a document and the workspace pulls out the facts.</li>
+          <li><strong>Issue flagging</strong> — points to the legal issues and suggests arguments to consider.</li>
+          <li><strong>Multi-provider pipeline</strong> — one provider's outage never stops your work.</li>
+        </ul>
+        <a href="/signup" class="btn btn-ghost">Create your workspace</a>
+      </div>
+      <div class="hp-spot-trust" aria-label="Citation trust badge">
+        <div class="hp-trust-title">Verified or Flagged</div>
+        <p>Every citation is checked against the library. Anything that cannot be matched is visibly marked unverified.</p>
+        <div class="hp-chips"><span class="hp-chip hp-chip-ok">✓ Verified</span><span class="hp-chip hp-chip-warn">⚑ Flagged</span></div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="jc-section" id="library">
+<section class="jc-section" id="library" data-hp-section="library_search">
   <div class="container">
     <div class="jc-eyebrow">Pakistan Legal Library</div>
     <h2>Sourced, dated, and never invented.</h2>
-    <p>Browse Pakistan's Acts, ordinances and legal materials in one organised, searchable library.</p>
-    <a href="/legal-research#statutes" class="btn btn-ghost btn-sm" style="margin-top:8px">Browse all Acts &amp; statutes →</a>
+    <form class="hp-search" id="hp-lib-form" action="/legal-research" method="get" role="search">
+      <label for="hp-lib-q" class="hp-sr">Search Acts and statutes</label>
+      <input id="hp-lib-q" name="q" type="search" class="input" maxlength="120" placeholder="Search Acts, ordinances and statutes…" autocomplete="off">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+    <div class="hp-quick">
+      <a href="/legal-research?q=Constitution#statutes">Constitution</a>
+      <a href="/legal-research?jurisdiction=Federal#statutes">Federal Acts</a>
+      <a href="/legal-research?jurisdiction=provincial#statutes">Provincial Acts</a>
+      <a href="/legal-research#judgments">Case Law</a>
+    </div>
+    <a href="/legal-research#statutes" class="hp-link" style="display:inline-block;margin-top:12px">Browse all Acts &amp; statutes →</a>
   </div>
 </section>
 
-<section class="jc-section" id="blog">
+<section class="jc-section" id="updates" data-hp-section="updates" hidden>
   <div class="container">
-    <div class="jc-eyebrow">Blog</div>
-    <h2>Shorter reads — opinion, commentary, practice notes.</h2>
-    <div class="jc-lib-grid" id="jc-pub-blog-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
-    <a href="/blog" class="btn btn-ghost btn-sm" style="margin-top:8px">View all blog posts →</a>
+    <div class="jc-eyebrow">Updates</div>
+    <h2>The latest from Juris Craft Pakistan.</h2>
+    <div class="hp-tabs" role="tablist" aria-label="Updates" data-hp-tablist>
+      <button type="button" role="tab" class="hp-tab" id="hp-tab-blog" data-hp-tab="blog" aria-controls="hp-panel-blog" aria-selected="false" tabindex="-1" hidden>Blog</button>
+      <button type="button" role="tab" class="hp-tab" id="hp-tab-articles" data-hp-tab="articles" aria-controls="hp-panel-articles" aria-selected="false" tabindex="-1" hidden>Legal Articles</button>
+      <button type="button" role="tab" class="hp-tab" id="hp-tab-events" data-hp-tab="events" aria-controls="hp-panel-events" aria-selected="false" tabindex="-1" hidden>Events</button>
+      <button type="button" role="tab" class="hp-tab" id="hp-tab-notices" data-hp-tab="notices" aria-controls="hp-panel-notices" aria-selected="false" tabindex="-1" hidden>Notices &amp; Announcements</button>
+    </div>
+    <div role="tabpanel" id="hp-panel-blog" data-hp-panel="blog" aria-labelledby="hp-tab-blog" hidden>
+      <div class="jc-lib-grid" id="jc-pub-blog-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
+      <a href="/blog" class="btn btn-ghost btn-sm" style="margin-top:8px">View all blog posts →</a>
+    </div>
+    <div role="tabpanel" id="hp-panel-articles" data-hp-panel="articles" aria-labelledby="hp-tab-articles" hidden>
+      <div class="jc-lib-grid" id="jc-pub-articles-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
+      <a href="/articles" class="btn btn-ghost btn-sm" style="margin-top:8px">View all articles →</a>
+    </div>
+    <div role="tabpanel" id="hp-panel-events" data-hp-panel="events" aria-labelledby="hp-tab-events" hidden>
+      <div class="jc-lib-grid" id="jc-pub-events-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
+      <a href="/events" class="btn btn-ghost btn-sm" style="margin-top:8px">View all events →</a>
+    </div>
+    <div role="tabpanel" id="hp-panel-notices" data-hp-panel="notices" aria-labelledby="hp-tab-notices" hidden>
+      <div class="jc-lib-grid" id="jc-pub-notices-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
+      <a href="/notices" class="btn btn-ghost btn-sm" style="margin-top:8px">View all notices →</a>
+    </div>
   </div>
 </section>
 
-<section class="jc-section" id="articles">
+<section class="jc-section" id="join" data-hp-section="cta">
   <div class="container">
-    <div class="jc-eyebrow">Latest Legal Articles</div>
-    <h2>Writing, held to the same standard as the casework.</h2>
-    <div class="jc-lib-grid" id="jc-pub-articles-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
-    <a href="/articles" class="btn btn-ghost btn-sm" style="margin-top:8px">View all articles →</a>
+    <div class="hp-cta card">
+      <h2>Join Juris Craft Pakistan.</h2>
+      <p>Create your account, claim your free Professional ID, and start preparing with the Law Students Councils.</p>
+      <div class="jc-hero-actions"><a href="/signup" class="btn btn-primary">Sign up</a><a href="/contact" class="btn btn-ghost">Contact us</a></div>
+    </div>
   </div>
 </section>
 
-<section class="jc-section" id="events">
+<section class="jc-section" id="gallery" data-hp-section="gallery" hidden style="border-bottom:none">
   <div class="container">
-    <div class="jc-eyebrow">Events</div>
-    <h2>Webinars, seminars and sessions — upcoming and past.</h2>
-    <div class="jc-lib-grid" id="jc-pub-events-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
-    <a href="/events" class="btn btn-ghost btn-sm" style="margin-top:8px">View all events →</a>
-  </div>
-</section>
-
-<section class="jc-section" id="notices">
-  <div class="container">
-    <div class="jc-eyebrow">Notices &amp; Announcements</div>
-    <h2>What's new, formally stated.</h2>
-    <div class="jc-lib-grid" id="jc-pub-notices-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
-    <a href="/notices" class="btn btn-ghost btn-sm" style="margin-top:8px">View all notices →</a>
+    <div class="jc-eyebrow">From the Workspace</div>
+    <h2>A few frames from the practice — chambers, hearings, teaching sessions.</h2>
+    <div class="jc-gallery-wrap">
+      <div class="jc-gallery-main" id="jc-gallery-main"><div class="empty">No images yet — add the first one below.</div></div>
+      <div class="jc-gallery-thumbs" id="jc-gallery-thumbs"></div>
+    </div>
+    <div class="jc-gallery-upload">
+      <label class="btn btn-ghost btn-sm" for="jc-gallery-file">Add image</label>
+      <input type="file" id="jc-gallery-file" accept="image/*" multiple onchange="jcGalleryAdd(this.files)">
+      <span style="font-size:12px;color:var(--muted)">Stored in this browser only, for now — not uploaded or shared.</span>
+    </div>
   </div>
 </section>
 
@@ -544,21 +649,7 @@
   </div>
 </div>
 
-<section class="jc-section" id="gallery" style="border-bottom:none">
-  <div class="container">
-    <div class="jc-eyebrow">From the Workspace</div>
-    <h2>A few frames from the practice — chambers, hearings, teaching sessions.</h2>
-    <div class="jc-gallery-wrap">
-      <div class="jc-gallery-main" id="jc-gallery-main"><div class="empty">No images yet — add the first one below.</div></div>
-      <div class="jc-gallery-thumbs" id="jc-gallery-thumbs"></div>
-    </div>
-    <div class="jc-gallery-upload">
-      <label class="btn btn-ghost btn-sm" for="jc-gallery-file">Add image</label>
-      <input type="file" id="jc-gallery-file" accept="image/*" multiple onchange="jcGalleryAdd(this.files)">
-      <span style="font-size:12px;color:var(--muted)">Stored in this browser only, for now — not uploaded or shared.</span>
-    </div>
-  </div>
-</section>
+
 </main>
 
 <footer>
@@ -3035,6 +3126,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script type="module" src="/scripts/nav-groups.js"></script>
 <script type="module" src="/scripts/app-bundle.js" onerror="jcShow('Could not load the app bundle')"></script>
+<script type="module" src="/scripts/homepage-manager.js?v=1"></script>
 <script>
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
