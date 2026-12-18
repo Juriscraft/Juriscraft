@@ -62,7 +62,7 @@ async function loadJlscRegistrationAdminList() {
 
   const cnicList = [...new Set(rows.map(r => r.cnic).filter(Boolean))];
   const { data: linkedProfiles } = cnicList.length
-    ? await supabase.from("profiles").select("id,cnic,role,profile_completed,identity_duplicate_allowed,profile_completion_override").in("cnic", cnicList)
+    ? await supabase.from("profiles").select("id,cnic,role,profile_completed,identity_duplicate_allowed,profile_completion_override,member_id").in("cnic", cnicList)
     : { data: [] };
   const profileByCnic = new Map((linkedProfiles || []).map(p => [p.cnic, p]));
 
@@ -74,7 +74,7 @@ async function loadJlscRegistrationAdminList() {
       if (!linked.profile_completed) bits.push("profile incomplete");
       if (linked.identity_duplicate_allowed) bits.push("duplicate-exempt");
       if (linked.profile_completion_override) bits.push("admin override on");
-      accountState = bits.length ? bits.join(", ") : "OK";
+      accountState = (linked.member_id ? linked.member_id + " — " : "") + (bits.length ? bits.join(", ") : "OK");
     }
     return `
     <tr data-reg-id="${esc(r.id)}" data-cnic="${esc(r.cnic || "")}">
