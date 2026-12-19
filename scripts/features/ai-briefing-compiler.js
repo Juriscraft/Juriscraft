@@ -1,20 +1,17 @@
 // scripts/features/ai-briefing-compiler.js
 // Pure, deterministic helpers for the JurisCraft AI Briefing Compiler.
-// No DOM access, no Supabase calls, no AI calls — those live in
-// ai-briefing-compiler.html. Kept here (same pattern as legal-calculators.js)
-// so validation/formatting logic is directly unit-testable with `node --test`.
+// No DOM access, Supabase calls, or AI calls: validation and output shaping
+// stay unit-testable with `node --test`.
 
 export const MAX_DOCUMENT_CHARS = 20000;
 export const MAX_FILES_PER_KIND = 6;
+export const MAX_MEDIA_FILE_BYTES = 12 * 1024 * 1024;
 
 export const SUPPORTED_DOCUMENT_TYPES = ["pdf", "txt", "docx"];
 export const SUPPORTED_IMAGE_TYPES = ["png", "jpg", "jpeg", "webp"];
 export const SUPPORTED_AUDIO_TYPES = ["ogg", "mp3", "m4a", "wav"];
 
-// A format JurisCraft can read client-side today without a binary parser.
-// PDF/DOCX are accepted as uploads (per the brief) but their bytes cannot be
-// turned into text in this build, so they are routed to unreadable_items
-// with an honest reason instead of silently dropped or faked.
+// PDF/DOCX are accepted but are not extracted client-side in this build.
 export const CLIENT_READABLE_DOCUMENT_EXTENSIONS = ["txt", "md"];
 
 function extOf(filename) {
@@ -22,46 +19,46 @@ function extOf(filename) {
   return m ? m[1].toLowerCase() : "";
 }
 
-/**
- * Any one input is enough; the rest are optional. Returns true if the
- * compiler has at least one usable source: pasted text, a document file,
- * an image file, or an audio file.
- */
-export function hasAnyInput({ pastedText, documentFiles, imageFiles, audioFiles } = {}) {
-  if (typeof pastedText === "string" && pastedText.trim()) return true;
-  if (Array.isArray(documentFiles) && documentFiles.length) return true;
-  if (Array.isArray(imageFiles) && imageFiles.length) return true;
-  if (Array.isArray(audioFiles) && audioFiles.length) return true;
-  return false;
+function asArray(value) {
+  return Array.isArray(value) ? value : [];
 }
 
-/**
- * Validates a proposed compile request before it is sent anywhere.
- * Returns { ok: true } or { ok: false, error: string }.
- */
+function normalizeUnreadableItem(value) {
+  if (typeof value === "string") return { item: value || "item", note: "" };
+  if (!value || typeof value !== "object") return null;
+  return {
+    item: typeof value.item === "string" ? value.item : (typeof value.name === "string" ? value.name : "item"),
+    note: typeof value.note === "string" ? value.note : (typeof value.reason === "string" ? value.reason : ""),
+  };
+}
+
+/** Any supported input category may start a request; unusable files are later
+ * retained as explicit unreadable_items rather than silently discarded. */
+export function hasAnyInput({ pastedText, documentFiles, imageFiles, audioFiles } = {}) {
+  if (typeof pastedText === "string" && pastedText.trim()) return true;
+  return [documentFiles, imageFiles, audioFiles].some((files) => Array.isArray(files) && files.length > 0);
+}
+
+/** Validate before reading/uploading. Returns { ok: true } or { ok: false, error }. */
 export function validateCompileRequest(input = {}) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { ok: false, error: "The briefing request is invalid. Refresh the page and try again." };
+  }
   if (!hasAnyInput(input)) {
     return { ok: false, error: "Add at least one input: pasted/legal document text, a screenshot, or a voice note." };
   }
-  const { documentFiles = [], imageFiles = [], audioFiles = [] } = input;
-  if (documentFiles.length > MAX_FILES_PER_KIND) {
-    return { ok: false, error: `Choose no more than ${MAX_FILES_PER_KIND} documents.` };
-  }
-  if (imageFiles.length > MAX_FILES_PER_KIND) {
-    return { ok: false, error: `Choose no more than ${MAX_FILES_PER_KIND} screenshots/images.` };
-  }
-  if (audioFiles.length > MAX_FILES_PER_KIND) {
-    return { ok: false, error: `Choose no more than ${MAX_FILES_PER_KIND} voice notes.` };
+  const documentFiles = asArray(input.documentFiles);
+  const imageFiles = asArray(input.imageFiles);
+  const audioFiles = asArray(input.audioFiles);
+  for (const [files, label] of [[documentFiles, "documents"], [imageFiles, "screenshots/images"], [audioFiles, "voice notes"]]) {
+    if (files.length > MAX_FILES_PER_KIND) return { ok: false, error: `Choose no more than ${MAX_FILES_PER_KIND} ${label}.` };
   }
   return { ok: true };
 }
 
-/**
- * Classifies one uploaded File-like object ({ name, size }) into a supported
- * kind, or marks it unreadable with a plain-language reason. Never throws.
- */
+/** Classify one File-like object. Invalid/unreadable inputs return a reason, never throw. */
 export function classifyUpload(file, kind) {
-  const name = file?.name || "upload";
+  const name = typeof file?.name === "string" && file.name ? file.name : "upload";
   const ext = extOf(name);
   if (kind === "document") {
     if (!SUPPORTED_DOCUMENT_TYPES.includes(ext)) {
@@ -76,88 +73,122 @@ export function classifyUpload(file, kind) {
     if (!SUPPORTED_IMAGE_TYPES.includes(ext)) {
       return { ok: false, name, reason: `${ext || "this file"} is not a supported image format (use PNG, JPG, or WebP).` };
     }
+    if (Number.isFinite(file?.size) && file.size > MAX_MEDIA_FILE_BYTES) {
+      return { ok: false, name, reason: `This image is larger than the ${Math.round(MAX_MEDIA_FILE_BYTES / 1024 / 1024)} MB per-file limit.` };
+    }
     return { ok: true, name, ext };
   }
   if (kind === "audio") {
     if (!SUPPORTED_AUDIO_TYPES.includes(ext)) {
       return { ok: false, name, reason: `${ext || "this file"} is not a supported audio format (use OGG, MP3, M4A, or WAV).` };
     }
+    if (Number.isFinite(file?.size) && file.size > MAX_MEDIA_FILE_BYTES) {
+      return { ok: false, name, reason: `This audio file is larger than the ${Math.round(MAX_MEDIA_FILE_BYTES / 1024 / 1024)} MB per-file limit.` };
+    }
     return { ok: true, name, ext };
   }
   return { ok: false, name, reason: "Unknown input kind." };
 }
 
-/**
- * Merges the briefing sources (pasted text + successfully-read files) into
- * one prompt-ready block, trimmed to MAX_DOCUMENT_CHARS, alongside an
- * unreadable_items list for anything that could not be used.
- */
+/** Merge pasted/extracted material, cap the prompt text, and retain failed inputs. */
 export function buildCompileSources({ pastedText, readSources = [], preUnreadable = [] } = {}) {
   const sources = [];
   if (typeof pastedText === "string" && pastedText.trim()) {
     sources.push({ label: "Pasted text", text: pastedText.trim() });
   }
-  for (const s of readSources) {
-    if (s && typeof s.text === "string" && s.text.trim()) {
-      sources.push({ label: s.label || "Source", text: s.text.trim() });
+  for (const source of asArray(readSources)) {
+    if (source && typeof source.text === "string" && source.text.trim()) {
+      sources.push({ label: typeof source.label === "string" && source.label ? source.label : "Source", text: source.text.trim() });
     }
   }
-  const unreadable = [...preUnreadable];
-  let combined = sources.map((s, i) => `SOURCE ${i + 1} — ${s.label}\n${s.text}`).join("\n\n");
-  let truncated = false;
-  if (combined.length > MAX_DOCUMENT_CHARS) {
-    combined = combined.slice(0, MAX_DOCUMENT_CHARS);
-    truncated = true;
-  }
-  return { combinedText: combined, sourceCount: sources.length, unreadable, truncated };
-}
-
-/**
- * Normalises whatever the AI returns (plus any client-side unreadable items
- * gathered before the call) into the briefing shape the UI renders. Never
- * drops the unreadable_items list — that is the "do not crash, report it"
- * requirement made concrete.
- */
-export function normalizeBriefing(aiResult = {}, clientUnreadable = []) {
-  const unreadable = [
-    ...clientUnreadable.map((u) => (typeof u === "string" ? { item: u, note: "" } : { item: u.name || "item", note: u.reason || "" })),
-    ...(Array.isArray(aiResult.unreadable_items) ? aiResult.unreadable_items.map((u) =>
-      typeof u === "string" ? { item: u, note: "" } : { item: u.item || u.name || "item", note: u.note || u.reason || "" }
-    ) : []),
-  ];
+  const unreadable = asArray(preUnreadable).map(normalizeUnreadableItem).filter(Boolean);
+  const combined = sources.map((source, i) => `SOURCE ${i + 1} — ${source.label}\n${source.text}`).join("\n\n");
+  const truncated = combined.length > MAX_DOCUMENT_CHARS;
   return {
-    matter_summary: aiResult.matter_summary || aiResult.summary || "",
-    timeline: Array.isArray(aiResult.timeline) ? aiResult.timeline : [],
-    parties: Array.isArray(aiResult.parties) ? aiResult.parties : [],
-    next_steps: Array.isArray(aiResult.next_steps) ? aiResult.next_steps : [],
-    unreadable_items: unreadable,
+    combinedText: truncated ? combined.slice(0, MAX_DOCUMENT_CHARS) : combined,
+    sourceCount: sources.length,
+    unreadable,
+    truncated,
   };
 }
 
-/** Plain-text rendering used by both "Copy Briefing" and "Download Briefing". */
+function normalizeStringArray(value) {
+  return asArray(value).filter((item) => typeof item === "string" && item.trim()).map((item) => item.trim());
+}
+
+function normalizeCaseBriefing(value) {
+  if (typeof value === "string") {
+    return { factual_background: value, issues: [], procedural_posture: "", evidence_notes: [] };
+  }
+  const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  return {
+    factual_background: typeof source.factual_background === "string" ? source.factual_background : "",
+    issues: normalizeStringArray(source.issues),
+    procedural_posture: typeof source.procedural_posture === "string" ? source.procedural_posture : "",
+    evidence_notes: normalizeStringArray(source.evidence_notes),
+  };
+}
+
+/** Stable output shape for full, partial, malformed, or failed model responses. */
+export function normalizeBriefing(aiResult = {}, clientUnreadable = []) {
+  const result = aiResult && typeof aiResult === "object" && !Array.isArray(aiResult) ? aiResult : {};
+  const clientItems = asArray(clientUnreadable).map(normalizeUnreadableItem).filter(Boolean);
+  const serverItems = asArray(result.unreadable_items).map(normalizeUnreadableItem).filter(Boolean);
+  const timeline = asArray(result.timeline).map((item) => {
+    if (typeof item === "string") return { date: "", event: item };
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    return { date: typeof item.date === "string" ? item.date : "", event: typeof item.event === "string" ? item.event : "" };
+  }).filter((item) => item && item.event);
+  const parties = asArray(result.parties).map((item) => {
+    if (typeof item === "string") return { name: item, role: "", relief: "" };
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    return {
+      name: typeof item.name === "string" ? item.name : "",
+      role: typeof item.role === "string" ? item.role : "",
+      relief: typeof item.relief === "string" ? item.relief : "",
+    };
+  }).filter((item) => item && (item.name || item.role || item.relief));
+  const unreadableItems = [];
+  const seenUnreadable = new Set();
+  for (const item of [...clientItems, ...serverItems]) {
+    const key = `${item.item}\u0000${item.note}`;
+    if (seenUnreadable.has(key)) continue;
+    seenUnreadable.add(key);
+    unreadableItems.push(item);
+  }
+  return {
+    matter_summary: typeof result.matter_summary === "string" ? result.matter_summary : (typeof result.summary === "string" ? result.summary : ""),
+    case_briefing: normalizeCaseBriefing(result.case_briefing),
+    timeline,
+    parties,
+    next_steps: normalizeStringArray(result.next_steps),
+    unreadable_items: unreadableItems,
+  };
+}
+
+/** Shared plain-text representation for Copy, Download, and Save to Desk. */
 export function briefingToText(briefing = {}, title = "Briefing") {
-  const lines = [];
-  lines.push(title, "");
-  lines.push("CASE / MATTER SUMMARY", briefing.matter_summary || "—", "");
-  lines.push("KEY DATES & TIMELINE");
-  if (briefing.timeline?.length) {
-    for (const t of briefing.timeline) lines.push(`- ${t.date ? t.date + ": " : ""}${t.event || t}`);
-  } else lines.push("—");
-  lines.push("");
-  lines.push("PARTIES & RELIEF / CLAIMS");
-  if (briefing.parties?.length) {
-    for (const p of briefing.parties) lines.push(`- ${p.name ? p.name + " — " : ""}${p.role || p.relief || p}`);
-  } else lines.push("—");
-  lines.push("");
-  lines.push("ACTIONABLE NEXT STEPS");
-  if (briefing.next_steps?.length) {
-    briefing.next_steps.forEach((s, i) => lines.push(`${i + 1}. ${s}`));
-  } else lines.push("—");
-  lines.push("");
-  lines.push("UNREADABLE OR UNPROCESSED ITEMS");
-  if (briefing.unreadable_items?.length) {
-    for (const u of briefing.unreadable_items) lines.push(`- ${u.item}${u.note ? ": " + u.note : ""}`);
-  } else lines.push("None — every input was read successfully.");
+  const b = normalizeBriefing(briefing);
+  const lines = [title, "", "CASE BRIEFING"];
+  lines.push("Factual background", b.case_briefing.factual_background || "—", "");
+  lines.push("Issues");
+  if (b.case_briefing.issues.length) b.case_briefing.issues.forEach((item) => lines.push(`- ${item}`));
+  else lines.push("—");
+  lines.push("", "Procedural posture", b.case_briefing.procedural_posture || "—", "", "Evidence notes");
+  if (b.case_briefing.evidence_notes.length) b.case_briefing.evidence_notes.forEach((item) => lines.push(`- ${item}`));
+  else lines.push("—");
+  lines.push("", "CASE / MATTER SUMMARY", b.matter_summary || "—", "", "KEY DATES & TIMELINE");
+  if (b.timeline.length) for (const item of b.timeline) lines.push(`- ${item.date ? item.date + ": " : ""}${item.event}`);
+  else lines.push("—");
+  lines.push("", "PARTIES & RELIEF / CLAIMS");
+  if (b.parties.length) for (const item of b.parties) lines.push(`- ${item.name}${item.role ? " — " + item.role : ""}${item.relief ? " · " + item.relief : ""}`);
+  else lines.push("—");
+  lines.push("", "ACTIONABLE NEXT STEPS");
+  if (b.next_steps.length) b.next_steps.forEach((item, i) => lines.push(`${i + 1}. ${item}`));
+  else lines.push("—");
+  lines.push("", "UNREADABLE OR UNPROCESSED ITEMS");
+  if (b.unreadable_items.length) for (const item of b.unreadable_items) lines.push(`- ${item.item}${item.note ? ": " + item.note : ""}`);
+  else lines.push("None — every input was read successfully.");
   return lines.join("\n");
 }
 

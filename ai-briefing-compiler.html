@@ -17,7 +17,7 @@
 .google-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-strong,#cbd5e1);border-radius:var(--radius-sm,8px);background:var(--surface,#fff);padding:10px 16px;font:inherit;font-weight:650;cursor:pointer}
 .google-btn:hover{background:var(--surface-2,#f8fafc)}
 .input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.input-card{border:1px solid var(--line);border-radius:10px;padding:14px}
+.input-card{border:1px solid var(--line);border-radius:var(--radius-sm,8px);padding:14px}
 .input-card h3{margin:0 0 6px;font-size:1rem}
 .input-card p.hint{color:var(--muted);font-size:.88rem;margin:0 0 10px}
 textarea{font:inherit;padding:10px;border:1px solid var(--border-strong,#cbd5e1);border-radius:8px;width:100%;min-height:140px;resize:vertical}
@@ -31,7 +31,12 @@ button.secondary{border:1px solid var(--border-strong,#cbd5e1);background:var(--
 .actions-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .output-section{margin:18px 0}
 .output-section h2{font-size:1.05rem;border-bottom:1px solid var(--line);padding-bottom:6px}
-.unreadable{background:#fff6e6;border-left:4px solid #c38a28;padding:12px;border-radius:6px}
+.case-briefing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.case-briefing-card{border:1px solid var(--line);border-radius:var(--radius-sm,8px);padding:12px;min-width:0}
+.case-briefing-card h3{font-size:.95rem;margin:0 0 6px}
+.case-briefing-card p{margin:0;white-space:pre-wrap}
+.case-briefing-card ul{margin:0;padding-left:20px}
+.unreadable{background:var(--surface-2,#fff6e6);border:1px solid var(--border-strong,#e7c98e);border-left:4px solid #c38a28;padding:12px;border-radius:var(--radius-sm,8px)}
 .unreadable ul{margin:6px 0 0;padding-left:20px}
 .hidden{display:none}
 @media(max-width:680px){.auth-banner{flex-direction:column;align-items:flex-start}}
@@ -102,13 +107,22 @@ button.secondary{border:1px solid var(--border-strong,#cbd5e1);background:var(--
     </div>
   </section>
 
-  <section id="output-panel" class="panel hidden">
-    <h2>Briefing</h2>
-    <div class="output-section"><h2>Case / Matter Summary</h2><p id="out-summary"></p></div>
+<section id="output-panel" class="panel hidden">
+  <h2>Briefing</h2>
+  <section class="output-section" id="out-case-briefing" aria-labelledby="out-case-briefing-title">
+    <h2 id="out-case-briefing-title">Case Briefing</h2>
+    <div class="case-briefing-grid">
+      <section class="case-briefing-card"><h3>Factual background</h3><p id="out-case-facts">—</p></section>
+      <section class="case-briefing-card"><h3>Procedural posture</h3><p id="out-case-posture">—</p></section>
+      <section class="case-briefing-card"><h3>Issues</h3><ul id="out-case-issues"><li>—</li></ul></section>
+      <section class="case-briefing-card"><h3>Evidence notes</h3><ul id="out-case-evidence"><li>—</li></ul></section>
+    </div>
+  </section>
+  <div class="output-section"><h2>Case / Matter Summary</h2><p id="out-summary"></p></div>
     <div class="output-section"><h2>Key Dates &amp; Timeline</h2><ul id="out-timeline"></ul></div>
     <div class="output-section"><h2>Parties &amp; Relief / Claims</h2><ul id="out-parties"></ul></div>
     <div class="output-section"><h2>Actionable Next Steps</h2><ol id="out-steps"></ol></div>
-    <div id="out-unreadable-wrap" class="output-section unreadable hidden">
+    <div id="out-unreadable-wrap" class="output-section unreadable">
       <h2>Unreadable or Unprocessed Items</h2>
       <p class="hint">These inputs could not be read or transcribed and were left out of the briefing above.</p>
       <ul id="out-unreadable"></ul>
@@ -132,35 +146,70 @@ let lastBriefing = null;
 
 function readAsDataUrl(file) {
   return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = () => reject(new Error(`Could not read ${file.name}`));
-    r.readAsDataURL(file);
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error(`Could not read ${file?.name || "upload"}`));
+    reader.readAsDataURL(file);
   });
 }
 function readAsText(file) {
   return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result || ""));
-    r.onerror = () => reject(new Error(`Could not read ${file.name}`));
-    r.readAsText(file);
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error(`Could not read ${file?.name || "upload"}`));
+    reader.readAsText(file);
   });
 }
-function safeError(e) { return e?.message || String(e) || "Unexpected error"; }
-function listFiles(el, files) { el.textContent = files.length ? `${files.length} file(s) selected: ${[...files].map(f => f.name).join(", ")}` : ""; }
+function safeError(error) { return error?.message || String(error || "Unexpected error"); }
+function listFiles(element, files) { element.textContent = files.length ? `${files.length} file(s) selected: ${[...files].map((file) => file.name).join(", ")}` : ""; }
+function appendList(id, items, emptyText = "—") {
+  const list = $(id);
+  const values = Array.isArray(items) && items.length ? items : [emptyText];
+  list.replaceChildren(...values.map((value) => {
+    const li = document.createElement("li");
+    li.textContent = String(value);
+    return li;
+  }));
+}
 
 $("doc-files").addEventListener("change", () => listFiles($("doc-file-list"), $("doc-files").files));
 $("image-files").addEventListener("change", () => listFiles($("image-file-list"), $("image-files").files));
 $("audio-files").addEventListener("change", () => listFiles($("audio-file-list"), $("audio-files").files));
 
 async function refreshAuth() {
-  const { data } = await db.auth.getUser();
-  currentUser = data?.user || null;
+  try {
+    const { data } = await db.auth.getUser();
+    currentUser = data?.user || null;
+  } catch {
+    currentUser = null;
+  }
   $("auth-banner").classList.toggle("hidden", !isAuthGated(currentUser));
 }
 $("google-signin").addEventListener("click", async () => {
   await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
 });
+
+function renderBriefing(briefing) {
+  const b = normalizeBriefing(briefing);
+  $("output-panel").classList.remove("hidden");
+  $("out-case-facts").textContent = b.case_briefing.factual_background || "—";
+  $("out-case-posture").textContent = b.case_briefing.procedural_posture || "—";
+  appendList("out-case-issues", b.case_briefing.issues);
+  appendList("out-case-evidence", b.case_briefing.evidence_notes);
+  $("out-summary").textContent = b.matter_summary || "—";
+  $("out-timeline").replaceChildren(...(b.timeline.length ? b.timeline.map((item) => {
+    const li = document.createElement("li");
+    li.textContent = `${item.date ? item.date + ": " : ""}${item.event}`;
+    return li;
+  }) : [Object.assign(document.createElement("li"), { textContent: "—" })]));
+  $("out-parties").replaceChildren(...(b.parties.length ? b.parties.map((party) => {
+    const li = document.createElement("li");
+    li.textContent = `${party.name}${party.role ? " — " + party.role : ""}${party.relief ? " · " + party.relief : ""}`;
+    return li;
+  }) : [Object.assign(document.createElement("li"), { textContent: "—" })]));
+  appendList("out-steps", b.next_steps);
+  appendList("out-unreadable", b.unreadable_items.map((item) => `${item.item}${item.note ? ": " + item.note : ""}`), "None — every input was read successfully.");
+}
 
 async function doCompile() {
   const status = $("status");
@@ -168,6 +217,9 @@ async function doCompile() {
   const documentFiles = [...$("doc-files").files];
   const imageFiles = [...$("image-files").files];
   const audioFiles = [...$("audio-files").files];
+  lastBriefing = null;
+  $("output-panel").classList.add("hidden");
+  $("action-status").textContent = "";
 
   const check = validateCompileRequest({ pastedText, documentFiles, imageFiles, audioFiles });
   if (!check.ok) { status.textContent = check.error; return; }
@@ -175,64 +227,61 @@ async function doCompile() {
 
   $("compile-btn").disabled = true;
   status.textContent = "Preparing your briefing...";
-
   const clientUnreadable = [];
   const readSources = [];
   const images = [];
   const audioNotes = [];
 
-  for (const f of documentFiles) {
-    const c = classifyUpload(f, "document");
-    if (!c.ok) { clientUnreadable.push({ name: c.name, reason: c.reason }); continue; }
-    try { readSources.push({ label: `Document: ${f.name}`, text: await readAsText(f) }); }
-    catch (e) { clientUnreadable.push({ name: f.name, reason: safeError(e) }); }
-  }
-  for (const f of imageFiles) {
-    const c = classifyUpload(f, "image");
-    if (!c.ok) { clientUnreadable.push({ name: c.name, reason: c.reason }); continue; }
-    try {
-      const url = await readAsDataUrl(f);
-      images.push({ name: f.name, mimeType: f.type || "image/jpeg", base64: url.split(",")[1] || "" });
-    } catch (e) { clientUnreadable.push({ name: f.name, reason: safeError(e) }); }
-  }
-  for (const f of audioFiles) {
-    const c = classifyUpload(f, "audio");
-    if (!c.ok) { clientUnreadable.push({ name: c.name, reason: c.reason }); continue; }
-    try {
-      const url = await readAsDataUrl(f);
-      audioNotes.push({ name: f.name, mimeType: f.type || "audio/ogg", base64: url.split(",")[1] || "" });
-    } catch (e) { clientUnreadable.push({ name: f.name, reason: safeError(e) }); }
-  }
-
-  const { combinedText } = buildCompileSources({ pastedText, readSources });
-
   try {
-    const { data: { session } } = await db.auth.getSession();
+    for (const file of documentFiles) {
+      const checkFile = classifyUpload(file, "document");
+      if (!checkFile.ok) { clientUnreadable.push({ name: checkFile.name, reason: checkFile.reason }); continue; }
+      try { readSources.push({ label: `Document: ${file.name}`, text: await readAsText(file) }); }
+      catch (error) { clientUnreadable.push({ name: file.name, reason: safeError(error) }); }
+    }
+    for (const file of imageFiles) {
+      const checkFile = classifyUpload(file, "image");
+      if (!checkFile.ok) { clientUnreadable.push({ name: checkFile.name, reason: checkFile.reason }); continue; }
+      try {
+        const url = await readAsDataUrl(file);
+        images.push({ name: file.name, mimeType: file.type || "image/jpeg", base64: url.split(",")[1] || "" });
+      } catch (error) { clientUnreadable.push({ name: file.name, reason: safeError(error) }); }
+    }
+    for (const file of audioFiles) {
+      const checkFile = classifyUpload(file, "audio");
+      if (!checkFile.ok) { clientUnreadable.push({ name: checkFile.name, reason: checkFile.reason }); continue; }
+      try {
+        const url = await readAsDataUrl(file);
+        audioNotes.push({ name: file.name, mimeType: file.type || "audio/ogg", base64: url.split(",")[1] || "" });
+      } catch (error) { clientUnreadable.push({ name: file.name, reason: safeError(error) }); }
+    }
+
+    const { combinedText } = buildCompileSources({ pastedText, readSources, preUnreadable: clientUnreadable });
+    if (!combinedText.trim() && !images.length && !audioNotes.length) {
+      lastBriefing = normalizeBriefing({}, clientUnreadable);
+      renderBriefing(lastBriefing);
+      status.textContent = "No selected material could be read. Review Unreadable or Unprocessed Items and add readable text, an image, or audio.";
+      return;
+    }
+
+    const { data: sessionData } = await db.auth.getSession();
+    const session = sessionData?.session;
     const { data, error } = await db.functions.invoke("ai-services", {
       body: { action: "compile-briefing", documentText: combinedText, images, audioNotes, clientUnreadable },
-      headers: session ? { Authorization: `Bearer ${session.access_token}` } : undefined,
+      headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined,
     });
-    if (error) throw new Error(safeError(error));
-    if (data?.error && !data?.matter_summary && !(data?.unreadable_items || []).length) throw new Error(data.error);
-    lastBriefing = normalizeBriefing(data || {}, []);
+    if (error) throw error;
+    lastBriefing = normalizeBriefing(data || {}, clientUnreadable);
     renderBriefing(lastBriefing);
-    status.textContent = data?.error ? data.error : "Briefing compiled.";
-  } catch (e) {
-    status.textContent = safeError(e);
+    status.textContent = data?.error || "Briefing compiled.";
+  } catch (error) {
+    const failed = normalizeBriefing({ unreadable_items: [{ item: "Compilation request", note: safeError(error) }] }, clientUnreadable);
+    lastBriefing = failed;
+    renderBriefing(failed);
+    status.textContent = "The briefing request was incomplete. Available processing issues are listed below; you can retry.";
   } finally {
     $("compile-btn").disabled = false;
   }
-}
-
-function renderBriefing(b) {
-  $("output-panel").classList.remove("hidden");
-  $("out-summary").textContent = b.matter_summary || "—";
-  $("out-timeline").replaceChildren(...(b.timeline.length ? b.timeline.map(t => { const li = document.createElement("li"); li.textContent = `${t.date ? t.date + ": " : ""}${t.event || ""}`; return li; }) : [Object.assign(document.createElement("li"), { textContent: "—" })]));
-  $("out-parties").replaceChildren(...(b.parties.length ? b.parties.map(p => { const li = document.createElement("li"); li.textContent = `${p.name || ""}${p.role ? " — " + p.role : ""}${p.relief ? " · " + p.relief : ""}`; return li; }) : [Object.assign(document.createElement("li"), { textContent: "—" })]));
-  $("out-steps").replaceChildren(...(b.next_steps.length ? b.next_steps.map(s => { const li = document.createElement("li"); li.textContent = s; return li; }) : [Object.assign(document.createElement("li"), { textContent: "—" })]));
-  const wrap = $("out-unreadable-wrap");
-  wrap.classList.toggle("hidden", !b.unreadable_items.length);
-  $("out-unreadable").replaceChildren(...b.unreadable_items.map(u => { const li = document.createElement("li"); li.textContent = `${u.item}${u.note ? ": " + u.note : ""}`; return li; }));
 }
 
 $("compile-btn").addEventListener("click", doCompile);
@@ -243,18 +292,18 @@ $("save-desk-btn").addEventListener("click", async () => {
   if (isAuthGated(currentUser)) { actionStatus.textContent = "Sign in to save to Desk."; return; }
   actionStatus.textContent = "Saving to Desk...";
   try {
-    const title = (lastBriefing.matter_summary || "Untitled briefing").slice(0, 80);
+    const title = (lastBriefing.matter_summary || lastBriefing.case_briefing.factual_background || "Untitled briefing").slice(0, 80);
     const { error } = await db.from("ai_briefings").insert({
       user_id: currentUser.id,
       title,
       summary_markdown: briefingToText(lastBriefing, title),
       unreadable_items: lastBriefing.unreadable_items,
-      source_meta: { compiled_at: new Date().toISOString() },
+      source_meta: { compiled_at: new Date().toISOString(), schema_version: 2 },
     });
     if (error) throw error;
     actionStatus.textContent = "Saved to Desk.";
-  } catch (e) {
-    actionStatus.textContent = `Could not save: ${safeError(e)}`;
+  } catch (error) {
+    actionStatus.textContent = `Could not save: ${safeError(error)}`;
   }
 });
 
@@ -269,11 +318,12 @@ $("copy-btn").addEventListener("click", async () => {
 $("download-btn").addEventListener("click", () => {
   if (!lastBriefing) return;
   const blob = new Blob([briefingToText(lastBriefing, "JurisCraft AI Briefing")], { type: "text/plain" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "juriscraft-briefing.txt";
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "juriscraft-briefing.txt";
+  anchor.click();
+  URL.revokeObjectURL(url);
 });
 
 db.auth.onAuthStateChange(() => refreshAuth());

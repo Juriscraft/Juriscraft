@@ -41,3 +41,21 @@ Protected files byte-identical to the original: `scripts/jlsc-registration.js`, 
 
 ### Next
 Batch C: Learning, Courses & Library pages. Batch D: Account, Desk, Admin & remaining public/policy pages.
+
+## Case Briefing — AI Analyze / Briefing Compiler (2026-12-19)
+
+This focused update integrates a structured Case Briefing into the existing AI Briefing Compiler. It does not start Batch C and does not change the protected homepage sections, shared registration/application bundles, applied migrations, or existing Google sign-in flow.
+
+### Files changed for this update
+- `ai-briefing-compiler.html` — structured Case Briefing output (factual background, issues, procedural posture, evidence notes), safe text-only rendering, explicit unreadable-item display, and resilient compile/copy/download/save states.
+- `scripts/features/ai-briefing-compiler.js` — stable Case Briefing normalization and common plain-text serialization for copy, download, and saved briefings.
+- `desk.html` — owner-scoped list, expandable saved briefing content, explicit stored unreadable-item notes, and owner-scoped delete.
+- `supabase/functions/ai-services/index.ts` — Case Briefing schema and prompt; normalization and safe per-item fallbacks for malformed text/media/client unreadable input and AI/transcription failures.
+- `supabase/functions/ai-services/ai_fallback.ts` — bounded base64 and MIME validation before Gemini image/audio transcription.
+- `tests/ai-briefing-compiler.test.js` — structured normalization/export, partial failure, UI/backend contract, fallback validation, and Desk rendering coverage. The stale assertion requiring an unapproved homepage AI Analyze change was replaced with feature-scoped checks.
+
+### Storage, deployment, and verification
+- No database migration is needed. The existing `ai_briefings.summary_markdown` stores the complete structured briefing as readable text, and the existing `unreadable_items` JSONB column retains failed inputs. Existing authenticated owner-only RLS remains in force.
+- Deploy the updated Edge Function before using the server-side integration: `supabase functions deploy ai-services` (use the intended Supabase project/environment). No database push is required.
+- `npm test`: 118 tests; 117 passed, 1 failed. The sole failure is `tests/services-page.test.js` test #110 (`phase 3: .vercelignore and sw.js header`): it still expects a root `.vercelignore` file containing `archive/`, `updated-files/`, and `tests/`; the file is absent. This unrelated deployment-ignore file was not added.
+- `npm run build` was not run because the build regenerates guarded bundles; the generated protected bundles were left untouched.

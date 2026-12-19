@@ -41,6 +41,30 @@
 //   have a much longer wall-clock limit than Vercel Hobby's 10s, so the budget defaults are higher).
 
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+const MAX_INLINE_MEDIA_BASE64_CHARS = 16 * 1024 * 1024;
+
+function validateInlineMedia(base64Data: string, mimeType: string | undefined, kind: "image" | "audio") {
+  const data = typeof base64Data === "string" ? base64Data : "";
+  if (!data || data.length > MAX_INLINE_MEDIA_BASE64_CHARS || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) {
+    const err: any = new Error("invalid_media_payload");
+    err.status = 400;
+    throw err;
+  }
+  let type = typeof mimeType === "string" && mimeType.trim() ? mimeType.toLowerCase().trim() : (kind === "image" ? "image/jpeg" : "audio/ogg");
+  if (type === "image/jpg") type = "image/jpeg";
+  if (type === "audio/mp3") type = "audio/mpeg";
+  if (type === "audio/x-m4a") type = "audio/mp4";
+  if (type === "audio/wave" || type === "audio/x-wav") type = "audio/wav";
+  const supported = kind === "image"
+    ? ["image/png", "image/jpeg", "image/webp"]
+    : ["audio/ogg", "audio/mpeg", "audio/mp4", "audio/wav"];
+  if (!supported.includes(type)) {
+    const err: any = new Error("unsupported_media_type");
+    err.status = 415;
+    throw err;
+  }
+  return { base64Data: data, mimeType: type };
+}
 
 function csv(name: string, fallback: string): string[] {
   const raw = Deno.env.get(name);
@@ -360,6 +384,7 @@ export async function verifyClaimWithSearch(claimText: string, timeoutMs?: numbe
 // Requires GEMINI_API_KEY. Throws (status 503) if not configured.
 // =============================================================================
 export async function transcribeImage(base64Data: string, mimeType?: string, timeoutMs?: number): Promise<string> {
+  const media = validateInlineMedia(base64Data, mimeType, "image");
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) {
     const err: any = new Error("gemini_not_configured_for_ocr");
@@ -389,7 +414,7 @@ export async function transcribeImage(base64Data: string, mimeType?: string, tim
           role: "user",
           parts: [
             { text: prompt },
-            { inline_data: { mime_type: mimeType || "image/jpeg", data: base64Data } },
+            { inline_data: { mime_type: media.mimeType, data: media.base64Data } },
           ],
         }],
         generationConfig: { temperature: 0.1, maxOutputTokens: 4096 },
@@ -425,6 +450,7 @@ export async function transcribeImage(base64Data: string, mimeType?: string, tim
 // Requires GEMINI_API_KEY. Throws (status 503) if not configured.
 // =============================================================================
 export async function transcribeAudio(base64Data: string, mimeType?: string, timeoutMs?: number): Promise<string> {
+  const media = validateInlineMedia(base64Data, mimeType, "audio");
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) {
     const err: any = new Error("gemini_not_configured_for_audio");
@@ -450,7 +476,7 @@ export async function transcribeAudio(base64Data: string, mimeType?: string, tim
           role: "user",
           parts: [
             { text: prompt },
-            { inline_data: { mime_type: mimeType || "audio/ogg", data: base64Data } },
+            { inline_data: { mime_type: media.mimeType, data: media.base64Data } },
           ],
         }],
         generationConfig: { temperature: 0.1, maxOutputTokens: 2048 },

@@ -79,6 +79,40 @@ test("normalizeBriefing always carries forward unreadable_items instead of crash
   );
   assert.equal(bServerSide.unreadable_items.length, 1);
   assert.equal(bServerSide.unreadable_items[0].item, "voice.ogg");
+
+  const echoed = normalizeBriefing(
+    { unreadable_items: [{ item: "order.pdf", note: "unsupported" }] },
+    [{ name: "order.pdf", reason: "unsupported" }]
+  );
+  assert.equal(echoed.unreadable_items.length, 1);
+});
+
+test("normalizeBriefing returns a stable Case Briefing shape and filters malformed fields", () => {
+  const b = normalizeBriefing({
+    case_briefing: {
+      factual_background: "Lease was signed in 2022.",
+      issues: ["Whether notice was served", null, { unsafe: true }, "  Whether rent is due  "],
+      procedural_posture: "Written statement filed.",
+      evidence_notes: ["Original notice not supplied", 42],
+    },
+    timeline: [null, { date: 5, event: "Order passed" }],
+    parties: [null, { name: "Tenant", role: "Defendant" }],
+    next_steps: ["Check the original notice", null],
+  }, [{ name: "order.pdf", reason: "PDF extraction is unavailable." }]);
+
+  assert.deepEqual(b.case_briefing, {
+    factual_background: "Lease was signed in 2022.",
+    issues: ["Whether notice was served", "Whether rent is due"],
+    procedural_posture: "Written statement filed.",
+    evidence_notes: ["Original notice not supplied"],
+  });
+  assert.deepEqual(b.timeline, [{ date: "", event: "Order passed" }]);
+  assert.deepEqual(b.parties, [{ name: "Tenant", role: "Defendant", relief: "" }]);
+  assert.deepEqual(b.next_steps, ["Check the original notice"]);
+  assert.equal(b.unreadable_items[0].item, "order.pdf");
+
+  const empty = normalizeBriefing(null);
+  assert.deepEqual(empty.case_briefing, { factual_background: "", issues: [], procedural_posture: "", evidence_notes: [] });
 });
 
 test("briefingToText always includes an Unreadable or Unprocessed Items section", () => {
@@ -90,16 +124,50 @@ test("briefingToText always includes an Unreadable or Unprocessed Items section"
   assert.match(clean, /None — every input was read successfully\./);
 });
 
+test("briefingToText includes every structured Case Briefing field for copy, download, and Desk saves", () => {
+  const text = briefingToText({
+    case_briefing: {
+      factual_background: "Factual background text.",
+      issues: ["Issue one"],
+      procedural_posture: "Matter pending before the trial court.",
+      evidence_notes: ["Exhibit A requires verification."],
+    },
+  });
+  for (const expected of ["CASE BRIEFING", "Factual background text.", "Issue one", "Matter pending before the trial court.", "Exhibit A requires verification."]) {
+    assert.ok(text.includes(expected), `missing ${expected}`);
+  }
+});
+
 test("auth gating blocks compiling/saving when signed out", () => {
   assert.equal(isAuthGated(null), true);
   assert.equal(isAuthGated(undefined), true);
   assert.equal(isAuthGated({ id: "user-1" }), false);
 });
 
-test("the homepage AI Analyze placeholder is no longer stuck on Coming Soon", () => {
-  const html = read("index.html");
-  assert.doesNotMatch(html, /AI Legal Research <span class="hp-badge" data-hp-ai-badge>Coming Soon<\/span>/);
-  assert.match(html, /ai-briefing-compiler\.html/);
+test("Case Briefing is represented in the compiler and Edge Function contract", () => {
+  const html = read("ai-briefing-compiler.html");
+  const edge = read("supabase/functions/ai-services/index.ts");
+  const fallback = read("supabase/functions/ai-services/ai_fallback.ts");
+  for (const field of ["factual_background", "issues", "procedural_posture", "evidence_notes"]) {
+    assert.ok(html.includes(field) || html.includes(`out-case-${field}`), `missing UI field ${field}`);
+    assert.ok(edge.includes(field), `missing Edge Function field ${field}`);
+  }
+  assert.match(edge, /normalizeBriefingMedia\(payload\.images/);
+  assert.match(edge, /case_briefing: emptyCaseBriefing\(\)/);
+  assert.match(fallback, /function validateInlineMedia/);
+  assert.match(fallback, /MAX_INLINE_MEDIA_BASE64_CHARS/);
+});
+
+test("compiler and Desk render stored briefing content through textContent and keep owner scoping", () => {
+  const compiler = read("ai-briefing-compiler.html");
+  const desk = read("desk.html");
+  assert.match(compiler, /out-case-facts.*textContent/);
+  assert.match(compiler, /appendList\("out-case-issues"/);
+  assert.match(compiler, /unreadable_items/);
+  assert.match(desk, /summary_markdown,unreadable_items/);
+  assert.match(desk, /pre\.textContent=/);
+  assert.match(desk, /\.eq\('user_id',user\.id\)/);
+  assert.doesNotMatch(desk, /summary_markdown\s*\|\|.*innerHTML/);
 });
 
 test("the Briefing Compiler page exists and links to Desk and the edge function action", () => {

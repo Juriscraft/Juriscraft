@@ -750,6 +750,16 @@ const BRIEFING_SCHEMA = {
   type: "object",
   properties: {
     matter_summary: { type: "string" },
+    case_briefing: {
+      type: "object",
+      properties: {
+        factual_background: { type: "string" },
+        issues: { type: "array", items: { type: "string" } },
+        procedural_posture: { type: "string" },
+        evidence_notes: { type: "array", items: { type: "string" } },
+      },
+      required: ["factual_background", "issues", "procedural_posture", "evidence_notes"],
+    },
     timeline: {
       type: "array",
       items: { type: "object", properties: { date: { type: "string" }, event: { type: "string" } }, required: ["event"] },
@@ -760,21 +770,110 @@ const BRIEFING_SCHEMA = {
     },
     next_steps: { type: "array", items: { type: "string" } },
   },
-  required: ["matter_summary", "timeline", "parties", "next_steps"],
+  required: ["matter_summary", "case_briefing", "timeline", "parties", "next_steps"],
 };
 
-async function handleCompileBriefing(body: any) {
-  const documentText = typeof body.documentText === "string" ? body.documentText.slice(0, 20000) : "";
-  const images = Array.isArray(body.images) ? body.images.slice(0, 6) : [];
-  const audioNotes = Array.isArray(body.audioNotes) ? body.audioNotes.slice(0, 6) : [];
+const MAX_BRIEFING_MEDIA_FILES = 6;
+const MAX_BRIEFING_MEDIA_BASE64_CHARS = 16 * 1024 * 1024;
+const MAX_BRIEFING_MEDIA_TOTAL_CHARS = 24 * 1024 * 1024;
 
-  if (!documentText.trim() && images.length === 0 && audioNotes.length === 0) {
-    return jsonResponse({ error: "Provide at least one input: document text, a screenshot, or a voice note." }, 400);
+function emptyCaseBriefing() {
+  return { factual_background: "", issues: [], procedural_posture: "", evidence_notes: [] };
+}
+
+function safeBriefingString(value: any): string {
+  return typeof value === "string" ? value : "";
+}
+
+function normalizeCaseBriefing(value: any) {
+  if (typeof value === "string") return { ...emptyCaseBriefing(), factual_background: value };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return emptyCaseBriefing();
+  const strings = (items: any) => Array.isArray(items) ? items.filter((item: any) => typeof item === "string" && item.trim()).map((item: string) => item.trim()) : [];
+  return {
+    factual_background: safeBriefingString(value.factual_background),
+    issues: strings(value.issues),
+    procedural_posture: safeBriefingString(value.procedural_posture),
+    evidence_notes: strings(value.evidence_notes),
+  };
+}
+
+function normalizeUnreadableItem(value: any, fallback = "item") {
+  if (typeof value === "string") return { item: value || fallback, note: "" };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { item: fallback, note: "Input metadata was invalid and could not be processed." };
+  return {
+    item: typeof value.item === "string" ? value.item : (typeof value.name === "string" ? value.name : fallback),
+    note: typeof value.note === "string" ? value.note : (typeof value.reason === "string" ? value.reason : ""),
+  };
+}
+
+function normalizeBriefingMedia(value: any, kind: "image" | "audio", unreadable: { item: string; note: string }[], budget: { remaining: number }) {
+  const label = kind === "image" ? "screenshot" : "voice note";
+  const allowed = kind === "image"
+    ? new Set(["image/png", "image/jpeg", "image/webp", "image/jpg"])
+    : new Set(["audio/ogg", "audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/wav", "audio/wave", "audio/x-wav"]);
+  if (value != null && !Array.isArray(value)) {
+    unreadable.push({ item: `${label} inputs`, note: "The submitted input list was invalid." });
+    return [];
+  }
+  const entries = Array.isArray(value) ? value : [];
+  const usable: any[] = [];
+  for (const entry of entries.slice(0, MAX_BRIEFING_MEDIA_FILES)) {
+    const name = typeof entry?.name === "string" && entry.name ? entry.name.slice(0, 180) : label;
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      unreadable.push({ item: name, note: "Media metadata was invalid; this item was skipped." });
+      continue;
+    }
+    const base64 = typeof entry.base64 === "string" ? entry.base64 : "";
+    let mimeType = typeof entry.mimeType === "string" ? entry.mimeType.toLowerCase() : (kind === "image" ? "image/jpeg" : "audio/ogg");
+    if (mimeType === "image/jpg") mimeType = "image/jpeg";
+    if (mimeType === "audio/mp3") mimeType = "audio/mpeg";
+    if (mimeType === "audio/x-m4a") mimeType = "audio/mp4";
+    if (mimeType === "audio/wave" || mimeType === "audio/x-wav") mimeType = "audio/wav";
+    if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length > MAX_BRIEFING_MEDIA_BASE64_CHARS) {
+      unreadable.push({ item: name, note: "The media data was empty, malformed, or larger than the processing limit." });
+      continue;
+    }
+    if (!allowed.has(mimeType)) {
+      unreadable.push({ item: name, note: `Unsupported ${kind} content type (${mimeType}).` });
+      continue;
+    }
+    if (base64.length > budget.remaining) {
+      unreadable.push({ item: name, note: "This item exceeded the remaining media-processing budget and was skipped." });
+      continue;
+    }
+    budget.remaining -= base64.length;
+    usable.push({ name, mimeType, base64 });
+  }
+  for (const entry of entries.slice(MAX_BRIEFING_MEDIA_FILES)) {
+    unreadable.push(normalizeUnreadableItem(entry, label));
+  }
+  return usable;
+}
+
+async function handleCompileBriefing(body: any) {
+  const payload = body && typeof body === "object" && !Array.isArray(body) ? body : {};
+  const unreadable: { item: string; note: string }[] = [];
+  if (Array.isArray(payload.clientUnreadable)) {
+    for (const item of payload.clientUnreadable.slice(0, 30)) unreadable.push(normalizeUnreadableItem(item));
+    if (payload.clientUnreadable.length > 30) unreadable.push({ item: "Additional input notes", note: "Some notes were omitted because the list exceeded the processing limit." });
+  } else if (payload.clientUnreadable != null) {
+    unreadable.push({ item: "Client input notes", note: "The submitted unreadable-items list was invalid." });
   }
 
-  const unreadable: { item: string; note: string }[] = Array.isArray(body.clientUnreadable)
-    ? body.clientUnreadable.map((u: any) => (typeof u === "string" ? { item: u, note: "" } : { item: u.name || "item", note: u.reason || "" }))
-    : [];
+  const rawText = payload.documentText;
+  let documentText = typeof rawText === "string" ? rawText.slice(0, 20000) : "";
+  if (rawText != null && typeof rawText !== "string") {
+    unreadable.push({ item: "Document text", note: "The submitted text was not a string and could not be processed." });
+  } else if (typeof rawText === "string" && rawText.length > 20000) {
+    unreadable.push({ item: "Document text", note: "Text exceeded the 20,000-character limit; only the first 20,000 characters were included." });
+  }
+  const budget = { remaining: MAX_BRIEFING_MEDIA_TOTAL_CHARS };
+  const images = normalizeBriefingMedia(payload.images, "image", unreadable, budget);
+  const audioNotes = normalizeBriefingMedia(payload.audioNotes, "audio", unreadable, budget);
+
+  if (!documentText.trim() && images.length === 0 && audioNotes.length === 0 && unreadable.length === 0) {
+    return jsonResponse({ error: "Provide at least one input: document text, a screenshot, or a voice note." }, 400);
+  }
 
   const extractedBlocks: string[] = [];
   if (documentText.trim()) extractedBlocks.push(`DOCUMENT TEXT:\n${documentText.trim()}`);
@@ -784,7 +883,7 @@ async function handleCompileBriefing(body: any) {
       const text = await transcribeImage(img.base64, img.mimeType);
       extractedBlocks.push(`SCREENSHOT (${img.name || "image"}):\n${text}`);
     } catch (e: any) {
-      unreadable.push({ item: img.name || "screenshot", note: `Could not read this image (${e.message || "OCR failed"}).` });
+      unreadable.push({ item: img.name || "screenshot", note: `Could not read this image (${String(e?.message || "OCR failed").slice(0, 240)}).` });
     }
   }
 
@@ -793,13 +892,14 @@ async function handleCompileBriefing(body: any) {
       const text = await transcribeAudio(note.base64, note.mimeType);
       extractedBlocks.push(`VOICE NOTE (${note.name || "audio"}):\n${text}`);
     } catch (e: any) {
-      unreadable.push({ item: note.name || "voice note", note: `Could not transcribe this audio (${e.message || "transcription failed"}).` });
+      unreadable.push({ item: note.name || "voice note", note: `Could not transcribe this audio (${String(e?.message || "transcription failed").slice(0, 240)}).` });
     }
   }
 
   if (!extractedBlocks.length) {
     return jsonResponse({
       matter_summary: "",
+      case_briefing: emptyCaseBriefing(),
       timeline: [],
       parties: [],
       next_steps: [],
@@ -812,8 +912,13 @@ async function handleCompileBriefing(body: any) {
     "You are preparing a briefing for a Pakistani lawyer from raw case material (pasted/extracted legal " +
     "document text, OCR'd screenshots, and transcribed WhatsApp voice notes). Organise it into a clear, " +
     "professional briefing. Do not invent facts, dates, names, or relief that are not supported by the " +
-    "material below — leave a field empty or omit an entry rather than guessing.\n\n" +
+    "material below — leave a field empty or omit an entry rather than guessing. Distinguish what a document " +
+    "says from what is independently established; do not invent legal authorities or procedural events.\n\n" +
     "Return:\n" +
+    "- case_briefing: factual_background (concise material facts only), issues (questions apparent from the " +
+    "provided material, not assumed legal conclusions), procedural_posture (stated current stage/history), and " +
+    "evidence_notes (identified documents, gaps, conflicts, or verification points). Use strings/arrays exactly " +
+    "as shown in the schema; use empty values where unsupported.\n" +
     "- matter_summary: a concise paragraph describing the case/matter.\n" +
     "- timeline: key dates and events, in chronological order, each with a date (if stated) and event text.\n" +
     "- parties: the people/entities involved, each with a name and role, and relief/claims where stated.\n" +
@@ -822,11 +927,13 @@ async function handleCompileBriefing(body: any) {
 
   try {
     const { result } = await generateAIJSON(prompt, BRIEFING_SCHEMA, { temperature: 0.2, maxOutputTokens: 3072 });
+    const generated = result && typeof result === "object" && !Array.isArray(result) ? result : {};
     return jsonResponse({
-      matter_summary: result.matter_summary || "",
-      timeline: Array.isArray(result.timeline) ? result.timeline : [],
-      parties: Array.isArray(result.parties) ? result.parties : [],
-      next_steps: Array.isArray(result.next_steps) ? result.next_steps : [],
+      matter_summary: safeBriefingString(generated.matter_summary),
+      case_briefing: normalizeCaseBriefing(generated.case_briefing),
+      timeline: Array.isArray(generated.timeline) ? generated.timeline.filter((item: any) => item && typeof item === "object" && !Array.isArray(item)).map((item: any) => ({ date: safeBriefingString(item.date), event: safeBriefingString(item.event) })).filter((item: any) => item.event) : [],
+      parties: Array.isArray(generated.parties) ? generated.parties.filter((item: any) => item && typeof item === "object" && !Array.isArray(item)).map((item: any) => ({ name: safeBriefingString(item.name), role: safeBriefingString(item.role), relief: safeBriefingString(item.relief) })).filter((item: any) => item.name || item.role || item.relief) : [],
+      next_steps: Array.isArray(generated.next_steps) ? generated.next_steps.filter((item: any) => typeof item === "string" && item.trim()).map((item: string) => item.trim()) : [],
       unreadable_items: unreadable,
     });
   } catch (e: any) {
@@ -835,10 +942,11 @@ async function handleCompileBriefing(body: any) {
     // rather than a bare 500 that discards the OCR/transcription work already done.
     return jsonResponse({
       matter_summary: "",
+      case_briefing: emptyCaseBriefing(),
       timeline: [],
       parties: [],
       next_steps: [],
-      unreadable_items: [...unreadable, { item: "AI compilation step", note: e.message || "All configured AI providers failed." }],
+      unreadable_items: [...unreadable, { item: "AI compilation step", note: String(e?.message || "All configured AI providers failed.").slice(0, 300) }],
       error: "The briefing could not be compiled right now. Extracted text/OCR/transcription above was not lost — try again shortly.",
     }, 200);
   }
