@@ -1,0 +1,27 @@
+/* Services directory (services.html) — hero, search, chips, grouped card grids.
+   Uses the shared info-page tokens so light/dark themes stay consistent. */
+.sv-hero{padding:8px 0 4px}
+.sv-hero .jc-eyebrow{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.sv-hero h1{margin:0 0 8px}
+.sv-hero .sv-lede{margin:0 0 18px;color:var(--muted);max-width:62ch}
+.sv-search{display:block;width:100%;max-width:520px;box-sizing:border-box;padding:11px 14px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm)}
+.sv-search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.sv-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.sv-chip{font:inherit;font-size:var(--fs-label);font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-soft);cursor:pointer}
+.sv-chip:hover{border-color:var(--accent);color:var(--accent)}
+.sv-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sv-section{margin:36px 0 0}
+.sv-section h2{margin:0 0 4px;font-size:1.3rem}
+.sv-section .sv-sub{margin:0 0 14px;color:var(--muted);font-size:var(--fs-label)}
+.sv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:4px 0}
+.sv-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0;padding:18px;height:100%;box-sizing:border-box;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.sv-card:hover,.sv-card:focus-visible{border-color:var(--accent);box-shadow:var(--shadow-2)}
+.sv-badge{display:inline-block;align-self:flex-start;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.06em;line-height:1.5;text-transform:uppercase}
+.sv-card h3{margin:0;font-size:1.05rem;line-height:1.3}
+.sv-card p{margin:0;color:var(--muted);font-size:var(--fs-body);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sv-cta{margin-top:auto;padding-top:6px;font-weight:600;font-size:var(--fs-label);color:var(--accent)}
+.sv-empty,.sv-status{margin:28px 0;color:var(--muted)}
+.sv-section[hidden],.sv-card[hidden],.sv-empty[hidden]{display:none}
+/* Keep the injected "Direct answer" line subtle and clear of the header. */
+body.sv-page .jc-aeo-answer{margin:.5rem auto 0;padding:.4rem .9rem;border-left-width:2px;background:transparent;box-shadow:none;font-size:.78rem;line-height:1.45;opacity:.75}
+@media(max-width:600px){.sv-grid{grid-template-columns:1fr;gap:14px}.sv-search{max-width:none}.sv-card{padding:16px}}

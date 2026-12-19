@@ -1,0 +1,45 @@
+/* Courses (courses.html, course-track.html) — hero, search, track tabs, grouped grids,
+   LL.B. semester tabs/accordions. Uses the same tokens as index.html's design system
+   (styles/main/01-base-tokens.css, mirrored in info-page.css): --accent, --border, --radius… */
+.cs-hero{padding:8px 0 4px}
+.cs-hero .jc-eyebrow{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.cs-hero h1{margin:0 0 8px}
+.cs-hero .cs-lede{margin:0 0 18px;color:var(--muted);max-width:64ch}
+.cs-search{display:block;width:100%;max-width:520px;box-sizing:border-box;padding:11px 14px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm)}
+.cs-search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cs-chips,.cs-semtabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.cs-chip{font:inherit;font-size:var(--fs-label);font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-soft);cursor:pointer;text-decoration:none;display:inline-block}
+.cs-chip:hover{border-color:var(--accent);color:var(--accent)}
+.cs-chip[aria-pressed="true"],.cs-chip[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cs-semtabs{margin:10px 0 14px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+.cs-semtabs .cs-chip{flex:0 0 auto;padding:5px 12px;font-size:var(--fs-helper)}
+.cs-section{margin:36px 0 0}
+.cs-section>h2{margin:0 0 4px;font-size:1.3rem}
+.cs-sub{margin:0 0 14px;color:var(--muted);font-size:var(--fs-label)}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:4px 0}
+.cs-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0;padding:18px;height:100%;box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.cs-card:hover{border-color:var(--accent);box-shadow:var(--shadow-2)}
+.cs-poster{width:100%;max-height:150px;object-fit:cover;border-radius:var(--radius-sm)}
+.cs-badge{display:inline-block;align-self:flex-start;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.06em;line-height:1.5;text-transform:uppercase}
+.cs-card h3{margin:0;font-size:1.05rem;line-height:1.3}
+.cs-meta{margin:0;font-size:var(--fs-helper);color:var(--faint);font-weight:600}
+.cs-desc{margin:0;color:var(--muted);font-size:var(--fs-body);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cs-cta{margin-top:auto;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:var(--radius-sm);background:var(--accent);color:var(--accent-ink);font-size:var(--fs-label);font-weight:600;text-decoration:none}
+.cs-cta:hover{filter:brightness(1.08)}
+.cs-cta:focus-visible,.cs-chip:focus-visible,.cs-sem>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cs-sem{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin:0 0 12px}
+.cs-sem>summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;justify-content:space-between;gap:12px;list-style:none}
+.cs-sem>summary::-webkit-details-marker{display:none}
+.cs-sem>summary::after{content:"▾";color:var(--muted)}
+.cs-sem[open]>summary::after{content:"▴"}
+.cs-sem-count{color:var(--muted);font-weight:500;font-size:var(--fs-label);margin-left:auto}
+.cs-sem .cs-grid{padding:4px 14px 16px}
+.cs-empty,.cs-status{margin:28px 0;color:var(--muted)}
+.cs-back{margin-top:24px}
+body.cs-page [hidden]{display:none!important}
+/* Keep the injected "Direct answer" line subtle and clear of the header. */
+body.cs-page .jc-aeo-answer{margin:.5rem auto 0;padding:.4rem .9rem;border-left-width:2px;background:transparent;box-shadow:none;font-size:.78rem;line-height:1.45;opacity:.75}
+/* jc-public-theme.css forces inherited colors inside .card in dark mode; keep brand colors. */
+:root[data-theme="dark"] .cs-card .cs-badge{background:var(--accent-soft);color:var(--accent)}
+:root[data-theme="dark"] .cs-card .cs-cta{background:var(--accent);color:var(--accent-ink)}
+@media(max-width:600px){.cs-grid{grid-template-columns:1fr;gap:14px}.cs-search{max-width:none}.cs-card{padding:16px}}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles/info-page.css"><link rel="stylesheet" href="/styles/services-page.css?v=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Legal Services — Case Management &amp; Drafting | JurisCraft Pakistan</title>
 <meta name="description" content="JurisCraft Pakistan's legal services: case management, Hanafi succession calculation, drafting & applications, Pakistan legal research, and teaching & training.">
 <link rel="canonical" href="https://juriscraftpakistan.com/services">
@@ -32,7 +32,7 @@
   <meta name="twitter:url" content="https://juriscraftpakistan.com/services.html">
   <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"Legal Services — Case Management, Succession, Drafting & Research | JurisCraft Pakistan","url":"https://juriscraftpakistan.com/services.html","description":"JurisCraft Pakistan","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"Legal Services — Case Management, Succession, Drafting & Research","item":"https://juriscraftpakistan.com/services.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is this Juris Craft Pakistan page?","acceptedAnswer":{"@type":"Answer","text":"Juris Craft Pakistan provides this legal services — case management, succession, drafting & research | juriscraft pakistan resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details."}}]}]}</script>
 </head>
-<body>
+<body class="sv-page">
   <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this legal services — case management, succession, drafting &amp; research | juriscraft pakistan resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside>
 <header>
 <link rel="stylesheet" href="/styles/nav.css">
@@ -55,10 +55,10 @@
 <a href="/legal-research#statutes">Statutes</a>
 <a href="/legal-research#judgments">Judgments &amp; Citations</a>
 <a href="/legal-research#glossary">Glossary</a>
-<a href="/desk.html">Matter Desk</a>
+<a href="/desk">Matter Desk</a>
 <a href="/ict-tools">ICT Court References</a>
 <a href="/quick-references">Quick References</a>
-<a href="/workflows.html">Research &amp; Drafting Workflows</a>
+<a href="/workflows">Research &amp; Drafting Workflows</a>
 <a href="/community">Community Digest</a>
 
     </div>
@@ -74,40 +74,87 @@
 </nav>
 </header>
 <main>
-<div class="pl-hero">
+<div class="sv-hero">
 <p class="jc-eyebrow">Services</p>
-<h1>Services in Practice</h1>
-<p>Where the JurisCraft Pakistan workspace is used in active practice.</p>
+<h1>Services &amp; Practice Areas</h1>
+<p class="sv-lede">One directory for JurisCraft Pakistan's legal services, tools, courses, library and publication surfaces. Existing detail pages remain available at their current URLs.</p>
+<input id="sv-search" class="sv-search" type="search" placeholder="Search services…" aria-label="Search services" autocomplete="off">
+<div class="sv-chips" id="sv-chips" role="group" aria-label="Filter by category"></div>
 </div>
-<h2 class="h-section">Services &amp; Practice Areas</h2>
-<p>One directory for the audited service, practice-area, learning, library and publication surfaces. Existing detail pages remain available at their current URLs.</p>
-<div class="jc-price-grid" id="legal-services-grid" aria-live="polite">Loading services…</div>
+<div id="legal-services-grid" aria-live="polite"><p class="sv-status">Loading services…</p></div>
+<p class="sv-empty" id="sv-empty" hidden>No services match your search.</p>
 <script type="module">
   import "/scripts/jc-supabase.js";
-  const grid = document.getElementById('legal-services-grid');
+  const root = document.getElementById('legal-services-grid');
+  const SECTIONS = [
+    ['core', 'Core Legal Services & Practice Areas', 'Case management, drafting, succession and practice-area support.'],
+    ['tools', 'Legal Tools & Research', 'Research, calculators and official-source references.'],
+    ['learning', 'Learning, Courses & Training', 'Courses, tracks, lectures and training for law students and trainees.'],
+    ['library', 'Library, Publications & JLSC', 'Legal library, publications and Law Students Councils information.']
+  ];
+  const CHIPS = [['all','All'],['core','Core Legal Services'],['tools','Practice Areas & Tools'],['learning','Learning & Courses'],['library','Library & Publications'],['jlsc','JLSC']];
+  // category -> [section, chip]; slug overrides keep research with the tools.
+  const BY_CATEGORY = { 'legal service':['core','core'], 'practice service':['core','tools'], 'legal tools':['tools','tools'], 'learning service':['learning','learning'], 'library service':['library','library'], 'publication service':['library','library'], 'jlsc service':['library','jlsc'] };
+  const BY_SLUG = { 'legal-research':['tools','tools'] };
   const fallback = [
-    ['Case Management & Litigation Support','/case-management.html','Matters, hearings, parties and documents tracked from filing through disposal.'],
-    ['Succession & Inheritance','/succession.html','Muslim (Hanafi) intestate succession calculation and supporting workflow.'],
-    ['Drafting & Applications','/drafting.html','Notices, petitions, affidavits, bail/injunction applications and the Moot Memorial workflow.'],
-    ['Pakistan Legal Research','/legal-research.html','Constitution, federal and provincial statutes, and case law — searchable, sourced and dated.'],
-    ['Teaching & Training','/training.html','Structured courses, assignments, grading and certification for law students and trainees.']
+    ['Case Management & Litigation Support','/case-management.html','Matters, hearings, parties and documents tracked from filing through disposal.','Legal service','case-management'],
+    ['Succession & Inheritance','/succession.html','Muslim (Hanafi) intestate succession calculation and supporting workflow.','Legal service','succession'],
+    ['Drafting & Applications','/drafting.html','Notices, petitions, affidavits, bail/injunction applications and the Moot Memorial workflow.','Legal service','drafting'],
+    ['Pakistan Legal Research','/legal-research.html','Constitution, federal and provincial statutes, and case law — searchable, sourced and dated.','Legal service','legal-research'],
+    ['Teaching & Training','/training.html','Structured courses, assignments, grading and certification for law students and trainees.','Learning service','training']
   ];
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeRoute = (value) => { const route = String(value || ''); return /^\/[A-Za-z0-9_./?#=&%-]+$/.test(route) ? route : '/services.html'; };
-  const card = (row) => { const title = row.title || row[0]; const summary = row.summary || row[2]; const category = row.category || 'Service'; const route = safeRoute(row.route || row[1]); return `<a class="card card-link" href="${route}"><span class="jc-eyebrow">${esc(category)}</span><strong>${esc(title)}</strong><p>${esc(summary)}</p></a>`; };
-  const { data, error } = await window.jcSupabase.from('legal_services').select('title,category,summary,route,sort_order').eq('is_published', true).order('sort_order');
-  if (error || !data) {
-    grid.innerHTML = fallback.map(card).join('');
-  } else {
-    grid.innerHTML = data.length ? data.map(card).join('') : fallback.map(card).join('');
+  const norm = (row) => Array.isArray(row)
+    ? { title: row[0], route: row[1], summary: row[2], category: row[3], slug: row[4] }
+    : row;
+  // Hide the self-link, unpublished rows and anything without a usable title.
+  const isPublic = (r) => r.title && r.is_published !== false && r.slug !== 'services' && safeRoute(r.route) !== '/services.html';
+  const place = (r) => BY_SLUG[r.slug] || BY_CATEGORY[String(r.category || '').trim().toLowerCase()] || ['core','core'];
+  const card = (r, sec, chip) => `<a class="card card-link sv-card" href="${safeRoute(r.route)}" data-section="${sec}" data-chip="${chip}" data-search="${esc((r.title + ' ' + (r.summary || '') + ' ' + (r.category || '')).toLowerCase())}"><span class="sv-badge">${esc(r.category || 'Service')}</span><h3>${esc(r.title)}</h3><p>${esc(r.summary)}</p><span class="sv-cta">Open →</span></a>`;
+  const render = (rows) => {
+    const items = rows.map(norm).filter(isPublic).map((r) => ({ r, p: place(r) }));
+    root.innerHTML = SECTIONS.map(([key, title, sub]) => {
+      const mine = items.filter((i) => i.p[0] === key);
+      if (!mine.length) return '';
+      return `<section class="sv-section" data-section="${key}" aria-labelledby="sv-h-${key}"><h2 id="sv-h-${key}">${esc(title)}</h2><p class="sv-sub">${esc(sub)}</p><div class="sv-grid">${mine.map((i) => card(i.r, i.p[0], i.p[1])).join('')}</div></section>`;
+    }).join('');
+    const present = new Set(items.map((i) => i.p[1]));
+    document.getElementById('sv-chips').innerHTML = CHIPS.filter(([k]) => k === 'all' || present.has(k)).map(([k, label]) => `<button type="button" class="sv-chip" data-chip="${k}" aria-pressed="${k === 'all'}">${esc(label)}</button>`).join('');
+    apply();
+  };
+  let activeChip = 'all';
+  function apply() {
+    const q = document.getElementById('sv-search').value.trim().toLowerCase();
+    let shown = 0;
+    root.querySelectorAll('.sv-card').forEach((c) => {
+      const ok = (activeChip === 'all' || c.dataset.chip === activeChip) && (!q || c.dataset.search.includes(q));
+      c.hidden = !ok; if (ok) shown++;
+    });
+    root.querySelectorAll('.sv-section').forEach((s) => { s.hidden = !s.querySelector('.sv-card:not([hidden])'); });
+    document.getElementById('sv-empty').hidden = shown > 0;
   }
+  document.getElementById('sv-search').addEventListener('input', apply);
+  document.getElementById('sv-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('.sv-chip'); if (!b) return;
+    activeChip = b.dataset.chip;
+    document.querySelectorAll('.sv-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply();
+  });
+  const { data, error } = await window.jcSupabase.from('legal_services').select('slug,title,category,summary,route,sort_order,is_published').eq('is_published', true).order('sort_order');
+  render(error || !data || !data.length ? fallback : data);
 </script>
 
 <p>This page lists the areas the workspace supports; it is not a solicitation and does not constitute legal advice.</p>
 <p>Learn more <a href="/about">about the workspace</a>, search the <a href="/library">Pakistan Legal Library</a>, or see the <a href="/courses">courses for law students and trainees</a>. For questions, <a href="/contact">get in touch</a>.</p>
 <a class="cta" href="/#signup">Create your workspace</a>
 </main>
-<footer>© 2026 JurisCraft Pakistan. Personal legal workspace.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+<footer>
+  <div class="container jc-foot">
+    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
+    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
+  </div>
+<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
 </footer>
   <script src="/scripts/public-nav.js?v=5" defer></script>
 </body>

@@ -11,7 +11,7 @@ test("default section order follows the blueprint and the gallery is off by defa
   const keys = mergeSections([]).map(s => s.key);
   assert.deepEqual(keys, ["hero", "audiences", "workspace", "ai_spotlight", "library_search", "updates", "cta", "gallery"]);
   assert.equal(DEFAULT_SECTIONS.find(s => s.key === "gallery").is_visible, false);
-  assert.equal(DEFAULT_SECTIONS.find(s => s.key === "ai_spotlight").config.status_badge, "Coming Soon");
+  assert.equal(DEFAULT_SECTIONS.find(s => s.key === "ai_spotlight").config.status_badge, "Live");
 });
 
 test("DB rows override visibility, order and config; unknown keys are ignored", () => {

@@ -20,7 +20,7 @@ export const DEFAULT_SECTIONS = [
   { key: "hero",           label: "Hero",                                           is_visible: true,  sort_order: 10, config: {} },
   { key: "audiences",      label: "Audience cards",                                 is_visible: true,  sort_order: 20, config: {} },
   { key: "workspace",      label: "What the Workspace Holds",                       is_visible: true,  sort_order: 30, config: {} },
-  { key: "ai_spotlight",   label: "AI Legal Research Spotlight",                    is_visible: true,  sort_order: 40, config: { status_badge: "Coming Soon" } },
+  { key: "ai_spotlight",   label: "AI Legal Research Spotlight",                    is_visible: true,  sort_order: 40, config: { status_badge: "Live" } },
   { key: "library_search", label: "Pakistan Legal Library Quick Search",            is_visible: true,  sort_order: 50, config: {} },
   { key: "updates",        label: "Updates Hub (Blog, Articles, Events, Notices)",  is_visible: true,  sort_order: 60, config: {} },
   { key: "cta",            label: "Bottom CTA banner",                              is_visible: true,  sort_order: 70, config: {} },

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JurisCraft AI Briefing Compiler | JurisCraft</title>
+<meta name="description" content="Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--line:var(--border,#dce3ee);--ink:var(--ink,#17233b);--muted:var(--muted,#64748b);--green:var(--accent,#1c5e53)}body{background:var(--surface-2,#f4f7fb);color:var(--ink)}
+.wrap{max-width:1080px;margin:auto;padding:24px 18px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 18px}
+.top a{color:var(--green);font-weight:650}
+.hero,.panel{background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
+.hero h1{margin-top:4px}
+.auth-banner{background:#fff7e7;border:1px solid #f1d9a0;border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.auth-banner p{margin:0;max-width:560px}
+.google-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-strong,#cbd5e1);border-radius:var(--radius-sm,8px);background:var(--surface,#fff);padding:10px 16px;font:inherit;font-weight:650;cursor:pointer}
+.google-btn:hover{background:var(--surface-2,#f8fafc)}
+.input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.input-card{border:1px solid var(--line);border-radius:10px;padding:14px}
+.input-card h3{margin:0 0 6px;font-size:1rem}
+.input-card p.hint{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+textarea{font:inherit;padding:10px;border:1px solid var(--border-strong,#cbd5e1);border-radius:8px;width:100%;min-height:140px;resize:vertical}
+input[type=file]{font:inherit}
+.file-list{display:grid;gap:4px;margin-top:8px;font-size:.85rem;color:var(--muted)}
+.any-one{color:var(--muted);font-size:.9rem;margin:-6px 0 14px}
+button.primary{border:1px solid var(--green);background:var(--green);color:var(--accent-ink,#fff);border-radius:var(--radius-sm,8px);padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+button.primary:disabled{opacity:.6;cursor:not-allowed}
+button.secondary{border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#fff);border-radius:var(--radius-sm,8px);padding:10px 16px;font:inherit;cursor:pointer}
+.status{color:var(--muted);min-height:24px}
+.actions-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.output-section{margin:18px 0}
+.output-section h2{font-size:1.05rem;border-bottom:1px solid var(--line);padding-bottom:6px}
+.unreadable{background:#fff6e6;border-left:4px solid #c38a28;padding:12px;border-radius:6px}
+.unreadable ul{margin:6px 0 0;padding-left:20px}
+.hidden{display:none}
+@media(max-width:680px){.auth-banner{flex-direction:column;align-items:flex-start}}
+</style>
+<script type="module" src="/scripts/public-tools-visibility.js"></script>
+<link rel="stylesheet" href="/styles/jc-global.css">
+<link rel="stylesheet" href="/styles/jc-surface-polish.css">
+<script src="/scripts/jc-motion.js" defer></script>
+<link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
+<link rel="stylesheet" href="/styles/jc-public-theme.css?v=3">
+<meta name="author" content="Juris Craft Pakistan">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Juris Craft Pakistan">
+  <meta property="og:title" content="JurisCraft AI Briefing Compiler | JurisCraft">
+  <meta property="og:description" content="Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.">
+  <meta property="og:url" content="https://juriscraftpakistan.com/ai-briefing-compiler">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JurisCraft AI Briefing Compiler | JurisCraft">
+  <meta name="twitter:description" content="Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.">
+  <meta name="twitter:url" content="https://juriscraftpakistan.com/ai-briefing-compiler">
+  <link rel="canonical" href="https://juriscraftpakistan.com/ai-briefing-compiler">
+  <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"JurisCraft AI Briefing Compiler","url":"https://juriscraftpakistan.com/ai-briefing-compiler","description":"Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"JurisCraft AI Briefing Compiler","item":"https://juriscraftpakistan.com/ai-briefing-compiler"}]}]}</script>
+</head><body>
+  <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this juriscraft ai briefing compiler resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside>
+<div class="top"><a href="legal-tools-hub.html">← Legal Tools Hub</a><a href="desk.html">My Matter Desk</a></div>
+<main class="wrap">
+
+  <section class="hero">
+    <p class="jc-eyebrow">JURISCRAFT AI · BRIEFING COMPILER</p>
+    <h1>Hours of sorting → A briefing in minutes</h1>
+    <p>Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.</p>
+  </section>
+
+  <section id="auth-banner" class="hero auth-banner hidden">
+    <p>Sign in to compile and save briefings to Desk. Creating an account and trying the Compiler does not require payment.</p>
+    <button id="google-signin" class="google-btn" type="button">
+      <span aria-hidden="true">🔑</span> Continue with Google
+    </button>
+  </section>
+
+  <section class="panel">
+    <h2>Add your material</h2>
+    <p class="any-one">Any one input is enough; the rest are optional.</p>
+    <div class="input-grid">
+      <div class="input-card">
+        <h3>Legal documents</h3>
+        <p class="hint">Pasted text, or upload PDF / TXT / DOCX.</p>
+        <textarea id="doc-text" placeholder="Paste case notes, FIR/plaint text, order sheets, etc. (maximum 20,000 characters)" maxlength="20000"></textarea>
+        <input id="doc-files" type="file" accept=".pdf,.txt,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
+        <div id="doc-file-list" class="file-list"></div>
+      </div>
+      <div class="input-card">
+        <h3>Screenshots / images</h3>
+        <p class="hint">PNG, JPG, or WebP — JurisCraft OCRs these automatically.</p>
+        <input id="image-files" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+        <div id="image-file-list" class="file-list"></div>
+      </div>
+      <div class="input-card">
+        <h3>WhatsApp voice notes / audio</h3>
+        <p class="hint">OGG, MP3, M4A, or WAV — JurisCraft transcribes these automatically.</p>
+        <input id="audio-files" type="file" accept="audio/ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,.ogg,.mp3,.m4a,.wav" multiple>
+        <div id="audio-file-list" class="file-list"></div>
+      </div>
+    </div>
+    <div class="actions-row">
+      <button id="compile-btn" class="primary" type="button">Compile Briefing</button>
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section id="output-panel" class="panel hidden">
+    <h2>Briefing</h2>
+    <div class="output-section"><h2>Case / Matter Summary</h2><p id="out-summary"></p></div>
+    <div class="output-section"><h2>Key Dates &amp; Timeline</h2><ul id="out-timeline"></ul></div>
+    <div class="output-section"><h2>Parties &amp; Relief / Claims</h2><ul id="out-parties"></ul></div>
+    <div class="output-section"><h2>Actionable Next Steps</h2><ol id="out-steps"></ol></div>
+    <div id="out-unreadable-wrap" class="output-section unreadable hidden">
+      <h2>Unreadable or Unprocessed Items</h2>
+      <p class="hint">These inputs could not be read or transcribed and were left out of the briefing above.</p>
+      <ul id="out-unreadable"></ul>
+    </div>
+    <div class="actions-row">
+      <button id="save-desk-btn" class="secondary" type="button">Save to Desk</button>
+      <button id="copy-btn" class="secondary" type="button">Copy Briefing</button>
+      <button id="download-btn" class="secondary" type="button">Download Briefing</button>
+      <span id="action-status" class="status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+</main>
+<script type="module">
+import { validateCompileRequest, classifyUpload, buildCompileSources, normalizeBriefing, briefingToText, isAuthGated } from "/scripts/features/ai-briefing-compiler.js";
+
+const db = window.jcSupabase;
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let lastBriefing = null;
+
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    r.readAsDataURL(file);
+  });
+}
+function readAsText(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || ""));
+    r.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    r.readAsText(file);
+  });
+}
+function safeError(e) { return e?.message || String(e) || "Unexpected error"; }
+function listFiles(el, files) { el.textContent = files.length ? `${files.length} file(s) selected: ${[...files].map(f => f.name).join(", ")}` : ""; }
+
+$("doc-files").addEventListener("change", () => listFiles($("doc-file-list"), $("doc-files").files));
+$("image-files").addEventListener("change", () => listFiles($("image-file-list"), $("image-files").files));
+$("audio-files").addEventListener("change", () => listFiles($("audio-file-list"), $("audio-files").files));
+
+async function refreshAuth() {
+  const { data } = await db.auth.getUser();
+  currentUser = data?.user || null;
+  $("auth-banner").classList.toggle("hidden", !isAuthGated(currentUser));
+}
+$("google-signin").addEventListener("click", async () => {
+  await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
+});
+
+async function doCompile() {
+  const status = $("status");
+  const pastedText = $("doc-text").value;
+  const documentFiles = [...$("doc-files").files];
+  const imageFiles = [...$("image-files").files];
+  const audioFiles = [...$("audio-files").files];
+
+  const check = validateCompileRequest({ pastedText, documentFiles, imageFiles, audioFiles });
+  if (!check.ok) { status.textContent = check.error; return; }
+  if (isAuthGated(currentUser)) { status.textContent = "Sign in with Google above to compile a briefing."; return; }
+
+  $("compile-btn").disabled = true;
+  status.textContent = "Preparing your briefing...";
+
+  const clientUnreadable = [];
+  const readSources = [];
+  const images = [];
+  const audioNotes = [];
+
+  for (const f of documentFiles) {
+    const c = classifyUpload(f, "document");
+    if (!c.ok) { clientUnreadable.push({ name: c.name, reason: c.reason }); continue; }
+    try { readSources.push({ label: `Document: ${f.name}`, text: await readAsText(f) }); }
+    catch (e) { clientUnreadable.push({ name: f.name, reason: safeError(e) }); }
+  }
+  for (const f of imageFiles) {
+    const c = classifyUpload(f, "image");
+    if (!c.ok) { clientUnreadable.push({ name: c.name, reason: c.reason }); continue; }
+    try {
+      const url = await readAsDataUrl(f);
+      images.push({ name: f.name, mimeType: f.type || "image/jpeg", base64: url.split(",")[1] || "" });
+    } catch (e) { clientUnreadable.push({ name: f.name, reason: safeError(e) }); }
+  }
+  for (const f of audioFiles) {
+    const c = classifyUpload(f, "audio");
+    if (!c.ok) { clientUnreadable.push({ name: c.name, reason: c.reason }); continue; }
+    try {
+      const url = await readAsDataUrl(f);
+      audioNotes.push({ name: f.name, mimeType: f.type || "audio/ogg", base64: url.split(",")[1] || "" });
+    } catch (e) { clientUnreadable.push({ name: f.name, reason: safeError(e) }); }
+  }
+
+  const { combinedText } = buildCompileSources({ pastedText, readSources });
+
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const { data, error } = await db.functions.invoke("ai-services", {
+      body: { action: "compile-briefing", documentText: combinedText, images, audioNotes, clientUnreadable },
+      headers: session ? { Authorization: `Bearer ${session.access_token}` } : undefined,
+    });
+    if (error) throw new Error(safeError(error));
+    if (data?.error && !data?.matter_summary && !(data?.unreadable_items || []).length) throw new Error(data.error);
+    lastBriefing = normalizeBriefing(data || {}, []);
+    renderBriefing(lastBriefing);
+    status.textContent = data?.error ? data.error : "Briefing compiled.";
+  } catch (e) {
+    status.textContent = safeError(e);
+  } finally {
+    $("compile-btn").disabled = false;
+  }
+}
+
+function renderBriefing(b) {
+  $("output-panel").classList.remove("hidden");
+  $("out-summary").textContent = b.matter_summary || "—";
+  $("out-timeline").replaceChildren(...(b.timeline.length ? b.timeline.map(t => { const li = document.createElement("li"); li.textContent = `${t.date ? t.date + ": " : ""}${t.event || ""}`; return li; }) : [Object.assign(document.createElement("li"), { textContent: "—" })]));
+  $("out-parties").replaceChildren(...(b.parties.length ? b.parties.map(p => { const li = document.createElement("li"); li.textContent = `${p.name || ""}${p.role ? " — " + p.role : ""}${p.relief ? " · " + p.relief : ""}`; return li; }) : [Object.assign(document.createElement("li"), { textContent: "—" })]));
+  $("out-steps").replaceChildren(...(b.next_steps.length ? b.next_steps.map(s => { const li = document.createElement("li"); li.textContent = s; return li; }) : [Object.assign(document.createElement("li"), { textContent: "—" })]));
+  const wrap = $("out-unreadable-wrap");
+  wrap.classList.toggle("hidden", !b.unreadable_items.length);
+  $("out-unreadable").replaceChildren(...b.unreadable_items.map(u => { const li = document.createElement("li"); li.textContent = `${u.item}${u.note ? ": " + u.note : ""}`; return li; }));
+}
+
+$("compile-btn").addEventListener("click", doCompile);
+
+$("save-desk-btn").addEventListener("click", async () => {
+  const actionStatus = $("action-status");
+  if (!lastBriefing) return;
+  if (isAuthGated(currentUser)) { actionStatus.textContent = "Sign in to save to Desk."; return; }
+  actionStatus.textContent = "Saving to Desk...";
+  try {
+    const title = (lastBriefing.matter_summary || "Untitled briefing").slice(0, 80);
+    const { error } = await db.from("ai_briefings").insert({
+      user_id: currentUser.id,
+      title,
+      summary_markdown: briefingToText(lastBriefing, title),
+      unreadable_items: lastBriefing.unreadable_items,
+      source_meta: { compiled_at: new Date().toISOString() },
+    });
+    if (error) throw error;
+    actionStatus.textContent = "Saved to Desk.";
+  } catch (e) {
+    actionStatus.textContent = `Could not save: ${safeError(e)}`;
+  }
+});
+
+$("copy-btn").addEventListener("click", async () => {
+  if (!lastBriefing) return;
+  try {
+    await navigator.clipboard.writeText(briefingToText(lastBriefing, "JurisCraft AI Briefing"));
+    $("action-status").textContent = "Copied.";
+  } catch { $("action-status").textContent = "Could not copy — select and copy manually."; }
+});
+
+$("download-btn").addEventListener("click", () => {
+  if (!lastBriefing) return;
+  const blob = new Blob([briefingToText(lastBriefing, "JurisCraft AI Briefing")], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "juriscraft-briefing.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+db.auth.onAuthStateChange(() => refreshAuth());
+refreshAuth();
+</script>
+<footer>
+  <div class="container jc-foot">
+    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
+    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
+  </div>
+<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">JurisCraft Law Students Councils</a></span></div>
+</footer>
+<script src="/scripts/public-nav.js?v=5" defer></script>
+</body></html>

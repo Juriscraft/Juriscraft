@@ -239,6 +239,13 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape" && docum
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true }); else load();
 })();
 
+// Phase B2 Course Catalog admin surface (Site Settings tab 13). Same additive
+// loader pattern as the Services panel above; app-bundle.js stays untouched.
+(() => {
+  const load = () => import("/scripts/courses-admin-panel.js").catch((err) => console.warn("Course catalog admin panel unavailable", err));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true }); else load();
+})();
+
 // ---- toast ----
 function toast(msg, isErr){
   var c = document.getElementById("toast-container");

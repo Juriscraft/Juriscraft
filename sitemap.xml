@@ -31,7 +31,11 @@
   <url><loc>https://juriscraftpakistan.com/case-management</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://juriscraftpakistan.com/drafting</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://juriscraftpakistan.com/succession</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://juriscraftpakistan.com/course-track</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://juriscraftpakistan.com/course-track?track=lat</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://juriscraftpakistan.com/course-track?track=gat</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://juriscraftpakistan.com/course-track?track=llb</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://juriscraftpakistan.com/course-track?track=llm</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://juriscraftpakistan.com/course-track?track=phd-law</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://juriscraftpakistan.com/training</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://juriscraftpakistan.com/syllabus-overview</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://juriscraftpakistan.com/syllabus-lat</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
@@ -48,4 +52,5 @@
   <url><loc>https://juriscraftpakistan.com/contact</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://juriscraftpakistan.com/privacy</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://juriscraftpakistan.com/terms</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://juriscraftpakistan.com/feedback.html</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>

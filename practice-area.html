@@ -14,7 +14,7 @@
   form{border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:20px}
   form label{display:block;font-size:.85rem;color:var(--muted);margin-top:10px}
   form input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border);border-radius:8px;margin-top:4px;font-size:.95rem}
-  form button{margin-top:16px;padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.95rem}
+  form button{margin-top:16px;padding:10px 20px;background:var(--accent);color:var(--accent-ink,#fff);border:none;border-radius:var(--radius-sm,8px);cursor:pointer;font-size:.95rem}
 </style>
 <script src="/scripts/nav-dropdown.js" defer></script>
 <script type="module" src="/scripts/public-tools-visibility.js"></script>
@@ -74,10 +74,10 @@
 <a href="/legal-research#statutes">Statutes</a>
 <a href="/legal-research#judgments">Judgments &amp; Citations</a>
 <a href="/legal-research#glossary">Glossary</a>
-<a href="/desk.html">Matter Desk</a>
+<a href="/desk">Matter Desk</a>
 <a href="/ict-tools">ICT Court References</a>
 <a href="/quick-references">Quick References</a>
-<a href="/workflows.html">Research &amp; Drafting Workflows</a>
+<a href="/workflows">Research &amp; Drafting Workflows</a>
 <a href="/community">Community Digest</a>
 
     </div>
@@ -112,7 +112,12 @@
 
   <p style="margin-top:20px"><a href="/services">← Back to Services in Practice</a></p>
 </main>
-<footer>© JurisCraft AI. Personal legal workspace. This page is informational and does not constitute legal advice.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+<footer>
+  <div class="container jc-foot">
+    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
+    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
+  </div>
+<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
 </footer>
 
 <script type="module">

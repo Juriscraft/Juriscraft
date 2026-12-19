@@ -1,0 +1,597 @@
+diff -ru -x node_modules jc-A/ai-briefing-compiler.html jc/ai-briefing-compiler.html
+--- jc-A/ai-briefing-compiler.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/ai-briefing-compiler.html	2026-12-19 06:51:40.944360917 +0000
+@@ -3,30 +3,30 @@
+ <title>JurisCraft AI Briefing Compiler | JurisCraft</title>
+ <meta name="description" content="Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.">
+ <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+-<link rel="stylesheet" href="styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com">
++<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com">
+ <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+ <style>
+-:root{--line:#dce3ee;--ink:#17233b;--muted:#64748b;--green:#1c5e53}body{background:#f4f7fb;color:var(--ink)}
++:root{--line:var(--border,#dce3ee);--ink:var(--ink,#17233b);--muted:var(--muted,#64748b);--green:var(--accent,#1c5e53)}body{background:var(--surface-2,#f4f7fb);color:var(--ink)}
+ .wrap{max-width:1080px;margin:auto;padding:24px 18px 56px}
+ .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 18px}
+ .top a{color:var(--green);font-weight:650}
+-.hero,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
++.hero,.panel{background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
+ .hero h1{margin-top:4px}
+ .auth-banner{background:#fff7e7;border:1px solid #f1d9a0;border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+ .auth-banner p{margin:0;max-width:560px}
+-.google-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:10px 16px;font:inherit;font-weight:650;cursor:pointer}
+-.google-btn:hover{background:#f8fafc}
++.google-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-strong,#cbd5e1);border-radius:var(--radius-sm,8px);background:var(--surface,#fff);padding:10px 16px;font:inherit;font-weight:650;cursor:pointer}
++.google-btn:hover{background:var(--surface-2,#f8fafc)}
+ .input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+ .input-card{border:1px solid var(--line);border-radius:10px;padding:14px}
+ .input-card h3{margin:0 0 6px;font-size:1rem}
+ .input-card p.hint{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+-textarea{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;width:100%;min-height:140px;resize:vertical}
++textarea{font:inherit;padding:10px;border:1px solid var(--border-strong,#cbd5e1);border-radius:8px;width:100%;min-height:140px;resize:vertical}
+ input[type=file]{font:inherit}
+ .file-list{display:grid;gap:4px;margin-top:8px;font-size:.85rem;color:var(--muted)}
+ .any-one{color:var(--muted);font-size:.9rem;margin:-6px 0 14px}
+-button.primary{border:1px solid var(--green);background:var(--green);color:#fff;border-radius:9px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
++button.primary{border:1px solid var(--green);background:var(--green);color:var(--accent-ink,#fff);border-radius:var(--radius-sm,8px);padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+ button.primary:disabled{opacity:.6;cursor:not-allowed}
+-button.secondary{border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:10px 16px;font:inherit;cursor:pointer}
++button.secondary{border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#fff);border-radius:var(--radius-sm,8px);padding:10px 16px;font:inherit;cursor:pointer}
+ .status{color:var(--muted);min-height:24px}
+ .actions-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+ .output-section{margin:18px 0}
+@@ -47,13 +47,13 @@
+   <meta property="og:site_name" content="Juris Craft Pakistan">
+   <meta property="og:title" content="JurisCraft AI Briefing Compiler | JurisCraft">
+   <meta property="og:description" content="Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.">
+-  <meta property="og:url" content="https://juriscraftpakistan.com/ai-briefing-compiler.html">
++  <meta property="og:url" content="https://juriscraftpakistan.com/ai-briefing-compiler">
+   <meta name="twitter:card" content="summary_large_image">
+   <meta name="twitter:title" content="JurisCraft AI Briefing Compiler | JurisCraft">
+   <meta name="twitter:description" content="Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.">
+-  <meta name="twitter:url" content="https://juriscraftpakistan.com/ai-briefing-compiler.html">
+-  <link rel="canonical" href="https://juriscraftpakistan.com/ai-briefing-compiler.html">
+-  <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"JurisCraft AI Briefing Compiler","url":"https://juriscraftpakistan.com/ai-briefing-compiler.html","description":"Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"JurisCraft AI Briefing Compiler","item":"https://juriscraftpakistan.com/ai-briefing-compiler.html"}]}]}</script>
++  <meta name="twitter:url" content="https://juriscraftpakistan.com/ai-briefing-compiler">
++  <link rel="canonical" href="https://juriscraftpakistan.com/ai-briefing-compiler">
++  <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"JurisCraft AI Briefing Compiler","url":"https://juriscraftpakistan.com/ai-briefing-compiler","description":"Bring together legal documents, screenshots, and WhatsApp voice notes. JurisCraft AI organises them into a clear briefing for professional legal work.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"JurisCraft AI Briefing Compiler","item":"https://juriscraftpakistan.com/ai-briefing-compiler"}]}]}</script>
+ </head><body>
+   <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this juriscraft ai briefing compiler resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside>
+ <div class="top"><a href="legal-tools-hub.html">← Legal Tools Hub</a><a href="desk.html">My Matter Desk</a></div>
+@@ -279,5 +279,12 @@
+ db.auth.onAuthStateChange(() => refreshAuth());
+ refreshAuth();
+ </script>
+-<footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan · Pakistan</span></div><div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">JurisCraft Law Students Councils</a></span></div></footer>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">JurisCraft Law Students Councils</a></span></div>
++</footer>
++<script src="/scripts/public-nav.js?v=5" defer></script>
+ </body></html>
+diff -ru -x node_modules jc-A/case-management-overview.html jc/case-management-overview.html
+--- jc-A/case-management-overview.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/case-management-overview.html	2026-12-19 06:51:40.944360917 +0000
+@@ -10,7 +10,7 @@
+   <title>Case Management Overview | Juris Craft Pakistan</title>
+   <style>
+     .overview{max-width:980px;margin:0 auto;padding:64px 24px 88px}.overview-hero{padding:42px 0 30px;border-bottom:1px solid var(--border)}
+-    .eyebrow{color:var(--accent,#4c8c72);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.overview h1{font-family:'Source Serif 4',serif;font-size:clamp(2.2rem,5vw,4rem);line-height:1.08;margin:12px 0 16px}.lede{max-width:680px;color:var(--ink-soft);font-size:1.1rem;line-height:1.7}.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:32px 0}.overview-card{padding:22px;border:1px solid var(--border);border-radius:14px;background:var(--surface,#fff)}.overview-card h2{font-size:1.05rem;margin:0 0 8px}.overview-card p{color:var(--ink-soft);line-height:1.65;margin:0}.overview-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.overview-actions a{display:inline-flex;align-items:center;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700}.primary{background:#4c8c72;color:#fff}.secondary{border:1px solid var(--border);color:var(--ink)}
++    .eyebrow{color:var(--accent,var(--accent,#4c8c72));font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.overview h1{font-family:'Source Serif 4',serif;font-size:clamp(2.2rem,5vw,4rem);line-height:1.08;margin:12px 0 16px}.lede{max-width:680px;color:var(--ink-soft);font-size:1.1rem;line-height:1.7}.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:32px 0}.overview-card{padding:22px;border:1px solid var(--border);border-radius:14px;background:var(--surface,var(--surface,#fff))}.overview-card h2{font-size:1.05rem;margin:0 0 8px}.overview-card p{color:var(--ink-soft);line-height:1.65;margin:0}.overview-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.overview-actions a{display:inline-flex;align-items:center;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700}.primary{background:var(--accent,#4c8c72);color:var(--accent-ink,#fff)}.secondary{border:1px solid var(--border);color:var(--ink)}
+   </style>
+   <link rel="canonical" href="https://juriscraftpakistan.com/case-management-overview">
+   <link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
+@@ -42,6 +42,12 @@
+     <h2>How the workflow works</h2><p class="lede">Create a matter, add the parties and forum, log hearings, attach working documents, and review the next actions before each milestone. The workspace is designed for private, structured legal work; review and manage all records responsibly.</p>
+   </main>
+   <script src="/scripts/public-nav.js?v=5" defer></script>
+-<footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan · Pakistan</span></div><div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div></footer>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++</footer>
+ </body>
+ </html>
+diff -ru -x node_modules jc-A/case-management.html jc/case-management.html
+--- jc-A/case-management.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/case-management.html	2026-12-19 06:51:40.944360917 +0000
+@@ -13,7 +13,7 @@
+ <meta property="og:type" content="website">
+ <meta property="og:url" content="https://juriscraftpakistan.com/case-management">
+ <style>
+-  a.cta{display:inline-block;margin-top:24px;padding:10px 20px;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px}
++  a.cta{display:inline-block;margin-top:24px;padding:10px 20px;background:var(--accent);color:var(--accent-ink,#fff);text-decoration:none;border-radius:var(--radius-sm,8px)}
+ </style>
+ <script type="module" src="/scripts/public-tools-visibility.js"></script>
+   <link rel="stylesheet" href="/styles/jc-global.css">
+@@ -45,7 +45,12 @@
+ <p>Learn more <a href="/services">about all services</a>, or <a href="/contact">get in touch</a>.</p>
+ <a class="cta" href="/#signup">Create your workspace</a>
+ </main>
+-<footer>© JurisCraft AI. Personal legal workspace.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>
+   <script src="/scripts/public-nav.js?v=5" defer></script>
+ </body>
+diff -ru -x node_modules jc-A/drafting-overview.html jc/drafting-overview.html
+--- jc-A/drafting-overview.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/drafting-overview.html	2026-12-19 06:51:40.952360917 +0000
+@@ -9,7 +9,7 @@
+   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+   <title>Drafting Studio Overview | Juris Craft Pakistan</title>
+   <style>
+-    .overview{max-width:980px;margin:0 auto;padding:64px 24px 88px}.overview-hero{padding:42px 0 30px;border-bottom:1px solid var(--border)}.eyebrow{color:#4c8c72;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.overview h1{font-family:'Source Serif 4',serif;font-size:clamp(2.2rem,5vw,4rem);line-height:1.08;margin:12px 0 16px}.lede{max-width:680px;color:var(--ink-soft);font-size:1.1rem;line-height:1.7}.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:32px 0}.overview-card{padding:22px;border:1px solid var(--border);border-radius:14px;background:var(--surface,#fff)}.overview-card h2{font-size:1.05rem;margin:0 0 8px}.overview-card p{color:var(--ink-soft);line-height:1.65;margin:0}.overview-actions{margin-top:30px}.overview-actions a{display:inline-flex;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700}.primary{background:#4c8c72;color:#fff}
++    .overview{max-width:980px;margin:0 auto;padding:64px 24px 88px}.overview-hero{padding:42px 0 30px;border-bottom:1px solid var(--border)}.eyebrow{color:var(--accent,#4c8c72);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.overview h1{font-family:'Source Serif 4',serif;font-size:clamp(2.2rem,5vw,4rem);line-height:1.08;margin:12px 0 16px}.lede{max-width:680px;color:var(--ink-soft);font-size:1.1rem;line-height:1.7}.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:32px 0}.overview-card{padding:22px;border:1px solid var(--border);border-radius:14px;background:var(--surface,var(--surface,#fff))}.overview-card h2{font-size:1.05rem;margin:0 0 8px}.overview-card p{color:var(--ink-soft);line-height:1.65;margin:0}.overview-actions{margin-top:30px}.overview-actions a{display:inline-flex;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700}.primary{background:var(--accent,#4c8c72);color:var(--accent-ink,#fff)}
+   </style>
+   <link rel="canonical" href="https://juriscraftpakistan.com/drafting-overview">
+   <link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
+@@ -41,6 +41,12 @@
+     <h2>How the workflow works</h2><p class="lede">Choose a document type, define the facts and intended outcome, prepare the first draft, then review language, authorities, dates and formatting. The Studio supports drafting; it does not replace legal judgment or final verification.</p>
+   </main>
+   <script src="/scripts/public-nav.js?v=5" defer></script>
+-<footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan · Pakistan</span></div><div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div></footer>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++</footer>
+ </body>
+ </html>
+diff -ru -x node_modules jc-A/drafting.html jc/drafting.html
+--- jc-A/drafting.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/drafting.html	2026-12-19 06:51:40.952360917 +0000
+@@ -13,7 +13,7 @@
+ <meta property="og:type" content="website">
+ <meta property="og:url" content="https://juriscraftpakistan.com/drafting">
+ <style>
+-  a.cta{display:inline-block;margin-top:24px;padding:10px 20px;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px}
++  a.cta{display:inline-block;margin-top:24px;padding:10px 20px;background:var(--accent);color:var(--accent-ink,#fff);text-decoration:none;border-radius:var(--radius-sm,8px)}
+ </style>
+ <script type="module" src="/scripts/public-tools-visibility.js"></script>
+   <link rel="stylesheet" href="/styles/jc-global.css">
+@@ -45,7 +45,12 @@
+ <p>Learn more <a href="/services">about all services</a>, or <a href="/contact">get in touch</a>.</p>
+ <a class="cta" href="/#signup">Create your workspace</a>
+ </main>
+-<footer>© JurisCraft AI. Personal legal workspace.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>
+   <script src="/scripts/public-nav.js?v=5" defer></script>
+ </body>
+diff -ru -x node_modules jc-A/ict-tools.html jc/ict-tools.html
+--- jc-A/ict-tools.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/ict-tools.html	2026-12-19 06:51:40.952360917 +0000
+@@ -1,5 +1,5 @@
+-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICT Courts &amp; Legal Reference Tools | JurisCraft</title><meta name="description" content="Search JurisCraft verified ICT court, police-station, bench, statistic, limitation and fee reference records with source links."><meta name="keywords" content="ICT courts, Pakistan legal directory, court fees, limitation reference, police directory, JurisCraft"><link rel="canonical" href="https://juriscraftpakistan.com/ict-tools"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="JurisCraft AI"><meta property="og:title" content="ICT Legal Reference Tools | JurisCraft"><meta property="og:description" content="Browse source-backed court and rule references. Calculations require a published verified rule."><meta property="og:url" content="https://juriscraftpakistan.com/ict-tools"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="ICT Legal Reference Tools | JurisCraft"><meta name="twitter:description" content="Browse source-backed court and rule references."><link rel="stylesheet" href="styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+-*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#17233b;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.head{padding:16px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #dce3ee;background:#fff}.head a{color:#1b5c50;font-weight:700}.wrap{max-width:1080px;margin:auto;padding:24px 18px 55px}.hero,.panel{background:#fff;border:1px solid #dce3ee;border-radius:14px;padding:22px;margin:14px 0}.hero h1{font-size:clamp(2rem,5vw,3rem);margin:.3em 0}.hero p,.note{color:#5b697e}.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button,button{padding:9px 13px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;cursor:pointer}.tabs button[aria-pressed=true],button.primary{background:#1b5c50;border-color:#1b5c50;color:white}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-weight:650;margin:10px 0 5px}input,select{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;width:100%}.results{display:grid;gap:10px;margin-top:14px}.card{border:1px solid #dce3ee;border-radius:10px;padding:14px}.card h2{font-size:1.08rem;margin:0}.meta{font-size:.9rem;color:#69778c}.card a{color:#1b5c50;font-weight:650;overflow-wrap:anywhere}.status{color:#65748a;min-height:24px}.note{background:#fff7e7;border-left:4px solid #c48c2a;padding:12px}.empty{padding:14px;border:1px dashed #cbd5e1;border-radius:9px;color:#65748a}.output{font-weight:700}.hidden{display:none}@media(max-width:700px){.row{grid-template-columns:1fr}.head{flex-direction:column}}
++<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICT Courts &amp; Legal Reference Tools | JurisCraft</title><meta name="description" content="Search JurisCraft verified ICT court, police-station, bench, statistic, limitation and fee reference records with source links."><meta name="keywords" content="ICT courts, Pakistan legal directory, court fees, limitation reference, police directory, JurisCraft"><link rel="canonical" href="https://juriscraftpakistan.com/ict-tools"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="JurisCraft AI"><meta property="og:title" content="ICT Legal Reference Tools | JurisCraft"><meta property="og:description" content="Browse source-backed court and rule references. Calculations require a published verified rule."><meta property="og:url" content="https://juriscraftpakistan.com/ict-tools"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="ICT Legal Reference Tools | JurisCraft"><meta name="twitter:description" content="Browse source-backed court and rule references."><link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
++*{box-sizing:border-box}body{margin:0;background:var(--surface-2,#f5f7fb);color:var(--ink,#17233b);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.head{padding:16px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--border,#dce3ee);background:var(--surface,#fff)}.head a{color:var(--accent,#1b5c50);font-weight:700}.wrap{max-width:1080px;margin:auto;padding:24px 18px 55px}.hero,.panel{background:var(--surface,#fff);border:1px solid var(--border,#dce3ee);border-radius:14px;padding:22px;margin:14px 0}.hero h1{font-size:clamp(2rem,5vw,3rem);margin:.3em 0}.hero p,.note{color:var(--muted,#5b697e)}.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button,button{padding:9px 13px;border:1px solid var(--border-strong,#cbd5e1);border-radius:var(--radius-sm,8px);background:var(--surface,#fff);font:inherit;cursor:pointer}.tabs button[aria-pressed=true],button.primary{background:var(--accent,#1b5c50);border-color:var(--accent,#1b5c50);color:white}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-weight:650;margin:10px 0 5px}input,select{font:inherit;padding:10px;border:1px solid var(--border-strong,#cbd5e1);border-radius:8px;width:100%}.results{display:grid;gap:10px;margin-top:14px}.card{border:1px solid var(--border,#dce3ee);border-radius:10px;padding:14px}.card h2{font-size:1.08rem;margin:0}.meta{font-size:.9rem;color:#69778c}.card a{color:var(--accent,#1b5c50);font-weight:650;overflow-wrap:anywhere}.status{color:var(--muted,#65748a);min-height:24px}.note{background:#fff7e7;border-left:4px solid #c48c2a;padding:12px}.empty{padding:14px;border:1px dashed var(--border-strong,#cbd5e1);border-radius:9px;color:var(--muted,#65748a)}.output{font-weight:700}.hidden{display:none}@media(max-width:700px){.row{grid-template-columns:1fr}.head{flex-direction:column}}
+ </style><script type="module" src="/scripts/public-tools-visibility.js"></script>
+   <link rel="stylesheet" href="/styles/jc-global.css">
+   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+@@ -18,7 +18,7 @@
+ <body>
+   <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this ict courts &amp; legal reference tools | juriscraft resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside><header class="head"><a href="legal-tools-hub.html">JurisCraft feature areas</a><a href="legal-research.html">Legal research</a></header><main class="wrap"><section class="hero"><p>ICT &amp; COURT REFERENCE TOOLS</p><h1>Official-source references, not guesses</h1><p>Directories, court details, limitation rules, fees, benches, and statistics appear only when a record is marked published and verified with a source link. The starting database does not yet contain verified records for every tool.</p><div class="note"><strong>Legal notice:</strong> Rule-driven results are informational. The system will not infer a period, fee, forum, holiday adjustment, or jurisdiction when no applicable verified rule is available. Always verify the underlying official source and seek professional review.</div></section>
+ <section class="panel"><div class="tabs" role="group" aria-label="Choose tool"><button data-view="courts" aria-pressed="true">Courts</button><button data-view="limitation" aria-pressed="false">Limitation</button><button data-view="fees" aria-pressed="false">Fees, stamp &amp; jurisdiction</button><button data-view="police" aria-pressed="false">Police directory</button><button data-view="benches" aria-pressed="false">Benches &amp; statistics</button></div><form id="filter-form"><div class="row"><div><label for="search">Search terms</label><input id="search" maxlength="100" placeholder="Court, locality, rule or indicator"></div><div id="date-wrap"><label for="start-date">Relevant date (if applicable)</label><input id="start-date" type="date"></div></div><div id="rule-type-wrap" class="hidden"><label for="rule-type">Reference type</label><select id="rule-type"><option value="court_fee">Court fee</option><option value="stamp_duty">Stamp duty</option><option value="jurisdiction">Jurisdiction reference</option></select></div><div id="amount-wrap" class="hidden"><label for="amount">Amount in PKR (for a published percentage rule)</label><input id="amount" type="number" min="0" step="0.01" inputmode="decimal"></div><button class="primary" type="submit">Search / calculate</button></form><p id="status" class="status" role="status" aria-live="polite">Loading verified reference records…</p><p id="result-output" class="output"></p><div id="results" class="results"></div></section><p class="note">No court, police, fees, stamp-duty or limitation data is seeded in this package. An administrator must enter it from authorized official sources, verify it, and set the effective dates before it can appear or calculate.</p></main>
+-<script type="module" src="scripts/jc-supabase.js"></script><script type="module">
++<script type="module" src="/scripts/jc-supabase.js"></script><script type="module">
+ const db=window.jcSupabase,$=id=>document.getElementById(id);let view='courts';const btns=[...document.querySelectorAll('[data-view]')];function clean(){return $('search').value.trim().replace(/[\u0000-\u001f]/g,'').slice(0,100)}function validUrl(x){try{const u=new URL(x);return ['http:','https:'].includes(u.protocol)?u.href:null}catch{return null}}function text(tag,value,cls){const e=document.createElement(tag);e.textContent=value||'';if(cls)e.className=cls;return e}function card(title,meta,body,url){const c=text('article','','card');c.append(text('h2',title));if(meta)c.append(text('p',meta,'meta'));if(body)c.append(text('p',body));const href=validUrl(url);if(href){const a=text('a','Open source');a.href=href;a.target='_blank';a.rel='noopener noreferrer';c.append(a)}$('results').append(c)}function empty(msg){$('results').append(text('div',msg,'empty'))}
+ async function run(){if(!db){$('status').textContent='Database client unavailable.';return;}$('results').replaceChildren();$('result-output').textContent='';$('status').textContent='Searching verified, published entries…';const term=clean();try{
+ if(view==='courts'){let q=db.from('ict_court_details').select('official_url,address_text,location_text,source_url,source_citation,court:courts(id,name,level,province)').eq('is_published',true).eq('verification_status','verified').limit(100);const {data,error}=await q;if(error)throw error;const rows=(data||[]).filter(r=>!term||`${r.court?.name||''} ${r.court?.province||''} ${r.location_text||''}`.toLowerCase().includes(term.toLowerCase()));rows.forEach(r=>card(r.court?.name||'Court', [r.court?.level,r.court?.province].filter(Boolean).join(' · '),[r.address_text,r.location_text].filter(Boolean).join(' · '),r.source_url||r.official_url));if(!rows.length)empty('No published, verified court detail matches. Existing courts are not presented as official directory entries until their details are sourced and reviewed.');$('status').textContent=`${rows.length} verified court details found.`;
+@@ -31,5 +31,11 @@
+ function updateInputs(){ $('date-wrap').classList.toggle('hidden',view==='courts'||view==='police'||view==='benches');$('amount-wrap').classList.toggle('hidden',view!=='fees'||$('rule-type').value==='jurisdiction');$('rule-type-wrap').classList.toggle('hidden',view!=='fees');}
+ btns.forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateInputs();run();}));$('filter-form').addEventListener('submit',e=>{e.preventDefault();run();});$('rule-type').addEventListener('change',()=>{updateInputs();run();});$('start-date').value=new Date().toISOString().slice(0,10);if(db)run();
+ </script>  <script src="/scripts/public-nav.js?v=5" defer></script>
+-<footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan · Pakistan</span></div><div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div></footer>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++</footer>
+ </body></html>
+diff -ru -x node_modules jc-A/legal-calculators.html jc/legal-calculators.html
+--- jc-A/legal-calculators.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/legal-calculators.html	2026-12-19 06:51:40.960360917 +0000
+@@ -15,16 +15,16 @@
+   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+   <link rel="stylesheet" href="/styles/nav.css">
+   <style>
+-    :root{--tool-ink:#18283e;--tool-muted:#5b6b7e;--tool-green:#176457;--tool-line:#dbe5e8;--tool-wash:#f5f9f8}
++    :root{--tool-ink:var(--ink,#18283e);--tool-muted:var(--muted,#5b6b7e);--tool-green:var(--accent,#176457);--tool-line:var(--border,#dbe5e8);--tool-wash:#f5f9f8}
+     *{box-sizing:border-box}
+     main{max-width:1120px;margin:auto;padding:clamp(22px,4vw,42px) 20px 64px;color:var(--tool-ink)}
+-    .hero,.panel{background:#fff;border:1px solid var(--tool-line);border-radius:18px;padding:24px;margin:0;box-shadow:0 8px 26px rgba(24,40,62,.055)}
+-    .hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#eaf5f2 0%,#f8fbfa 55%,#fff 100%);border-color:#cddfd9;padding:clamp(28px,5vw,48px);margin-bottom:18px}
++    .hero,.panel{background:var(--surface,#fff);border:1px solid var(--tool-line);border-radius:18px;padding:24px;margin:0;box-shadow:0 8px 26px rgba(24,40,62,.055)}
++    .hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#eaf5f2 0%,#f8fbfa 55%,var(--surface,#fff) 100%);border-color:#cddfd9;padding:clamp(28px,5vw,48px);margin-bottom:18px}
+     .hero::after{content:"";position:absolute;z-index:0;width:230px;height:230px;right:-64px;top:-112px;border:1px solid rgba(23,100,87,.14);border-radius:50%;box-shadow:0 0 0 24px rgba(23,100,87,.035),0 0 0 48px rgba(23,100,87,.025)}
+     .hero>*{position:relative;z-index:1}.hero .jc-eyebrow{color:var(--tool-green);font-weight:800;letter-spacing:.13em;font-size:.76rem}.hero h1{font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.035em;margin:.5rem 0 1rem}.hero p:last-child{max-width:760px;color:var(--tool-muted);font-size:1.04rem;line-height:1.7;margin-bottom:0}
+-    .tool-nav{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 22px}.tool-nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid var(--tool-line);border-radius:999px;background:#fff;color:#22584f;text-decoration:none;font-size:.9rem;font-weight:700;box-shadow:0 2px 6px rgba(24,40,62,.035);transition:background .18s ease,border-color .18s ease,transform .18s ease}.tool-nav a:hover{background:#edf6f3;border-color:#b8d5cc;transform:translateY(-1px)}
+-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:18px}.panel{position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0;scroll-margin-top:20px;transition:box-shadow .18s ease,border-color .18s ease}.panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#2a8875,#b7d9cf)}.panel:hover{border-color:#c6d9d4;box-shadow:0 12px 30px rgba(24,40,62,.09)}.panel h2{margin:0 0 8px;font-size:1.28rem;letter-spacing:-.015em}.panel>.muted{margin:0 0 18px;line-height:1.55}.panel form{display:flex;flex-direction:column;flex:1}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field.full{grid-column:1/-1}label{font-weight:700;font-size:.9rem;line-height:1.45;color:#304157}input:not([type=checkbox]),select,textarea{display:block;width:100%;min-width:0;font:inherit;padding:11px 12px;border:1px solid #cbd6e0;border-radius:10px;background:#fff;color:var(--tool-ink);transition:border-color .16s ease,box-shadow .16s ease}input:focus,select:focus,textarea:focus{outline:none;border-color:#3d8b7b;box-shadow:0 0 0 3px rgba(61,139,123,.15)}input[type=checkbox]{width:auto;accent-color:var(--tool-green)}textarea{resize:vertical;min-height:160px;line-height:1.55}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}button{font:inherit;padding:10px 15px;border:1px solid var(--tool-green);border-radius:10px;background:var(--tool-green);color:#fff;font-weight:750;cursor:pointer;transition:background .16s ease,transform .16s ease,box-shadow .16s ease}button:hover{background:#124f45;box-shadow:0 4px 10px rgba(23,100,87,.18);transform:translateY(-1px)}button:focus-visible,.tool-nav a:focus-visible{outline:3px solid #82bcae;outline-offset:2px}button.secondary{background:#fff;color:var(--tool-green)}button.secondary:hover{background:#f1f7f5}
+-    .result{margin-top:16px;border:1px solid var(--tool-line);border-radius:12px;padding:15px;background:var(--tool-wash);min-height:58px;line-height:1.55}.result strong{color:#173f38}.result.error{border-color:#e4b9b9;background:#fff7f7;color:#8a2525}.result.warning{border-color:#ead39d;background:#fffaf0}.muted,.small{color:var(--tool-muted);font-size:.92rem}.tag{display:inline-block;border-radius:999px;padding:4px 9px;font-size:.76rem;font-weight:800;background:#e7f3ef;color:var(--tool-green)}.tag.review{background:#fff1cf;color:#805d16}.breakdown{margin:8px 0 0;padding-left:19px}.reference{font-size:.86rem;margin-top:12px}.reference a{color:var(--tool-green);font-weight:700}#document{grid-column:1/-1}#document .field{width:100%}main>.panel{margin-top:18px}
++    .tool-nav{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 22px}.tool-nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid var(--tool-line);border-radius:999px;background:var(--surface,#fff);color:#22584f;text-decoration:none;font-size:.9rem;font-weight:700;box-shadow:0 2px 6px rgba(24,40,62,.035);transition:background .18s ease,border-color .18s ease,transform .18s ease}.tool-nav a:hover{background:#edf6f3;border-color:#b8d5cc;transform:translateY(-1px)}
++    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:18px}.panel{position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0;scroll-margin-top:20px;transition:box-shadow .18s ease,border-color .18s ease}.panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--accent,#2a8875),#b7d9cf)}.panel:hover{border-color:#c6d9d4;box-shadow:0 12px 30px rgba(24,40,62,.09)}.panel h2{margin:0 0 8px;font-size:1.28rem;letter-spacing:-.015em}.panel>.muted{margin:0 0 18px;line-height:1.55}.panel form{display:flex;flex-direction:column;flex:1}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field.full{grid-column:1/-1}label{font-weight:700;font-size:.9rem;line-height:1.45;color:#304157}input:not([type=checkbox]),select,textarea{display:block;width:100%;min-width:0;font:inherit;padding:11px 12px;border:1px solid #cbd6e0;border-radius:10px;background:var(--surface,#fff);color:var(--tool-ink);transition:border-color .16s ease,box-shadow .16s ease}input:focus,select:focus,textarea:focus{outline:none;border-color:#3d8b7b;box-shadow:0 0 0 3px rgba(61,139,123,.15)}input[type=checkbox]{width:auto;accent-color:var(--tool-green)}textarea{resize:vertical;min-height:160px;line-height:1.55}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}button{font:inherit;padding:10px 15px;border:1px solid var(--tool-green);border-radius:var(--radius-sm,8px);background:var(--tool-green);color:var(--accent-ink,#fff);font-weight:750;cursor:pointer;transition:background .16s ease,transform .16s ease,box-shadow .16s ease}button:hover{background:color-mix(in srgb,var(--accent,#176457) 85%,#000);box-shadow:0 4px 10px rgba(23,100,87,.18);transform:translateY(-1px)}button:focus-visible,.tool-nav a:focus-visible{outline:3px solid #82bcae;outline-offset:2px}button.secondary{background:var(--surface,#fff);color:var(--tool-green)}button.secondary:hover{background:#f1f7f5}
++    .result{margin-top:16px;border:1px solid var(--tool-line);border-radius:12px;padding:15px;background:var(--tool-wash);min-height:58px;line-height:1.55}.result strong{color:#173f38}.result.error{border-color:#e4b9b9;background:#fff7f7;color:#8a2525}.result.warning{border-color:#ead39d;background:#fffaf0}.muted,.small{color:var(--tool-muted);font-size:.92rem}.tag{display:inline-block;border-radius:999px;padding:4px 9px;font-size:.76rem;font-weight:800;background:var(--accent-soft,#e7f3ef);color:var(--tool-green)}.tag.review{background:#fff1cf;color:#805d16}.breakdown{margin:8px 0 0;padding-left:19px}.reference{font-size:.86rem;margin-top:12px}.reference a{color:var(--tool-green);font-weight:700}#document{grid-column:1/-1}#document .field{width:100%}main>.panel{margin-top:18px}
+     @media(max-width:760px){main{padding:22px 16px 48px}.grid{grid-template-columns:1fr}#document{grid-column:auto}.hero,.panel{border-radius:15px}}
+     @media(max-width:560px){.field-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero,.panel{padding:19px}.tool-nav{gap:7px}.tool-nav a{font-size:.85rem;padding:7px 11px}}
+     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@@ -32,16 +32,16 @@
+     .lim-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+     .lim-search{flex:1 1 220px;min-width:0}
+     .lim-chips{display:flex;flex-wrap:wrap;gap:8px}
+-    .lim-chip{font:inherit;font-size:.86rem;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--tool-line);background:#fff;color:var(--tool-muted);cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+-    .lim-chip:hover{border-color:#2a8875;color:var(--tool-green)}
+-    .lim-chip[aria-pressed="true"]{background:var(--tool-green);border-color:var(--tool-green);color:#fff}
++    .lim-chip{font:inherit;font-size:.86rem;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--tool-line);background:var(--surface,#fff);color:var(--tool-muted);cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
++    .lim-chip:hover{border-color:var(--accent,#2a8875);color:var(--tool-green)}
++    .lim-chip[aria-pressed="true"]{background:var(--tool-green);border-color:var(--tool-green);color:var(--accent-ink,#fff)}
+     .lim-rule-select{display:flex;flex-direction:column;gap:10px;max-height:300px;overflow-y:auto;border:1px solid var(--tool-line);border-radius:12px;padding:8px;background:var(--tool-wash)}
+-    .lim-rule-card{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--tool-line);border-radius:10px;padding:11px 13px;background:#fff;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
+-    .lim-rule-card:hover{border-color:#2a8875}
++    .lim-rule-card{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--tool-line);border-radius:10px;padding:11px 13px;background:var(--surface,#fff);cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
++    .lim-rule-card:hover{border-color:var(--accent,#2a8875)}
+     .lim-rule-card[aria-pressed="true"]{border-color:var(--tool-green);box-shadow:0 0 0 2px rgba(23,100,87,.14)}
+     .lim-rule-card .t{font-weight:750;color:var(--tool-ink)}
+     .lim-rule-card .s{display:block;font-size:.82rem;color:var(--tool-muted);margin-top:2px}
+-    .lim-rule-card .period{display:inline-block;margin-top:5px;font-size:.78rem;font-weight:800;color:var(--tool-green);background:#e7f3ef;border-radius:999px;padding:2px 9px}
++    .lim-rule-card .period{display:inline-block;margin-top:5px;font-size:.78rem;font-weight:800;color:var(--tool-green);background:var(--accent-soft,#e7f3ef);border-radius:999px;padding:2px 9px}
+     .lim-empty,.lim-status{padding:14px;color:var(--tool-muted);font-size:.92rem}
+     .lim-meta{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px}
+     .lim-meta li{font-size:.88rem;line-height:1.5}
+@@ -113,7 +113,12 @@
+   </section>
+   <section class="panel"><h2>Source boundary</h2><p class="small">The Court Fee card currently supports only the narrow PKR 15 Punjab Family Court plaint/appeal rule recorded from the official Punjab Laws source. The Majority Act reference is separate from legal eligibility. Limitation calculations require an explicitly supplied verified period and do not replace professional review.</p><p class="reference"><a href="/legal-research">Open verified legal research</a> · <a href="/ict-tools">Open ICT references</a> · <a href="/succession">Open succession calculator</a></p></section>
+ </main>
+-<footer>© JurisCraft · Source-aware legal tools<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>
+ <script type="module">
+   import "/scripts/jc-supabase.js";
+diff -ru -x node_modules jc-A/legal-research.html jc/legal-research.html
+--- jc-A/legal-research.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/legal-research.html	2026-12-19 06:51:40.960360917 +0000
+@@ -19,14 +19,14 @@
+   <link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="/styles/nav.css">
+   <style>
+-    :root{--lr-ink:#17233b;--lr-muted:#64748b;--lr-line:#dbe3ee;--lr-card:#fff;--lr-soft:#f4f7fb;--lr-accent:#1c5e53}
++    :root{--lr-ink:var(--ink,#17233b);--lr-muted:var(--muted,#64748b);--lr-line:var(--border,#dbe3ee);--lr-card:#fff;--lr-soft:var(--surface-2,#f4f7fb);--lr-accent:var(--accent,#1c5e53)}
+     body{color:var(--lr-ink)}
+     .lr-wrap{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+-    .lr-hero{padding:30px;border-radius:18px;background:linear-gradient(135deg,#eef6f3,#f4f6fb);border:1px solid var(--lr-line)}
++    .lr-hero{padding:30px;border-radius:18px;background:linear-gradient(135deg,var(--accent-soft,#eef6f3),var(--surface-2,#f4f6fb));border:1px solid var(--lr-line)}
+     .lr-hero h1{margin:0 0 10px;font-size:clamp(2rem,5vw,3rem)}
+     .lr-hero p{max-width:740px;color:var(--lr-muted);line-height:1.65}
+     .lr-controls{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:10px;margin:22px 0 16px}
+-    .lr-controls input,.lr-controls select,.lr-controls button{min-height:46px;border:1px solid var(--lr-line);border-radius:10px;padding:10px 13px;background:white;font:inherit}
++    .lr-controls input,.lr-controls select,.lr-controls button{min-height:46px;border:1px solid var(--lr-line);border-radius:var(--radius-sm,8px);padding:10px 13px;background:white;font:inherit}
+     .lr-controls button{background:var(--lr-accent);color:white;border:0;font-weight:650;cursor:pointer}
+     .lr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+     .lr-tabs button{border:1px solid var(--lr-line);border-radius:999px;padding:9px 14px;background:white;color:var(--lr-ink);font:inherit;cursor:pointer}
+@@ -42,7 +42,7 @@
+     .lr-disclaimer{font-size:.9rem;color:var(--lr-muted);border-top:1px solid var(--lr-line);margin-top:26px;padding-top:16px;line-height:1.6}
+     @media(max-width:700px){.lr-controls{grid-template-columns:1fr}.lr-hero{padding:22px}}
+     .lr-alpha{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
+-    .lr-alpha button{min-width:34px;height:34px;border:1px solid var(--lr-line);border-radius:8px;background:white;color:var(--lr-ink);font:inherit;font-weight:650;cursor:pointer;padding:0 8px}
++    .lr-alpha button{min-width:34px;height:34px;border:1px solid var(--lr-line);border-radius:var(--radius-sm,8px);background:white;color:var(--lr-ink);font:inherit;font-weight:650;cursor:pointer;padding:0 8px}
+     .lr-alpha button[aria-pressed="true"]{background:var(--lr-accent);color:white;border-color:var(--lr-accent)}
+     .lr-alpha button:disabled{opacity:.35;cursor:not-allowed}
+     .lr-glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+@@ -60,10 +60,10 @@
+     .lr-folder::before{content:"";width:17px;height:12px;flex:0 0 auto;border:1.5px solid currentColor;border-radius:3px;opacity:.72}
+     .lr-folder[aria-pressed="true"]{border-color:var(--lr-accent);box-shadow:0 0 0 2px #1c5e5318;background:#f2f8f5;color:var(--lr-accent);font-weight:650}
+     .lr-pagination{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin:8px 0 20px}
+-    .lr-pagination button{min-height:42px;border:1px solid var(--lr-line);border-radius:10px;padding:9px 16px;background:white;color:var(--lr-ink);font:inherit;font-weight:650;cursor:pointer}
++    .lr-pagination button{min-height:42px;border:1px solid var(--lr-line);border-radius:var(--radius-sm,8px);padding:9px 16px;background:white;color:var(--lr-ink);font:inherit;font-weight:650;cursor:pointer}
+     .lr-pagination button:disabled{opacity:.45;cursor:not-allowed}
+     .lr-page-indicator{margin:0;color:var(--lr-muted);font-size:.92rem}
+-    .lr-pdf-preview{margin-top:14px;border:1px solid var(--lr-line);border-radius:12px;overflow:hidden;background:#f8fafc}
++    .lr-pdf-preview{margin-top:14px;border:1px solid var(--lr-line);border-radius:12px;overflow:hidden;background:var(--surface-2,#f8fafc)}
+     .lr-pdf-preview summary{padding:12px 14px;cursor:pointer;font-weight:650;color:var(--lr-accent)}
+     .lr-pdf-preview iframe{display:block;width:100%;height:min(72vh,760px);min-height:440px;border:0;background:#e9eef4}
+     @media(max-width:700px){.lr-pdf-preview iframe{height:65vh;min-height:360px}}
+@@ -139,7 +139,12 @@
+   <section id="results" class="lr-results" aria-label="Search results"></section>
+   <p class="lr-disclaimer">This research interface is informational, not legal advice. A database label does not guarantee that a law remains in force or that a judgment applies to a particular matter. Verify the source and effective date before relying on any result.</p>
+ </main>
+-<footer>© JurisCraft AI. Personal legal workspace.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>
+ <script type="module" src="/scripts/jc-supabase.js"></script>
+ <script type="module">
+diff -ru -x node_modules jc-A/legal-tools-hub.html jc/legal-tools-hub.html
+--- jc-A/legal-tools-hub.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/legal-tools-hub.html	2026-12-19 06:51:40.960360917 +0000
+@@ -1,4 +1,4 @@
+-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legal Research &amp; Practice Tools | JurisCraft</title><meta name="description" content="Explore JurisCraft legal research, quick references, private drafting workflows, case desk, ICT source references, and community features."><meta name="keywords" content="Pakistan legal research tools, legal library, case management, JurisCraft"><link rel="canonical" href="https://juriscraftpakistan.com/legal-tools-hub"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="JurisCraft AI"><meta property="og:title" content="Legal Research &amp; Practice Tools | JurisCraft"><meta property="og:description" content="Browse JurisCraft's legal reference pages and private workspaces."><meta property="og:url" content="https://juriscraftpakistan.com/legal-tools-hub"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="JurisCraft Legal Tools"><meta name="twitter:description" content="Legal research, quick references, private workflows and community features."><link rel="stylesheet" href="styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>main{max-width:1050px;margin:auto;padding:30px 18px 60px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.card{background:#fff;border:1px solid #dce3ee;border-radius:14px;padding:20px}.card h2{margin-top:0;font-size:1.2rem}.card p{color:#5e6d82}.card a{color:#1b5c50;font-weight:700}.lead{max-width:760px;color:#56657a}.private{font-size:.9rem;background:#fff7e7;padding:12px;border-radius:8px}</style>  <link rel="stylesheet" href="/styles/jc-global.css">
++<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legal Research &amp; Practice Tools | JurisCraft</title><meta name="description" content="Explore JurisCraft legal research, quick references, private drafting workflows, case desk, ICT source references, and community features."><meta name="keywords" content="Pakistan legal research tools, legal library, case management, JurisCraft"><link rel="canonical" href="https://juriscraftpakistan.com/legal-tools-hub"><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="JurisCraft AI"><meta property="og:title" content="Legal Research &amp; Practice Tools | JurisCraft"><meta property="og:description" content="Browse JurisCraft's legal reference pages and private workspaces."><meta property="og:url" content="https://juriscraftpakistan.com/legal-tools-hub"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="JurisCraft Legal Tools"><meta name="twitter:description" content="Legal research, quick references, private workflows and community features."><link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>main{max-width:1050px;margin:auto;padding:30px 18px 60px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.card{background:var(--surface,#fff);border:1px solid var(--border,#dce3ee);border-radius:14px;padding:20px}.card h2{margin-top:0;font-size:1.2rem}.card p{color:var(--muted,#5e6d82)}.card a{color:var(--accent,#1b5c50);font-weight:700}.lead{max-width:760px;color:var(--muted,#56657a)}.private{font-size:.9rem;background:#fff7e7;padding:12px;border-radius:8px}</style>  <link rel="stylesheet" href="/styles/jc-global.css">
+   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+   <script src="/scripts/jc-motion.js" defer></script>
+   <script src="/scripts/nav-dropdown.js" defer></script>
+@@ -14,7 +14,7 @@
+   <script id="jc-enhanced-seo" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Juris Craft Pakistan","url":"https://juriscraftpakistan.com/","areaServed":"Pakistan"},{"@type":"WebPage","name":"Legal Research & Practice Tools | JurisCraft","url":"https://juriscraftpakistan.com/legal-tools-hub.html","description":"Explore JurisCraft legal research, quick references, private drafting workflows, case desk, ICT source references, and community features.","inLanguage":["en-PK","ur-PK"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Juris Craft Pakistan","item":"https://juriscraftpakistan.com/"},{"@type":"ListItem","position":2,"name":"Legal Research & Practice Tools","item":"https://juriscraftpakistan.com/legal-tools-hub.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is this Juris Craft Pakistan page?","acceptedAnswer":{"@type":"Answer","text":"Juris Craft Pakistan provides this legal research & practice tools | juriscraft resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details."}}]}]}</script>
+ </head>
+ <body>
+-  <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this legal research &amp; practice tools | juriscraft resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside><header><nav class="mainnav" aria-label="Main navigation"><a href="index.html">Home</a><a href="library.html">Library</a><a href="legal-research.html">Legal research</a><a href="contact.html">Contact</a>
++  <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this legal research &amp; practice tools | juriscraft resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside><header><nav class="mainnav" aria-label="Main navigation"><a href="/">Home</a><a href="/library">Library</a><a href="/legal-research">Legal research</a><a href="/contact">Contact</a>
+   <div class="dropdown contact-dropdown">
+     <a href="/contact">Contact</a>
+     <div class="dropdown-menu">
+@@ -23,6 +23,11 @@
+       <a href="/contact">Contact</a>
+     </div>
+   </div>
+-</nav></header><main><p>JURISCRAFT LEGAL PRODUCT AREAS</p><h1>Legal research &amp; practice tools</h1><p class="lead">Additive workspaces built around JurisCraft’s existing application and data. Legal content appears only when it is source-backed and appropriately reviewed; private tools require the user’s existing account and applicable database policies.</p><section class="grid"><article class="card"><h2>AI Briefing Compiler</h2><p>Compile legal documents, screenshots, and WhatsApp voice notes into a structured case briefing in minutes.</p><p class="private">Private workspace. Sign in to compile and save briefings to Desk.</p><a href="ai-briefing-compiler.html">Open the Briefing Compiler →</a></article><article class="card"><h2>Legal calculators</h2><p>Use the date and age utilities, court-fee calculator and limitation review. Legal rules remain source-aware and avoid unsupported conclusions.</p><a href="legal-calculators.html">Open legal calculators →</a></article><article class="card"><h2>Legal research library</h2><p>Search existing verified statutes, judgments and glossary records with source links.</p><a href="legal-research.html">Open legal research →</a></article><article class="card"><h2>Quick references</h2><p>Browse verified statutory sections and reviewed glossary entries. No legal conclusion is inferred from missing data.</p><a href="quick-references.html">Open quick references →</a></article><article class="card"><h2>Research &amp; drafting workflows</h2><p>Private Case Compiler, Matter Review and Research Lab over existing JurisCraft AI services.</p><p class="private">Private workspace. Sign in first; do not send confidential materials unless authorized for configured AI processing.</p><a href="workflows.html">Open private workflows →</a></article><article class="card"><h2>My Matter Desk</h2><p>See existing case activity and connect your own saved drafts or sessions. Cross-account sharing is not enabled.</p><p class="private">Private workspace. Owner policies apply; the Phase 4 migration must be installed.</p><a href="desk.html">Open private Desk →</a></article><article class="card"><h2>ICT &amp; court references</h2><p>Verified-only court and police details, rule references, and dated bench/statistic entries.</p><a href="ict-tools.html">Open ICT references →</a></article><article class="card"><h2>Community &amp; Digest</h2><p>Opt-in, admin-reviewed lawyer profiles, the existing published Digest and private suggestions.</p><a href="community.html">Open community →</a></article></section><p class="lead">The database migrations accompanying these pages have been reviewed and applied to Supabase. Legal content, court/police records, rule versions, and community listings remain empty until authorized sources are reviewed, verified, and published.</p></main><footer>© JurisCraft · Independent product; not affiliated with other legal publishers.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++</nav></header><main><p>JURISCRAFT LEGAL PRODUCT AREAS</p><h1>Legal research &amp; practice tools</h1><p class="lead">Additive workspaces built around JurisCraft’s existing application and data. Legal content appears only when it is source-backed and appropriately reviewed; private tools require the user’s existing account and applicable database policies.</p><section class="grid"><article class="card"><h2>AI Briefing Compiler</h2><p>Compile legal documents, screenshots, and WhatsApp voice notes into a structured case briefing in minutes.</p><p class="private">Private workspace. Sign in to compile and save briefings to Desk.</p><a href="/ai-briefing-compiler">Open the Briefing Compiler →</a></article><article class="card"><h2>Legal calculators</h2><p>Use the date and age utilities, court-fee calculator and limitation review. Legal rules remain source-aware and avoid unsupported conclusions.</p><a href="legal-calculators.html">Open legal calculators →</a></article><article class="card"><h2>Legal research library</h2><p>Search existing verified statutes, judgments and glossary records with source links.</p><a href="/legal-research">Open legal research →</a></article><article class="card"><h2>Quick references</h2><p>Browse verified statutory sections and reviewed glossary entries. No legal conclusion is inferred from missing data.</p><a href="quick-references.html">Open quick references →</a></article><article class="card"><h2>Research &amp; drafting workflows</h2><p>Private Case Compiler, Matter Review and Research Lab over existing JurisCraft AI services.</p><p class="private">Private workspace. Sign in first; do not send confidential materials unless authorized for configured AI processing.</p><a href="workflows.html">Open private workflows →</a></article><article class="card"><h2>My Matter Desk</h2><p>See existing case activity and connect your own saved drafts or sessions. Cross-account sharing is not enabled.</p><p class="private">Private workspace. Owner policies apply; the Phase 4 migration must be installed.</p><a href="desk.html">Open private Desk →</a></article><article class="card"><h2>ICT &amp; court references</h2><p>Verified-only court and police details, rule references, and dated bench/statistic entries.</p><a href="ict-tools.html">Open ICT references →</a></article><article class="card"><h2>Community &amp; Digest</h2><p>Opt-in, admin-reviewed lawyer profiles, the existing published Digest and private suggestions.</p><a href="community.html">Open community →</a></article></section><p class="lead">The database migrations accompanying these pages have been reviewed and applied to Supabase. Legal content, court/police records, rule versions, and community listings remain empty until authorized sources are reviewed, verified, and published.</p></main><footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>  <script src="/scripts/public-nav.js?v=5" defer></script>
+ </body></html>
+diff -ru -x node_modules jc-A/practice-area.html jc/practice-area.html
+--- jc-A/practice-area.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/practice-area.html	2026-12-19 06:51:40.964360917 +0000
+@@ -14,7 +14,7 @@
+   form{border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:20px}
+   form label{display:block;font-size:.85rem;color:var(--muted);margin-top:10px}
+   form input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border);border-radius:8px;margin-top:4px;font-size:.95rem}
+-  form button{margin-top:16px;padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.95rem}
++  form button{margin-top:16px;padding:10px 20px;background:var(--accent);color:var(--accent-ink,#fff);border:none;border-radius:var(--radius-sm,8px);cursor:pointer;font-size:.95rem}
+ </style>
+ <script src="/scripts/nav-dropdown.js" defer></script>
+ <script type="module" src="/scripts/public-tools-visibility.js"></script>
+@@ -74,10 +74,10 @@
+ <a href="/legal-research#statutes">Statutes</a>
+ <a href="/legal-research#judgments">Judgments &amp; Citations</a>
+ <a href="/legal-research#glossary">Glossary</a>
+-<a href="/desk.html">Matter Desk</a>
++<a href="/desk">Matter Desk</a>
+ <a href="/ict-tools">ICT Court References</a>
+ <a href="/quick-references">Quick References</a>
+-<a href="/workflows.html">Research &amp; Drafting Workflows</a>
++<a href="/workflows">Research &amp; Drafting Workflows</a>
+ <a href="/community">Community Digest</a>
+ 
+     </div>
+@@ -112,7 +112,12 @@
+ 
+   <p style="margin-top:20px"><a href="/services">← Back to Services in Practice</a></p>
+ </main>
+-<footer>© JurisCraft AI. Personal legal workspace. This page is informational and does not constitute legal advice.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>
+ 
+ <script type="module">
+diff -ru -x node_modules jc-A/quick-references.html jc/quick-references.html
+--- jc-A/quick-references.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/quick-references.html	2026-12-19 06:51:40.964360917 +0000
+@@ -15,7 +15,7 @@
+   <meta name="twitter:description" content="Search verified statutory sections and published legal glossary entries.">
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+-  <link rel="stylesheet" href="styles/phase2.css">
++  <link rel="stylesheet" href="/styles/phase2.css">
+   <style>[lang="ur"],[dir="rtl"]{font-family:'Noto Nastaliq Urdu',serif}</style>
+ <script type="module" src="/scripts/public-tools-visibility.js"></script>
+   <link rel="stylesheet" href="/styles/jc-global.css">
+@@ -45,9 +45,14 @@
+   </section>
+   <aside class="note"><strong>Use with care.</strong> This is an informational index, not legal advice. Confirm the current law, amendments, jurisdiction, and applicability with the official source and a qualified professional.</aside>
+ </main>
+-<footer>© JurisCraft · Research support<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>
+-<script type="module" src="scripts/jc-supabase.js"></script>
+-<script type="module" src="scripts/phase2.js"></script>
++<script type="module" src="/scripts/jc-supabase.js"></script>
++<script type="module" src="/scripts/phase2.js"></script>
+   <script src="/scripts/public-nav.js?v=5" defer></script>
+ </body></html>
+diff -ru -x node_modules jc-A/scripts/public-nav.js jc/scripts/public-nav.js
+--- jc-A/scripts/public-nav.js	2026-12-19 06:24:55.000000000 +0000
++++ jc/scripts/public-nav.js	2026-12-19 06:51:31.616354725 +0000
+@@ -17,19 +17,21 @@
+       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teaching &amp; Training <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
+         <a href="/courses">Courses</a><a href="/courses/training">Trainings</a><a href="/courses/webinar">Webinars</a><a href="/courses/workshop">Workshops</a><a href="/courses/seminar">Sessions &amp; Seminars</a><a href="/syllabus-overview">Syllabus</a>
+       </div></div>
+-      <div class="jc-public-menu"><button type="button" aria-expanded="false">JurisCraft Law Students Councils <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
+-        <a href="/law-students-councils">JurisCraft Law Students Councils home</a><a href="/jlsc-registration">Council registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
++      <div class="jc-public-menu"><button type="button" aria-expanded="false">Law Students Councils <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
++        <a href="/law-students-councils">JLSC home</a><a href="/jlsc-registration">JLSC Registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
+       </div></div>
+       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teams <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
+         <a href="/my-teams#founders-co-founders">Founders &amp; Co-Founders</a><a href="/my-teams#founder-cabinets">Founder Cabinets</a><a href="/my-teams#national-wide-cabinets">National-Wide Cabinets</a><a href="/my-teams#province-wise-cabinets">Province-Wise Cabinets</a><a href="/my-teams#province-chapters">Province Chapters</a><a href="/my-teams#tehsil-level-cabinets">Tehsil Level Cabinets</a><a href="/my-teams#core-teams">Core Teams</a>
+       </div></div>
+       <div class="jc-public-menu"><button type="button" aria-expanded="false">Publications <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
+-        <a href="/notices">Notices &amp; Announcements</a><a href="/blog">Blog</a><a href="/articles">Articles</a><a href="/events">Events</a><a href="/gallery">Gallery</a>
++        <a href="/notices">Notices &amp; Announcements</a><a href="/my-teams">My Teams</a><a href="/blog">Blog</a><a href="/articles">Articles</a><a href="/events">Events</a><a href="/gallery">Gallery</a>
+       </div></div>
+       <div class="jc-public-menu"><button type="button" aria-expanded="false">Library <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
+-        <a href="/legal-tools-hub">Legal Tools Hub</a><a href="/legal-research#statutes">Statutes</a><a href="/legal-research#judgments">Judgments &amp; Citations</a><a href="/legal-research#glossary">Glossary</a><a href="/desk.html">Matter Desk</a><a href="/ict-tools">ICT Court References</a><a href="/quick-references">Quick References</a><a href="/community">Community Digest</a>
++        <a href="/legal-tools-hub">Legal Tools Hub</a><a href="/legal-research#statutes">Statutes</a><a href="/legal-research#judgments">Judgments &amp; Citations</a><a href="/legal-research#glossary">Glossary</a><a href="/desk">Matter Desk</a><a href="/ict-tools">ICT Court References</a><a href="/quick-references">Quick References</a><a href="/workflows">Research &amp; Drafting Workflows</a><a href="/community">Community Digest</a>
++      </div></div>
++      <div class="jc-public-menu"><button type="button" aria-expanded="false">Contact <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
++        <a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/contact">Contact</a>
+       </div></div>
+-      <a href="/contact">Contact</a>
+     </div>
+     <div class="jc-public-actions"><a href="/login" class="jc-public-signin">Log in</a><a href="/signup" class="jc-public-signup">Sign up</a><div class="jc-theme-control"><button class="jc-theme-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="jc-theme-menu"><span aria-hidden="true">◐</span><span class="jc-theme-current">Theme</span><span aria-hidden="true">▾</span></button><div class="jc-theme-menu" id="jc-theme-menu" role="menu" aria-label="Theme mode"><button type="button" role="menuitemradio" data-theme-mode="light">Light</button><button type="button" role="menuitemradio" data-theme-mode="dark">Dark</button><button type="button" role="menuitemradio" data-theme-mode="default">Default (system)</button></div></div><button id="language-toggle" class="jc-public-language" type="button" aria-label="Switch to Urdu">اردو</button></div>`;
+ 
+@@ -126,7 +128,7 @@
+     });
+     document.addEventListener("keydown", (event) => { if (event.key === "Escape") { nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => menu.classList.remove("is-open")); links.classList.remove("is-open"); themeMenu.classList.remove("is-open"); themeTrigger.setAttribute("aria-expanded", "false"); mobile.setAttribute("aria-expanded", "false"); } });
+ 
+-    nav.querySelectorAll(".yr").forEach((year) => { year.textContent = new Date().getFullYear(); });
++    document.querySelectorAll(".yr").forEach((year) => { year.textContent = new Date().getFullYear(); });
+ 
+     const language = nav.querySelector("#language-toggle");
+     language.addEventListener("click", () => {
+diff -ru -x node_modules jc-A/services.html jc/services.html
+--- jc-A/services.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/services.html	2026-12-19 06:51:40.964360917 +0000
+@@ -55,10 +55,10 @@
+ <a href="/legal-research#statutes">Statutes</a>
+ <a href="/legal-research#judgments">Judgments &amp; Citations</a>
+ <a href="/legal-research#glossary">Glossary</a>
+-<a href="/desk.html">Matter Desk</a>
++<a href="/desk">Matter Desk</a>
+ <a href="/ict-tools">ICT Court References</a>
+ <a href="/quick-references">Quick References</a>
+-<a href="/workflows.html">Research &amp; Drafting Workflows</a>
++<a href="/workflows">Research &amp; Drafting Workflows</a>
+ <a href="/community">Community Digest</a>
+ 
+     </div>
+@@ -149,7 +149,12 @@
+ <p>Learn more <a href="/about">about the workspace</a>, search the <a href="/library">Pakistan Legal Library</a>, or see the <a href="/courses">courses for law students and trainees</a>. For questions, <a href="/contact">get in touch</a>.</p>
+ <a class="cta" href="/#signup">Create your workspace</a>
+ </main>
+-<footer>© 2026 JurisCraft Pakistan. Personal legal workspace.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>
+   <script src="/scripts/public-nav.js?v=5" defer></script>
+ </body>
+diff -ru -x node_modules jc-A/succession.html jc/succession.html
+--- jc-A/succession.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/succession.html	2026-12-19 06:51:40.968360917 +0000
+@@ -13,7 +13,7 @@
+ <meta property="og:type" content="website">
+ <meta property="og:url" content="https://juriscraftpakistan.com/succession">
+ <style>
+-  a.cta{display:inline-block;margin-top:24px;padding:10px 20px;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px}
++  a.cta{display:inline-block;margin-top:24px;padding:10px 20px;background:var(--accent);color:var(--accent-ink,#fff);text-decoration:none;border-radius:var(--radius-sm,8px)}
+ </style>
+ <script src="/scripts/nav-dropdown.js" defer></script>
+ <script type="module" src="/scripts/jc-nav-areas.js"></script>
+@@ -69,10 +69,10 @@
+ <a href="/legal-research#statutes">Statutes</a>
+ <a href="/legal-research#judgments">Judgments &amp; Citations</a>
+ <a href="/legal-research#glossary">Glossary</a>
+-<a href="/desk.html">Matter Desk</a>
++<a href="/desk">Matter Desk</a>
+ <a href="/ict-tools">ICT Court References</a>
+ <a href="/quick-references">Quick References</a>
+-<a href="/workflows.html">Research &amp; Drafting Workflows</a>
++<a href="/workflows">Research &amp; Drafting Workflows</a>
+ <a href="/community">Community Digest</a>
+ 
+     </div>
+@@ -98,7 +98,12 @@
+ <p>Learn more <a href="/services">about all services</a>, or <a href="/contact">get in touch</a>.</p>
+ <a class="cta" href="/#signup">Create your workspace</a>
+ </main>
+-<footer>© JurisCraft AI. Personal legal workspace.<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
+ </footer>
+   <script src="/scripts/public-nav.js?v=5" defer></script>
+ </body>
+diff -ru -x node_modules jc-A/vercel.json jc/vercel.json
+--- jc-A/vercel.json	2026-12-19 06:24:55.000000000 +0000
++++ jc/vercel.json	2026-12-19 06:51:31.623887808 +0000
+@@ -154,6 +154,18 @@
+       "destination": "/drafting.html"
+     },
+     {
++      "source": "/ai-briefing-compiler",
++      "destination": "/ai-briefing-compiler.html"
++    },
++    {
++      "source": "/case-management-overview",
++      "destination": "/case-management-overview.html"
++    },
++    {
++      "source": "/drafting-overview",
++      "destination": "/drafting-overview.html"
++    },
++    {
+       "source": "/succession",
+       "destination": "/succession.html"
+     },
+diff -ru -x node_modules jc-A/workflows.html jc/workflows.html
+--- jc-A/workflows.html	2026-12-19 06:46:29.000000000 +0000
++++ jc/workflows.html	2026-12-19 06:51:40.972360918 +0000
+@@ -2,8 +2,8 @@
+ <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Private Legal Workflows | JurisCraft</title><meta name="description" content="Private JurisCraft case compiler, matter review, and verified-library research workflows.">
+ <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+-<link rel="stylesheet" href="styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+-:root{--line:#dce3ee;--ink:#17233b;--muted:#64748b;--green:#1c5e53}body{background:#f4f7fb;color:var(--ink)}.wrap{max-width:1080px;margin:auto;padding:24px 18px 56px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 18px}.top a{color:var(--green);font-weight:650}.hero,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}.modes{display:flex;flex-wrap:wrap;gap:8px}.modes button,button{border:1px solid #cbd5e1;border-radius:9px;background:white;padding:10px 14px;font:inherit;cursor:pointer}.modes button[aria-pressed=true],button.primary{background:var(--green);color:#fff;border-color:var(--green)}label{display:block;font-weight:650;margin:12px 0 6px}input,select,textarea{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;width:100%}textarea{min-height:170px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400}.consent input{width:auto;margin-top:5px}.status{color:var(--muted);min-height:24px}.output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#f7f9fc;border:1px solid var(--line);border-radius:9px;padding:14px}.history{display:grid;gap:8px}.history-item{border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;display:flex;justify-content:space-between;gap:10px;align-items:center}.warning{background:#fff6e6;border-left:4px solid #c38a28;padding:12px;margin-top:12px}.hidden{display:none}@media(max-width:680px){.row{grid-template-columns:1fr}.history-item{align-items:flex-start;flex-direction:column}}
++<link rel="stylesheet" href="/styles/info-page.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
++:root{--line:var(--border,#dce3ee);--ink:var(--ink,#17233b);--muted:var(--muted,#64748b);--green:var(--accent,#1c5e53)}body{background:var(--surface-2,#f4f7fb);color:var(--ink)}.wrap{max-width:1080px;margin:auto;padding:24px 18px 56px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 18px}.top a{color:var(--green);font-weight:650}.hero,.panel{background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}.modes{display:flex;flex-wrap:wrap;gap:8px}.modes button,button{border:1px solid var(--border-strong,#cbd5e1);border-radius:var(--radius-sm,8px);background:white;padding:10px 14px;font:inherit;cursor:pointer}.modes button[aria-pressed=true],button.primary{background:var(--green);color:var(--accent-ink,#fff);border-color:var(--green)}label{display:block;font-weight:650;margin:12px 0 6px}input,select,textarea{font:inherit;padding:10px;border:1px solid var(--border-strong,#cbd5e1);border-radius:8px;width:100%}textarea{min-height:170px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400}.consent input{width:auto;margin-top:5px}.status{color:var(--muted);min-height:24px}.output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:var(--surface-2,#f7f9fc);border:1px solid var(--line);border-radius:9px;padding:14px}.history{display:grid;gap:8px}.history-item{border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--surface,#fff);display:flex;justify-content:space-between;gap:10px;align-items:center}.warning{background:#fff6e6;border-left:4px solid #c38a28;padding:12px;margin-top:12px}.hidden{display:none}@media(max-width:680px){.row{grid-template-columns:1fr}.history-item{align-items:flex-start;flex-direction:column}}
+ </style><script type="module" src="/scripts/public-tools-visibility.js"></script>
+   <link rel="stylesheet" href="/styles/jc-global.css">
+   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+@@ -35,7 +35,7 @@
+ <section class="panel"><h2>Run output</h2><pre id="output" class="output">Nothing has been run yet.</pre></section>
+ <section class="panel"><h2>Your recent saved runs</h2><div id="history" class="history"></div><p id="history-status" class="status" role="status"></p></section>
+ <section class="panel"><p>Case Compiler currently accepts pasted text, text/Markdown files, and OCR of individual image pages. It does not ingest PDF files directly. The current Edge Functions return structured note extraction, citation candidates from the verified library, or draft/review output; no result is automatically inserted into existing cases, hearings, or parties.</p></section></main>
+-<script type="module" src="scripts/jc-supabase.js"></script><script type="module">
++<script type="module" src="/scripts/jc-supabase.js"></script><script type="module">
+ const db=window.jcSupabase; let mode='compiler'; let currentUser=null;
+ const $=id=>document.getElementById(id), out=$('output'), status=$('status');
+ function setOutput(value){out.textContent=typeof value==='string'?value:JSON.stringify(value,null,2)}
+@@ -54,5 +54,11 @@
+ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));$('workflow-form').addEventListener('submit',doWork);setMode('compiler');
+ if(db){const {data}=await db.auth.getUser();currentUser=data?.user||null;if(currentUser){status.textContent='Signed in. Your runs are private to your account.';await loadCases();await loadHistory();}else{status.textContent='Sign in through the JurisCraft app, then open this private page in the same browser.';$('history-status').textContent='Sign in to view private saved runs.';}}
+ </script>  <script src="/scripts/public-nav.js?v=5" defer></script>
+-<footer><div class="container jc-foot"><span>© <span class="yr"></span> Juris Craft Pakistan · Pakistan</span></div><div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div></footer>
++<footer>
++  <div class="container jc-foot">
++    <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
++    <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
++  </div>
++<div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
++</footer>
+ </body></html>

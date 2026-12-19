@@ -413,3 +413,64 @@ export async function transcribeImage(base64Data: string, mimeType?: string, tim
   }
   return text;
 }
+
+// =============================================================================
+// Transcription for a short voice note (e.g. a WhatsApp voice message) used by
+// the AI Briefing Compiler (compile-briefing action). Same Gemini multimodal
+// generateContent call as transcribeImage above, with inline_data carrying
+// audio bytes instead of an image. Returns plain transcribed text — NOT
+// JSON-schema constrained, and NOT treated as verified; the caller is
+// responsible for listing it under unreadable_items if this throws.
+//
+// Requires GEMINI_API_KEY. Throws (status 503) if not configured.
+// =============================================================================
+export async function transcribeAudio(base64Data: string, mimeType?: string, timeoutMs?: number): Promise<string> {
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) {
+    const err: any = new Error("gemini_not_configured_for_audio");
+    err.status = 503;
+    throw err;
+  }
+  const model = Deno.env.get("GEMINI_AUDIO_MODEL") || Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
+  const prompt =
+    "You are transcribing a short voice note (often forwarded from WhatsApp) for a lawyer in Pakistan. The " +
+    "speaker may talk in Urdu, English, Punjabi, or a mix, and audio quality may be poor.\n\n" +
+    "Transcribe what is actually said as closely as you can. If a short stretch is genuinely inaudible, write " +
+    "[inaudible] in its place rather than guessing — but make a real best-effort transcription first.\n\n" +
+    "Reply with ONLY the transcribed text itself — no preamble, no commentary, no translation unless the " +
+    "speaker already spoke in English, and no markdown formatting or code fences.";
+
+  const r = await fetchWithTimeout(
+    `${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          role: "user",
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: mimeType || "audio/ogg", data: base64Data } },
+          ],
+        }],
+        generationConfig: { temperature: 0.1, maxOutputTokens: 2048 },
+      }),
+    },
+    timeoutMs || Math.max(CALL_TIMEOUT_MS, 12000)
+  );
+  if (!r.ok) {
+    const detail = await r.text();
+    const err: any = new Error("gemini_audio_failed");
+    err.status = r.status;
+    err.detail = detail.slice(0, 500);
+    throw err;
+  }
+  const data = await r.json();
+  const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text).filter(Boolean).join("\n").trim();
+  if (!text) {
+    const err: any = new Error("gemini_audio_empty_response");
+    err.status = 502;
+    throw err;
+  }
+  return text;
+}

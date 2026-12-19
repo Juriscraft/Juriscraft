@@ -3,5 +3,9 @@ Allow: /
 Disallow: /api/
 Disallow: /dev-docs/
 Disallow: /qa/
+Disallow: /archive/
+Disallow: /updated-files/
+Disallow: /tests/
+Disallow: /docs/
 
 Sitemap: https://juriscraftpakistan.com/sitemap.xml

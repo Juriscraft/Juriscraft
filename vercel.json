@@ -154,6 +154,18 @@
       "destination": "/drafting.html"
     },
     {
+      "source": "/ai-briefing-compiler",
+      "destination": "/ai-briefing-compiler.html"
+    },
+    {
+      "source": "/case-management-overview",
+      "destination": "/case-management-overview.html"
+    },
+    {
+      "source": "/drafting-overview",
+      "destination": "/drafting-overview.html"
+    },
+    {
       "source": "/succession",
       "destination": "/succession.html"
     },
@@ -363,6 +375,21 @@
       "source": "/community.html",
       "destination": "/community",
       "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
     }
   ]
 }

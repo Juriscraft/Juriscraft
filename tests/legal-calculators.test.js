@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateChronologicalAge, calculateMajorityReference, calculateCourtFee, calculateLimitation, calculateDateInterval, addCalendarDays, analyzeDocumentText } from "../scripts/features/legal-calculators.js";
+import { calculateChronologicalAge, calculateMajorityReference, calculateCourtFee, calculateLimitation, calculateLimitationFromRule, calculateDateInterval, addCalendarDays, analyzeDocumentText } from "../scripts/features/legal-calculators.js";
 
 test("age calculator handles birthday and month boundaries", () => {
   const result = calculateChronologicalAge("2000-01-31", "2024-02-29");
@@ -41,6 +41,44 @@ test("limitation calculator requires an explicitly supplied period and does not 
   assert.equal(result.ok, true);
   assert.equal(result.lastDate, "2026-01-31");
   assert.match(result.filingAssessment, /on or before/);
+});
+
+test("rule-based limitation calculator handles days, months, and years durations", () => {
+  const days = calculateLimitationFromRule({ startingPointDate: "2026-01-01", durationValue: 30, durationUnit: "days" });
+  assert.equal(days.ok, true);
+  assert.equal(days.expiryDate, "2026-01-31");
+
+  const months = calculateLimitationFromRule({ startingPointDate: "2026-01-31", durationValue: 1, durationUnit: "months" });
+  assert.equal(months.ok, true);
+  assert.equal(months.expiryDate, "2026-02-28");
+
+  const years = calculateLimitationFromRule({ startingPointDate: "2024-02-29", durationValue: 1, durationUnit: "years" });
+  assert.equal(years.ok, true);
+  assert.equal(years.expiryDate, "2025-02-28");
+});
+
+test("rule-based limitation calculator applies explicit exclusion days without inferring them", () => {
+  const withExclusion = calculateLimitationFromRule({ startingPointDate: "2026-01-01", durationValue: 30, durationUnit: "days", exclusionDays: "10" });
+  assert.equal(withExclusion.ok, true);
+  assert.equal(withExclusion.rawExpiryDate, "2026-01-31");
+  assert.equal(withExclusion.exclusionDaysApplied, 10);
+  assert.equal(withExclusion.expiryDate, "2026-02-10");
+
+  const noExclusion = calculateLimitationFromRule({ startingPointDate: "2026-01-01", durationValue: 30, durationUnit: "days" });
+  assert.equal(noExclusion.exclusionDaysApplied, 0);
+  assert.equal(noExclusion.expiryDate, noExclusion.rawExpiryDate);
+});
+
+test("rule-based limitation calculator rejects invalid inputs and reports filing assessment", () => {
+  assert.equal(calculateLimitationFromRule({ startingPointDate: "not-a-date", durationValue: 30, durationUnit: "days" }).ok, false);
+  assert.equal(calculateLimitationFromRule({ startingPointDate: "2026-01-01", durationValue: 0, durationUnit: "days" }).ok, false);
+  assert.equal(calculateLimitationFromRule({ startingPointDate: "2026-01-01", durationValue: 30, durationUnit: "fortnights" }).ok, false);
+  assert.equal(calculateLimitationFromRule({ startingPointDate: "2026-01-01", durationValue: 30, durationUnit: "days", exclusionDays: "-5" }).ok, false);
+
+  const onTime = calculateLimitationFromRule({ startingPointDate: "2026-01-01", durationValue: 30, durationUnit: "days", filingDate: "2026-01-20" });
+  assert.match(onTime.filingAssessment, /within/);
+  const late = calculateLimitationFromRule({ startingPointDate: "2026-01-01", durationValue: 30, durationUnit: "days", filingDate: "2026-02-15" });
+  assert.match(late.filingAssessment, /after/);
 });
 
 test("date utility handles inclusive intervals and leap-year offsets", () => {

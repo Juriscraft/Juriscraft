@@ -93,10 +93,13 @@ function officePage(office) {
       </a>
       <nav class="mainnav jlsc-nav" aria-label="Primary navigation">
         <a href="/law-students-councils">JLSC home</a>
+        <a href="/jlsc-registration">JLSC Registration</a>
         <a href="/central-cabinet">Central Cabinet</a>
+        <a href="/central-cabinet-elections">Cabinet applications</a>
+        <a href="/my-teams">Teams</a>
         <a href="/law-students-councils#documents">Governance documents</a>
       </nav>
-      <div class="jlsc-header-actions"><a class="jlsc-primary-btn" href="/index.html#login">Sign in</a></div>
+      <div class="jlsc-header-actions"><a class="jlsc-primary-btn" href="/login">Sign in</a></div>
     </div>
   </header>
   <main id="main-content">
@@ -163,7 +166,7 @@ function officePage(office) {
       </div>
     </section>
   </main>
-  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
+  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 Juris Craft Pakistan · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
   <script type="module" src="/scripts/jlsc-office-detail.bundle.js"></script>
   <script src="/scripts/public-nav.js?v=5" defer></script>
 </body>
@@ -291,10 +294,13 @@ function cabinetDirectoryPage() {
       </a>
       <nav class="mainnav jlsc-nav" aria-label="Primary navigation">
         <a href="/law-students-councils">JLSC home</a>
+        <a href="/jlsc-registration">JLSC Registration</a>
         <a href="/central-cabinet" aria-current="page">Central Cabinet</a>
+        <a href="/central-cabinet-elections">Cabinet applications</a>
+        <a href="/my-teams">Teams</a>
         <a href="/law-students-councils#documents">Governance documents</a>
       </nav>
-      <div class="jlsc-header-actions"><a class="jlsc-primary-btn" href="/index.html#login">Sign in</a></div>
+      <div class="jlsc-header-actions"><a class="jlsc-primary-btn" href="/login">Sign in</a></div>
     </div>
   </header>
   <main id="main-content">
@@ -368,7 +374,7 @@ function cabinetDirectoryPage() {
       </div>
     </section>
   </main>
-  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 JurisCraft AI · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
+  <footer class="jlsc-footer"><div class="jlsc-shell"><span>© 2026 Juris Craft Pakistan · JLSC</span><a href="/law-students-councils">JLSC home</a><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a></div></footer>
   <script src="/scripts/public-nav.js?v=5" defer></script>
   <script>
     (function () {

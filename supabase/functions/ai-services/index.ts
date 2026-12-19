@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { generateAIJSON, verifyClaimWithSearch } from "./ai_fallback.ts";
+import { generateAIJSON, verifyClaimWithSearch, transcribeImage, transcribeAudio } from "./ai_fallback.ts";
 import { fetchVerifiedLibrary, sbInsert } from "./db.ts";
 import { validateLegalContent } from "./validate-legal-content.ts";
 
@@ -738,6 +738,112 @@ async function handleImportLegalContent(body: any, userToken: string | null) {
   });
 }
 
+// ================= compile-briefing (AI Briefing Compiler) =================
+// Additive action for the JurisCraft AI Briefing Compiler (desk.html / Legal
+// Tools Hub "AI Analyze" link). Accepts any mix of pasted/extracted document
+// text, screenshot images (OCR'd here via transcribeImage), and short audio
+// voice notes (transcribed here via transcribeAudio), then asks the model for
+// a structured briefing. Anything that fails to OCR/transcribe is added to
+// unreadable_items instead of failing the whole request — a bad screenshot or
+// voice note must never take down an otherwise-usable briefing.
+const BRIEFING_SCHEMA = {
+  type: "object",
+  properties: {
+    matter_summary: { type: "string" },
+    timeline: {
+      type: "array",
+      items: { type: "object", properties: { date: { type: "string" }, event: { type: "string" } }, required: ["event"] },
+    },
+    parties: {
+      type: "array",
+      items: { type: "object", properties: { name: { type: "string" }, role: { type: "string" }, relief: { type: "string" } }, required: ["name"] },
+    },
+    next_steps: { type: "array", items: { type: "string" } },
+  },
+  required: ["matter_summary", "timeline", "parties", "next_steps"],
+};
+
+async function handleCompileBriefing(body: any) {
+  const documentText = typeof body.documentText === "string" ? body.documentText.slice(0, 20000) : "";
+  const images = Array.isArray(body.images) ? body.images.slice(0, 6) : [];
+  const audioNotes = Array.isArray(body.audioNotes) ? body.audioNotes.slice(0, 6) : [];
+
+  if (!documentText.trim() && images.length === 0 && audioNotes.length === 0) {
+    return jsonResponse({ error: "Provide at least one input: document text, a screenshot, or a voice note." }, 400);
+  }
+
+  const unreadable: { item: string; note: string }[] = Array.isArray(body.clientUnreadable)
+    ? body.clientUnreadable.map((u: any) => (typeof u === "string" ? { item: u, note: "" } : { item: u.name || "item", note: u.reason || "" }))
+    : [];
+
+  const extractedBlocks: string[] = [];
+  if (documentText.trim()) extractedBlocks.push(`DOCUMENT TEXT:\n${documentText.trim()}`);
+
+  for (const img of images) {
+    try {
+      const text = await transcribeImage(img.base64, img.mimeType);
+      extractedBlocks.push(`SCREENSHOT (${img.name || "image"}):\n${text}`);
+    } catch (e: any) {
+      unreadable.push({ item: img.name || "screenshot", note: `Could not read this image (${e.message || "OCR failed"}).` });
+    }
+  }
+
+  for (const note of audioNotes) {
+    try {
+      const text = await transcribeAudio(note.base64, note.mimeType);
+      extractedBlocks.push(`VOICE NOTE (${note.name || "audio"}):\n${text}`);
+    } catch (e: any) {
+      unreadable.push({ item: note.name || "voice note", note: `Could not transcribe this audio (${e.message || "transcription failed"}).` });
+    }
+  }
+
+  if (!extractedBlocks.length) {
+    return jsonResponse({
+      matter_summary: "",
+      timeline: [],
+      parties: [],
+      next_steps: [],
+      unreadable_items: unreadable,
+      error: "None of the provided inputs could be read. See unreadable_items.",
+    }, 200);
+  }
+
+  const prompt =
+    "You are preparing a briefing for a Pakistani lawyer from raw case material (pasted/extracted legal " +
+    "document text, OCR'd screenshots, and transcribed WhatsApp voice notes). Organise it into a clear, " +
+    "professional briefing. Do not invent facts, dates, names, or relief that are not supported by the " +
+    "material below — leave a field empty or omit an entry rather than guessing.\n\n" +
+    "Return:\n" +
+    "- matter_summary: a concise paragraph describing the case/matter.\n" +
+    "- timeline: key dates and events, in chronological order, each with a date (if stated) and event text.\n" +
+    "- parties: the people/entities involved, each with a name and role, and relief/claims where stated.\n" +
+    "- next_steps: concrete, actionable next steps a lawyer handling this matter should take.\n\n" +
+    "MATERIAL:\n" + extractedBlocks.join("\n\n").slice(0, 20000);
+
+  try {
+    const { result } = await generateAIJSON(prompt, BRIEFING_SCHEMA, { temperature: 0.2, maxOutputTokens: 3072 });
+    return jsonResponse({
+      matter_summary: result.matter_summary || "",
+      timeline: Array.isArray(result.timeline) ? result.timeline : [],
+      parties: Array.isArray(result.parties) ? result.parties : [],
+      next_steps: Array.isArray(result.next_steps) ? result.next_steps : [],
+      unreadable_items: unreadable,
+    });
+  } catch (e: any) {
+    // The AI step itself failed (all providers down/unconfigured) — still return
+    // whatever was readable plus the failure as an unreadable_items-style note,
+    // rather than a bare 500 that discards the OCR/transcription work already done.
+    return jsonResponse({
+      matter_summary: "",
+      timeline: [],
+      parties: [],
+      next_steps: [],
+      unreadable_items: [...unreadable, { item: "AI compilation step", note: e.message || "All configured AI providers failed." }],
+      error: "The briefing could not be compiled right now. Extracted text/OCR/transcription above was not lost — try again shortly.",
+    }, 200);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
   if (req.method !== "POST") return jsonResponse({ error: "POST only" }, 405);
@@ -757,6 +863,7 @@ Deno.serve(async (req: Request) => {
     case "verify-citation": return handleVerifyCitation(body);
     case "ingest-notes": return handleIngestNotes(body);
     case "import-legal-content": return handleImportLegalContent(body, userToken);
+    case "compile-briefing": return handleCompileBriefing(body);
     default: return jsonResponse({ error: `Unknown or not-yet-implemented action: ${String(body?.action)}` }, 400);
   }
 });

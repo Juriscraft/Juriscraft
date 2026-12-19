@@ -122,6 +122,48 @@ export function calculateLimitation({ jurisdiction, provision, causeOfActionDate
   return result;
 }
 
+// Date-math for a limitation_rules row fetched from Supabase (duration_value +
+// duration_unit in days/months/years). Exclusion days (e.g. Section 12 certified-copy
+// time) are always an explicit, caller-supplied number — never inferred or silently
+// applied — consistent with calculateLimitation() above.
+export function calculateLimitationFromRule({ startingPointDate, durationValue, durationUnit, exclusionDays, filingDate } = {}) {
+  const start = asUtcDate(startingPointDate);
+  if (!start) return { ok: false, status: "invalid", error: "Enter a valid starting-point date." };
+  const value = Number(durationValue);
+  if (!Number.isInteger(value) || value <= 0) return { ok: false, status: "invalid", error: "The rule's duration value must be a positive whole number." };
+  if (!["days", "months", "years"].includes(durationUnit)) return { ok: false, status: "invalid", error: "Unrecognized duration unit." };
+
+  let rawExpiry;
+  if (durationUnit === "days") rawExpiry = new Date(start.getTime() + value * 86400000);
+  else if (durationUnit === "months") rawExpiry = addCalendarMonths(start, value);
+  else rawExpiry = new Date(Date.UTC(start.getUTCFullYear() + value, start.getUTCMonth(), Math.min(start.getUTCDate(), daysInMonth(start.getUTCFullYear() + value, start.getUTCMonth() + 1))));
+
+  let exclusion = 0;
+  if (exclusionDays !== undefined && exclusionDays !== null && String(exclusionDays).trim() !== "") {
+    exclusion = Number(exclusionDays);
+    if (!Number.isInteger(exclusion) || exclusion < 0) return { ok: false, status: "invalid", error: "Exclusion days must be a non-negative whole number." };
+  }
+  const expiryDate = new Date(rawExpiry.getTime() + exclusion * 86400000);
+
+  const result = {
+    ok: true,
+    status: "calculated",
+    startingPointDate,
+    durationValue: value,
+    durationUnit,
+    exclusionDaysApplied: exclusion,
+    rawExpiryDate: rawExpiry.toISOString().slice(0, 10),
+    expiryDate: expiryDate.toISOString().slice(0, 10),
+    filingDate: filingDate || null
+  };
+  if (filingDate) {
+    const filed = asUtcDate(filingDate);
+    if (!filed) return { ok: false, status: "invalid", error: "Enter a valid filing date." };
+    result.filingAssessment = filed <= expiryDate ? "Filing date is within the calculated limitation period." : "Filing date is after the calculated expiry date.";
+  }
+  return result;
+}
+
 export function calculateDateInterval(startDate, endDate, inclusive = false) {
   const start = asUtcDate(startDate);
   const end = asUtcDate(endDate);
