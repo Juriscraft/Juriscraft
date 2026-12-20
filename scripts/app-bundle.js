@@ -47211,6 +47211,7 @@ function initPanels() {
       <span id="pe-msg" class="field-msg"></span>
     </div>
    </div>
+   <div id="pe-directory-link-wrap" style="display:none;margin-top:12px"></div>
    <div id="myid-card-wrap"><div class="state-msg">Loading\u2026</div></div>`);
   mk("pn-mycourses", `
    <div class="panel-head"><div><h2>My Courses</h2><p class="panel-sub">Your enrolled courses with progress, lectures, notes and quizzes \u2014 and every other published course, grouped by category, that you can still enrol in.</p></div></div>
@@ -51762,6 +51763,18 @@ async function initMyId() {
         cardCur.innerHTML = profile?.student_card_url ? `<a href="${esc(profile.student_card_url)}" target="_blank" rel="noopener">Current student card <span style="text-decoration:underline">(view)</span></a> \u2014 upload a new image below to replace it.` : "No student card on file yet.";
         cardCur.style.display = "";
       }
+    }
+  }
+  const DIRECTORY_PROFILE_PAGE = { lawyer: "lawyer-profile.html", student: "student-profile.html", teacher: "teacher-profile.html", client: "client-profile.html" };
+  const dirWrap = $("#pe-directory-link-wrap");
+  if (dirWrap) {
+    const dirPage = DIRECTORY_PROFILE_PAGE[profile?.role];
+    if (dirPage) {
+      dirWrap.style.display = "";
+      dirWrap.innerHTML = `<div class="card form-card"><div class="fc-head"><h3>Public directory profile</h3></div><p class="panel-sub" style="margin:0 0 10px">Optional and off by default. You choose what to share; nothing publishes until an administrator reviews it.</p><a class="btn btn-ghost btn-sm" href="/${dirPage}" target="_blank" rel="noopener">Manage public directory profile \u2192</a></div>`;
+    } else {
+      dirWrap.style.display = "none";
+      dirWrap.innerHTML = "";
     }
   }
   try {
