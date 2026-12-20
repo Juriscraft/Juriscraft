@@ -3164,6 +3164,7 @@ function initPanels() {
       <span id="pe-msg" class="field-msg"></span>
     </div>
    </div>
+   <div id="pe-directory-link-wrap" style="display:none;margin-top:12px"></div>
    <div id="myid-card-wrap"><div class="state-msg">Loading…</div></div>`);
 
   // "My Courses" — split out of "My Profile" into its own panel so enrollment
@@ -6768,6 +6769,20 @@ async function initMyId() {
           : "No student card on file yet.";
         cardCur.style.display = "";
       }
+    }
+  }
+  // Opt-in public directory profile — role-specific standalone page, consent-gated
+  // and admin-reviewed before publish (mirrors community_public_profiles for lawyer).
+  const DIRECTORY_PROFILE_PAGE = { lawyer: "lawyer-profile.html", student: "student-profile.html", teacher: "teacher-profile.html", client: "client-profile.html" };
+  const dirWrap = $("#pe-directory-link-wrap");
+  if (dirWrap) {
+    const dirPage = DIRECTORY_PROFILE_PAGE[profile?.role];
+    if (dirPage) {
+      dirWrap.style.display = "";
+      dirWrap.innerHTML = `<div class="card form-card"><div class="fc-head"><h3>Public directory profile</h3></div><p class="panel-sub" style="margin:0 0 10px">Optional and off by default. You choose what to share; nothing publishes until an administrator reviews it.</p><a class="btn btn-ghost btn-sm" href="/${dirPage}" target="_blank" rel="noopener">Manage public directory profile →</a></div>`;
+    } else {
+      dirWrap.style.display = "none";
+      dirWrap.innerHTML = "";
     }
   }
   try { await applyPublicSiteSettings(); } catch (e) {} // populates #pe-message-admin
