@@ -3048,6 +3048,10 @@ function initPanels() {
       </div>
       <div id="adm-pcl-import-results" style="display:none;margin-bottom:12px"></div>
       <div class="table-scroll"><div id="adm-case-list"><div class="state-msg">Loading…</div></div></div>
+      <hr style="margin:22px 0;border-color:var(--border)">
+      <p class="panel-sub" style="margin-top:0"><strong>Published judgments (richer, modern records).</strong> This is the second table the public Legal Research page reads for case law — court label, decision date, summary, holding, ratio — and, unlike the citations above, a row here only shows on the frontend once you mark it Published below.</p>
+      <div class="form-actions" style="margin:10px 0"><button class="btn btn-primary btn-sm" data-act="adm-judg-new">+ New judgment</button><span id="adm-judg-msg" class="field-msg"></span></div>
+      <div class="table-scroll"><div id="adm-judg-list"><div class="state-msg">Loading…</div></div></div>
     </div>
     <div class="tab-panel" data-tab="adm-check">
       <p class="panel-sub" style="margin-top:0">Checklist items are court-specific. Never apply Supreme Court requirements to a lower court, or vice versa.</p>
@@ -3562,11 +3566,15 @@ function initPanels() {
     else if (d.act === "adm-grd-new") await admGrdSave();
     else if (d.act === "adm-grd-verify") await admSetVerification("grounds_library", d.id, d.v, loadAdminGrounds);
     else if (d.act === "adm-grd-del") { if (await confirmModal("Delete this ground?", "This cannot be undone.")) await admDelete("grounds_library", d.id, loadAdminGrounds); }
-    else if (d.act === "adm-case-load") await loadAdminCaseLaw();
+    else if (d.act === "adm-case-load") { await loadAdminCaseLaw(); await loadAdminJudgments(); }
     else if (d.act === "adm-case-new") await admCaseSave();
     else if (d.act === "adm-case-cat") await admCaseSetCategory(d.id);
     else if (d.act === "adm-case-verify") await admSetVerification("case_law_references", d.id, d.v, loadAdminCaseLaw);
     else if (d.act === "adm-case-del") { if (await confirmModal("Delete this citation?", "This cannot be undone.")) await admDelete("case_law_references", d.id, loadAdminCaseLaw); }
+    else if (d.act === "adm-judg-new") await admJudgSave();
+    else if (d.act === "adm-judg-verify") await admJudgSetVerification(d.id, d.v);
+    else if (d.act === "adm-judg-pub") await admJudgSetPublished(d.id, d.v === "1");
+    else if (d.act === "adm-judg-del") { if (await confirmModal("Delete this judgment?", "This cannot be undone.")) await admDelete("case_law_judgments", d.id, loadAdminJudgments); }
     else if (d.act === "adm-ur-edit") await admEditUrdu(d.urTable, d.urRow, d.urNode || null, d.urSrc || "");
     else if (d.act === "adm-ur-verify") await admVerifyUrdu(d.urTable, d.urNode);
     else if (d.act === "adm-chk-load") await loadAdminChecklist();
@@ -3654,6 +3662,7 @@ const PERM_PANEL_FEATURE_KEY = {
   drafting: "drafting_studio", applications: "application_drafting", moot: "moot_memorial",
   courses: "courses", batches: "batches", webinars: "webinars", assignments: "assignments",
   studentids: "student_ids", certmgr: "certificates", coursenotes: "course_notes", modqueue: "moderation_queue", teachercoursenotes: "course_notes",
+  directory_profile: "directory_profile", case_sharing: "case_sharing", case_reminders: "case_reminders",
 };
 const PERM_PANEL_LABEL = {
   cases: "My Cases", succession: "Succession / Inheritance", tasks: "Tasks", parties: "Parties", schedule: "Daily Schedule",
@@ -3662,16 +3671,17 @@ const PERM_PANEL_LABEL = {
   drafting: "Drafting Studio — Court Drafting", applications: "Drafting Studio — Applications (Notices/Bails/Petitions)", moot: "Drafting Studio — Moot Memorial",
   courses: "Courses (builder — add/edit/publish)", batches: "Batches", webinars: "Teaching Hub — Webinars & Sessions", assignments: "Teaching Hub — Assignments",
   studentids: "Student ID issuance", certmgr: "Certificate issuance", coursenotes: "Course Notes (write)", modqueue: "Moderation Queue", teachercoursenotes: "Course Notes Management",
+  directory_profile: "Public Directory Profile (opt-in)", case_sharing: "Case File Sharing (Desk)", case_reminders: "Case Reminders / Dates Ahead (Desk)",
 };
 // Every panel each role's portal actually has — mirrors JC_ROLE_PANELS, minus
 // "notes"/"myid"/"overview"/"mycourses" which stay always-on for every signed-in
 // role by design (see the JC_ROLE_PANELS comments) and are never gated here.
 const PERM_ROLE_PANELS = {
-  student: ["library", "ingest", "drafting", "applications", "moot", "coursehub", "traininghub", "workshophub", "webinars", "results", "coursenotes", "certmgr"],
+  student: ["library", "ingest", "drafting", "applications", "moot", "coursehub", "traininghub", "workshophub", "webinars", "results", "coursenotes", "certmgr", "directory_profile"],
   attendee: ["library", "coursehub", "traininghub", "workshophub", "webinars", "results", "coursenotes", "certmgr"],
-  lawyer: ["cases", "succession", "tasks", "schedule", "parties", "ingest", "drafting", "applications", "moot", "library", "coursehub", "traininghub", "workshophub", "webinars", "results", "coursenotes", "certmgr"],
-  teacher: ["library", "coursehub", "traininghub", "workshophub", "webinars", "results", "courses", "teachercoursenotes", "drafting", "applications", "moot", "certmgr"],
-  client: ["mycase", "library", "ingest", "coursehub", "traininghub", "workshophub", "webinars", "coursenotes", "certmgr"],
+  lawyer: ["cases", "succession", "tasks", "schedule", "parties", "ingest", "drafting", "applications", "moot", "library", "coursehub", "traininghub", "workshophub", "webinars", "results", "coursenotes", "certmgr", "directory_profile", "case_sharing", "case_reminders"],
+  teacher: ["library", "coursehub", "traininghub", "workshophub", "webinars", "results", "courses", "teachercoursenotes", "drafting", "applications", "moot", "certmgr", "directory_profile"],
+  client: ["mycase", "library", "ingest", "coursehub", "traininghub", "workshophub", "webinars", "coursenotes", "certmgr", "directory_profile"],
   coordinator: ["assignments", "results", "batches", "library", "coursehub", "traininghub", "workshophub", "webinars", "coursenotes", "certmgr"],
   moderator: ["modqueue", "library", "coursehub", "traininghub", "workshophub", "webinars", "coursenotes", "certmgr"],
   staff: ["library", "coursehub", "traininghub", "workshophub", "webinars", "assignments", "results", "courses", "teachercoursenotes", "batches", "modqueue", "certmgr"],
@@ -3694,7 +3704,7 @@ const PERM_PANEL_GROUP = {
   courses: "Learning & Teaching", coursenotes: "Learning & Teaching", webinars: "Learning & Teaching", coursehub: "Learning & Teaching",
   traininghub: "Learning & Teaching", workshophub: "Learning & Teaching", assignments: "Learning & Teaching", results: "Learning & Teaching",
   certmgr: "Learning & Teaching", teachercoursenotes: "Learning & Teaching", batches: "Learning & Teaching", modqueue: "Learning & Teaching",
-  mycase: "My Account",
+  mycase: "My Account", directory_profile: "My Account", case_sharing: "Workspace", case_reminders: "Workspace",
 };
 const PERM_GROUP_ORDER = ["Workspace", "Drafting & Applications", "Legal Library", "Learning & Teaching", "My Account"];
 
@@ -4473,7 +4483,7 @@ let adminInited = false;
 function initAdmin() {
   loadAdminPracticeAreas(); loadAdminStatutes(); populateAdminSectionStatuteSelect(); populateAdminImportFileStatuteSelect();
   loadAdminBailCategories(); populateAdminGroundsBailSelect();
-  populateAdminCaseBailSelect(); loadAdminCaseLaw();
+  populateAdminCaseBailSelect(); loadAdminCaseLaw(); loadAdminJudgments();
   populateAdminChecklistSelects();
   adminInited = true;
 }
@@ -4904,6 +4914,47 @@ async function admCaseSetCategory(id) {
   if (category === null) return;
   const r = await supabase.from("case_law_references").update({ category: category || null }).eq("id", id);
   if (r.error) toast(jcErrMsg(r.error), true); else { toast("Table assignment updated."); loadAdminCaseLaw(); }
+}
+
+// --- Case-law judgments (modern table also read by the public Legal Research page) ---
+async function loadAdminJudgments() {
+  const box = $("#adm-judg-list"); if (!box) return;
+  const { data, error } = await supabase.from("case_law_judgments").select("id,citation_text,case_title,court_label,decision_date,verification_status,is_published").order("decision_date", { ascending: false }).limit(200);
+  if (error) { box.innerHTML = dim("Cannot load: " + jcErrMsg(error)); return; }
+  if (!data.length) { box.innerHTML = `<div class="empty-box">No published-judgment records yet.</div>`; return; }
+  box.innerHTML = `<table class="dtable"><thead><tr><th>Citation</th><th>Case title</th><th>Court / Date</th><th>Status</th><th>Published</th><th></th></tr></thead><tbody>` +
+    data.map(j => `<tr>
+      <td class="row-title">${esc(j.citation_text || "—")}</td>
+      <td class="row-sub">${esc(j.case_title || "—")}</td>
+      <td class="row-sub">${esc(j.court_label || "—")} ${j.decision_date || ""}</td>
+      <td>${vbadge(j.verification_status)}</td>
+      <td>${j.is_published ? "✓ Published" : "— Draft"}</td>
+      <td style="white-space:nowrap">
+        ${j.verification_status !== "verified"
+          ? `<button class="btn btn-ghost btn-sm" data-act="adm-judg-verify" data-id="${j.id}" data-v="verified">Verify</button>`
+          : `<button class="btn btn-ghost btn-sm" data-act="adm-judg-verify" data-id="${j.id}" data-v="not_yet_verified">Unverify</button>`}
+        <button class="btn btn-ghost btn-sm" data-act="adm-judg-pub" data-id="${j.id}" data-v="${j.is_published ? "0" : "1"}">${j.is_published ? "Unpublish" : "Publish"}</button>
+        <button class="btn-icon" data-act="adm-judg-del" data-id="${j.id}" title="Delete"><span class="ic ic-sm ic-x"></span></button>
+      </td></tr>`).join("") + `</tbody></table>`;
+}
+async function admJudgSave() {
+  const citation_text = prompt("Full citation (e.g. PLD 2024 SC 55):"); if (!citation_text) return;
+  const case_title = prompt("Case title (optional):") || null;
+  const court_label = prompt("Court label (e.g. Supreme Court of Pakistan):") || null;
+  const decision_date = prompt("Decision date (YYYY-MM-DD, optional):") || null;
+  const summary = prompt("Short summary (optional):") || null;
+  const holding = prompt("Holding (optional):") || null;
+  const source_url = prompt("Source URL (optional — official reporter link):") || null;
+  const r = await supabase.from("case_law_judgments").insert({ citation_text, case_title, court_label, decision_date, summary, holding, source_url, verification_status: "not_yet_verified", is_published: false });
+  if (r.error) toast(jcErrMsg(r.error), true); else { toast("Judgment added as a draft — verify and publish when ready."); loadAdminJudgments(); }
+}
+async function admJudgSetVerification(id, status) {
+  const r = await supabase.from("case_law_judgments").update({ verification_status: status }).eq("id", id);
+  if (r.error) toast(jcErrMsg(r.error), true); else { toast(status === "verified" ? "Marked verified." : "Marked unverified."); loadAdminJudgments(); }
+}
+async function admJudgSetPublished(id, published) {
+  const r = await supabase.from("case_law_judgments").update({ is_published: published }).eq("id", id);
+  if (r.error) toast(jcErrMsg(r.error), true); else { toast(published ? "Published to the public Legal Research page." : "Unpublished — no longer shown on the frontend."); loadAdminJudgments(); }
 }
 
 // --- Court checklists ---
@@ -6777,7 +6828,8 @@ async function initMyId() {
   const dirWrap = $("#pe-directory-link-wrap");
   if (dirWrap) {
     const dirPage = DIRECTORY_PROFILE_PAGE[profile?.role];
-    if (dirPage) {
+    const dirHiddenByAdmin = window.JC_FEATURE_VIS && window.JC_FEATURE_VIS["directory_profile"] === false;
+    if (dirPage && !dirHiddenByAdmin) {
       dirWrap.style.display = "";
       dirWrap.innerHTML = `<div class="card form-card"><div class="fc-head"><h3>Public directory profile</h3></div><p class="panel-sub" style="margin:0 0 10px">Optional and off by default. You choose what to share; nothing publishes until an administrator reviews it.</p><a class="btn btn-ghost btn-sm" href="/${dirPage}" target="_blank" rel="noopener">Manage public directory profile →</a></div>`;
     } else {
