@@ -154,11 +154,19 @@ export function applyHeroAndSeo() {
   } catch (_) {}
 }
 
+// Preset badge text maps to a tone so "Coming Soon" / "Beta" / "Live" (or a
+// lowercase/odd-cased variant of them) get real color coding instead of all
+// looking the same; any custom text the admin types falls back to the
+// neutral tone rather than being left unstyled.
+const BADGE_TONES = { "coming soon": "warn", "beta": "accent", "live": "ok" };
 export function applyAiBadge() {
   const badge = cleanText(section("ai_spotlight")?.config?.status_badge, 24);
+  const tone = BADGE_TONES[badge.toLowerCase()] || "neutral";
   document.querySelectorAll("[data-hp-ai-badge]").forEach(el => {
     el.textContent = badge;
     el.hidden = !badge;
+    el.dataset.tone = tone;
+    el.setAttribute("role", "status");
   });
 }
 
