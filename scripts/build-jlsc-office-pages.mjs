@@ -86,22 +86,11 @@ function officePage(office) {
   <script type="application/ld+json">${jsonLd(schema)}</script>
 </head>
 <body class="jlsc-page jlsc-office-page">
-  <header class="jlsc-site-header">
-    <div class="jlsc-shell">
-      <a class="jlsc-brand" href="/law-students-councils" aria-label="JurisCraft Law Students Councils home">
-        <span class="jlsc-brand-mark">JC</span><span><strong>JurisCraft</strong><small>Law Students Councils</small></span>
-      </a>
-      <nav class="mainnav jlsc-nav" aria-label="Primary navigation">
-        <a href="/law-students-councils">JLSC home</a>
-        <a href="/jlsc-registration">JLSC Registration</a>
-        <a href="/central-cabinet">Central Cabinet</a>
-        <a href="/central-cabinet-elections">Cabinet applications</a>
-        <a href="/my-teams">Teams</a>
-        <a href="/law-students-councils#documents">Governance documents</a>
-      </nav>
-      <div class="jlsc-header-actions"><a class="jlsc-primary-btn" href="/login">Sign in</a></div>
-    </div>
-  </header>
+  <!-- scripts/public-nav.js (loaded at the bottom of this page) always strips
+       header.jlsc-site-header and mounts the real site-wide nav in its
+       place, so a hand-written header here never actually rendered for a
+       visitor — it was dead markup on every one of these 10 generated
+       pages. Removed, for all of them, at the source. -->
   <main id="main-content">
     <section class="jlsc-office-hero">
       <div class="jlsc-shell">
@@ -287,22 +276,10 @@ function cabinetDirectoryPage() {
   </style>
 </head>
 <body class="jlsc-page jlsc-office-page jlsc-cabinet-directory-page">
-  <header class="jlsc-site-header">
-    <div class="jlsc-shell">
-      <a class="jlsc-brand" href="/law-students-councils" aria-label="JurisCraft Law Students Councils home">
-        <span class="jlsc-brand-mark">JC</span><span><strong>JurisCraft</strong><small>Law Students Councils</small></span>
-      </a>
-      <nav class="mainnav jlsc-nav" aria-label="Primary navigation">
-        <a href="/law-students-councils">JLSC home</a>
-        <a href="/jlsc-registration">JLSC Registration</a>
-        <a href="/central-cabinet" aria-current="page">Central Cabinet</a>
-        <a href="/central-cabinet-elections">Cabinet applications</a>
-        <a href="/my-teams">Teams</a>
-        <a href="/law-students-councils#documents">Governance documents</a>
-      </nav>
-      <div class="jlsc-header-actions"><a class="jlsc-primary-btn" href="/login">Sign in</a></div>
-    </div>
-  </header>
+  <!-- scripts/public-nav.js (loaded at the bottom of this page) always strips
+       header.jlsc-site-header and mounts the real site-wide nav in its
+       place, so a hand-written header here never actually rendered for a
+       visitor. Removed at the source, same as the office detail template. -->
   <main id="main-content">
     <section class="jlsc-cabinet-hero">
       <div class="jlsc-shell">
