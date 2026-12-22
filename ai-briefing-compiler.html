@@ -14,8 +14,12 @@
 .hero h1{margin-top:4px}
 .auth-banner{background:#fff7e7;border:1px solid #f1d9a0;border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .auth-banner p{margin:0;max-width:560px}
-.google-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-strong,#cbd5e1);border-radius:var(--radius-sm,8px);background:var(--surface,#fff);padding:10px 16px;font:inherit;font-weight:650;cursor:pointer}
-.google-btn:hover{background:var(--surface-2,#f8fafc)}
+.google-btn{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--border-strong,#cbd5e1);border-radius:var(--radius-sm,8px);background:var(--surface,#fff);padding:10px 18px 10px 14px;font:inherit;font-weight:650;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:box-shadow .15s ease,border-color .15s ease,transform .1s ease}
+.google-btn svg{flex:none}
+.google-btn:hover{background:var(--surface-2,#f8fafc);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.google-btn:active{transform:translateY(1px)}
+.google-btn:focus-visible{outline:3px solid #f1c866;outline-offset:2px}
+.google-btn:disabled{opacity:.6;cursor:not-allowed}
 .input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .input-card{border:1px solid var(--line);border-radius:var(--radius-sm,8px);padding:14px}
 .input-card h3{margin:0 0 6px;font-size:1rem}
@@ -24,9 +28,13 @@ textarea{font:inherit;padding:10px;border:1px solid var(--border-strong,#cbd5e1)
 input[type=file]{font:inherit}
 .file-list{display:grid;gap:4px;margin-top:8px;font-size:.85rem;color:var(--muted)}
 .any-one{color:var(--muted);font-size:.9rem;margin:-6px 0 14px}
-button.primary{border:1px solid var(--green);background:var(--green);color:var(--accent-ink,#fff);border-radius:var(--radius-sm,8px);padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+button.primary{border:1px solid var(--green);background:var(--green);color:var(--accent-ink,#fff);border-radius:var(--radius-sm,8px);padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;transition:filter .15s ease,transform .1s ease}
+button.primary:hover:not(:disabled){filter:brightness(1.08)}
+button.primary:active:not(:disabled){transform:translateY(1px)}
 button.primary:disabled{opacity:.6;cursor:not-allowed}
-button.secondary{border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#fff);border-radius:var(--radius-sm,8px);padding:10px 16px;font:inherit;cursor:pointer}
+button.secondary{border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#fff);border-radius:var(--radius-sm,8px);padding:10px 16px;font:inherit;cursor:pointer;transition:background .15s ease}
+button.secondary:hover:not(:disabled){background:var(--surface-2,#f8fafc)}
+button.primary:focus-visible,button.secondary:focus-visible{outline:3px solid #f1c866;outline-offset:2px}
 .status{color:var(--muted);min-height:24px}
 .actions-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .output-section{margin:18px 0}
@@ -72,8 +80,9 @@ button.secondary{border:1px solid var(--border-strong,#cbd5e1);background:var(--
 
   <section id="auth-banner" class="hero auth-banner hidden">
     <p>Sign in to compile and save briefings to Desk. Creating an account and trying the Compiler does not require payment.</p>
-    <button id="google-signin" class="google-btn" type="button">
-      <span aria-hidden="true">🔑</span> Continue with Google
+    <button id="google-signin" class="google-btn" type="button" aria-label="Sign in with your Google account">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4 12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.8 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4c-7.6 0-14.2 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 14-5.5l-6.5-5.3c-2 1.4-4.6 2.3-7.5 2.3-5.3 0-9.7-3.4-11.3-8.1l-6.5 5C9.7 39.6 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.6l6.5 5.3C40.9 36.7 44 31 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+      Continue with Google
     </button>
   </section>
 
