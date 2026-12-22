@@ -1,0 +1,166 @@
+diff --git a/generate.html b/generate.html
+new file mode 100644
+index 0000000..6583b1a
+--- /dev/null
++++ b/generate.html
+@@ -0,0 +1,147 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++<meta charset="UTF-8">
++<meta name="viewport" content="width=device-width, initial-scale=1.0">
++<title>Generate a Document | JurisCraft</title>
++<meta name="description" content="Browse JurisCraft's document catalogue by category, see what each instrument needs, then open the guided Drafting Studio to fill, edit, download and print it.">
++<link rel="preconnect" href="https://fonts.googleapis.com">
++<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
++<style>[lang="ur"],[dir="rtl"]{font-family:'Noto Nastaliq Urdu',serif}</style>
++<link rel="stylesheet" href="/styles/jc-global.css">
++<link rel="stylesheet" href="/styles/jc-surface-polish.css">
++<script src="/scripts/jc-motion.js" defer></script>
++<link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
++<link rel="stylesheet" href="/styles/jc-public-theme.css?v=3">
++<meta name="author" content="Juris Craft Pakistan">
++<link rel="canonical" href="https://juriscraftpakistan.com/generate.html">
++<style>
++  .gen-wrap{max-width:1080px;margin:0 auto;padding:40px 20px 90px}
++  .gen-hero{border-bottom:1px solid var(--border,#E7E4DC);padding-bottom:22px;margin-bottom:26px}
++  .gen-hero h1{font-size:clamp(26px,4vw,36px);margin:0 0 8px}
++  .gen-hero p{color:var(--muted,#6B7280);max-width:640px;margin:0 0 16px}
++  .gen-cta-row{display:flex;gap:10px;flex-wrap:wrap}
++  .gen-cta{padding:10px 18px;border-radius:8px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
++  .gen-cta.primary{background:var(--accent,#2F6F62);color:#fff;border:0}
++  .gen-cta.ghost{background:#fff;border:1px solid var(--border,#E7E4DC);color:inherit}
++  .gen-count{color:var(--muted,#6B7280);font-size:14px;margin-left:auto;align-self:center}
++  .gen-search{margin:18px 0}
++  .gen-search input{width:100%;max-width:420px;padding:10px 12px;border:1px solid var(--border,#E7E4DC);border-radius:8px;font-size:14px}
++  .gen-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:28px}
++  .gen-cat-card{border:1px solid var(--border,#E7E4DC);border-radius:10px;padding:16px;background:#fff;cursor:pointer;text-align:left}
++  .gen-cat-card.active{border-color:var(--accent,#2F6F62);box-shadow:0 0 0 1px var(--accent,#2F6F62) inset}
++  .gen-cat-card h3{margin:0 0 4px;font-size:16px}
++  .gen-cat-card span{color:var(--muted,#6B7280);font-size:13px}
++  .gen-list{display:grid;gap:12px}
++  .gen-card{border:1px solid var(--border,#E7E4DC);border-radius:10px;background:#fff;overflow:hidden}
++  .gen-card-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
++  .gen-card-head h3{margin:0;font-size:16px}
++  .gen-card-head .gen-ur{display:block;font-size:13px;color:var(--muted,#6B7280);direction:rtl;margin-top:2px}
++  .gen-card-head .gen-cat-tag{font-size:12px;color:var(--muted,#6B7280)}
++  .gen-card-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border,#E7E4DC);font-size:14px;line-height:1.6}
++  .gen-card.open .gen-card-body{display:block}
++  .gen-card-body dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:12px 0}
++  .gen-card-body dt{color:var(--muted,#6B7280)}
++  .gen-card-body ul{margin:4px 0 0;padding-left:18px}
++  .gen-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
++  .gen-badge{font-size:11px;background:var(--bg,#F7F6F2);border:1px solid var(--border,#E7E4DC);border-radius:999px;padding:2px 9px}
++  .gen-start{margin-top:14px}
++  .gen-empty{color:var(--muted,#6B7280);padding:30px 0;text-align:center}
++</style>
++</head>
++<body>
++<div class="gen-wrap">
++  <div class="gen-hero">
++    <h1>Generate a Document</h1>
++    <p>Browse the instrument catalogue below to see what each one needs — legal basis, forum, required documents, who it's for. Open the guided Drafting Studio to fill in the facts and get a document you can edit, download as PDF or Word, and print.</p>
++    <div class="gen-cta-row">
++      <a class="gen-cta primary" href="/dashboard">Start New Document</a>
++      <a class="gen-cta ghost" href="/legal-tools-hub.html">See all legal tools</a>
++      <span class="gen-count" id="gen-count"></span>
++    </div>
++  </div>
++
++  <div class="gen-search"><input id="gen-search" type="search" placeholder="Search instruments, notices, petitions…"></div>
++  <div class="gen-cats" id="gen-cats"><div class="gen-empty">Loading categories…</div></div>
++  <div class="gen-list" id="gen-list"><div class="gen-empty">Loading templates…</div></div>
++</div>
++
++<script type="module" src="scripts/jc-supabase.js"></script>
++<script type="module">
++  const db = window.jcSupabase;
++  const $ = (id) => document.getElementById(id);
++  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
++  function linesList(v){
++    const arr = Array.isArray(v) ? v : (typeof v === 'string' && v ? [v] : []);
++    return arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span style="color:var(--muted,#6B7280)">Not specified</span>';
++  }
++
++  let CATEGORIES = [];
++  let TEMPLATES = [];
++  let activeCategory = '';
++
++  function renderCategories(){
++    const box = $('gen-cats');
++    if (!CATEGORIES.length) { box.innerHTML = '<div class="gen-empty">No categories published yet.</div>'; return; }
++    const countFor = (key) => TEMPLATES.filter(t => t.category_key === key).length;
++    box.innerHTML = [`<button type="button" class="gen-cat-card${activeCategory===''?' active':''}" data-cat=""><h3>All categories</h3><span>${TEMPLATES.length} templates</span></button>`]
++      .concat(CATEGORIES.map(c => `<button type="button" class="gen-cat-card${activeCategory===c.key?' active':''}" data-cat="${esc(c.key)}"><h3>${esc(c.label)}</h3><span>${countFor(c.key)} templates</span></button>`))
++      .join('');
++    box.querySelectorAll('[data-cat]').forEach(btn => btn.addEventListener('click', () => { activeCategory = btn.dataset.cat; renderCategories(); renderList(); }));
++  }
++
++  function renderList(){
++    const box = $('gen-list');
++    const term = ($('gen-search').value || '').trim().toLowerCase();
++    let rows = TEMPLATES;
++    if (activeCategory) rows = rows.filter(t => t.category_key === activeCategory);
++    if (term) rows = rows.filter(t => (t.name || '').toLowerCase().includes(term) || (t.name_ur || '').includes(term) || (t.purpose || '').toLowerCase().includes(term));
++    $('gen-count').textContent = `${CATEGORIES.length} categories · ${TEMPLATES.length} templates`;
++    if (!rows.length) { box.innerHTML = '<div class="gen-empty">No matching document found.</div>'; return; }
++    const catLabel = (key) => CATEGORIES.find(c => c.key === key)?.label || key;
++    box.innerHTML = rows.map(t => `
++      <article class="gen-card" data-id="${esc(t.id)}">
++        <div class="gen-card-head">
++          <div>
++            <h3>${esc(t.name)}</h3>
++            ${t.name_ur ? `<span class="gen-ur">${esc(t.name_ur)}</span>` : ''}
++          </div>
++          <span class="gen-cat-tag">${esc(catLabel(t.category_key))}</span>
++        </div>
++        <div class="gen-card-body">
++          ${t.purpose ? `<p>${esc(t.purpose)}</p>` : ''}
++          <dl>
++            ${t.legal_basis ? `<dt>Legal basis</dt><dd>${esc(t.legal_basis)}</dd>` : ''}
++            ${t.forum ? `<dt>Forum</dt><dd>${esc(t.forum)}</dd>` : ''}
++            <dt>Who it's for</dt><dd>${linesList(t.who)}</dd>
++            <dt>Documents needed</dt><dd>${linesList(t.documents)}</dd>
++            ${t.prayer ? `<dt>Typical prayer</dt><dd>${esc(t.prayer)}</dd>` : ''}
++            ${t.note ? `<dt>Note</dt><dd>${esc(t.note)}</dd>` : ''}
++          </dl>
++          <div class="gen-badges">
++            ${t.requires_affidavit ? '<span class="gen-badge">Needs an affidavit</span>' : ''}
++            ${t.requires_verification ? '<span class="gen-badge">Needs verification</span>' : ''}
++          </div>
++          <a class="gen-cta primary gen-start" href="/dashboard">Start this document →</a>
++        </div>
++      </article>`).join('');
++    box.querySelectorAll('.gen-card-head').forEach(head => head.addEventListener('click', () => head.closest('.gen-card').classList.toggle('open')));
++  }
++
++  async function load(){
++    if (!db) { $('gen-cats').innerHTML = '<div class="gen-empty">Could not connect.</div>'; return; }
++    const [{ data: cats, error: catErr }, { data: tpls, error: tplErr }] = await Promise.all([
++      db.from('application_categories').select('key,label,sort_order').eq('is_active', true).order('sort_order'),
++      db.from('application_templates').select('id,category_key,name,name_ur,legal_basis,purpose,who,prayer,documents,requires_affidavit,requires_verification,forum,note,sort_order').eq('is_active', true).order('category_key').order('sort_order'),
++    ]);
++    if (catErr || tplErr) { $('gen-cats').innerHTML = '<div class="gen-empty">The catalogue is temporarily unavailable.</div>'; return; }
++    CATEGORIES = cats || []; TEMPLATES = tpls || [];
++    renderCategories(); renderList();
++  }
++
++  $('gen-search').addEventListener('input', () => renderList());
++  load();
++</script>
++<script src="/scripts/public-nav.js?v=5" defer></script>
++</body>
++</html>
+diff --git a/legal-tools-hub.html b/legal-tools-hub.html
+index 60f3b7a..b379a34 100644
+--- a/legal-tools-hub.html
++++ b/legal-tools-hub.html
+@@ -23,7 +23,7 @@
+       <a href="/contact">Contact</a>
+     </div>
+   </div>
+-</nav></header><main><p>JURISCRAFT LEGAL PRODUCT AREAS</p><h1>Legal research &amp; practice tools</h1><p class="lead">Additive workspaces built around JurisCraft’s existing application and data. Legal content appears only when it is source-backed and appropriately reviewed; private tools require the user’s existing account and applicable database policies.</p><section class="grid"><article class="card"><h2>AI Briefing Compiler</h2><p>Compile legal documents, screenshots, and WhatsApp voice notes into a structured case briefing in minutes.</p><p class="private">Private workspace. Sign in to compile and save briefings to Desk.</p><a href="/ai-briefing-compiler">Open the Briefing Compiler →</a></article><article class="card"><h2>Legal calculators</h2><p>Use the date and age utilities, court-fee calculator and limitation review. Legal rules remain source-aware and avoid unsupported conclusions.</p><a href="legal-calculators.html">Open legal calculators →</a></article><article class="card"><h2>Legal research library</h2><p>Search existing verified statutes, judgments and glossary records with source links.</p><a href="/legal-research">Open legal research →</a></article><article class="card"><h2>Quick references</h2><p>Browse verified statutory sections and reviewed glossary entries. No legal conclusion is inferred from missing data.</p><a href="quick-references.html">Open quick references →</a></article><article class="card"><h2>Research &amp; drafting workflows</h2><p>Private Case Compiler, Matter Review and Research Lab over existing JurisCraft AI services.</p><p class="private">Private workspace. Sign in first; do not send confidential materials unless authorized for configured AI processing.</p><a href="workflows.html">Open private workflows →</a></article><article class="card"><h2>My Matter Desk</h2><p>See existing case activity and connect your own saved drafts or sessions. Cross-account sharing is not enabled.</p><p class="private">Private workspace. Owner policies apply; the Phase 4 migration must be installed.</p><a href="desk.html">Open private Desk →</a></article><article class="card"><h2>ICT &amp; court references</h2><p>Verified-only court and police details, rule references, and dated bench/statistic entries.</p><a href="ict-tools.html">Open ICT references →</a></article><article class="card"><h2>Community &amp; Digest</h2><p>Opt-in, admin-reviewed lawyer, student, teacher and client profiles, the existing published Digest and private suggestions.</p><a href="community.html">Open community →</a></article></section><p class="lead">The database migrations accompanying these pages have been reviewed and applied to Supabase. Legal content, court/police records, rule versions, and community listings remain empty until authorized sources are reviewed, verified, and published.</p></main><footer>
++</nav></header><main><p>JURISCRAFT LEGAL PRODUCT AREAS</p><h1>Legal research &amp; practice tools</h1><p class="lead">Additive workspaces built around JurisCraft’s existing application and data. Legal content appears only when it is source-backed and appropriately reviewed; private tools require the user’s existing account and applicable database policies.</p><section class="grid"><article class="card"><h2>AI Briefing Compiler</h2><p>Compile legal documents, screenshots, and WhatsApp voice notes into a structured case briefing in minutes.</p><p class="private">Private workspace. Sign in to compile and save briefings to Desk.</p><a href="/ai-briefing-compiler">Open the Briefing Compiler →</a></article><article class="card"><h2>Legal calculators</h2><p>Use the date and age utilities, court-fee calculator and limitation review. Legal rules remain source-aware and avoid unsupported conclusions.</p><a href="legal-calculators.html">Open legal calculators →</a></article><article class="card"><h2>Legal research library</h2><p>Search existing verified statutes, judgments and glossary records with source links.</p><a href="/legal-research">Open legal research →</a></article><article class="card"><h2>Quick references</h2><p>Browse verified statutory sections and reviewed glossary entries. No legal conclusion is inferred from missing data.</p><a href="quick-references.html">Open quick references →</a></article><article class="card"><h2>Research &amp; drafting workflows</h2><p>Private Case Compiler, Matter Review and Research Lab over existing JurisCraft AI services.</p><p class="private">Private workspace. Sign in first; do not send confidential materials unless authorized for configured AI processing.</p><a href="workflows.html">Open private workflows →</a></article><article class="card"><h2>Generate a Document</h2><p>Browse the instrument catalogue by category — legal basis, forum, required documents — then open the guided Drafting Studio to fill, edit, download and print.</p><a href="generate.html">Browse the document catalogue →</a></article><article class="card"><h2>My Matter Desk</h2><p>See existing case activity and connect your own saved drafts or sessions. Cross-account sharing is not enabled.</p><p class="private">Private workspace. Owner policies apply; the Phase 4 migration must be installed.</p><a href="desk.html">Open private Desk →</a></article><article class="card"><h2>ICT &amp; court references</h2><p>Verified-only court and police details, rule references, and dated bench/statistic entries.</p><a href="ict-tools.html">Open ICT references →</a></article><article class="card"><h2>Community &amp; Digest</h2><p>Opt-in, admin-reviewed lawyer, student, teacher and client profiles, the existing published Digest and private suggestions.</p><a href="community.html">Open community →</a></article></section><p class="lead">The database migrations accompanying these pages have been reviewed and applied to Supabase. Legal content, court/police records, rule versions, and community listings remain empty until authorized sources are reviewed, verified, and published.</p></main><footer>
+   <div class="container jc-foot">
+     <span>© <span class="yr">2026</span> Juris Craft Pakistan. Personal legal workspace.</span>
+     <nav class="jc-foot-links" aria-label="Footer links"><a href="/contact">Contact</a><a href="/pricing">Pricing</a><a href="/faqs">FAQs</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/law-students-councils">Law Students Councils</a></nav>
