@@ -31,6 +31,7 @@
 <meta property="og:image" content="https://juriscraftpakistan.com/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:locale:alternate" content="ur_PK">
 
 <!-- Twitter / X card -->
 <meta id="twitter-card" name="twitter:card" content="summary_large_image">
@@ -116,6 +117,10 @@
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- The homepage pulls its hero/badge/updates content from Supabase on first paint
+     (see scripts/homepage-manager.js) — preconnect so that request isn't delayed
+     behind the rest of the page's network setup. -->
+<link rel="preconnect" href="https://uvldpkeomlzzhivfvkef.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="/styles/main/01-base-tokens.css">
@@ -329,8 +334,14 @@
 .hp-link:hover{text-decoration:underline}
 .hp-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .hp-bento .jc-cap-card{display:flex;flex-direction:column;gap:6px;min-height:150px}
-.hp-badge{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;vertical-align:middle;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.hp-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;vertical-align:middle;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.hp-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 .hp-badge[hidden]{display:none}
+/* Tone variants: by default every badge inherits the accent look above, which made
+   "Coming Soon" and "Live" read identically. These give each preset its own color so a
+   feature that is only promised reads as a soft heads-up, not a confirmed, ready feature. */
+.hp-badge[data-tone="warn"]{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 38%,transparent)}
+.hp-badge[data-tone="ok"]{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
 .hp-spot{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;padding:28px;align-items:center}
 .hp-spot h2{margin:6px 0 12px}
 .hp-checks{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:9px;color:var(--ink-soft,var(--muted));font-size:14px;line-height:1.55}
@@ -533,7 +544,7 @@
       <a class="jc-cap-card" href="/drafting-overview.html"><span class="ic ic-edit" aria-hidden="true"></span><div class="t">Drafting Studio</div><div class="d">Notices, petitions, affidavits and agreements — generated, then reviewed.</div></a>
       <a class="jc-cap-card" href="/teaching-overview.html"><span class="ic ic-grad" aria-hidden="true"></span><div class="t">Teaching Hub</div><div class="d">Webinars, assignments and announced results — live and in use today.</div></a>
       <a class="jc-cap-card" href="/publications-overview.html"><span class="ic ic-news" aria-hidden="true"></span><div class="t">Publications</div><div class="d">Articles, commentary and research, drafted privately, published deliberately.</div></a>
-      <a class="jc-cap-card" href="ai-briefing-compiler.html"><span class="ic ic-brain" aria-hidden="true"></span><div class="t">AI Analyze — Briefing Compiler <span class="hp-badge" data-hp-ai-badge>Live</span></div><div class="d">Compile legal documents, screenshots, and voice notes into a structured case briefing.</div></a>
+      <a class="jc-cap-card" href="ai-briefing-compiler.html"><span class="ic ic-brain" aria-hidden="true"></span><div class="t">AI Analyze — Briefing Compiler <span class="hp-badge" data-hp-ai-badge data-tone="ok" role="status">Live</span></div><div class="d">Compile legal documents, screenshots, and voice notes into a structured case briefing.</div></a>
     </div>
   </div>
 </section>
@@ -542,7 +553,7 @@
   <div class="container">
     <div class="hp-spot card">
       <div class="hp-spot-copy">
-        <div class="jc-eyebrow">AI Analyze — Briefing Compiler <span class="hp-badge" data-hp-ai-badge>Live</span></div>
+        <div class="jc-eyebrow">AI Analyze — Briefing Compiler <span class="hp-badge" data-hp-ai-badge data-tone="ok" role="status">Live</span></div>
         <h2>Analysis that tells you what it isn't sure of.</h2>
         <ul class="hp-checks">
           <li><strong>Document extraction</strong> — upload a document and the workspace pulls out the facts.</li>
