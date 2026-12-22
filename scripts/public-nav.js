@@ -79,14 +79,57 @@
       mobile.setAttribute("aria-expanded", String(open));
       mobile.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
     });
+    // Fine pointer (mouse) vs coarse (touch) — hover-to-open only makes sense
+    // for a mouse; on touch it would fire from the tap itself and conflict
+    // with the click toggle below.
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let closeHoverTimer = null;
+    function setMenuOpen(menu, trigger, open) {
+      menu.classList.toggle("is-open", open);
+      trigger.setAttribute("aria-expanded", String(open));
+    }
+    function closeOtherMenus(except) {
+      nav.querySelectorAll(".jc-public-menu.is-open").forEach((other) => {
+        if (other !== except) setMenuOpen(other, other.querySelector(":scope > button"), false);
+      });
+    }
     nav.querySelectorAll(".jc-public-menu").forEach((menu) => {
       const trigger = menu.querySelector(":scope > button");
+      const dropdown = menu.querySelector(":scope > .jc-public-dropdown");
       trigger.addEventListener("click", (event) => {
         event.preventDefault();
-        const open = menu.classList.toggle("is-open");
-        trigger.setAttribute("aria-expanded", String(open));
-        nav.querySelectorAll(".jc-public-menu.is-open").forEach((other) => {
-          if (other !== menu) { other.classList.remove("is-open"); other.querySelector(":scope > button")?.setAttribute("aria-expanded", "false"); }
+        clearTimeout(closeHoverTimer);
+        setMenuOpen(menu, trigger, !menu.classList.contains("is-open"));
+        closeOtherMenus(menu);
+      });
+      if (canHover) {
+        // Small open/close delays so a mouse passing over the nav bar, or a
+        // brief dip toward the submenu's own edge, doesn't flicker the menu.
+        menu.addEventListener("mouseenter", () => {
+          clearTimeout(closeHoverTimer);
+          setMenuOpen(menu, trigger, true);
+          closeOtherMenus(menu);
+        });
+        menu.addEventListener("mouseleave", () => {
+          closeHoverTimer = setTimeout(() => setMenuOpen(menu, trigger, false), 150);
+        });
+      }
+      // Arrow-key navigation once a dropdown is open, so keyboard users can
+      // move through its links without tabbing one at a time.
+      trigger.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setMenuOpen(menu, trigger, true);
+          closeOtherMenus(menu);
+          dropdown.querySelector("a")?.focus();
+        }
+      });
+      const dropdownLinks = Array.from(dropdown.querySelectorAll("a"));
+      dropdownLinks.forEach((link, i) => {
+        link.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowDown") { event.preventDefault(); (dropdownLinks[i + 1] || dropdownLinks[0]).focus(); }
+          else if (event.key === "ArrowUp") { event.preventDefault(); (dropdownLinks[i - 1] || dropdownLinks[dropdownLinks.length - 1]).focus(); }
+          else if (event.key === "Escape") { event.preventDefault(); setMenuOpen(menu, trigger, false); trigger.focus(); }
         });
       });
     });
@@ -129,6 +172,19 @@
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") { nav.querySelectorAll(".jc-public-menu.is-open").forEach((menu) => menu.classList.remove("is-open")); links.classList.remove("is-open"); themeMenu.classList.remove("is-open"); themeTrigger.setAttribute("aria-expanded", "false"); mobile.setAttribute("aria-expanded", "false"); } });
 
     document.querySelectorAll(".yr").forEach((year) => { year.textContent = new Date().getFullYear(); });
+
+    // Mark whichever nav link (or, for a dropdown item, its parent trigger)
+    // matches the current page, so visitors always see where they are.
+    const herePath = location.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/";
+    nav.querySelectorAll(".jc-public-links a[href]").forEach((a) => {
+      let linkPath;
+      try { linkPath = new URL(a.getAttribute("href"), location.origin).pathname.replace(/\/+$/, "") || "/"; }
+      catch { return; }
+      if (linkPath !== herePath || linkPath === "/") return;
+      a.setAttribute("aria-current", "page");
+      const parentMenu = a.closest(".jc-public-menu");
+      if (parentMenu) parentMenu.querySelector(":scope > button")?.setAttribute("aria-current", "true");
+    });
 
     const language = nav.querySelector("#language-toggle");
     language.addEventListener("click", () => {
