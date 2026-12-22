@@ -1,6 +1,7 @@
 // =====================================================================
 // JurisCraft — Case Law Reader: Summary/Raw-Text tabs, PDF preview +
-// download, print-clean layout. One judgment per page: /case-law-reader.html?id=...
+// download, print-clean layout, WhatsApp share. One judgment per page:
+// /case-law-reader.html?id=...
 // =====================================================================
 import { $, supabase, esc } from "./app-main.js";
 
@@ -27,6 +28,17 @@ export async function initCaseLawReader() {
   const tags = Array.isArray(row.subject_tags) && row.subject_tags.length
     ? `<div class="cl-tags">${row.subject_tags.map(t => `<span class="cl-tag">${esc(t)}</span>`).join("")}</div>` : "";
 
+  // WhatsApp share: case title + citation + court + this reader's own
+  // shareable URL (not the source/pdf link) — plain wa.me deep link, no API,
+  // works on desktop (web.whatsapp.com) and mobile alike.
+  const shareUrl = `${location.origin}${location.pathname}?id=${encodeURIComponent(row.id)}`;
+  const shareLines = [
+    row.case_title,
+    [row.citation_text, row.court_label].filter(Boolean).join(" — "),
+    shareUrl,
+  ].filter(Boolean);
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareLines.join("\n"))}`;
+
   root.innerHTML = `
     <header class="cl-reader-head">
       <h1>${esc(row.case_title)}</h1>
@@ -42,9 +54,11 @@ export async function initCaseLawReader() {
         ${row.pdf_url ? `
           <button id="cl-print-summary" class="cl-btn">Print Summary</button>
           <button id="cl-print-raw" class="cl-btn">Print Raw Text</button>
-          <a class="cl-btn" href="${esc(row.pdf_url)}" download target="_blank" rel="noopener">Download PDF</a>` : `
+          <a class="cl-btn" href="${esc(row.pdf_url)}" download target="_blank" rel="noopener">Download PDF</a>
+          <a class="cl-btn" href="${esc(whatsappHref)}" target="_blank" rel="noopener">Share on WhatsApp</a>` : `
           <button id="cl-print-summary" class="cl-btn">Print Summary</button>
-          <button id="cl-print-raw" class="cl-btn">Print Raw Text</button>`}
+          <button id="cl-print-raw" class="cl-btn">Print Raw Text</button>
+          <a class="cl-btn" href="${esc(whatsappHref)}" target="_blank" rel="noopener">Share on WhatsApp</a>`}
       </div>
     </header>
 
