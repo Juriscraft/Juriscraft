@@ -25,3 +25,12 @@
 /* Keep the injected "Direct answer" line subtle and clear of the header. */
 body.sv-page .jc-aeo-answer{margin:.5rem auto 0;padding:.4rem .9rem;border-left-width:2px;background:transparent;box-shadow:none;font-size:.78rem;line-height:1.45;opacity:.75}
 @media(max-width:600px){.sv-grid{grid-template-columns:1fr;gap:14px}.sv-search{max-width:none}.sv-card{padding:16px}}
+
+/* Phase 1 consistency pass — additive only, no selector removed.
+   Matches the crisp-border/hover-elevation language used on
+   legal-research.html's .lr-card so .sv-card feels like the same
+   family of surface. */
+.sv-hero{padding:22px 0 14px;border-radius:var(--jcp-radius-lg,18px)}
+.sv-card{border-radius:var(--jcp-radius,12px);box-shadow:var(--jcp-shadow,0 3px 12px rgba(21,37,58,.05))}
+.sv-card:hover,.sv-card:focus-visible{box-shadow:var(--jcp-shadow-hover,0 10px 26px rgba(21,37,58,.10));transform:translateY(-3px)}
+.sv-chip{transition:transform .15s cubic-bezier(.33,1,.68,1),border-color .15s ease,color .15s ease}
