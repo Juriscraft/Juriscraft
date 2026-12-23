@@ -1,0 +1,125 @@
+/* ============================================================
+   JurisCraft public card / chip / button system — Phase 1
+   Generalizes the .lr-jcard / .lr-chip / .lr-btn* aesthetic that
+   shipped on legal-research.html into reusable, non-prefixed
+   classes so index.html and the other core public pages (about,
+   services, contact, library, practice-area, case-law-archive)
+   can reach the same look without duplicating legal-research's
+   page-scoped CSS.
+
+   Presentation only. No markup contract is required to benefit:
+   it reuses the --ink/--muted/--border/--accent/--surface-2 tokens
+   already defined in styles/info-page.css and styles/jc-public-theme.css,
+   and layers on top of styles/jc-global.css (.btn, .card, .badge).
+   Nothing here renames or removes an existing class — it only adds
+   new ones and gently extends existing shared selectors.
+   Load AFTER jc-global.css / jc-public-theme.css / info-page.css.
+   ============================================================ */
+
+:root{
+  --jcp-ink:var(--ink,var(--jc-ink-950,#17233b));
+  --jcp-muted:var(--muted,var(--jc-ink-600,#64748b));
+  --jcp-line:var(--border,var(--jc-border,#dbe3ee));
+  --jcp-surface:var(--surface,var(--jc-surface,#fff));
+  --jcp-soft:var(--surface-2,var(--jc-surface-raised,#f4f7fb));
+  --jcp-accent:var(--accent,var(--jc-brand,#1c5e53));
+  --jcp-accent-soft:var(--accent-soft,var(--jc-brand-soft,#eef6f3));
+  --jcp-radius-sm:var(--radius-sm,var(--jc-radius-sm,8px));
+  --jcp-radius:var(--radius,var(--jc-radius-md,12px));
+  --jcp-radius-lg:var(--radius-lg,var(--jc-radius-lg,18px));
+  --jcp-shadow:0 3px 12px rgba(21,37,58,.05);
+  --jcp-shadow-hover:0 10px 26px rgba(21,37,58,.10);
+}
+
+/* ---------- Hero ---------- */
+.jcp-hero{
+  padding:clamp(22px,4vw,34px);
+  border-radius:var(--jcp-radius-lg);
+  background:linear-gradient(135deg,var(--jcp-accent-soft),var(--jcp-soft));
+  border:1px solid var(--jcp-line);
+  margin-bottom:clamp(20px,4vw,32px);
+}
+.jcp-hero .jc-eyebrow,.jcp-hero .jcp-eyebrow{margin-bottom:10px}
+.jcp-hero h1{margin:0 0 12px;font-size:clamp(1.9rem,4.6vw,2.85rem);line-height:1.12}
+.jcp-hero p{max-width:68ch;color:var(--jcp-muted);line-height:1.65;margin:0}
+.jcp-hero .jcp-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+/* ---------- Section headers ---------- */
+.jcp-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 16px;flex-wrap:wrap}
+.jcp-section-head h2{margin:0;font-size:1.4rem}
+.jcp-section-head p{margin:4px 0 0;color:var(--jcp-muted);font-size:.92rem}
+
+/* ---------- Cards ---------- */
+.jcp-card{
+  background:var(--jcp-surface);
+  border:1px solid var(--jcp-line);
+  border-radius:var(--jcp-radius);
+  padding:20px;
+  box-shadow:var(--jcp-shadow);
+  display:flex;flex-direction:column;gap:10px;
+  transition:transform .18s cubic-bezier(.33,1,.68,1),box-shadow .18s cubic-bezier(.33,1,.68,1),border-color .18s ease;
+}
+a.jcp-card{text-decoration:none;color:inherit}
+.jcp-card:hover{transform:translateY(-3px);box-shadow:var(--jcp-shadow-hover);border-color:var(--jc-border-strong,var(--border-strong,#becbd1))}
+.jcp-card-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+.jcp-card-title{font-size:1.08rem;font-weight:650;margin:0;line-height:1.35;color:var(--jcp-ink)}
+.jcp-card-body{line-height:1.6;color:var(--jcp-muted);margin:0;font-size:.94rem;flex:1}
+.jcp-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+
+/* ---------- Pill chips & badges (matches .lr-chip / .lr-official-badge) ---------- */
+.jcp-chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:0}
+.jcp-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.78rem;color:var(--jcp-muted);
+  background:var(--jcp-soft);border:1px solid var(--jcp-line);
+  border-radius:999px;padding:4px 10px;
+}
+.jcp-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.8rem;font-weight:700;letter-spacing:.01em;
+  color:var(--jcp-accent);background:var(--jcp-accent-soft);
+  border:1px solid var(--jcp-line);border-radius:999px;padding:5px 12px;
+}
+.jcp-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.76rem;font-weight:650;border-radius:999px;padding:4px 10px;
+}
+.jcp-badge::before{content:"●";font-size:.6rem}
+.jcp-badge.is-ok{color:#0f5132;background:#e7f4ec;border:1px solid #bfe3cc}
+.jcp-badge.is-warn{color:#8a641f;background:#fbf3e5;border:1px solid #ecd9b2}
+.jcp-badge.is-neutral{color:var(--jcp-muted);background:var(--jcp-soft);border:1px solid var(--jcp-line)}
+
+/* ---------- Buttons: Primary / Secondary / Ghost ----------
+   These intentionally reuse the .btn base already defined in
+   jc-global.css (sizing, shine-sweep, hover-lift, focus ring) and
+   only add the three-way color hierarchy requested, under names
+   that won't collide with the existing .btn-primary / .btn-ghost
+   used across index.html and the public pages. */
+.btn-secondary{
+  background:var(--jcp-surface) !important;
+  color:var(--jcp-ink) !important;
+  border:1px solid var(--jc-border-strong,var(--border-strong,#becbd1)) !important;
+}
+.btn-secondary:hover{background:var(--jcp-soft) !important}
+
+/* Keep the existing .btn-ghost usable on light hero backgrounds too. */
+.btn-ghost{background:transparent;border:1px solid var(--jc-border-strong,var(--border-strong,#becbd1));color:var(--jcp-muted)}
+.btn-ghost:hover{background:var(--jcp-soft)}
+
+/* ---------- Empty / loading states (matches .lr-empty) ---------- */
+.jcp-empty{
+  padding:22px;border:1px dashed var(--jcp-line);border-radius:var(--jcp-radius);
+  background:var(--jcp-soft);color:var(--jcp-muted);text-align:center;
+}
+.jcp-loading{min-height:24px;color:var(--jcp-muted);font-size:.95rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:760px){
+  .jcp-card-grid{grid-template-columns:1fr}
+  .jcp-hero{padding:22px}
+  .jcp-section-head{align-items:flex-start;flex-direction:column;gap:6px}
+}
+@media (max-width:480px){
+  .jcp-hero .jcp-hero-actions{flex-direction:column}
+  .jcp-hero .jcp-hero-actions > *{width:100%;justify-content:center;text-align:center}
+}
