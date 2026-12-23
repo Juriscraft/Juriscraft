@@ -30,6 +30,7 @@
 <meta name="twitter:image" content="https://juriscraftpakistan.com/icons/og-image.png">
   <link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
   <link rel="stylesheet" href="/styles/jc-public-theme.css?v=3">
+  <link rel="stylesheet" href="/styles/jc-public-cards.css?v=1">
   <meta name="description" content="Practice Area — a Juris Craft Pakistan resource for people, legal learning, councils, and verified public information across Pakistan.">
   <meta name="author" content="Juris Craft Pakistan">
   <meta property="og:type" content="website">
@@ -95,7 +96,7 @@
 <main>
   <div id="content">Loading…</div>
 
-  <form id="enquiry-form" onsubmit="return handleSubmit(event)">
+  <form id="enquiry-form" class="jcp-card" onsubmit="return handleSubmit(event)">
     <h2 class="h-flush">Contact us about this matter</h2>
     <label for="f-name">Full name</label>
     <input id="f-name" required>
@@ -105,8 +106,10 @@
     <input id="f-phone" type="tel" required>
     <label for="f-email">Email address</label>
     <input id="f-email" type="email" required>
-    <button type="submit">Submit enquiry</button>
-    <a class="cta" id="enroll-btn" class="cta--inline" href="/#signup">Enroll directly</a>
+    <div class="jcp-hero-actions" style="margin-top:14px">
+      <button type="submit" class="btn btn-primary">Submit enquiry</button>
+      <a class="btn btn-ghost" id="enroll-btn" href="/#signup">Enroll directly</a>
+    </div>
     <p id="form-note" style="display:none;color:var(--accent);margin-top:10px">Thank you — your enquiry has been recorded. We will contact you shortly.</p>
   </form>
 
