@@ -192,7 +192,30 @@
   let selectedFolder = 'all';
   let selectedJurisdiction = 'all';
   let statutePage = 0;
-  const STATUTE_PAGE_SIZE = 20;
+  const STATUTE_PAGE_SIZE = 10;
+  // Client-side pagination for Judgments/Versions/Glossary — these fetch a
+  // bounded set in one query (same as before) but now render only 10 at a
+  // time with a Previous/Next control, same as Statutes already did.
+  const CLIENT_PAGE_SIZE = 10;
+  let clientPage = { judgments: 0, versions: 0, glossary: 0 };
+  function renderClientPaginated(items, pageKey, renderFn) {
+    const pageCount = Math.max(1, Math.ceil(items.length / CLIENT_PAGE_SIZE));
+    const page = Math.min(clientPage[pageKey] || 0, pageCount - 1);
+    clientPage[pageKey] = page;
+    const start = page * CLIENT_PAGE_SIZE;
+    const slice = items.slice(start, start + CLIENT_PAGE_SIZE);
+    slice.forEach(renderFn);
+    if (items.length) {
+      const pagination = document.createElement('nav'); pagination.className = 'lr-pagination'; pagination.setAttribute('aria-label', 'Results pages');
+      const previous = addText(pagination, 'button', 'Previous page'); previous.type = 'button'; previous.disabled = page === 0;
+      previous.addEventListener('click', () => { clientPage[pageKey] = page - 1; load(); });
+      const indicator = addText(pagination, 'p', `Page ${page + 1} of ${pageCount}`, 'lr-page-indicator');
+      const next = addText(pagination, 'button', 'Next page'); next.type = 'button'; next.disabled = page + 1 >= pageCount;
+      next.addEventListener('click', () => { clientPage[pageKey] = page + 1; load(); });
+      pagination.append(previous, indicator, next); resultsEl.append(pagination);
+    }
+    return { start, end: start + slice.length, total: items.length, pageCount, page };
+  }
   const FOLDER_TERMS = {
     criminal: ['criminal', 'penal', 'criminology', 'prisons', 'police', 'narcotic', 'anti-terror', 'terrorism', 'offence', 'offenses', 'offences', 'arms act', 'explosive'],
     family: ['family', 'marriage', 'divorce', 'guardians', 'domestic violence', 'child marriage', 'maintenance', 'adoption', 'women', 'dowry'],
@@ -248,6 +271,7 @@
     btn.addEventListener('click', () => {
       glossaryLetter = letter === 'All' ? null : letter;
       searchInput.value = '';
+      clientPage.glossary = 0;
       [...alphaEl.children].forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
       load();
     });
@@ -409,6 +433,110 @@
     return card;
   }
 
+  // Structured statute card — used only for kind==='statutes'. Uses only the
+  // fields already in the existing select() (id,name,short_name,year,
+  // jurisdiction,source_url,pdf_url,verification_status) — no query change.
+  // Note: the statutes table has no summary/description/in-force-status
+  // column (only an internal, non-public "notes" field), so this card has
+  // no summary toggle and no In Force/Amended chip — adding either would
+  // mean inventing data or exposing an internal field; left out rather
+  // than faked.
+  function renderStatuteCard(row) {
+    const card = document.createElement('article'); card.className = 'lr-jcard';
+    const top = document.createElement('div'); top.className = 'lr-jcard-top';
+    addText(top, 'h2', row.name || 'Untitled statute', 'lr-jcard-title');
+    const pillText = [row.short_name, row.year].filter(Boolean).join(' · ');
+    if (pillText) addText(top, 'span', pillText, 'lr-citation-pill');
+    card.append(top);
+
+    const chipRow = document.createElement('div'); chipRow.className = 'lr-chip-row';
+    if (row.jurisdiction) addText(chipRow, 'span', row.jurisdiction, 'lr-chip');
+    if (row.verification_status) {
+      const verified = row.verification_status === 'verified';
+      addText(chipRow, 'span', verified ? 'Verified' : row.verification_status, `lr-verify-badge ${verified ? 'is-verified' : 'is-other'}`);
+    }
+    card.append(chipRow);
+
+    const actions = document.createElement('div'); actions.className = 'lr-jcard-actions';
+    const viewHref = safeUrl(row.pdf_url) || safeUrl(row.source_url);
+    if (viewHref) {
+      const viewLink = document.createElement('a');
+      viewLink.className = 'lr-btn lr-btn-primary'; viewLink.textContent = 'View Statute';
+      viewLink.href = viewHref; viewLink.target = '_blank'; viewLink.rel = 'noopener noreferrer'; viewLink.referrerPolicy = 'no-referrer';
+      actions.append(viewLink);
+    }
+    const refText = [row.short_name || row.name, row.year].filter(Boolean).join(' ');
+    if (refText) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button'; copyBtn.className = 'lr-btn lr-btn-ghost'; copyBtn.textContent = 'Copy Reference';
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(refText); } catch (e) { /* clipboard unavailable — silently ignore */ }
+        copyBtn.textContent = 'Copied ✓'; copyBtn.dataset.copied = 'true';
+        setTimeout(() => { copyBtn.textContent = 'Copy Reference'; delete copyBtn.dataset.copied; }, 1800);
+      });
+      actions.append(copyBtn);
+    }
+    if (actions.children.length) card.append(actions);
+    resultsEl.append(card);
+    return card;
+  }
+
+  // Structured version-history card — used only for kind==='versions'. Reads
+  // only fields already in the existing select(); the "View section
+  // snapshots" <details>/load-button feature is unchanged and still
+  // appended by the caller exactly as before.
+  function renderVersionCard(r) {
+    const card = document.createElement('article'); card.className = 'lr-jcard';
+    const top = document.createElement('div'); top.className = 'lr-jcard-top';
+    addText(top, 'h2', r.statute?.short_name || r.statute?.name || 'Statute', 'lr-jcard-title');
+    const pillText = [r.version_label, r.effective_from ? `from ${r.effective_from}` : null].filter(Boolean).join(' · ');
+    if (pillText) addText(top, 'span', pillText, 'lr-citation-pill');
+    card.append(top);
+
+    const chipRow = document.createElement('div'); chipRow.className = 'lr-chip-row';
+    if (r.status) addText(chipRow, 'span', r.status, 'lr-chip');
+    if (r.effective_to) addText(chipRow, 'span', `through ${r.effective_to}`, 'lr-chip');
+    card.append(chipRow);
+
+    let changeBlock = null;
+    if (r.change_summary) {
+      changeBlock = addText(card, 'p', r.change_summary, 'lr-jcard-summary');
+      changeBlock.hidden = true;
+    }
+
+    const actions = document.createElement('div'); actions.className = 'lr-jcard-actions';
+    if (changeBlock) {
+      const changeBtn = document.createElement('button');
+      changeBtn.type = 'button'; changeBtn.className = 'lr-btn lr-btn-secondary'; changeBtn.textContent = 'View Changes';
+      changeBtn.addEventListener('click', () => {
+        changeBlock.hidden = !changeBlock.hidden;
+        changeBtn.textContent = changeBlock.hidden ? 'View Changes' : 'Hide Changes';
+      });
+      actions.append(changeBtn);
+    }
+    const refText = [r.statute?.short_name || r.statute?.name, r.version_label].filter(Boolean).join(' · ');
+    if (refText) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button'; copyBtn.className = 'lr-btn lr-btn-ghost'; copyBtn.textContent = 'Copy Reference';
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(refText); } catch (e) { /* clipboard unavailable — silently ignore */ }
+        copyBtn.textContent = 'Copied ✓'; copyBtn.dataset.copied = 'true';
+        setTimeout(() => { copyBtn.textContent = 'Copy Reference'; delete copyBtn.dataset.copied; }, 1800);
+      });
+      actions.append(copyBtn);
+    }
+    const sourceHref = safeUrl(r.source_url);
+    if (sourceHref) {
+      const sourceLink = document.createElement('a');
+      sourceLink.className = 'lr-btn lr-btn-ghost'; sourceLink.textContent = 'Official Source ↗';
+      sourceLink.href = sourceHref; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; sourceLink.referrerPolicy = 'no-referrer';
+      actions.append(sourceLink);
+    }
+    if (actions.children.length) card.append(actions);
+    resultsEl.append(card);
+    return card;
+  }
+
   function showEmpty(text) {
     const empty = document.createElement('div'); empty.className = 'lr-empty'; empty.textContent = text; resultsEl.append(empty);
   }
@@ -446,7 +574,7 @@
         const total = count ?? (data || []).length;
         const pageCount = Math.max(1, Math.ceil(total / STATUTE_PAGE_SIZE));
         statutePage = Math.min(page, pageCount - 1);
-        (data || []).forEach(row => renderCard({title:row.name, meta:[row.short_name,row.year,row.jurisdiction].filter(Boolean).join(' · '), sourceUrl:row.source_url, pdfUrl:row.pdf_url, verificationStatus:row.verification_status}));
+        (data || []).forEach(row => renderStatuteCard(row));
         const firstShown = total ? offset + 1 : 0;
         const lastShown = offset + (data || []).length;
         const scope = selectedJurisdiction === 'all' ? 'all jurisdictions' : selectedJurisdiction === 'provincial' ? 'all provinces' : selectedJurisdiction;
@@ -461,8 +589,8 @@
         const {data,error}=await supabase.from('statute_versions').select('id,version_label,status,effective_from,effective_to,change_summary,source_url,statute:statutes(name,short_name)').eq('is_published',true).eq('verification_status','verified').order('effective_from',{ascending:false}).limit(100);
         if(error)throw error;
         const rows=(data||[]).filter(r=>!term||`${r.statute?.name||''} ${r.statute?.short_name||''} ${r.version_label} ${r.change_summary||''}`.toLowerCase().includes(term.toLowerCase()));
-        rows.forEach(r=>{const card=renderCard({title:`${r.statute?.short_name||r.statute?.name||'Statute'} · ${r.version_label}`,meta:[r.status,r.effective_from?`from ${r.effective_from}`:'effective date not entered',r.effective_to?`through ${r.effective_to}`:''].filter(Boolean).join(' · '),summary:r.change_summary,sourceUrl:r.source_url});const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='View section snapshots';details.append(summary);const loadButton=document.createElement('button');loadButton.type='button';loadButton.textContent='Load published sections';const content=document.createElement('div');loadButton.addEventListener('click',async()=>{loadButton.disabled=true;loadButton.textContent='Loading…';try{const result=await supabase.from('statute_section_versions').select('section_number,heading,full_text,source_citation').eq('statute_version_id',r.id).order('section_number').limit(1000);if(result.error)throw result.error;content.replaceChildren();if(!result.data?.length){const p=document.createElement('p');p.textContent='No section snapshots are available for this version.';content.append(p)}else result.data.forEach(section=>{const article=document.createElement('article');article.className='lr-card';addText(article,'h3',`Section ${section.section_number}${section.heading?`: ${section.heading}`:''}`);if(section.source_citation)addText(article,'p',section.source_citation,'lr-meta');if(section.full_text)addText(article,'p',section.full_text);content.append(article)});loadButton.textContent='Sections loaded'}catch(e){loadButton.textContent='Could not load sections';console.error(e)}finally{loadButton.disabled=false}});details.append(loadButton,content);card.append(details)});
-        statusEl.textContent=`${rows.length} verified statute version(s) found.`;
+        const vPage = renderClientPaginated(rows, 'versions', r=>{const card=renderVersionCard(r);const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='View section snapshots';details.append(summary);const loadButton=document.createElement('button');loadButton.type='button';loadButton.textContent='Load published sections';const content=document.createElement('div');loadButton.addEventListener('click',async()=>{loadButton.disabled=true;loadButton.textContent='Loading…';try{const result=await supabase.from('statute_section_versions').select('section_number,heading,full_text,source_citation').eq('statute_version_id',r.id).order('section_number').limit(1000);if(result.error)throw result.error;content.replaceChildren();if(!result.data?.length){const p=document.createElement('p');p.textContent='No section snapshots are available for this version.';content.append(p)}else result.data.forEach(section=>{const article=document.createElement('article');article.className='lr-card';addText(article,'h3',`Section ${section.section_number}${section.heading?`: ${section.heading}`:''}`);if(section.source_citation)addText(article,'p',section.source_citation,'lr-meta');if(section.full_text)addText(article,'p',section.full_text);content.append(article)});loadButton.textContent='Sections loaded'}catch(e){loadButton.textContent='Could not load sections';console.error(e)}finally{loadButton.disabled=false}});details.append(loadButton,content);card.append(details)});
+        statusEl.textContent=`Showing ${vPage.total ? vPage.start + 1 : 0}–${vPage.end} of ${vPage.total} verified statute version(s). Page ${vPage.page + 1} of ${vPage.pageCount}.`;
         if(!rows.length)showEmpty('No published, verified version history is available yet. Existing statute records were not rewritten.');
       } else if (kind === 'judgments') {
         const legacy = supabase.from('case_law_references').select('citation_text,case_title,court,year,source_url,verification_status').eq('verification_status','verified').limit(100);
@@ -471,8 +599,8 @@
         if (oldResult.error) throw oldResult.error;
         const rows = [...(oldResult.data || []).map(r => ({...r, source:'existing'})), ...(newResult.error ? [] : (newResult.data || []).map(r => ({...r, source:'new'})))];
         const matches = term ? rows.filter(r => `${r.citation_text || ''} ${r.case_title || ''} ${r.court || r.court_label || ''}`.toLowerCase().includes(term.toLowerCase())) : rows;
-        matches.forEach(r => renderJudgmentCard(r));
-        statusEl.textContent = `${matches.length} verified judgment reference${matches.length === 1 ? '' : 's'} found.`;
+        const jPage = renderClientPaginated(matches, 'judgments', r => renderJudgmentCard(r));
+        statusEl.textContent = `Showing ${jPage.total ? jPage.start + 1 : 0}–${jPage.end} of ${jPage.total} verified judgment reference${jPage.total === 1 ? '' : 's'}. Page ${jPage.page + 1} of ${jPage.pageCount}.`;
         if (!matches.length) showEmpty(newResult.error ? 'No verified judgment reference is currently available. The expanded judgment table will appear after its proposed Phase 1 migration is approved and applied.' : 'No matching verified judgment record is currently available.');
       } else {
         let query = supabase.from('legal_glossary_terms').select('id,term,normalized_term,topic,jurisdiction,source_url').eq('status','published').eq('is_published',true).eq('verification_status','verified').order('normalized_term').limit(1000);
@@ -488,11 +616,11 @@
           for (const r of chunkResults) { if (r.error) throw r.error; defs.push(...(r.data || [])); }
         }
         resultsEl.className = 'lr-glossary-grid';
-        (data || []).forEach(row => { const def = defs.find(d => d.term_id === row.id); renderGlossaryCard(row, def); });
-        const count = (data || []).length;
+        const gPage = renderClientPaginated(data || [], 'glossary', row => { const def = defs.find(d => d.term_id === row.id); renderGlossaryCard(row, def); });
+        const count = gPage.total;
         statusEl.textContent = '';
         glossaryCountEl.hidden = false;
-        glossaryCountEl.innerHTML = `<span class="lr-count">${count}</span> verified glossary term${count === 1 ? '' : 's'}${glossaryLetter ? ` starting with "${glossaryLetter}"` : ''}${term ? ` matching "${term}"` : ''}.`;
+        glossaryCountEl.innerHTML = `<span class="lr-count">${count}</span> verified glossary term${count === 1 ? '' : 's'}${glossaryLetter ? ` starting with "${glossaryLetter}"` : ''}${term ? ` matching "${term}"` : ''} — showing ${count ? gPage.start + 1 : 0}–${gPage.end}, page ${gPage.page + 1} of ${gPage.pageCount}.`;
         if (!count) showEmpty('No matching published, verified glossary terms are currently available.');
       }
     } catch (error) {
@@ -505,14 +633,16 @@
     kind = button.dataset.kind;
     tabButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     if (kind === 'glossary') { glossaryLetter = null; [...alphaEl.children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === 'All'))); }
+    clientPage[kind] = 0;
     load();
   }));
   searchInput.addEventListener('input', () => {
+    if (clientPage[kind] !== undefined) clientPage[kind] = 0;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(load, 250);
   });
-  document.getElementById('search-form').addEventListener('submit', event => { event.preventDefault(); load(); });
-  languageSelect.addEventListener('change', () => { if (kind === 'glossary') load(); });
+  document.getElementById('search-form').addEventListener('submit', event => { event.preventDefault(); if (clientPage[kind] !== undefined) clientPage[kind] = 0; load(); });
+  languageSelect.addEventListener('change', () => { if (kind === 'glossary') { clientPage.glossary = 0; load(); } });
   jurisdictionSelect.addEventListener('change', () => { selectedJurisdiction = jurisdictionSelect.value; load(); });
   // Nav dropdown links (e.g. /legal-research#judgments) select the matching tab on load.
   (function applyHashTab() {
