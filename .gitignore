@@ -1,3 +1,8 @@
 node_modules/
 .DS_Store
 npm-debug.log*
+
+# Parallel case-law intake scratch output — never committed
+data/pcl-auto-*.json
+data/pcl-bulk-*.json
+*.report.json
