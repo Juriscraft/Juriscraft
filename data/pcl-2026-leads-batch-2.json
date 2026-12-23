@@ -1,0 +1,36 @@
+[
+  {
+    "case_title": "Commissioner Inland Revenue, Okara Zone, Regional Tax Office, Sahiwal vs M/s Bano Feeds (Pvt.) Limited, Pakpattan",
+    "citation": "2026 LHC 6301",
+    "case_number": "ITR No.108 of 2025",
+    "court": "Lahore High Court",
+    "decision_date": "2026-09-21",
+    "bench": "Sultan Tanvir Ahmad, Muhammad Sajid Mehmood Sethi",
+    "source_url": "https://pakistancaselaw.com/case/236844",
+    "pdf_url": null,
+    "headnotes": "income tax audit, best judgment assessment, non-production of records, unexplained income, amended assessment, reference application, Section 177 Income Tax Ordinance 2001, Section 122, Section 111",
+    "summary_short": "LHC: where a taxpayer fails to produce audit records, Section 177(10) read with s.121 Income Tax Ordinance 2001 is the required route and cannot be bypassed via a direct s.122(1) amended assessment, even though 'may' in s.177(10) is directory.",
+    "summary_detailed": "This reference application under Section 133 of the Income Tax Ordinance, 2001 challenged an order of the Appellate Tribunal Inland Revenue, which had deleted an ex-parte amended assessment framed under Section 122(1). The core legal questions revolved around whether the Assessing Officer was legally bound to proceed under Section 177(10) read with Section 121 upon the taxpayer's failure to produce audit records, whether the word 'may' in Section 177(10) is directory or mandatory, and whether a separate notice under Section 111 had been duly issued in light of the Supreme Court's ruling in Millat Tractors' case. The Lahore High Court held that where a taxpayer fails to produce the requisite record during audit, the specific statutory mechanism under Section 177(10) read with Section 121 is attracted, which cannot be bypassed by resorting to Section 122(1), notwithstanding that the word 'may' in Section 177(10) confers a directory discretion. The Court also held that the Tribunal's finding regarding the absence of a separate notice under Section 111 was contrary to the assessment record. The reference application was answered partly in favour of the taxpayer and partly in favour of the department, upholding the Tribunal's ultimate decision to delete the assessment while setting aside its erroneous factual finding on Section 111 notices.",
+    "holding": "Reference application answered partly in favour of the taxpayer and partly in favour of the department; Tribunal's deletion of the assessment upheld, but its finding on absence of a s.111 notice set aside as contrary to the record.",
+    "ratio": "A specific statutory mechanism (s.177(10) read with s.121) for non-production of audit records cannot be bypassed by resorting to the general amended-assessment power under s.122(1), even where the enabling word ('may') is itself directory rather than mandatory.",
+    "raw_text": null,
+    "verification_status": "not_yet_verified"
+  },
+  {
+    "case_title": "Raheela Zaheer vs Additional District Judge West Islamabad",
+    "citation": "2026 YLR 1458",
+    "case_number": "Writ Petition No. 2820 of 2025",
+    "court": "Islamabad High Court",
+    "decision_date": "2025-11-03",
+    "bench": "Muhammad Azam Khan",
+    "source_url": "https://pakistancaselaw.com/case/234687",
+    "pdf_url": null,
+    "headnotes": "custody of minor, hizanat, welfare of the minor, mother's remarriage, compromise deed, continuity of care, Guardians and Wards Act 1890, Article 199",
+    "summary_short": "Islamabad HC restores custody to the mother: a mother's remarriage does not automatically disqualify her from hizanat, a private compromise deed cannot bind the court, and welfare of the minor (plus continuity of care) overrides both.",
+    "summary_detailed": "This writ petition under Article 199 of the Constitution of Pakistan challenged the concurrent judgments of the family and appellate courts which had granted custody of a minor daughter to the father based on a pre-existing private compromise deed and the mother's subsequent remarriage. The Islamabad High Court examined whether a compromise deed and a mother's remarriage can override the principle of the welfare of the minor. The court held that the welfare of the minor is the paramount and overriding consideration in all custody matters, that a private compromise between parents or their relatives cannot bind the court or curtail its discretion, and that a mother's remarriage does not ipso facto operate as an absolute disqualification or bar to her right of custody (hizanat). Applying the doctrine of continuity of care, the court ruled that uprooting a child from the continuous care of the primary caregiver since birth without compelling proof of detriment is impermissible. Consequently, the impugned judgments were set aside, and custody was restored to the mother with revised visitation rights for the father.",
+    "holding": "Petition allowed; impugned judgments of the family and appellate courts set aside; custody restored to the mother, with revised visitation rights for the father.",
+    "ratio": "A mother's remarriage does not automatically disqualify her from custody (hizanat); a private inter-parental compromise deed cannot bind the court's discretion; welfare of the minor, informed by the doctrine of continuity of care, remains the paramount and overriding consideration.",
+    "raw_text": null,
+    "verification_status": "not_yet_verified"
+  }
+]
