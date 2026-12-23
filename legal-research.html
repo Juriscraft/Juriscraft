@@ -67,6 +67,35 @@
     .lr-pdf-preview summary{padding:12px 14px;cursor:pointer;font-weight:650;color:var(--lr-accent)}
     .lr-pdf-preview iframe{display:block;width:100%;height:min(72vh,760px);min-height:440px;border:0;background:#e9eef4}
     @media(max-width:700px){.lr-pdf-preview iframe{height:65vh;min-height:360px}}
+
+    /* ---- Judgment & Glossary cards (additive — does not change .lr-card used by Statutes/Versions) ---- */
+    .lr-jcard{background:var(--lr-card);border:1px solid var(--lr-line);border-radius:14px;padding:18px 20px;box-shadow:0 3px 12px #15253a08;display:flex;flex-direction:column;gap:10px}
+    .lr-jcard-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+    .lr-jcard-title{font-size:1.12rem;font-weight:650;margin:0;line-height:1.35;color:var(--lr-ink)}
+    .lr-citation-pill{display:inline-flex;align-items:center;white-space:nowrap;font-size:.8rem;font-weight:700;letter-spacing:.01em;color:var(--lr-accent);background:var(--accent-soft,#eef6f3);border:1px solid var(--lr-line);border-radius:999px;padding:5px 12px}
+    .lr-chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:0}
+    .lr-chip{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--lr-muted);background:var(--lr-soft);border:1px solid var(--lr-line);border-radius:999px;padding:4px 10px}
+    .lr-verify-badge{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:650;border-radius:999px;padding:4px 10px}
+    .lr-verify-badge.is-verified{color:#0f5132;background:#e7f4ec;border:1px solid #bfe3cc}
+    .lr-verify-badge.is-other{color:var(--lr-muted);background:var(--lr-soft);border:1px solid var(--lr-line)}
+    .lr-verify-badge::before{content:"●";font-size:.6rem}
+    .lr-jcard-summary{background:var(--lr-soft);border-radius:10px;padding:12px 14px;line-height:1.65;font-size:.95rem;color:var(--lr-ink);margin:0}
+    .lr-jcard-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+    .lr-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:var(--radius-sm,8px);padding:8px 14px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;text-decoration:none;border:1px solid transparent}
+    .lr-btn-primary{background:var(--lr-accent);color:#fff}
+    .lr-btn-primary:hover{filter:brightness(1.06)}
+    .lr-btn-secondary{background:white;color:var(--lr-ink);border-color:var(--lr-line)}
+    .lr-btn-secondary:hover{background:var(--lr-soft)}
+    .lr-btn-ghost{background:transparent;color:var(--lr-muted);border-color:var(--lr-line)}
+    .lr-btn-ghost[aria-disabled="true"]{opacity:.4;cursor:not-allowed;pointer-events:none}
+    .lr-btn[data-copied="true"]{background:#e7f4ec;color:#0f5132;border-color:#bfe3cc}
+    .lr-jcard-expand{border-top:1px dashed var(--lr-line);margin-top:2px;padding-top:10px;font-size:.92rem;line-height:1.6;color:var(--lr-ink)}
+    .lr-glossary-grid .lr-gcard{display:flex;flex-direction:column;gap:9px}
+    .lr-gcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .lr-gcard-term{font-size:1.05rem;font-weight:650;margin:0}
+    .lr-alpha-tag{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--lr-ink);color:#fff;font-size:.78rem;font-weight:700}
+    .lr-gcard-def{line-height:1.6;font-size:.92rem;color:var(--lr-ink);margin:0}
+    @media(max-width:700px){.lr-jcard-top{flex-direction:column}.lr-jcard-actions{gap:6px}.lr-btn{flex:1 1 auto;justify-content:center}}
   </style>
   <link rel="stylesheet" href="/styles/jc-global.css">
   <link rel="stylesheet" href="/styles/jc-surface-polish.css">
@@ -267,6 +296,119 @@
     return card;
   }
 
+  // Structured judgment card — used only for kind==='judgments'. Reads only
+  // fields already selected above (no new query); does not touch renderCard(),
+  // which Statutes/Versions still use unchanged.
+  function renderJudgmentCard(r) {
+    const card = document.createElement('article'); card.className = 'lr-jcard';
+    const top = document.createElement('div'); top.className = 'lr-jcard-top';
+    addText(top, 'h2', r.case_title || r.citation_text || 'Untitled judgment', 'lr-jcard-title');
+    if (r.citation_text) addText(top, 'span', r.citation_text, 'lr-citation-pill');
+    card.append(top);
+
+    const chipRow = document.createElement('div'); chipRow.className = 'lr-chip-row';
+    const court = r.court || r.court_label;
+    if (court) addText(chipRow, 'span', court, 'lr-chip');
+    const dateLabel = r.decision_date ? new Date(r.decision_date).toLocaleDateString('en-GB',{year:'numeric',month:'short',day:'numeric'}) : (r.year || '');
+    if (dateLabel) addText(chipRow, 'span', dateLabel, 'lr-chip');
+    const verified = r.verification_status === 'verified';
+    const vBadge = addText(chipRow, 'span', verified ? 'Verified' : (r.verification_status || 'Unverified'), `lr-verify-badge ${verified ? 'is-verified' : 'is-other'}`);
+    if (verified && r.is_published) vBadge.textContent = 'Verified · Published';
+    card.append(chipRow);
+
+    if (r.summary) {
+      const summaryBlock = addText(card, 'p', r.summary, 'lr-jcard-summary');
+      summaryBlock.hidden = true; // revealed by the "Case Summary" button below
+    }
+
+    const actions = document.createElement('div'); actions.className = 'lr-jcard-actions';
+
+    // Primary — only rows from case_law_judgments (r.id present) have a reader page.
+    if (r.id) {
+      const readLink = document.createElement('a');
+      readLink.className = 'lr-btn lr-btn-primary';
+      readLink.href = `/case-law-reader.html?id=${encodeURIComponent(r.id)}`;
+      readLink.textContent = 'Read Full Judgment';
+      actions.append(readLink);
+    }
+
+    if (r.summary) {
+      const summaryBtn = document.createElement('button');
+      summaryBtn.type = 'button'; summaryBtn.className = 'lr-btn lr-btn-secondary';
+      summaryBtn.textContent = 'Case Summary';
+      summaryBtn.addEventListener('click', () => {
+        const block = card.querySelector('.lr-jcard-summary');
+        block.hidden = !block.hidden;
+        summaryBtn.textContent = block.hidden ? 'Case Summary' : 'Hide Summary';
+      });
+      actions.append(summaryBtn);
+    }
+
+    const officialHref = safeUrl(r.pdf_url) || safeUrl(r.source_url);
+    const sourceBtn = document.createElement(officialHref ? 'a' : 'span');
+    sourceBtn.className = 'lr-btn lr-btn-ghost';
+    sourceBtn.textContent = 'Official Source ↗';
+    if (officialHref) { sourceBtn.href = officialHref; sourceBtn.target = '_blank'; sourceBtn.rel = 'noopener noreferrer'; sourceBtn.referrerPolicy = 'no-referrer'; }
+    else { sourceBtn.setAttribute('aria-disabled', 'true'); sourceBtn.title = 'No source link on file for this record yet'; }
+    actions.append(sourceBtn);
+
+    if (r.citation_text) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button'; copyBtn.className = 'lr-btn lr-btn-ghost';
+      copyBtn.textContent = 'Copy Citation';
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(r.citation_text); } catch (e) { /* clipboard unavailable — silently ignore */ }
+        copyBtn.textContent = 'Copied ✓'; copyBtn.dataset.copied = 'true';
+        setTimeout(() => { copyBtn.textContent = 'Copy Citation'; delete copyBtn.dataset.copied; }, 1800);
+      });
+      actions.append(copyBtn);
+    }
+    card.append(actions);
+    resultsEl.append(card);
+    return card;
+  }
+
+  // Structured glossary card — used only for kind==='glossary'.
+  function renderGlossaryCard(row, def) {
+    const card = document.createElement('article'); card.className = 'lr-jcard lr-gcard';
+    const top = document.createElement('div'); top.className = 'lr-gcard-top';
+    addText(top, 'h2', row.term || 'Untitled term', 'lr-gcard-term');
+    const letter = (row.normalized_term || row.term || '?').trim().charAt(0).toUpperCase();
+    addText(top, 'span', letter, 'lr-alpha-tag');
+    card.append(top);
+
+    const chipRow = document.createElement('div'); chipRow.className = 'lr-chip-row';
+    if (row.topic) addText(chipRow, 'span', row.topic, 'lr-chip');
+    if (row.jurisdiction) addText(chipRow, 'span', row.jurisdiction, 'lr-chip');
+    card.append(chipRow);
+
+    const definitionText = def?.definition || 'No verified definition is currently available in the selected language.';
+    addText(card, 'p', definitionText, 'lr-gcard-def');
+
+    const actions = document.createElement('div'); actions.className = 'lr-jcard-actions';
+    if (def?.definition) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button'; copyBtn.className = 'lr-btn lr-btn-ghost';
+      copyBtn.textContent = 'Copy Definition';
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(def.definition); } catch (e) { /* clipboard unavailable — silently ignore */ }
+        copyBtn.textContent = 'Copied ✓'; copyBtn.dataset.copied = 'true';
+        setTimeout(() => { copyBtn.textContent = 'Copy Definition'; delete copyBtn.dataset.copied; }, 1800);
+      });
+      actions.append(copyBtn);
+    }
+    const officialHref = safeUrl(def?.source_url || row.source_url);
+    if (officialHref) {
+      const sourceLink = document.createElement('a');
+      sourceLink.className = 'lr-btn lr-btn-ghost'; sourceLink.textContent = 'Official Source ↗';
+      sourceLink.href = officialHref; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; sourceLink.referrerPolicy = 'no-referrer';
+      actions.append(sourceLink);
+    }
+    if (actions.children.length) card.append(actions);
+    resultsEl.append(card);
+    return card;
+  }
+
   function showEmpty(text) {
     const empty = document.createElement('div'); empty.className = 'lr-empty'; empty.textContent = text; resultsEl.append(empty);
   }
@@ -324,12 +466,12 @@
         if(!rows.length)showEmpty('No published, verified version history is available yet. Existing statute records were not rewritten.');
       } else if (kind === 'judgments') {
         const legacy = supabase.from('case_law_references').select('citation_text,case_title,court,year,source_url,verification_status').eq('verification_status','verified').limit(100);
-        const modern = supabase.from('case_law_judgments').select('citation_text,case_title,court_label,decision_date,summary,source_url,verification_status,is_published').eq('verification_status','verified').eq('is_published',true).order('decision_date',{ascending:false}).limit(100);
+        const modern = supabase.from('case_law_judgments').select('id,citation_text,case_title,court_label,decision_date,summary,source_url,pdf_url,verification_status,is_published').eq('verification_status','verified').eq('is_published',true).order('decision_date',{ascending:false}).limit(100);
         const [oldResult,newResult] = await Promise.all([legacy,modern]);
         if (oldResult.error) throw oldResult.error;
         const rows = [...(oldResult.data || []).map(r => ({...r, source:'existing'})), ...(newResult.error ? [] : (newResult.data || []).map(r => ({...r, source:'new'})))];
         const matches = term ? rows.filter(r => `${r.citation_text || ''} ${r.case_title || ''} ${r.court || r.court_label || ''}`.toLowerCase().includes(term.toLowerCase())) : rows;
-        matches.forEach(r => renderCard({title:r.case_title || r.citation_text, meta:[r.citation_text,r.court || r.court_label,r.year || (r.decision_date || '').slice(0,4)].filter(Boolean).join(' · '), summary:r.summary, sourceUrl:r.source_url}));
+        matches.forEach(r => renderJudgmentCard(r));
         statusEl.textContent = `${matches.length} verified judgment reference${matches.length === 1 ? '' : 's'} found.`;
         if (!matches.length) showEmpty(newResult.error ? 'No verified judgment reference is currently available. The expanded judgment table will appear after its proposed Phase 1 migration is approved and applied.' : 'No matching verified judgment record is currently available.');
       } else {
@@ -346,7 +488,7 @@
           for (const r of chunkResults) { if (r.error) throw r.error; defs.push(...(r.data || [])); }
         }
         resultsEl.className = 'lr-glossary-grid';
-        (data || []).forEach(row => { const def = defs.find(d => d.term_id === row.id); renderCard({title:row.term,meta:[row.topic,row.jurisdiction].filter(Boolean).join(' · '),summary:def?.definition || 'No verified definition is currently available in the selected language.',sourceUrl:def?.source_url || row.source_url}); });
+        (data || []).forEach(row => { const def = defs.find(d => d.term_id === row.id); renderGlossaryCard(row, def); });
         const count = (data || []).length;
         statusEl.textContent = '';
         glossaryCountEl.hidden = false;
