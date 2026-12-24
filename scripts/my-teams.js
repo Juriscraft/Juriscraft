@@ -6,6 +6,38 @@ let teams = [];
 let activeTeam = 0;
 let activeMember = 0;
 
+// Menu links (/my-teams#...) follow the JLSC Constitution: a team slug, or one tier of councils.
+const tier = (number) => (team) => (team.title || '').startsWith(`Tier ${number}:`);
+const GROUPS = {
+  'founding-team': (team) => team.slug === 'founding-team',
+  'national-council': (team) => team.slug === 'national-council',
+  'provincial-councils': tier(2),
+  'divisional-councils': tier(3),
+  'local-units': tier(4),
+  'campus-councils': tier(5),
+  'core-teams': (team) => team.slug.startsWith('core-'),
+};
+// Links published before the menu was renamed.
+const OLD_HASHES = {
+  'founders-co-founders': 'founding-team',
+  'founder-cabinets': 'founding-team',
+  'national-wide-cabinets': 'national-council',
+  'province-wise-cabinets': 'provincial-councils',
+  'province-chapters': 'provincial-councils',
+  'tehsil-level-cabinets': 'local-units',
+};
+
+function applyHash() {
+  const hash = window.location.hash.slice(1);
+  const key = OLD_HASHES[hash] || hash;
+  const matches = GROUPS[key] || ((team) => team.slug === key);
+  const index = key ? teams.findIndex(matches) : 0;
+  activeTeam = index === -1 && !GROUPS[key] ? 0 : index;
+  activeMember = 0;
+  renderTabs();
+  renderTeam();
+}
+
 function setSiteBranding(settings = {}) {
   const image = document.getElementById('site-logo-img');
   const fallback = document.getElementById('site-wordmark-text');
@@ -70,9 +102,10 @@ async function loadTeams() {
   if (error) { console.warn('site_teams load', error); status.textContent = 'The team directory is temporarily unavailable.'; return; }
   teams = (data || []).map((team) => ({ ...team, members: (team.site_team_members || []).filter((member) => member.is_published !== false).sort((a, b) => (a.sort_order - b.sort_order) || a.name.localeCompare(b.name)) }));
   status.textContent = teams.length ? `${teams.length} published team${teams.length === 1 ? '' : 's'}` : 'Profiles are being prepared';
-  renderTabs();
-  renderTeam();
+  applyHash();
 }
+
+window.addEventListener('hashchange', () => { if (teams.length) applyHash(); });
 
 document.addEventListener('keydown', (event) => {
   if (!teams.length || !content.contains(document.activeElement)) return;
