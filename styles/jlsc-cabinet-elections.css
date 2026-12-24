@@ -100,3 +100,10 @@
 @media(max-width:1050px){.jlsc-admin-election-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.jlsc-admin-fields,.jlsc-admin-filters{grid-template-columns:1fr}.jlsc-admin-fields label.wide{grid-column:auto}.jlsc-admin-app-heading{align-items:flex-start;flex-direction:column}.jlsc-election-admin .panel-head{flex-direction:column}}
 .jlsc-reg-docs{display:grid;justify-items:start;gap:6px;min-width:190px;max-width:300px}.jlsc-reg-docs .jlsc-reg-document-open{max-width:100%;white-space:normal;text-align:left;line-height:1.35}.jlsc-reg-docs .jlsc-reg-project-link{font-size:11px;font-weight:700}.jlsc-reg-project-description{max-width:280px;white-space:pre-wrap;overflow-wrap:anywhere}.jlsc-reg-doc-status{font-size:10px;max-width:280px;overflow-wrap:anywhere}
+/* Rules & guidelines (Terms) polish: numbered markers and a readable hover state,
+   no layout change — the grid/sticky-sidebar breakpoints above already cover mobile. */
+.jlsc-terms-article>section{position:relative;padding-left:clamp(40px,5vw,52px);transition:box-shadow .15s ease}
+.jlsc-terms-article>section:hover{box-shadow:0 4px 14px rgb(20 40 32 / 8%)}
+.jlsc-terms-article>section::before{content:counter(jlsc-term);counter-increment:jlsc-term;position:absolute;left:clamp(14px,2vw,18px);top:clamp(18px,2.5vw,26px);width:24px;height:24px;border-radius:50%;background:#eaf3ee;color:#2c6c54;font:700 12px/24px "Source Serif 4",Georgia,serif;text-align:center}
+.jlsc-terms-article{counter-reset:jlsc-term}
+@media(max-width:560px){.jlsc-terms-article>section{padding-left:16px}.jlsc-terms-article>section::before{position:static;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}}
