@@ -3,7 +3,7 @@
 // with an offline fallback page. Bump CACHE_VERSION on every static-asset change
 // to invalidate old caches.
 
-const CACHE_VERSION = "jc-v14-ai-briefing-compiler";
+const CACHE_VERSION = "jc-v15-admin-modal-fix";
 const STATIC_CACHE = `juriscraft-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -75,6 +75,25 @@ self.addEventListener("fetch", (event) => {
         .catch(() =>
           caches.match(req).then((cached) => cached || caches.match(OFFLINE_URL))
         )
+    );
+    return;
+  }
+
+  // Admin-panel JS/CSS and the public theme file change often and must never be
+  // served stale after a deploy: network-first, falling back to cache only when
+  // offline. (Fixes the "Add course" modal shipping stale JS behind a cached
+  // jc-public-theme.css / courses-admin-panel.js.)
+  if (/-admin(-panel)?\.js$/.test(url.pathname) || url.pathname === "/scripts/app-part2.js" || url.pathname.endsWith("/jc-public-theme.css")) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }
