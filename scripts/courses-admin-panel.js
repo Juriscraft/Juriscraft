@@ -62,11 +62,11 @@
     <div id="cc-admin-list"><div class="state-msg">Loading course catalog…</div></div>
   </div>
 </section>
-<div id="cc-modal" class="modal" hidden style="position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px">
-  <div style="background:var(--surface,#fff);border-radius:var(--radius,12px);max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:20px">
+<div id="cc-modal" class="modal" hidden style="position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px">
+  <div id="cc-modal-card" style="position:relative;background:var(--surface,#fff);border-radius:var(--radius,12px);max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:20px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <h4 id="cc-modal-title" style="margin:0">Add course</h4>
-      <button class="btn btn-ghost btn-sm" type="button" id="cc-modal-close">✕</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="cc-modal-close" style="position:relative;z-index:2001;pointer-events:auto" aria-label="Close">✕</button>
     </div>
     <div id="cc-preview" style="border:1px solid var(--border);border-radius:var(--radius,12px);padding:14px;margin-bottom:14px;max-width:280px">
       <span id="cc-preview-badge" style="display:inline-block;padding:3px 10px;border-radius:999px;background:var(--accent-soft,#eef);color:var(--accent,#335);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Open Track</span>
@@ -94,7 +94,7 @@
         <div class="field-group"><label>Poster image<input type="file" class="input" id="cc-poster-file" accept="image/*"></label></div>
         <div class="field-group"><label>Poster URL<input class="input" id="cc-poster-url" placeholder="https://…"></label></div>
       </div>
-      <div class="form-actions"><button class="btn btn-primary btn-sm" type="submit" id="cc-save-btn">Save course</button></div>
+      <div class="form-actions"><button class="btn btn-ghost btn-sm" type="button" id="cc-modal-cancel">Cancel</button><button class="btn btn-primary btn-sm" type="submit" id="cc-save-btn">Save course</button></div>
     </form>
   </div>
 </div>`);
@@ -130,6 +130,7 @@
     if (count) count.textContent = `${desc.length} / 200`;
   }
 
+  let ccPrevFocus = null;
   function openModal(row) {
     editingId = row ? row.id : null;
     document.querySelector('#cc-modal-title').textContent = row ? 'Edit course' : 'Add course';
@@ -146,9 +147,25 @@
     document.querySelector('#cc-poster-file').value = '';
     syncSemesterGate();
     updatePreview();
-    document.querySelector('#cc-modal').hidden = false;
+    ccPrevFocus = document.activeElement;
+    const modal = document.querySelector('#cc-modal');
+    modal.hidden = false;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    const status = document.querySelector('#cc-admin-status');
+    if (status) status.textContent = '';
+    setTimeout(() => document.querySelector('#cc-title')?.focus(), 0);
   }
-  function closeModal() { document.querySelector('#cc-modal').hidden = true; editingId = null; }
+  function closeModal() {
+    const modal = document.querySelector('#cc-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+    editingId = null;
+    if (ccPrevFocus && typeof ccPrevFocus.focus === 'function') ccPrevFocus.focus();
+    ccPrevFocus = null;
+  }
 
   function rowMarkup(r, idx, list) {
     const sem = r.track === 'llb_course' ? (r.semester_number || 'Open') : '—';
@@ -330,6 +347,16 @@
     if (wired) return; wired = true;
     document.querySelector('#cc-add-btn')?.addEventListener('click', () => openModal(null));
     document.querySelector('#cc-modal-close')?.addEventListener('click', closeModal);
+    document.querySelector('#cc-modal-cancel')?.addEventListener('click', closeModal);
+    // Backdrop click: only when the click lands on the backdrop itself, not the card inside it.
+    document.querySelector('#cc-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'cc-modal') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const modal = document.querySelector('#cc-modal');
+      if (modal && !modal.hidden) closeModal();
+    });
     document.querySelector('#cc-form')?.addEventListener('submit', saveForm);
     document.querySelector('#cc-track')?.addEventListener('change', () => { syncSemesterGate(); updatePreview(); });
     ['#cc-title', '#cc-desc', '#cc-sem', '#cc-cat'].forEach((sel) => document.querySelector(sel)?.addEventListener('input', updatePreview));
