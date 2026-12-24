@@ -181,3 +181,16 @@
   }
   #v-auth .auth-face { padding: 22px 18px; }
 }
+
+/* "Complete your profile" merged in as a third, non-flipping face in the same card
+   (requirement: no detached screen). It sits on the login face's plane, so show()
+   explicitly swaps display between the two; the CSS here only re-scopes the former
+   standalone #v-complete-profile view to fit inside the bounded, scrollable card. */
+#v-auth .completeprofile-panel { transform: none; }
+#v-auth #v-complete-profile { min-height: auto; padding: 0; background: none; }
+#v-auth #v-complete-profile .jc-complete-profile-card { grid-template-columns: 1fr; box-shadow: none; border: 0; border-radius: 0; }
+#v-auth #v-complete-profile .jc-profile-rail { border-radius: 18px; margin-bottom: 16px; }
+#v-auth .auth-wrapper.auth-wrapper-wide { width: min(680px, 100%); }
+@media (max-width: 760px) {
+  #v-auth .auth-wrapper.auth-wrapper-wide { width: 100%; }
+}
