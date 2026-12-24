@@ -2558,16 +2558,23 @@
             </div>
 
             <div id="su-lawyer-block" style="display:none">
-              <label class="upload-label">Face verification <span>(live camera check — required for lawyer accounts)</span></label>
-              <div class="jc-liveness-box">
-                <video id="su-liveness-video" autoplay muted playsinline style="width:100%;max-width:280px;border-radius:10px;background:#000"></video>
-                <canvas id="su-liveness-canvas" style="display:none"></canvas>
-                <div id="su-liveness-status" class="role-note" style="display:block;margin-top:6px">Press “Start camera”, look at the camera and blink twice.</div>
-                <div style="display:flex;gap:8px;margin-top:8px">
-                  <button type="button" class="btn btn-ghost btn-sm" id="su-liveness-start">Start camera</button>
-                  <button type="button" class="btn btn-primary btn-sm" id="su-liveness-capture" disabled>Capture &amp; verify</button>
-                </div>
+              <p class="jc-role-heading">Lawyer credentials</p>
+              <label class="upload-label" for="su-lawyer-bar-council">Bar Council / enrolling authority</label>
+              <div class="input-group">
+                <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+                <input type="text" id="su-lawyer-bar-council" placeholder=" " autocomplete="off" aria-label="Bar Council / enrolling authority">
+                <label for="su-lawyer-bar-council">Bar Council / enrolling authority</label>
               </div>
+              <label class="upload-label" for="su-lawyer-enrollment-id">Bar enrollment / licence number</label>
+              <div class="input-group">
+                <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+                <input type="text" id="su-lawyer-enrollment-id" placeholder=" " autocomplete="off" aria-label="Bar enrollment / licence number">
+                <label for="su-lawyer-enrollment-id">Bar enrollment / licence number</label>
+              </div>
+              <label class="upload-label" for="su-lawyer-credential-file">Bar Council ID / credential photo <span>(required for lawyer accounts)</span></label>
+              <input class="auth-file-input" type="file" id="su-lawyer-credential-file" accept="image/*">
+              <img id="su-lawyer-credential-preview" src="" alt="Credential photo preview" style="display:none;margin-top:8px;max-width:160px;border-radius:8px;border:1px solid var(--border,#d9e3e8)">
+              <span class="role-note" id="su-lawyer-credential-note" style="display:none"></span>
             </div>
             <label class="terms-check">
               <input type="checkbox" id="su-terms" required>
@@ -2585,29 +2592,8 @@
           </div>
           <p class="auth-switch">Already have an account? <a href="/login" data-auth-route-link="login">Sign in</a></p>
         </section>
-      </div>
-    </div>
-  </main>
-</div>
-
-<!-- ═══ VIEW: v-verify (public, no login — QR scan and manual ID lookup land here) ═══ -->
-<div id="v-verify" style="display:none;min-height:70vh;align-items:center;justify-content:center;padding:40px 16px">
-  <main id="verify-card" class="card detail-card" style="max-width:480px;width:100%;text-align:center;padding:clamp(22px,5vw,36px)">
-    <div style="font-size:34px;color:var(--accent);margin-bottom:8px" aria-hidden="true">✓</div>
-    <p class="eyebrow" style="margin:0 0 8px">PUBLIC RECORD CHECK</p>
-    <h2 style="font-size:clamp(24px,5vw,32px);margin:0 0 8px">Verify a certificate or ID card</h2>
-    <p class="panel-sub" style="margin:0 auto 22px;max-width:390px">Enter the unique verification ID printed on the record, or scan its QR code. No account is required.</p>
-    <form id="verify-form" style="display:flex;gap:8px;align-items:stretch;text-align:left" novalidate>
-      <label for="verify-id" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Unique verification ID</label>
-      <input id="verify-id" class="input" name="id" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. verification ID" aria-describedby="verify-help" required style="min-width:0;flex:1">
-      <button class="btn btn-primary" type="submit">Verify</button>
-    </form>
-    <p id="verify-help" class="panel-sub" style="font-size:12px;text-align:left;margin:8px 0 0">Verification checks Juris Craft Pakistan’s public verification record only.</p>
-    <div id="verify-result" aria-live="polite" style="margin-top:20px"></div>
-  </main>
-</div>
-
-<div id="v-complete-profile" style="display:none">
+        <section class="auth-face completeprofile-panel" id="auth-complete-profile-face" data-auth-face="complete-profile" aria-label="Complete your profile" aria-hidden="true" inert>
+<div id="v-complete-profile">
   <main class="jc-complete-profile-card">
     <aside class="jc-profile-rail">
       <div class="jc-profile-brand">
@@ -2707,18 +2693,22 @@
         </div>
 
         <div id="cp-lawyer-block" class="jc-role-fields" style="display:none">
-          <p class="jc-role-heading">Lawyer verification</p>
-          <p class="jc-role-description">Complete the live face check to continue setting up a lawyer profile.</p>
-          <label class="upload-label">Face verification <span>(required for lawyer accounts)</span></label>
-          <div class="jc-liveness-box">
-            <video id="cp-liveness-video" autoplay muted playsinline></video>
-            <canvas id="cp-liveness-canvas" style="display:none"></canvas>
-            <div id="cp-liveness-status" class="role-note" style="display:block;margin-top:6px">Press “Start camera”, look at the camera and blink twice.</div>
-            <div>
-              <button type="button" class="btn btn-ghost btn-sm" id="cp-liveness-start">Start camera</button>
-              <button type="button" class="btn btn-primary btn-sm" id="cp-liveness-capture" disabled>Capture &amp; verify</button>
-            </div>
+          <p class="jc-role-heading">Lawyer credentials</p>
+          <p class="jc-role-description">Add your bar details and a credential photo to continue setting up a lawyer profile.</p>
+          <label class="upload-label" for="cp-lawyer-bar-council">Bar Council / enrolling authority</label>
+          <div class="input-group">
+            <input type="text" id="cp-lawyer-bar-council" placeholder=" " autocomplete="off" aria-label="Bar Council / enrolling authority">
+            <label for="cp-lawyer-bar-council">Bar Council / enrolling authority</label>
           </div>
+          <label class="upload-label" for="cp-lawyer-enrollment-id">Bar enrollment / licence number</label>
+          <div class="input-group">
+            <input type="text" id="cp-lawyer-enrollment-id" placeholder=" " autocomplete="off" aria-label="Bar enrollment / licence number">
+            <label for="cp-lawyer-enrollment-id">Bar enrollment / licence number</label>
+          </div>
+          <label class="upload-label" for="cp-lawyer-credential-file">Bar Council ID / credential photo <span>(required for lawyer accounts)</span></label>
+          <input class="auth-file-input" type="file" id="cp-lawyer-credential-file" accept="image/*">
+          <img id="cp-lawyer-credential-preview" src="" alt="Credential photo preview" style="display:none;margin-top:8px;max-width:160px;border-radius:8px;border:1px solid var(--border,#d9e3e8)">
+          <span class="role-note" id="cp-lawyer-credential-note" style="display:none"></span>
         </div>
 
         <div id="cp-msg" class="auth-message" role="status" aria-live="polite"></div>
@@ -2726,6 +2716,28 @@
         <p class="jc-profile-footnote">You can update your profile details later from your account settings.</p>
       </form>
     </section>
+  </main>
+</div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══ VIEW: v-verify (public, no login — QR scan and manual ID lookup land here) ═══ -->
+<div id="v-verify" style="display:none;min-height:70vh;align-items:center;justify-content:center;padding:40px 16px">
+  <main id="verify-card" class="card detail-card" style="max-width:480px;width:100%;text-align:center;padding:clamp(22px,5vw,36px)">
+    <div style="font-size:34px;color:var(--accent);margin-bottom:8px" aria-hidden="true">✓</div>
+    <p class="eyebrow" style="margin:0 0 8px">PUBLIC RECORD CHECK</p>
+    <h2 style="font-size:clamp(24px,5vw,32px);margin:0 0 8px">Verify a certificate or ID card</h2>
+    <p class="panel-sub" style="margin:0 auto 22px;max-width:390px">Enter the unique verification ID printed on the record, or scan its QR code. No account is required.</p>
+    <form id="verify-form" style="display:flex;gap:8px;align-items:stretch;text-align:left" novalidate>
+      <label for="verify-id" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Unique verification ID</label>
+      <input id="verify-id" class="input" name="id" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. verification ID" aria-describedby="verify-help" required style="min-width:0;flex:1">
+      <button class="btn btn-primary" type="submit">Verify</button>
+    </form>
+    <p id="verify-help" class="panel-sub" style="font-size:12px;text-align:left;margin:8px 0 0">Verification checks Juris Craft Pakistan’s public verification record only.</p>
+    <div id="verify-result" aria-live="polite" style="margin-top:20px"></div>
   </main>
 </div>
 
@@ -3131,7 +3143,6 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js" defer></script>
 <script src="/scripts/app-part1.js"></script>
 <script src="/scripts/app-part2.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
