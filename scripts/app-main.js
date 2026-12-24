@@ -214,7 +214,7 @@ async function fixGrammarFor(ta, btn, status) {
 window.attachMicButtons = attachMicButtons;
 
 document.querySelectorAll(".yr").forEach(e => e.textContent = new Date().getFullYear());
-const VIEWS = { home: "#v-home", login: "#v-auth", signup: "#v-auth", dashboard: "#v-app", "complete-profile": "#v-complete-profile", privacy: "#v-privacy", terms: "#v-terms", verify: "#v-verify", about: "#v-about", services: "#v-services", contact: "#v-contact", "courses-public": "#v-courses-public", track: "#v-track" };
+const VIEWS = { home: "#v-home", login: "#v-auth", signup: "#v-auth", dashboard: "#v-app", "complete-profile": "#v-auth", privacy: "#v-privacy", terms: "#v-terms", verify: "#v-verify", about: "#v-about", services: "#v-services", contact: "#v-contact", "courses-public": "#v-courses-public", track: "#v-track" };
 
 // ---- Course tracks — single source of truth, verified directly against Supabase's
 // public.courses.track column, which is a Postgres enum (track_type) with exactly these
@@ -468,7 +468,7 @@ async function jcGalleryAdd(files) {
   if (skipped && !uploaded) return;
 }
 function show(name) {
-  const isAuth = name === "login" || name === "signup";
+  const isAuth = name === "login" || name === "signup" || name === "complete-profile";
   for (const [k, sel] of Object.entries(VIEWS)) {
     if (sel === "#v-auth") continue;
     const view = $(sel); if (view) view.style.display = (k === name) ? (k === "verify" ? "flex" : "block") : "none";
@@ -485,10 +485,19 @@ function show(name) {
       face.setAttribute("aria-hidden", active ? "false" : "true");
       face.inert = !active;
     });
+    // "Complete your profile" is a step inside the same login/signup card, not a
+    // separate full-page view — it sits on the same (unflipped) plane as the login
+    // face, so the login face must be explicitly hidden while it's active.
+    const loginFace = auth.querySelector('[data-auth-face="login"]');
+    const cpFace = auth.querySelector('[data-auth-face="complete-profile"]');
+    if (cpFace) cpFace.style.display = name === "complete-profile" ? "block" : "none";
+    if (loginFace) loginFace.style.display = name === "complete-profile" ? "none" : "";
+    const wrapper = $(".auth-wrapper");
+    if (wrapper) wrapper.classList.toggle("auth-wrapper-wide", name === "complete-profile");
   }
   const fab = $("#jk-fab");
   if (fab) fab.style.display = isAuth ? "none" : "";
-  if (isAuth) jcMountVisibleAuthCaptcha();
+  if (name === "login" || name === "signup") jcMountVisibleAuthCaptcha();
 }
 function jcCleanRoute() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -1403,94 +1412,45 @@ $("#su-institution-add-toggle")?.addEventListener("click", () => {
   }
 });
 
-// ---- Lawyer face-liveness verification (shared by the signup form "su-*" and the ----
-// post-OAuth "Complete your profile" form "cp-*"). Runs entirely client-side with
-// face-api.js (tiny models). Detects 2 blinks via eye-aspect-ratio (EAR) on the 68-point
-// face landmarks before allowing "Capture & verify". The captured frame + blink count are
-// held in memory until a session exists (signup: after signUp() returns one; complete-profile:
-// already signed in), then uploaded and recorded in identity_verifications for admin review.
-const JC_FACE_MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js-models@master";
-let jcLivenessModelsLoaded = false;
-function jcEar(pts) {
-  // pts: 6 landmark points for one eye, in order [p1..p6] per the standard EAR formula
-  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  return (d(pts[1], pts[5]) + d(pts[2], pts[4])) / (2 * d(pts[0], pts[3]));
-}
-function jcCreateLivenessController(prefix) {
-  const ctl = { stream: null, loopId: null, blinkCount: 0, eyesClosed: false, verified: false, blob: null };
-  const el = (suffix) => $(`#${prefix}-liveness-${suffix}`);
-  ctl.start = async () => {
-    const status = el("status");
-    try {
-      if (!jcLivenessModelsLoaded) {
-        if (status) status.textContent = "Loading face model…";
-        await faceapi.nets.tinyFaceDetector.loadFromUri(JC_FACE_MODEL_URL + "/tiny_face_detector");
-        await faceapi.nets.faceLandmark68TinyNet.loadFromUri(JC_FACE_MODEL_URL + "/face_landmark_68_tiny");
-        jcLivenessModelsLoaded = true;
-      }
-      const video = el("video");
-      ctl.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-      video.srcObject = ctl.stream;
-      ctl.blinkCount = 0; ctl.eyesClosed = false; ctl.verified = false; ctl.blob = null;
-      if (status) { status.style.color = ""; status.textContent = "Look at the camera and blink twice (0 of 2 blinks)."; }
-      const EAR_CLOSED = 0.21, EAR_OPEN = 0.25;
-      const loop = async () => {
-        if (!video.srcObject) return;
-        const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks(true);
-        if (det) {
-          const ear = (jcEar(det.landmarks.getLeftEye()) + jcEar(det.landmarks.getRightEye())) / 2;
-          if (!ctl.eyesClosed && ear < EAR_CLOSED) {
-            ctl.eyesClosed = true;
-          } else if (ctl.eyesClosed && ear > EAR_OPEN) {
-            ctl.eyesClosed = false;
-            ctl.blinkCount++;
-            if (status) status.textContent = `Blink detected (${Math.min(ctl.blinkCount, 2)} of 2 blinks)…`;
-            if (ctl.blinkCount >= 2 && !ctl.verified) {
-              ctl.verified = true;
-              if (status) { status.style.color = "var(--ok)"; status.textContent = "Liveness check passed — press “Capture & verify” to finish."; }
-              const cap = el("capture"); if (cap) cap.disabled = false;
-            }
-          }
-        }
-        ctl.loopId = requestAnimationFrame(loop);
-      };
-      loop();
-    } catch (e) {
-      if (status) { status.style.color = "var(--danger)"; status.textContent = "Could not access camera: " + (e.message || e); }
+// ---- Lawyer credential upload (shared by the signup form "su-*" and the ----
+// post-OAuth "Complete your profile" form "cp-*"). The live camera-capture / blink
+// liveness check has been removed; lawyer accounts now verify by uploading a clear
+// photo of their Bar Council credential, same as the student-card upload path.
+function jcWireCredentialPreview(prefix) {
+  const input = $(`#${prefix}-lawyer-credential-file`);
+  const preview = $(`#${prefix}-lawyer-credential-preview`);
+  const note = $(`#${prefix}-lawyer-credential-note`);
+  input?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (note) note.style.display = "none";
+    if (!file) { if (preview) preview.style.display = "none"; return; }
+    const err = jcValidateUploadFile(file);
+    if (err || !file.type.startsWith("image/")) {
+      if (note) { note.style.display = ""; note.style.color = "var(--danger)"; note.textContent = err || "Credential photo must be an image."; }
+      input.value = ""; if (preview) preview.style.display = "none"; return;
     }
-  };
-  ctl.stopCamera = () => {
-    if (ctl.loopId) cancelAnimationFrame(ctl.loopId);
-    if (ctl.stream) ctl.stream.getTracks().forEach(t => t.stop());
-    ctl.stream = null;
-  };
-  ctl.capture = async () => {
-    const video = el("video"), canvas = el("canvas"), status = el("status");
-    if (!ctl.verified || !video?.videoWidth) return;
-    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    canvas.getContext("2d").drawImage(video, 0, 0);
-    ctl.blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.9));
-    ctl.stopCamera();
-    if (status) { status.style.color = "var(--ok)"; status.textContent = "Face verified ✓ (" + ctl.blinkCount + " blinks detected)."; }
-    const startBtn = el("start"); if (startBtn) startBtn.textContent = "Restart camera";
-    const cap = el("capture"); if (cap) cap.disabled = true;
-  };
-  ctl.save = async (userId) => {
-    if (!ctl.blob) return;
-    const path = `${userId}/liveness-${Date.now()}.jpg`;
-    const up = await sb.storage.from("student-photos").upload(path, ctl.blob, { upsert: true, contentType: "image/jpeg" });
-    const selfieUrl = up.error ? null : sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
-    await sb.from("identity_verifications").insert({
-      user_id: userId, role: "lawyer", method: "face_liveness",
-      liveness_passed: true, blink_count: ctl.blinkCount, selfie_url: selfieUrl, status: "pending",
-    });
-  };
-  $(`#${prefix}-liveness-start`)?.addEventListener("click", ctl.start);
-  $(`#${prefix}-liveness-capture`)?.addEventListener("click", ctl.capture);
-  return ctl;
+    if (preview) { preview.src = URL.createObjectURL(file); preview.style.display = ""; }
+  });
 }
-const jcSuLiveness = jcCreateLivenessController("su");
-const jcCpLiveness = jcCreateLivenessController("cp");
+jcWireCredentialPreview("su");
+jcWireCredentialPreview("cp");
+async function jcSaveLawyerCredential(prefix, userId) {
+  const file = $(`#${prefix}-lawyer-credential-file`)?.files?.[0];
+  if (!file) return;
+  const path = `${userId}/lawyer-credential-${Date.now()}-${file.name}`;
+  const up = await sb.storage.from("student-photos").upload(path, file, { upsert: true });
+  const credentialUrl = up.error ? null : sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+  await sb.from("identity_verifications").insert({
+    user_id: userId, role: "lawyer", method: "document_upload",
+    liveness_passed: null, blink_count: null, selfie_url: credentialUrl, status: "pending",
+  });
+}
+function jcLawyerFieldsValid(prefix) {
+  const bar = $(`#${prefix}-lawyer-bar-council`)?.value.trim();
+  const enrollment = $(`#${prefix}-lawyer-enrollment-id`)?.value.trim();
+  const file = $(`#${prefix}-lawyer-credential-file`)?.files?.[0];
+  return Boolean(bar && enrollment && file);
+}
 
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
   const role = val("su-role") || "student";
@@ -1503,8 +1463,8 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
     const err = jcValidateUploadFile(studentCardFile);
     if (err || !studentCardFile.type.startsWith("image/")) { msg.style.color = "var(--danger)"; msg.textContent = err || "Student card photo must be an image."; return; }
   }
-  if (role === "lawyer" && (!jcSuLiveness.verified || !jcSuLiveness.blob)) {
-    msg.style.color = "var(--danger)"; msg.textContent = "Please complete the face verification (blink twice on camera) before creating a lawyer account."; return;
+  if (role === "lawyer" && !jcLawyerFieldsValid("su")) {
+    msg.style.color = "var(--danger)"; msg.textContent = "Please add your Bar Council name, enrollment number and a credential photo before creating a lawyer account."; return;
   }
   const captchaToken = await getAuthCaptchaToken("jc-signup-turnstile");
   const emailRedirectTo = JC_PUBLIC_ORIGIN + "/login";
@@ -1524,6 +1484,8 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
           institution_id: role === "student" ? institutionId : "",
           institution_pending_name: role === "student" ? institutionNew : "",
           student_id_number: role === "student" ? ($("#su-student-id")?.value.trim() || "") : "",
+          lawyer_bar_council: role === "lawyer" ? ($("#su-lawyer-bar-council")?.value.trim() || "") : "",
+          lawyer_enrollment_no: role === "lawyer" ? ($("#su-lawyer-enrollment-id")?.value.trim() || "") : "",
           manual_signup: "true",
         },
         captchaToken,
@@ -1540,7 +1502,7 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
         const up = await sb.storage.from("student-photos").upload(path, studentCardFile, { upsert: true });
         if (!up.error) patch.student_card_url = sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
       }
-      if (role === "lawyer") await jcSuLiveness.save(data.user.id);
+      if (role === "lawyer") await jcSaveLawyerCredential("su", data.user.id);
       if (Object.keys(patch).length) await sb.from("profiles").update(patch).eq("id", data.user.id);
       const pending = jcTakePendingPanel(); jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true }); return;
     }
@@ -1558,7 +1520,6 @@ $("#su-role")?.addEventListener("change", (e) => {
   if (block) block.style.display = (e.target.value === "student") ? "" : "none";
   const lawyerBlock = $("#su-lawyer-block");
   if (lawyerBlock) lawyerBlock.style.display = (e.target.value === "lawyer") ? "" : "none";
-  if (e.target.value !== "lawyer") jcSuLiveness.stopCamera();
 });
 
 // OAuth buttons share this handler for sign-in and first-time account creation.
@@ -1606,7 +1567,6 @@ $("#cp-role")?.addEventListener("change", (e) => {
   if (block) block.style.display = (e.target.value === "student") ? "" : "none";
   const lawyerBlock = $("#cp-lawyer-block");
   if (lawyerBlock) lawyerBlock.style.display = (e.target.value === "lawyer") ? "" : "none";
-  if (e.target.value !== "lawyer") jcCpLiveness.stopCamera();
 });
 $("#cp-cnic")?.addEventListener("input", (e) => { e.target.value = jcCnicFormat(e.target.value); });
 $("#cp-cnic")?.addEventListener("blur", (e) => {
@@ -1667,8 +1627,8 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
     const err = jcValidateUploadFile(studentCardFile);
     if (err || !studentCardFile.type.startsWith("image/")) { msg.style.color = "var(--danger)"; msg.textContent = err || "Student card photo must be an image."; return; }
   }
-  if (role === "lawyer" && (!jcCpLiveness.verified || !jcCpLiveness.blob)) {
-    msg.style.color = "var(--danger)"; msg.textContent = "Please complete the face verification (blink twice on camera) before continuing."; return;
+  if (role === "lawyer" && !jcLawyerFieldsValid("cp")) {
+    msg.style.color = "var(--danger)"; msg.textContent = "Please add your Bar Council name, enrollment number and a credential photo before continuing."; return;
   }
   const userId = session.user.id;
   const patch = {
@@ -1681,6 +1641,8 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
     institution_id: role === "student" ? (institutionId || null) : null,
     institution_pending_name: role === "student" ? (institutionNew || null) : null,
     student_id_number: role === "student" ? ($("#cp-student-id")?.value.trim() || null) : null,
+    lawyer_bar_council: role === "lawyer" ? ($("#cp-lawyer-bar-council")?.value.trim() || null) : null,
+    lawyer_enrollment_no: role === "lawyer" ? ($("#cp-lawyer-enrollment-id")?.value.trim() || null) : null,
     profile_completed: true,
   };
   const avatarFile = $("#cp-photo-file")?.files?.[0];
@@ -1696,7 +1658,7 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
     const up = await sb.storage.from("student-photos").upload(path, studentCardFile, { upsert: true });
     if (!up.error) patch.student_card_url = sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
   }
-  if (role === "lawyer") await jcCpLiveness.save(userId);
+  if (role === "lawyer") await jcSaveLawyerCredential("cp", userId);
   const r = await sb.from("profiles").update(patch).eq("id", userId);
   if (r.error) { msg.style.color = "var(--danger)"; msg.textContent = jcErrMsg(r.error); return; }
   jcProfileCompleted = true;
@@ -6691,6 +6653,8 @@ function jcIdCardLayout(branding) {
 }
 function cardHtml(rec, branding, photoUrl) {
   const typeLabel = { llb_student: "LL.B Student", judiciary_prep: "Judiciary Prep", verified_lawyer: "Verified Lawyer", teacher_staff: "Teacher / Staff", individual: "Individual / General Member" }[rec.card_type] || rec.card_type;
+  const isLawyerCard = rec.card_type === "verified_lawyer";
+  const cardKindLabel = isLawyerCard ? "Lawyer Card" : "Student Card";
   const L = jcIdCardLayout(branding);
   const logoMark = branding.logo_url
     ? `<img src="${esc(branding.logo_url)}" style="height:${L.logo_height}px;max-width:${L.logo_max_width}px;width:auto;display:block;object-fit:contain;background:transparent">`
@@ -6700,11 +6664,11 @@ function cardHtml(rec, branding, photoUrl) {
          ${logoMark}
          <span style="color:#FFFFFF;font-weight:700;font-size:17px;letter-spacing:.02em">${esc(branding.site_title || "JurisCraft AI")}</span>
        </div>
-       <span style="color:#D7C796;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase">Student ID Card</span>`;
+       <span style="color:#D7C796;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase">${esc(cardKindLabel)}</span>`;
   const headerHtml = L.logo_position === "center"
     ? `<div style="background:${esc(L.navy)};padding:14px 20px 12px;display:flex;flex-direction:column;align-items:center;gap:4px">
          <div style="display:flex;align-items:center;gap:8px">${logoMark}<span style="color:#FFFFFF;font-weight:700;font-size:17px;letter-spacing:.02em">${esc(branding.site_title || "JurisCraft AI")}</span></div>
-         <span style="color:#D7C796;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase">Student ID Card</span>
+         <span style="color:#D7C796;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase">${esc(cardKindLabel)}</span>
        </div>`
     : `<div style="background:${esc(L.navy)};padding:10px 14px;display:flex;align-items:center;justify-content:space-between">${headerInner}</div>`;
   return `
@@ -6717,7 +6681,9 @@ function cardHtml(rec, branding, photoUrl) {
          <div style="font-weight:700;font-size:13.5px;color:${esc(L.navy)}">${esc(rec.name || "")}</div>
          <div style="font-size:10.5px;color:${esc(L.gold)};text-transform:uppercase;letter-spacing:.04em;font-weight:600">${esc(typeLabel)}</div>
          <div style="font-size:11px;margin-top:4px">ID: <strong style="color:${esc(L.navy)}">${esc(rec.id_number)}</strong></div>
-         <div style="font-size:10px;color:var(--muted)">Valid until ${rec.valid_until ? new Date(rec.valid_until).toLocaleDateString() : "—"}</div>
+         ${isLawyerCard
+           ? `<div style="font-size:10px;color:var(--muted)">${esc(rec.lawyer_bar_council || "Bar Council")}${rec.lawyer_enrollment_no ? " · " + esc(rec.lawyer_enrollment_no) : ""}</div>`
+           : `<div style="font-size:10px;color:var(--muted)">Valid until ${rec.valid_until ? new Date(rec.valid_until).toLocaleDateString() : "—"}</div>`}
        </div>
        <div style="flex:0 0 auto;width:60px;display:flex;flex-direction:column;align-items:center;gap:3px">
          <div style="width:52px;height:52px;background:#FFFFFF;border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;padding:4px">
@@ -6732,7 +6698,7 @@ function cardHtml(rec, branding, photoUrl) {
        <div style="text-align:center">${branding.official_seal_url ? `<img src="${esc(branding.official_seal_url)}" style="height:32px;object-fit:contain">` : ""}<div>Official Seal</div></div>
      </div>
      <div style="padding:0 14px 6px;text-align:center;flex:0 0 auto">
-       <span style="font-size:7.5px;letter-spacing:.1em;color:var(--muted);font-weight:600">OFFICIAL STUDENT IDENTIFICATION</span>
+       <span style="font-size:7.5px;letter-spacing:.1em;color:var(--muted);font-weight:600">${isLawyerCard ? "OFFICIAL LAWYER IDENTIFICATION" : "OFFICIAL STUDENT IDENTIFICATION"}</span>
      </div>
    </div>`;
 }
@@ -6788,7 +6754,7 @@ async function initMyId() {
   const { data: cards } = await supabase.from("student_ids").select("*").eq("user_id", user.id).in("status", ["active", "pending_approval"]).order("issued_at", { ascending: false }).limit(1);
   const card = (cards || []).find(c => c.status === "active") || null;
   const pendingCard = !card ? (cards || []).find(c => c.status === "pending_approval") : null;
-  const { data: profile } = await supabase.from("profiles").select("full_name, avatar_url, whatsapp_number, cnic, member_id, fathers_name, student_id_number, default_event_category, role, institution_id, institution_pending_name, student_card_url").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("full_name, avatar_url, whatsapp_number, cnic, member_id, fathers_name, student_id_number, default_event_category, role, institution_id, institution_pending_name, student_card_url, lawyer_bar_council, lawyer_enrollment_no").eq("id", user.id).maybeSingle();
   if ($("#pe-name")) $("#pe-name").value = profile?.full_name || "";
   if ($("#pe-whatsapp")) $("#pe-whatsapp").value = profile?.whatsapp_number || "";
   if ($("#pe-cnic")) $("#pe-cnic").value = profile?.cnic || "";
@@ -6845,7 +6811,7 @@ async function initMyId() {
     if (pendingCard) { cardWrap.innerHTML = `<div class="state-msg" style="color:var(--warn)">Your ID Card (${esc(pendingCard.card_type)}) is under review by Admin — ID No. ${esc(pendingCard.id_number)}.</div>`; }
     else if (!card) { cardWrap.innerHTML = `<div class="state-msg">No active ID card yet — ask your administrator to issue one.</div>`; }
     else {
-      const rec = { ...card, name: profile?.full_name };
+      const rec = { ...card, name: profile?.full_name, lawyer_bar_council: profile?.lawyer_bar_council, lawyer_enrollment_no: profile?.lawyer_enrollment_no };
       cardWrap.innerHTML = cardHtml(rec, branding, card.photo_url || profile?.avatar_url) + `<div style="margin-top:10px"><button class="btn btn-sm" onclick="jcPrintCard(this)">Print / Save as PDF</button></div>`;
       renderQrInto($("#qr-" + card.id), verifyUrl(card.verify_token));
     }
@@ -8960,10 +8926,10 @@ async function loadIdvList() {
         ${statusBadge(r.status)}
       </div>
       <div class="idv-card-media">
-        ${r.selfie_url ? `<a href="${esc(r.selfie_url)}" target="_blank" rel="noopener"><img src="${esc(r.selfie_url)}" alt="Liveness selfie" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Liveness selfie</span>` : `<div class="idv-thumb idv-thumb-empty">No selfie</div>`}
+        ${r.selfie_url ? `<a href="${esc(r.selfie_url)}" target="_blank" rel="noopener"><img src="${esc(r.selfie_url)}" alt="${r.method === 'document_upload' ? 'Lawyer credential photo' : 'Liveness selfie'}" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">${r.method === 'document_upload' ? 'Credential photo' : 'Liveness selfie'}</span>` : `<div class="idv-thumb idv-thumb-empty">No photo</div>`}
         ${p.student_card_url ? `<a href="${esc(p.student_card_url)}" target="_blank" rel="noopener"><img src="${esc(p.student_card_url)}" alt="Student card" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Student card</span>` : `<div class="idv-thumb idv-thumb-empty">No document</div>`}
       </div>
-      <div class="panel-sub" style="margin:8px 0">Method: ${esc(r.method)} · Blinks detected: <strong>${esc(r.blink_count)}</strong> · Liveness passed: ${r.liveness_passed ? "Yes" : "No"} · Submitted ${new Date(r.created_at).toLocaleString()}</div>
+      <div class="panel-sub" style="margin:8px 0">Method: ${esc(r.method)}${r.method === "face_liveness" ? ` · Blinks detected: <strong>${esc(r.blink_count)}</strong> · Liveness passed: ${r.liveness_passed ? "Yes" : "No"}` : ""} · Submitted ${new Date(r.created_at).toLocaleString()}</div>
       ${r.notes ? `<div class="panel-sub">Note: ${esc(r.notes)}</div>` : ""}
       ${r.status === "pending" ? `
         <div class="form-actions">
