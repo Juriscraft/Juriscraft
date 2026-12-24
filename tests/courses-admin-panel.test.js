@@ -67,5 +67,20 @@ test('every write is verified with .select(\'id\') so a silent RLS rejection sur
 });
 
 test('service worker cache bumped for this phase', () => {
-  assert.match(readFileSync('sw.js', 'utf8'), /jc-v14-ai-briefing-compiler/);
+  assert.match(readFileSync('sw.js', 'utf8'), /jc-v15-admin-modal-fix/);
+});
+
+test('service worker serves admin-panel JS and the public theme CSS network-first, not cache-first', () => {
+  const sw = readFileSync('sw.js', 'utf8');
+  assert.ok(sw.includes('-admin(-panel)?\\.js$'), 'expected network-first regex for admin JS in sw.js');
+  assert.match(sw, /jc-public-theme\.css/);
+});
+
+test('"Add course" modal has a working close path: no inline display fighting [hidden], a Cancel button, Escape key, and backdrop click', () => {
+  const js = readFileSync('scripts/courses-admin-panel.js', 'utf8');
+  assert.doesNotMatch(js, /id="cc-modal"[^>]*display:flex/, 'inline display:flex on #cc-modal overrides the hidden attribute');
+  assert.match(js, /id="cc-modal-cancel"/);
+  assert.match(js, /e\.key !== 'Escape'/);
+  assert.match(js, /e\.target\.id === 'cc-modal'\) closeModal\(\)/);
+  assert.match(js, /modal\.style\.display = 'none'/);
 });
