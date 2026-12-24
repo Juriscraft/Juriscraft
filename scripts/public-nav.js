@@ -21,7 +21,7 @@
         <a href="/law-students-councils">JLSC home</a><a href="/jlsc-registration">JLSC Registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
       </div></div>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teams <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
-        <a href="/my-teams#founders-co-founders">Founders &amp; Co-Founders</a><a href="/my-teams#founder-cabinets">Founder Cabinets</a><a href="/my-teams#national-wide-cabinets">National-Wide Cabinets</a><a href="/my-teams#province-wise-cabinets">Province-Wise Cabinets</a><a href="/my-teams#province-chapters">Province Chapters</a><a href="/my-teams#tehsil-level-cabinets">Tehsil Level Cabinets</a><a href="/my-teams#core-teams">Core Teams</a>
+        <a href="/my-teams#founding-team">Founding Team</a><a href="/my-teams#national-council">National Council &amp; Central Cabinet</a><a href="/my-teams#provincial-councils">Provincial &amp; Territorial Councils</a><a href="/my-teams#divisional-councils">Divisional Councils</a><a href="/my-teams#local-units">Local Coordination Units</a><a href="/my-teams#campus-councils">Campus Councils</a><a href="/my-teams#core-teams">Core Teams</a>
       </div></div>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Publications <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/notices">Notices &amp; Announcements</a><a href="/my-teams">My Teams</a><a href="/blog">Blog</a><a href="/articles">Articles</a><a href="/events">Events</a><a href="/gallery">Gallery</a>
