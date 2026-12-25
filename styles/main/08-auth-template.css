@@ -240,8 +240,8 @@
 
 /* Inline OTP verification panel: lives directly under #login-form, hidden
    until a login or recovery flow sends a code. */
-.jc-otp-section { display: none; margin-top: 14px; }
-.jc-otp-section.jc-otp-visible { display: block; }
+#v-auth .auth-form.jc-otp-section { display: none; margin-top: 14px; }
+#v-auth .auth-form.jc-otp-section.jc-otp-visible { display: flex; }
 .jc-otp-actions {
   display: flex;
   align-items: center;
