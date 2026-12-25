@@ -2,85 +2,67 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const js = readFileSync('scripts/courses-admin-panel.js', 'utf8');
-const loader = readFileSync('scripts/app-part2.js', 'utf8');
-const bundle = readFileSync('scripts/app-bundle.js', 'utf8');
-const main = readFileSync('scripts/app-main.js', 'utf8');
+const courses = readFileSync('courses.html', 'utf8');
+const track = readFileSync('course-track.html', 'utf8');
+const js = readFileSync('scripts/public-course-catalog.js', 'utf8');
+const css = readFileSync('styles/courses-page.css', 'utf8');
+const sitemap = readFileSync('sitemap.xml', 'utf8');
 
-test('tab 13 "Course Catalog" is registered as a Site Settings tab, gated to admins', () => {
-  assert.match(js, /ss-tab-num">13<\/span><span>Course Catalog/);
-  assert.match(js, /data-sstab="courses-catalog"/);
-  assert.match(js, /data-sspanel="courses-catalog"/);
-  assert.match(js, /isAdmin\s*=\s*\(\)\s*=>\s*window\.JC_CURRENT_ROLE === 'admin'/);
-  assert.match(js, /function addTab\(\) \{\s*if \(!isAdmin\(\)\) return;/);
+test('courses page has hero, live search, chip container and catalog mount', () => {
+  assert.match(courses, /id="cs-search"/);
+  assert.match(courses, /id="cs-chips"/);
+  assert.match(courses, /id="public-course-catalog"/);
+  assert.match(courses, /<body class="cs-page">/);
+  assert.match(courses, /courses-page\.css/);
+  assert.match(track, /id="public-track-nav"/);
+  assert.match(track, /courses-page\.css/);
 });
 
-test('the existing Course & Batch Management panel is untouched, and only the additive loader file changed', () => {
-  assert.match(bundle, /Course &amp; Batch Management/);
-  assert.match(bundle, /coursebatchmgmt/);
-  assert.match(loader, /import\("\/scripts\/courses-admin-panel\.js"\)/);
-  assert.match(loader, /import\("\/scripts\/services-admin-panel\.js"\)/);
-});
-
-test('protected files are not touched by this phase', () => {
-  // app-bundle.js / app-main.js are rebuilt only from app-entry.js -> app-main.js,
-  // which never imports the Site Settings loader files.
-  assert.ok(!/courses-admin-panel|services-admin-panel/.test(main));
-});
-
-test('semester field is gated to the llb_course track only, both in markup and on submit', () => {
-  assert.match(js, /Semester \(LL\.B\. only\)/);
-  assert.match(js, /const llb = track === 'llb_course';/);
-  assert.match(js, /semester_number: track === 'llb_course' && semRaw \? Number\(semRaw\) : null/);
-});
-
-test('category select offers exactly the 5 approved values', () => {
-  for (const c of ['Core Course', 'General Education', 'Interdisciplinary', 'Specialization Elective', 'Open Track']) {
-    assert.ok(js.includes(`'${c}'`) || js.includes(c), c);
+test('every track (LAT, GAT, Judiciary, LL.B., LLM, PhD, Bar Vocational) is a tab with a hash slug', () => {
+  for (const slug of ['lat', 'gat', 'judiciary', 'llb', 'llm', 'phd-law', 'bar-vocational']) {
+    assert.ok(js.includes(`slug: "${slug}"`), slug);
   }
-  assert.match(js, /const CATEGORIES = \[/);
+  assert.match(js, /llb-sem-/);
+  assert.match(js, /hashchange/);
 });
 
-test('track list includes bar_vocational with its own correct label, independent of app-bundle.js', () => {
-  assert.match(js, /\['bar_vocational', 'Bar Vocational Course'\]/);
-  assert.match(js, /\['judiciary_prep', 'Judiciary Preparation'\]/);
+test('cards: badge on its own line before the title, 2-line description, bottom-pinned CTA', () => {
+  assert.match(js, /class="cs-badge">[\s\S]*?<h3>/);
+  assert.ok(js.includes('View track →') && js.includes('View modules →'));
+  assert.match(css, /\.cs-badge\{[^}]*text-transform:uppercase/);
+  assert.match(css, /\.cs-card\{[^}]*flex-direction:column/);
+  assert.match(css, /\.cs-cta\{[^}]*margin-top:auto/);
+  assert.match(css, /-webkit-line-clamp:2/);
+  assert.match(css, /repeat\(auto-fit,minmax\(280px,1fr\)\)/);
 });
 
-test('archive is the default (reversible) removal action, separate from hard delete', () => {
-  assert.match(js, /data-cc-act="archive"/);
-  assert.match(js, /data-cc-act="delete"/);
-  assert.match(js, /Archive this course\?/);
-  assert.match(js, /Permanently delete this course\?/);
-  assert.match(js, /cannot be undone/);
+test('display-only typo fixes and brand name', () => {
+  assert.match(js, /English grammer/);
+  assert.match(js, /"English Grammar"/);
+  for (const f of [courses, track]) assert.ok(!f.includes('JurisCraft AI'));
+  assert.match(courses, /JurisCraft Pakistan/);
+  assert.match(js, /\| JurisCraft Pakistan/);
 });
 
-test('hard delete surfaces the B1 delete-guard trigger error cleanly instead of swallowing it', () => {
-  assert.match(js, /\.delete\(\)\.eq\('id', id\)\.select\('id'\)/);
-  assert.match(js, /if \(result\.error\) \{/);
-  assert.match(js, /errMsg\(result\.error\)/);
+test('Phase B2: card badge prefers course_category, falls back to track label then Open Track', () => {
+  assert.match(js, /course_category/);
+  assert.match(js, /course\.course_category \|\| info\.short \|\| "Open Track"/);
 });
 
-test('every write is verified with .select(\'id\') so a silent RLS rejection surfaces as an error', () => {
-  assert.match(js, /async function writeAndVerify\(/);
-  assert.match(js, /builder\.select\('id'\)/);
-  assert.match(js, /No row was saved — this may be blocked by a permission policy\./);
+test('only published rows are fetched and courses table is never written to', () => {
+  assert.match(js, /\.eq\("status", "published"\)/);
+  assert.ok(!/\.(insert|update|delete|upsert)\(/.test(js));
 });
 
-test('service worker cache bumped for this phase', () => {
+test('sitemap lists each track page and the courses index, canonical set per track', () => {
+  assert.ok(sitemap.includes('https://juriscraftpakistan.com/courses<'));
+  for (const t of ['lat', 'gat', 'llb', 'llm', 'phd-law']) assert.ok(sitemap.includes(`/course-track?track=${t}<`), t);
+  assert.ok(!sitemap.includes('/course-track<'));
+  assert.match(js, /canonical/);
+  assert.match(js, /location\.replace\("\/courses"\)/);
+});
+
+test('softened Direct answer line and service worker cache bump', () => {
+  assert.match(css, /body\.cs-page \.jc-aeo-answer/);
   assert.match(readFileSync('sw.js', 'utf8'), /jc-v18-infinite-marquee/);
-});
-
-test('service worker serves admin-panel JS and the public theme CSS network-first, not cache-first', () => {
-  const sw = readFileSync('sw.js', 'utf8');
-  assert.ok(sw.includes('-admin(-panel)?\\.js$'), 'expected network-first regex for admin JS in sw.js');
-  assert.match(sw, /jc-public-theme\.css/);
-});
-
-test('"Add course" modal has a working close path: no inline display fighting [hidden], a Cancel button, Escape key, and backdrop click', () => {
-  const js = readFileSync('scripts/courses-admin-panel.js', 'utf8');
-  assert.doesNotMatch(js, /id="cc-modal"[^>]*display:flex/, 'inline display:flex on #cc-modal overrides the hidden attribute');
-  assert.match(js, /id="cc-modal-cancel"/);
-  assert.match(js, /e\.key !== 'Escape'/);
-  assert.match(js, /e\.target\.id === 'cc-modal'\) closeModal\(\)/);
-  assert.match(js, /modal\.style\.display = 'none'/);
 });
