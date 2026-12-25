@@ -3,7 +3,7 @@
 // with an offline fallback page. Bump CACHE_VERSION on every static-asset change
 // to invalidate old caches.
 
-const CACHE_VERSION = "jc-v20-auth-logo-profile-hero";
+const CACHE_VERSION = "jc-v21-auth-profile-cachefix";
 const STATIC_CACHE = `juriscraft-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -101,6 +101,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname === "/scripts/sidebar-toggle.js" ||
     url.pathname === "/styles/sidebar-collapse.css" ||
     url.pathname === "/styles/main/08-auth-template.css" ||
+    url.pathname === "/styles/main/09-complete-profile.css" ||
     url.pathname === "/styles/jc-infinite-marquee.css" ||
     url.pathname.endsWith("/jc-public-theme.css")
   ) {
