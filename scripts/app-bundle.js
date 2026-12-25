@@ -45052,6 +45052,69 @@ function jcMountVisibleAuthCaptcha() {
     });
   });
 }
+function jcCompleteLoginNavigation() {
+  const registrationReturn = sessionStorage.getItem("jc_registration_return");
+  if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
+  const pending = jcTakePendingPanel();
+  jcNavigate(registrationReturn || (pending ? "/" + pending : "/dashboard"), { replace: true });
+}
+var jcOtpResendTimer = null;
+var jcOtpPendingFactorId = null;
+var jcOtpPendingChallengeId = null;
+function jcOtpStartCooldown(seconds) {
+  const btn = $("#jc-otp-resend-btn");
+  if (!btn) return;
+  let remaining = seconds;
+  btn.disabled = true;
+  const base = "Resend OTP";
+  btn.textContent = `${base} (${remaining}s)`;
+  clearInterval(jcOtpResendTimer);
+  jcOtpResendTimer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      clearInterval(jcOtpResendTimer);
+      btn.disabled = false;
+      btn.textContent = base;
+    } else {
+      btn.textContent = `${base} (${remaining}s)`;
+    }
+  }, 1e3);
+}
+function jcShowOtpSection() {
+  $("#jc-otp-section")?.classList.add("jc-otp-visible");
+  $("#jc-otp-code")?.focus();
+}
+function jcHideOtpSection() {
+  $("#jc-otp-section")?.classList.remove("jc-otp-visible");
+  jcOtpPendingFactorId = null;
+  jcOtpPendingChallengeId = null;
+  clearInterval(jcOtpResendTimer);
+  const btn = $("#jc-otp-resend-btn");
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = "Resend OTP";
+  }
+  const code = $("#jc-otp-code");
+  if (code) code.value = "";
+  const msg = $("#jc-otp-msg");
+  if (msg) {
+    msg.textContent = "";
+    msg.style.color = "";
+  }
+}
+async function jcSendOtpChallenge() {
+  const { data: factorData, error: factorError } = await sb.auth.mfa.listFactors();
+  if (factorError) throw factorError;
+  const otpFactor = (factorData?.totp || []).concat(factorData?.phone || []).find((f) => f.status === "verified");
+  if (!otpFactor) return false;
+  const { data: challenge, error: challengeError } = await sb.auth.mfa.challenge({ factorId: otpFactor.id });
+  if (challengeError) throw challengeError;
+  jcOtpPendingFactorId = otpFactor.id;
+  jcOtpPendingChallengeId = challenge.id;
+  jcShowOtpSection();
+  jcOtpStartCooldown(30);
+  return true;
+}
 wire("#login-form", "#form-msg", "#submit-btn", async () => {
   const captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
   try {
@@ -45062,13 +45125,80 @@ wire("#login-form", "#form-msg", "#submit-btn", async () => {
     });
     if (error) throw error;
     session = data.session;
-    const registrationReturn = sessionStorage.getItem("jc_registration_return");
-    if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
-    const pending = jcTakePendingPanel();
-    jcNavigate(registrationReturn || (pending ? "/" + pending : "/dashboard"), { replace: true });
+    const needsOtp = await jcSendOtpChallenge();
+    if (needsOtp) return;
+    jcCompleteLoginNavigation();
   } finally {
     resetAuthCaptcha("jc-login-turnstile");
   }
+});
+$("#jc-otp-verify-btn")?.addEventListener("click", async () => {
+  const btn = $("#jc-otp-verify-btn"), msg = $("#jc-otp-msg"), code = $("#jc-otp-code")?.value.trim();
+  msg.textContent = "";
+  msg.style.color = "";
+  if (!code || code.length !== 6) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Enter the 6-digit code.";
+    return;
+  }
+  if (!jcOtpPendingFactorId || !jcOtpPendingChallengeId) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "This verification session expired. Please sign in again.";
+    return;
+  }
+  btn.disabled = true;
+  try {
+    const { error } = await sb.auth.mfa.verify({
+      factorId: jcOtpPendingFactorId,
+      challengeId: jcOtpPendingChallengeId,
+      code
+    });
+    if (error) throw error;
+    jcHideOtpSection();
+    jcCompleteLoginNavigation();
+  } catch (err) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = jcErrMsg(err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("#jc-otp-resend-btn")?.addEventListener("click", async () => {
+  const msg = $("#jc-otp-msg");
+  if (!jcOtpPendingFactorId) return;
+  msg.textContent = "";
+  msg.style.color = "";
+  try {
+    const { data: challenge, error } = await sb.auth.mfa.challenge({ factorId: jcOtpPendingFactorId });
+    if (error) throw error;
+    jcOtpPendingChallengeId = challenge.id;
+    msg.style.color = "var(--ok)";
+    msg.textContent = "A new code has been sent.";
+    jcOtpStartCooldown(30);
+  } catch (err) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = jcErrMsg(err);
+  }
+});
+function jcReturnToLoginView() {
+  jcHideOtpSection();
+  const recoveryForm = $("#password-recovery-form");
+  if (recoveryForm) recoveryForm.style.display = "none";
+  const loginForm = $("#login-form");
+  if (loginForm) loginForm.style.display = "";
+  jcRecoveryActive = false;
+  jcNavigate("/login");
+}
+$("#jc-back-to-login")?.addEventListener("click", jcReturnToLoginView);
+$("#jc-back-to-login-recovery")?.addEventListener("click", jcReturnToLoginView);
+$("#jc-password-toggle")?.addEventListener("click", () => {
+  const input = $("#password"), btn = $("#jc-password-toggle");
+  if (!input || !btn) return;
+  const showing = input.type === "text";
+  input.type = showing ? "password" : "text";
+  btn.setAttribute("aria-pressed", showing ? "false" : "true");
+  btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+  btn.title = showing ? "Show password" : "Hide password";
 });
 $("#jc-reset-password-request")?.addEventListener("click", async (event) => {
   const button = event.currentTarget, msg = $("#form-msg"), email = $("#email").value.trim();
