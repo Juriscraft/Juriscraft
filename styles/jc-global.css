@@ -1,4 +1,4 @@
-/* JurisCraft global visual system — Batch 1
+/* JurisCraft global visual system —
    This file is intentionally late-loaded after existing surface styles.
    It changes presentation only; routes, handlers, panel IDs and data flow remain untouched. */
 :root {
@@ -442,6 +442,12 @@ input, select, textarea { transition-duration: var(--jc-motion-fast); transition
   #app-overlay.show { backdrop-filter: blur(2px); }
   #toolbar { padding-top: env(safe-area-inset-top); }
   #app-navigation .side-link.active::before { inset-inline-start: -12px; }
+  /* Desktop-only rail collapse (styles/sidebar-collapse.css) never applies
+     below this breakpoint — the existing mobile drawer (#app-nav.open /
+     #app-overlay, openAppNav()/closeAppNav()) is the only mobile behavior,
+     unchanged. Hide the collapse toggle here so it can't be confused with
+     the drawer's own open/close button in #toolbar. */
+  .sidebar-collapse-toggle { display: none; }
 }
 @media (max-width: 480px) {
   #content { min-height: calc(100svh - var(--header-h)); }
