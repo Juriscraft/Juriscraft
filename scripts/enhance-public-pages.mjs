@@ -77,6 +77,8 @@ for (const file of pageFiles) {
   // Reusing the same 1200x630 og-image.png those 3 pages already use.
   const ogImage = `${site}/icons/og-image.png`;
   html = addPropertyMeta(html, "og:image", ogImage);
+  html = addPropertyMeta(html, "og:image:secure_url", ogImage);
+  html = addPropertyMeta(html, "og:image:type", "image/png");
   html = addPropertyMeta(html, "og:image:width", "1200");
   html = addPropertyMeta(html, "og:image:height", "630");
   html = addMeta(html, "twitter:card", "summary_large_image");
