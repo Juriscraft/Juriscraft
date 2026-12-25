@@ -144,6 +144,9 @@
 <!-- Homepage hero only — animated full-bleed redesign, scoped to #site-hero.
      See styles/homepage-hero.css for why this is a separate file. -->
 <link rel="stylesheet" href="/styles/homepage-hero.css">
+<!-- Sidebar collapse/expand (desktop icon-only rail) — scoped to #app-nav.
+     See styles/sidebar-collapse.css for why this is a separate file. -->
+<link rel="stylesheet" href="/styles/sidebar-collapse.css">
 
 <style>
   :root {
@@ -2762,6 +2765,12 @@
     <div class="logo-mark" id="app-logo-mark" style="background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent-ink);font-weight:700">JC</div>
     <img id="app-logo-img" src="" alt="Juris Craft Pakistan workspace logo" style="display:none;height:26px;width:auto;max-width:34px;object-fit:contain;border-radius:6px">
     <span class="juriscraft-wordmark jc-wordmark" id="app-wordmark-text">Juris Craft Pakistan</span>
+    <!-- Desktop rail collapse/expand (icon-only sidebar). Wires up the
+         --sidebar-w-collapsed token already defined in 01-base-tokens.css.
+         Mobile drawer (#app-nav.open / #app-overlay / openAppNav/closeAppNav
+         in scripts/app-part2.js) is untouched and still handles small screens;
+         this button is hidden there (see styles/sidebar-collapse.css). -->
+    <button type="button" class="btn-icon sidebar-collapse-toggle" id="sidebar-collapse-toggle" onclick="toggleSidebarCollapsed()" aria-label="Collapse sidebar" aria-controls="app-nav" aria-expanded="true" title="Collapse sidebar"><span class="ic ic-chev" aria-hidden="true"></span></button>
   </div>
 
   <nav id="app-navigation" class="app-navigation" aria-label="Workspace modules">
@@ -3158,6 +3167,11 @@
 <script src="/scripts/app-part2.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script type="module" src="/scripts/nav-groups.js"></script>
+<!-- Sidebar collapse/expand (desktop icon-only rail) — plain script, not a
+     module, because it defines toggleSidebarCollapsed() as a global for the
+     inline onclick= on #sidebar-collapse-toggle, the same pattern app-part1/2
+     already use for openAppNav()/closeAppNav() etc. -->
+<script src="/scripts/sidebar-toggle.js"></script>
 <script type="module" src="/scripts/app-bundle.js" onerror="jcShow('Could not load the app bundle')"></script>
 <script type="module" src="/scripts/homepage-manager.js?v=1"></script>
 <script>
