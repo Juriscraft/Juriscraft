@@ -67,7 +67,7 @@ test('every write is verified with .select(\'id\') so a silent RLS rejection sur
 });
 
 test('service worker cache bumped for this phase', () => {
-  assert.match(readFileSync('sw.js', 'utf8'), /jc-v17-login-otp-fixes/);
+  assert.match(readFileSync('sw.js', 'utf8'), /jc-v18-infinite-marquee/);
 });
 
 test('service worker serves admin-panel JS and the public theme CSS network-first, not cache-first', () => {
