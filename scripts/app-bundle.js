@@ -21034,10 +21034,21 @@ function getAnonymousLibraryId() {
   }
 }
 var _jcClient = null;
+// "Remember Me" off keeps the session in sessionStorage (ends with the tab).
+var forget = () => (globalThis.sessionStorage?.getItem("jc-remember") ?? globalThis.localStorage?.getItem("jc-remember")) === "0";
+var rememberStorage = {
+  getItem: (k) => globalThis.sessionStorage?.getItem(k) ?? (forget() ? null : globalThis.localStorage?.getItem(k)) ?? null,
+  setItem: (k, v) => {
+    (forget() ? globalThis.localStorage : globalThis.sessionStorage)?.removeItem(k);
+    (forget() ? globalThis.sessionStorage : globalThis.localStorage)?.setItem(k, v);
+  },
+  removeItem: (k) => { globalThis.sessionStorage?.removeItem(k); globalThis.localStorage?.removeItem(k); },
+};
+
 function createJurisCraftClient(anonymousId = null) {
   if (_jcClient) return _jcClient;
   _jcClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true },
+    auth: { persistSession: true, autoRefreshToken: true, storage: rememberStorage },
     global: {
       headers: anonymousId ? { "x-anon-id": anonymousId } : {}
     }
@@ -45118,6 +45129,7 @@ async function jcSendOtpChallenge() {
 wire("#login-form", "#form-msg", "#submit-btn", async () => {
   const captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
   try {
+    jcApplyRememberChoice();
     const { data, error } = await sb.auth.signInWithPassword({
       email: $("#email").value.trim(),
       password: $("#password").value,
@@ -45191,15 +45203,6 @@ function jcReturnToLoginView() {
 }
 $("#jc-back-to-login")?.addEventListener("click", jcReturnToLoginView);
 $("#jc-back-to-login-recovery")?.addEventListener("click", jcReturnToLoginView);
-$("#jc-password-toggle")?.addEventListener("click", () => {
-  const input = $("#password"), btn = $("#jc-password-toggle");
-  if (!input || !btn) return;
-  const showing = input.type === "text";
-  input.type = showing ? "password" : "text";
-  btn.setAttribute("aria-pressed", showing ? "false" : "true");
-  btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
-  btn.title = showing ? "Show password" : "Hide password";
-});
 $("#jc-reset-password-request")?.addEventListener("click", async (event) => {
   const button = event.currentTarget, msg = $("#form-msg"), email = $("#email").value.trim();
   msg.textContent = "";
@@ -45627,6 +45630,7 @@ function jcCreateLivenessController(prefix) {
 var jcSuLiveness = jcCreateLivenessController("su");
 var jcCpLiveness = jcCreateLivenessController("cp");
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
+  if ($("#su-password").value !== $("#su-password-confirm").value) { msg.style.color = "var(--danger)"; msg.textContent = "The passwords do not match."; $("#su-password-confirm").focus(); return; }
   const role = val("su-role") || "student";
   const cnic = $("#su-cnic")?.value.trim() || "";
   if (cnic && !jcCnicValid(cnic)) {
@@ -45712,6 +45716,7 @@ async function signInWithProvider(provider) {
   const registrationReturn = sessionStorage.getItem("jc_registration_return");
   if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
   const pending = jcTakePendingPanel();
+  jcApplyRememberChoice();
   const { error } = await sb.auth.signInWithOAuth({
     provider,
     options: { redirectTo: JC_PUBLIC_ORIGIN + (registrationReturn || "/" + (pending || "dashboard")) }
@@ -45894,6 +45899,41 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
   const pending = jcTakePendingPanel();
   jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
 });
+// Records the Remember Me choice; when off, drops any session left in localStorage.
+function jcApplyRememberChoice() {
+  const box = document.getElementById("jc-remember");
+  if (!box) return;
+  const value = box.checked ? "1" : "0";
+  localStorage.setItem("jc-remember", value);
+  sessionStorage.setItem("jc-remember", value);
+  if (!box.checked) Object.keys(localStorage).filter((k) => /^sb-.+-auth-token/.test(k)).forEach((k) => localStorage.removeItem(k));
+}
+// Sign-up eye toggles, live password match, Remember Me and Back to Login.
+document.querySelectorAll("[data-pw-toggle]").forEach((button) => button.addEventListener("click", () => {
+  const input = document.getElementById(button.dataset.pwToggle);
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  button.setAttribute("aria-pressed", String(show));
+  button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+}));
+["su-password", "su-password-confirm"].forEach((id) => document.getElementById(id)?.addEventListener("input", () => {
+  const a = $("#su-password").value, b = $("#su-password-confirm").value, note = $("#su-match");
+  note.dataset.state = !b ? "" : a === b ? "match" : "mismatch";
+  note.textContent = !b ? "" : a === b ? "✓ Passwords match." : "✗ Passwords do not match yet.";
+}));
+(function () {
+  const box = document.getElementById("jc-remember");
+  if (box) {
+    box.checked = localStorage.getItem("jc-remember") !== "0";
+    box.addEventListener("change", jcApplyRememberChoice);
+  }
+  document.getElementById("jc-auth-reset-view")?.addEventListener("click", () => {
+    document.getElementById("login-form")?.reset();
+    const msg = document.getElementById("form-msg"); if (msg) msg.textContent = "";
+    if (box) box.checked = localStorage.getItem("jc-remember") !== "0";
+  });
+})();
+
 (function() {
   const terms = document.getElementById("su-terms");
   const btn = document.getElementById("su-btn");

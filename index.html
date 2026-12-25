@@ -2467,6 +2467,16 @@
   <main class="auth-stage">
     <div class="auth-wrapper">
       <div class="auth-card" id="authCard">
+        <aside class="jc-auth-showcase" aria-label="About JurisCraft Pakistan">
+          <p class="jc-show-brand jc-dynamic-brand-title">JurisCraft Pakistan</p>
+          <div>
+            <h2>Empowering Pakistan's Legal Minds</h2>
+            <p>Case law, legal research, drafting tools and the Law Students Council, in one place.</p>
+            <a class="jc-show-cta jc-on-login" href="/signup" data-auth-route-link="signup">Sign Up for Free</a>
+            <a class="jc-show-cta jc-on-signup" href="/login" data-auth-route-link="login">Sign In to Login</a>
+          </div>
+          <ul><li>Law Students Council (JLSC)</li><li>Matter Desk</li><li>Case Law &amp; Research</li></ul>
+        </aside>
         <section class="auth-face login-panel" id="auth-login-face" data-auth-face="login" aria-label="Sign in">
           <div class="brand-logo" aria-hidden="true">
             <img class="jc-dynamic-brand-logo" src="" alt="" hidden>
@@ -2476,7 +2486,7 @@
           </div>
           <h2 class="brand-title jc-dynamic-brand-title">JURIS CRAFT PAKISTAN</h2>
           <p class="brand-subtitle">Your trusted legal workspace</p>
-          <h3 class="form-title">Welcome back</h3>
+          <h3 class="form-title">Sign In to Your Account</h3>
           <p class="form-subtitle">Sign in to continue to your workspace.</p>
           <p id="login-pending-note" class="pending-note" style="display:none"></p>
 
@@ -2490,24 +2500,25 @@
               <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
               <input type="password" id="password" name="password" placeholder=" " autocomplete="current-password" required minlength="8" aria-label="Password">
               <label for="password">Password</label>
-              <button type="button" class="jc-pw-toggle" id="jc-password-toggle" aria-pressed="false" aria-label="Show password" title="Show password">
+              <button type="button" class="jc-pw-toggle" id="jc-password-toggle" data-pw-toggle="password" aria-pressed="false" aria-label="Show password" title="Show password">
                 <span class="ic ic-eye" aria-hidden="true"></span>
               </button>
             </div>
             <div class="auth-options">
-              <span>Secure sign in</span>
+              <label class="jc-remember"><input type="checkbox" id="jc-remember" checked> Remember Me</label>
               <button type="button" class="text-link" id="jc-reset-password-request">Forgot password?</button>
             </div>
             <div id="jc-login-turnstile" class="jc-auth-captcha" role="group" aria-label="Security check"></div>
             <div id="form-msg" class="auth-message" role="status" aria-live="polite"></div>
-            <button class="main-btn" type="submit" id="submit-btn">Sign in</button>
+            <button class="main-btn" type="submit" id="submit-btn">Sign In to Account</button>
+            <button type="button" class="text-link" id="jc-auth-reset-view">Back to Login</button>
           </form>
 
           <!-- Inline OTP verification: shown under the login form once an OTP has been sent.
                See styles/sidebar-collapse.css note above this file for the unrelated sidebar
                toggle; this section is independent and only toggles via .jc-otp-visible. -->
           <section class="auth-form jc-otp-section" id="jc-otp-section" aria-live="polite">
-            <p class="form-subtitle">Enter the 6-digit code we sent to your email.</p>
+            <p class="form-subtitle">Enter your 6-digit verification code.</p>
             <div class="input-group">
               <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
               <input type="text" id="jc-otp-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder=" " aria-label="6-digit verification code">
@@ -2523,15 +2534,17 @@
 
           <form class="auth-form auth-recovery-form" id="password-recovery-form" style="display:none" novalidate>
             <p class="form-subtitle">Choose a new password for your account.</p>
-            <div class="input-group">
+            <div class="input-group jc-password-group">
               <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
               <input type="password" id="jc-recovery-password" placeholder=" " autocomplete="new-password" minlength="8" required aria-label="New password">
               <label for="jc-recovery-password">New password</label>
+              <button type="button" class="jc-pw-toggle" data-pw-toggle="jc-recovery-password" aria-pressed="false" aria-label="Show password"><span class="ic ic-eye" aria-hidden="true"></span></button>
             </div>
-            <div class="input-group">
+            <div class="input-group jc-password-group">
               <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
               <input type="password" id="jc-recovery-password-confirm" placeholder=" " autocomplete="new-password" minlength="8" required aria-label="Confirm new password">
               <label for="jc-recovery-password-confirm">Confirm new password</label>
+              <button type="button" class="jc-pw-toggle" data-pw-toggle="jc-recovery-password-confirm" aria-pressed="false" aria-label="Show password"><span class="ic ic-eye" aria-hidden="true"></span></button>
             </div>
             <div id="jc-recovery-msg" class="auth-message" role="status" aria-live="polite"></div>
             <button class="main-btn" type="submit" id="jc-recovery-btn">Update password</button>
@@ -2577,11 +2590,18 @@
               <input type="email" id="su-email" placeholder=" " autocomplete="email" required aria-label="Email address">
               <label for="su-email">Email address</label>
             </div>
-            <div class="input-group">
+            <div class="input-group jc-password-group">
               <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
               <input type="password" id="su-password" placeholder=" " autocomplete="new-password" required minlength="8" oninput="jcPasswordStrength(this.value)" aria-label="Password">
               <label for="su-password">Password (at least 8 characters)</label>
+              <button type="button" class="jc-pw-toggle" data-pw-toggle="su-password" aria-pressed="false" aria-label="Show password"><span class="ic ic-eye" aria-hidden="true"></span></button>
             </div>
+            <div class="input-group jc-password-group">
+              <input type="password" id="su-password-confirm" placeholder=" " autocomplete="new-password" required minlength="8" aria-label="Confirm password" aria-describedby="su-match">
+              <label for="su-password-confirm">Confirm password</label>
+              <button type="button" class="jc-pw-toggle" data-pw-toggle="su-password-confirm" aria-pressed="false" aria-label="Show password"><span class="ic ic-eye" aria-hidden="true"></span></button>
+            </div>
+            <span class="role-note" id="su-match" aria-live="polite"></span>
             <div id="su-pw-meter" class="password-meter" style="display:none">
               <div class="password-meter-track"><div id="su-pw-meter-bar"></div></div>
               <span id="su-pw-meter-label"></span>
@@ -2671,6 +2691,7 @@
             <div id="jc-signup-turnstile" class="jc-auth-captcha" role="group" aria-label="Security check"></div>
             <div id="su-msg" class="auth-message" role="status" aria-live="polite"></div>
             <button class="main-btn" type="submit" id="su-btn" disabled>Create account</button>
+            <a class="text-link jc-back" href="/login" data-auth-route-link="login">Back to Login</a>
           </form>
           <div class="social-divider"><span></span><b>OR CONTINUE WITH</b><span></span></div>
           <div class="socials" aria-label="Create an account with a social account">

@@ -3,7 +3,7 @@
 // with an offline fallback page. Bump CACHE_VERSION on every static-asset change
 // to invalidate old caches.
 
-const CACHE_VERSION = "jc-v18-infinite-marquee";
+const CACHE_VERSION = "jc-v19-split-auth";
 const STATIC_CACHE = `juriscraft-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -96,6 +96,8 @@ self.addEventListener("fetch", (event) => {
     /-admin(-panel)?\.js$/.test(url.pathname) ||
     url.pathname === "/scripts/app-part2.js" ||
     url.pathname === "/scripts/app-bundle.js" ||
+    url.pathname === "/scripts/jc-supabase.js" ||
+    url.pathname === "/styles/homepage-hero.css" ||
     url.pathname === "/scripts/sidebar-toggle.js" ||
     url.pathname === "/styles/sidebar-collapse.css" ||
     url.pathname === "/styles/main/08-auth-template.css" ||

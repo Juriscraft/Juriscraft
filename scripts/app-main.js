@@ -573,6 +573,10 @@ function route() {
     target.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
+  if (!jcIsPasswordRecoveryFlow() && ["dashboard", "complete-profile", "login", "signup"].includes(base) && jcMfaPending()) {
+    if (base !== "login") { jcNavigate("/login", { replace: true }); return; }
+    show("login"); jcRequireOtp(); return;
+  }
   if (base === "dashboard" && !session) {
     if (h !== "dashboard") jcSetPendingPanel(h); else jcTakePendingPanel();
     jcNavigate("/login", { replace: true }); return;
@@ -1170,12 +1174,14 @@ function jcMountVisibleAuthCaptcha() {
 wire("#login-form", "#form-msg", "#submit-btn", async () => {
   const captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
   try {
+    jcApplyRememberChoice();
     const { data, error } = await sb.auth.signInWithPassword({
       email: $("#email").value.trim(),
       password: $("#password").value,
       options: { captchaToken },
     });
     if (error) throw error; session = data.session;
+    if (jcMfaPending()) { jcRequireOtp(); return; }
     const registrationReturn = sessionStorage.getItem("jc_registration_return");
     if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
     const pending = jcTakePendingPanel(); jcNavigate(registrationReturn || (pending ? "/" + pending : "/dashboard"), { replace: true });
@@ -1183,6 +1189,149 @@ wire("#login-form", "#form-msg", "#submit-btn", async () => {
     resetAuthCaptcha("jc-login-turnstile");
   }
 });
+// ======== Second factor (OTP) ========
+// True while an account with a verified factor holds only a password/OAuth (aal1) session.
+function jcMfaPending() {
+  if (!session?.user?.factors?.some((f) => f.status === "verified")) return false;
+  try {
+    const part = session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(part)).aal !== "aal2";
+  } catch { return true; }
+}
+var jcOtpSending = null;
+async function jcSendOtpChallenge() {
+  const { data, error } = await sb.auth.mfa.listFactors();
+  if (error) throw error;
+  const factor = (data?.totp || []).concat(data?.phone || []).find((f) => f.status === "verified");
+  if (!factor) return false;
+  const { data: challenge, error: challengeError } = await sb.auth.mfa.challenge({ factorId: factor.id });
+  if (challengeError) throw challengeError;
+  jcOtpPendingFactorId = factor.id;
+  jcOtpPendingChallengeId = challenge.id;
+  jcShowOtpSection();
+  jcOtpStartCooldown(30);
+  return true;
+}
+function jcRequireOtp() {
+  jcShowOtpSection();
+  if (jcOtpPendingChallengeId || jcOtpSending) return;
+  // Deferred so no auth call runs inside the onAuthStateChange callback.
+  jcOtpSending = new Promise((done) => setTimeout(done, 0)).then(jcSendOtpChallenge)
+    .catch((err) => { const msg = $("#jc-otp-msg"); if (msg) msg.textContent = jcErrMsg(err); })
+    .finally(() => { jcOtpSending = null; });
+}
+function jcCompleteLoginNavigation() {
+  const registrationReturn = sessionStorage.getItem("jc_registration_return");
+  if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
+  const pending = jcTakePendingPanel();
+  jcNavigate(registrationReturn || (pending ? "/" + pending : "/dashboard"), { replace: true });
+}
+var jcOtpResendTimer = null;
+var jcOtpPendingFactorId = null;
+var jcOtpPendingChallengeId = null;
+function jcOtpStartCooldown(seconds) {
+  const btn = $("#jc-otp-resend-btn");
+  if (!btn) return;
+  let remaining = seconds;
+  btn.disabled = true;
+  const base = "Resend OTP";
+  btn.textContent = `${base} (${remaining}s)`;
+  clearInterval(jcOtpResendTimer);
+  jcOtpResendTimer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      clearInterval(jcOtpResendTimer);
+      btn.disabled = false;
+      btn.textContent = base;
+    } else {
+      btn.textContent = `${base} (${remaining}s)`;
+    }
+  }, 1e3);
+}
+function jcShowOtpSection() {
+  $("#jc-otp-section")?.classList.add("jc-otp-visible");
+  $("#jc-otp-code")?.focus();
+}
+function jcHideOtpSection() {
+  $("#jc-otp-section")?.classList.remove("jc-otp-visible");
+  jcOtpPendingFactorId = null;
+  jcOtpPendingChallengeId = null;
+  clearInterval(jcOtpResendTimer);
+  const btn = $("#jc-otp-resend-btn");
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = "Resend OTP";
+  }
+  const code = $("#jc-otp-code");
+  if (code) code.value = "";
+  const msg = $("#jc-otp-msg");
+  if (msg) {
+    msg.textContent = "";
+    msg.style.color = "";
+  }
+}
+$("#jc-otp-verify-btn")?.addEventListener("click", async () => {
+  const btn = $("#jc-otp-verify-btn"), msg = $("#jc-otp-msg"), code = $("#jc-otp-code")?.value.trim();
+  msg.textContent = "";
+  msg.style.color = "";
+  if (!code || code.length !== 6) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Enter the 6-digit code.";
+    return;
+  }
+  if (!jcOtpPendingFactorId || !jcOtpPendingChallengeId) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "This verification session expired. Please sign in again.";
+    return;
+  }
+  btn.disabled = true;
+  try {
+    const { error } = await sb.auth.mfa.verify({
+      factorId: jcOtpPendingFactorId,
+      challengeId: jcOtpPendingChallengeId,
+      code
+    });
+    if (error) throw error;
+    session = (await sb.auth.getSession()).data.session;
+    jcHideOtpSection();
+    jcCompleteLoginNavigation();
+  } catch (err) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = jcErrMsg(err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("#jc-otp-resend-btn")?.addEventListener("click", async () => {
+  const msg = $("#jc-otp-msg");
+  if (!jcOtpPendingFactorId) return;
+  msg.textContent = "";
+  msg.style.color = "";
+  try {
+    const { data: challenge, error } = await sb.auth.mfa.challenge({ factorId: jcOtpPendingFactorId });
+    if (error) throw error;
+    jcOtpPendingChallengeId = challenge.id;
+    msg.style.color = "var(--ok)";
+    msg.textContent = "A new code has been sent.";
+    jcOtpStartCooldown(30);
+  } catch (err) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = jcErrMsg(err);
+  }
+});
+async function jcReturnToLoginView() {
+  // A half-finished (password only) session must not survive leaving the OTP step.
+  if (jcMfaPending()) { await sb.auth.signOut({ scope: "local" }); session = null; }
+  jcHideOtpSection();
+  const recoveryForm = $("#password-recovery-form");
+  if (recoveryForm) recoveryForm.style.display = "none";
+  const loginForm = $("#login-form");
+  if (loginForm) loginForm.style.display = "";
+  jcRecoveryActive = false;
+  jcNavigate("/login");
+}
+$("#jc-back-to-login")?.addEventListener("click", jcReturnToLoginView);
+$("#jc-back-to-login-recovery")?.addEventListener("click", jcReturnToLoginView);
 $("#jc-reset-password-request")?.addEventListener("click", async (event) => {
   const button = event.currentTarget, msg = $("#form-msg"), email = $("#email").value.trim();
   msg.textContent = ""; msg.style.color = "";
@@ -1453,6 +1602,7 @@ function jcLawyerFieldsValid(prefix) {
 }
 
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
+  if ($("#su-password").value !== $("#su-password-confirm").value) { msg.style.color = "var(--danger)"; msg.textContent = "The passwords do not match."; $("#su-password-confirm").focus(); return; }
   const role = val("su-role") || "student";
   const cnic = $("#su-cnic")?.value.trim() || "";
   if (cnic && !jcCnicValid(cnic)) { msg.style.color = "var(--danger)"; msg.textContent = "Please enter CNIC as XXXXX-XXXXXXX-X."; return; }
@@ -1528,6 +1678,7 @@ async function signInWithProvider(provider) {
   const registrationReturn = sessionStorage.getItem("jc_registration_return");
   if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
   const pending = jcTakePendingPanel();
+  jcApplyRememberChoice();
   const { error } = await sb.auth.signInWithOAuth({
     provider,
     options: { redirectTo: JC_PUBLIC_ORIGIN + (registrationReturn || "/" + (pending || "dashboard")) }
@@ -1665,6 +1816,41 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
   const pending = jcTakePendingPanel();
   jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
 });
+
+// Records the Remember Me choice; when off, drops any session left in localStorage.
+function jcApplyRememberChoice() {
+  const box = document.getElementById("jc-remember");
+  if (!box) return;
+  const value = box.checked ? "1" : "0";
+  localStorage.setItem("jc-remember", value);
+  sessionStorage.setItem("jc-remember", value);
+  if (!box.checked) Object.keys(localStorage).filter((k) => /^sb-.+-auth-token/.test(k)).forEach((k) => localStorage.removeItem(k));
+}
+// Sign-up eye toggles, live password match, Remember Me and Back to Login.
+document.querySelectorAll("[data-pw-toggle]").forEach((button) => button.addEventListener("click", () => {
+  const input = document.getElementById(button.dataset.pwToggle);
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  button.setAttribute("aria-pressed", String(show));
+  button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+}));
+["su-password", "su-password-confirm"].forEach((id) => document.getElementById(id)?.addEventListener("input", () => {
+  const a = $("#su-password").value, b = $("#su-password-confirm").value, note = $("#su-match");
+  note.dataset.state = !b ? "" : a === b ? "match" : "mismatch";
+  note.textContent = !b ? "" : a === b ? "✓ Passwords match." : "✗ Passwords do not match yet.";
+}));
+(function () {
+  const box = document.getElementById("jc-remember");
+  if (box) {
+    box.checked = localStorage.getItem("jc-remember") !== "0";
+    box.addEventListener("change", jcApplyRememberChoice);
+  }
+  document.getElementById("jc-auth-reset-view")?.addEventListener("click", () => {
+    document.getElementById("login-form")?.reset();
+    const msg = document.getElementById("form-msg"); if (msg) msg.textContent = "";
+    if (box) box.checked = localStorage.getItem("jc-remember") !== "0";
+  });
+})();
 
 // Step 4: Terms & Conditions — "Create account" stays disabled until the box is checked.
 (function () {

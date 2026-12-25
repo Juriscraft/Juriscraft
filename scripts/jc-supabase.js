@@ -21033,13 +21033,28 @@ function getAnonymousLibraryId() {
     return null;
   }
 }
+var _client = null;
+var forget = () => (globalThis.sessionStorage?.getItem("jc-remember") ?? globalThis.localStorage?.getItem("jc-remember")) === "0";
+var rememberStorage = {
+  getItem: (k) => globalThis.sessionStorage?.getItem(k) ?? (forget() ? null : globalThis.localStorage?.getItem(k)) ?? null,
+  setItem: (k, v) => {
+    (forget() ? globalThis.localStorage : globalThis.sessionStorage)?.removeItem(k);
+    (forget() ? globalThis.sessionStorage : globalThis.localStorage)?.setItem(k, v);
+  },
+  removeItem: (k) => {
+    globalThis.sessionStorage?.removeItem(k);
+    globalThis.localStorage?.removeItem(k);
+  }
+};
 function createJurisCraftClient(anonymousId2 = null) {
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true },
+  if (_client) return _client;
+  _client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, storage: rememberStorage },
     global: {
       headers: anonymousId2 ? { "x-anon-id": anonymousId2 } : {}
     }
   });
+  return _client;
 }
 
 // scripts/core/supabase-browser-entry.js

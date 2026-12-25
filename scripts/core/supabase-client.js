@@ -31,10 +31,21 @@ export function getAnonymousLibraryId() {
 // next time it's rebuilt from these sources.
 let _client = null;
 
+// "Remember Me" off keeps the session in sessionStorage (ends with the tab).
+const forget = () => (globalThis.sessionStorage?.getItem("jc-remember") ?? globalThis.localStorage?.getItem("jc-remember")) === "0";
+const rememberStorage = {
+  getItem: (k) => globalThis.sessionStorage?.getItem(k) ?? (forget() ? null : globalThis.localStorage?.getItem(k)) ?? null,
+  setItem: (k, v) => {
+    (forget() ? globalThis.localStorage : globalThis.sessionStorage)?.removeItem(k);
+    (forget() ? globalThis.sessionStorage : globalThis.localStorage)?.setItem(k, v);
+  },
+  removeItem: (k) => { globalThis.sessionStorage?.removeItem(k); globalThis.localStorage?.removeItem(k); },
+};
+
 export function createJurisCraftClient(anonymousId = null) {
   if (_client) return _client;
   _client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true },
+    auth: { persistSession: true, autoRefreshToken: true, storage: rememberStorage },
     global: {
       headers: anonymousId ? { "x-anon-id": anonymousId } : {},
     },
