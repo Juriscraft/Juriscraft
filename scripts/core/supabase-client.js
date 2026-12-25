@@ -16,11 +16,28 @@ export function getAnonymousLibraryId() {
   }
 }
 
+// Singleton guard — fixes "Multiple GoTrueClient instances detected" (console warning
+// for sb-uvldpkeomlzzhivfvkef-auth-token). Several modules (jls-councils.js,
+// jlsc-cabinet-admin.js, jlsc-cabinet-elections.js, jlsc-office-detail.js,
+// jlsc-registration-admin.js, jlsc-registration.js, publications-listing.js, plus
+// app-main.js itself) each called createJurisCraftClient() independently at module
+// load time. Every call targets the same SUPABASE_URL/project ref, so each one spun
+// up its own GoTrueClient against the SAME localStorage key — multiple auth clients
+// racing to read/write/refresh one session, which is what produced the stuck/frozen
+// behavior in screens (like Admin → Site Settings) that gate on auth state. Caching
+// the instance here means every caller, in every module that imports this file,
+// gets the one shared client. This file is the single shared helper already used
+// everywhere; app-bundle.js itself is left untouched — it will pick up this fix the
+// next time it's rebuilt from these sources.
+let _client = null;
+
 export function createJurisCraftClient(anonymousId = null) {
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  if (_client) return _client;
+  _client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true },
     global: {
       headers: anonymousId ? { "x-anon-id": anonymousId } : {},
     },
   });
+  return _client;
 }
