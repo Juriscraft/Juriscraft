@@ -10,10 +10,10 @@ const sitemap = fs.readFileSync("sitemap.xml", "utf8");
 const updater = fs.readFileSync("scripts/jlsc-office-detail.js", "utf8");
 const origin = "https://juriscraftpakistan.com";
 
-test("source data contains exactly the ten National Cabinet offices requested", () => {
-  assert.equal(offices.length, 10);
-  assert.deepEqual(offices.map((office) => office.number), ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]);
-  assert.equal(new Set(offices.map((office) => office.slug)).size, 10);
+test("source data contains exactly the eleven National Cabinet offices required by Article III of the Constitution", () => {
+  assert.equal(offices.length, 11);
+  assert.deepEqual(offices.map((office) => office.number), ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]);
+  assert.equal(new Set(offices.map((office) => office.slug)).size, 11);
 });
 
 test("every designation has its own static, indexable detail page with complete SEO metadata", () => {
@@ -70,7 +70,7 @@ test("Central Cabinet has a distinct, indexable directory page with role links a
   }
   const itemListText = directory.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
   const itemListSchema = JSON.parse(itemListText || "null");
-  assert.ok(itemListSchema?.["@graph"]?.some((entry) => entry["@type"] === "ItemList" && entry.numberOfItems === 10));
+  assert.ok(itemListSchema?.["@graph"]?.some((entry) => entry["@type"] === "ItemList" && entry.numberOfItems === 11));
   assert.ok(vercel.rewrites.some((item) => item.source === "/central-cabinet" && item.destination === "/central-cabinet.html"));
   assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
   assert.ok(cabinet.includes('href="/central-cabinet"'));
