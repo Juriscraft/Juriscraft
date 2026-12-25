@@ -8,7 +8,7 @@ const escapeHtml = (value) => String(value ?? "")
   .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const jsonLd = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
 
-if (offices.length !== 10) throw new Error(`Expected exactly 10 National Cabinet offices; received ${offices.length}.`);
+if (offices.length !== 11) throw new Error(`Expected exactly 11 National Cabinet offices (Constitution Article III, Table 6); received ${offices.length}.`);
 const slugs = new Set();
 const titles = new Set();
 for (const office of offices) {
@@ -89,7 +89,7 @@ function officePage(office) {
   <!-- scripts/public-nav.js (loaded at the bottom of this page) always strips
        header.jlsc-site-header and mounts the real site-wide nav in its
        place, so a hand-written header here never actually rendered for a
-       visitor — it was dead markup on every one of these 10 generated
+       visitor — it was dead markup on every one of these generated
        pages. Removed, for all of them, at the source. -->
   <main id="main-content">
     <section class="jlsc-office-hero">
@@ -292,7 +292,7 @@ function cabinetDirectoryPage() {
           <div>
             <p class="jlsc-kicker">National JLSC · Pakistan</p>
             <h1>Central Cabinet directory</h1>
-            <p class="jlsc-cabinet-lead">Browse the ten national office designations, their published duties and reporting boundaries. Person-level details appear only after JLSC administration approves them for public release.</p>
+            <p class="jlsc-cabinet-lead">Browse the eleven national office designations, their published duties and reporting boundaries. Person-level details appear only after JLSC administration approves them for public release.</p>
             <div class="jlsc-hero-actions">
               <a class="jlsc-primary-btn" href="#cabinet-offices">Explore national offices</a>
               <a class="jlsc-secondary-btn" href="/central-cabinet-elections">Elections &amp; applications</a>
@@ -318,7 +318,7 @@ function cabinetDirectoryPage() {
         </div>
         <div class="jlsc-table-wrap" role="region" aria-label="Central Cabinet offices, tabular view" tabindex="0">
           <table class="jlsc-table">
-            <caption class="jlsc-sr-only">All ten JLSC Central Cabinet national office designations with their published responsibility and public-profile status.</caption>
+            <caption class="jlsc-sr-only">All eleven JLSC Central Cabinet national office designations with their published responsibility and public-profile status.</caption>
             <thead><tr><th scope="col">Office</th><th scope="col">Designation</th><th scope="col">Published responsibility</th><th scope="col">Public profile</th><th scope="col">Details</th></tr></thead>
             <tbody>${tableRows}
             </tbody>
