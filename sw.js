@@ -3,7 +3,7 @@
 // with an offline fallback page. Bump CACHE_VERSION on every static-asset change
 // to invalidate old caches.
 
-const CACHE_VERSION = "jc-v19-split-auth";
+const CACHE_VERSION = "jc-v20-auth-logo-profile-hero";
 const STATIC_CACHE = `juriscraft-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 

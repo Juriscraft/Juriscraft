@@ -44383,7 +44383,7 @@ async function jcGalleryAdd(files) {
   if (skipped && !uploaded) return;
 }
 function show(name) {
-  const isAuth = name === "login" || name === "signup";
+  const isAuth = name === "login" || name === "signup" || name === "complete-profile";
   for (const [k, sel] of Object.entries(VIEWS)) {
     if (sel === "#v-auth") continue;
     const view = $(sel);
@@ -44402,10 +44402,20 @@ function show(name) {
       face.setAttribute("aria-hidden", active ? "false" : "true");
       face.inert = !active;
     });
+    if (name === "complete-profile") {
+      const cpFaceEl = auth.querySelector('[data-auth-face="complete-profile"]');
+      if (cpFaceEl) { cpFaceEl.removeAttribute("inert"); cpFaceEl.setAttribute("aria-hidden", "false"); }
+      const loginFaceEl = auth.querySelector('[data-auth-face="login"]');
+      const cpFace2 = auth.querySelector('[data-auth-face="complete-profile"]');
+      if (cpFace2) cpFace2.style.display = "block";
+      if (loginFaceEl) loginFaceEl.style.display = "none";
+      const wrapperEl = auth.querySelector(".auth-wrapper");
+      if (wrapperEl) wrapperEl.classList.add("auth-wrapper-wide");
+    }
   }
   const fab = $("#jk-fab");
   if (fab) fab.style.display = isAuth ? "none" : "";
-  if (isAuth) jcMountVisibleAuthCaptcha();
+  if (name === "login" || name === "signup") jcMountVisibleAuthCaptcha();
 }
 function jcCleanRoute() {
   const path = location.pathname.replace(/\/+$/, "") || "/";

@@ -71,6 +71,7 @@
   position: relative;
   z-index: 1;
 }
+#site-hero .hp-hero-copy { max-width: none; width: 100%; }
 
 /* When the admin uploads a custom background photo, .has-bg-image already
    gets added (see scripts/app-main.js applyPublicSiteSettings) and the base
@@ -215,6 +216,24 @@
   }
 }
 
-/* Hero actions: right-aligned with the copy on desktop, stacked-safe on small screens */
-#site-hero .jc-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-@media (min-width: 981px) { #site-hero .jc-hero-actions { justify-content: flex-end; } }
+/* Hero actions sit directly across from the "Empowering..." headline row on
+   desktop (headline left, buttons right, vertically centered), and stack
+   cleanly below the headline on mobile. The heading keeps its rise animation;
+   the actions keep theirs via the .jc-hero-actions rule above. */
+#site-hero .jc-hero-headrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin: 0 0 18px;
+}
+#site-hero .jc-hero-headrow #site-hero-heading { margin: 0; flex: 1 1 auto; }
+#site-hero .jc-hero-headrow .jc-hero-actions {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  align-content: center;
+}
+@media (max-width: 980px) {
+  #site-hero .jc-hero-headrow { flex-direction: column; align-items: flex-start; gap: 18px; }
+  #site-hero .jc-hero-headrow .jc-hero-actions { justify-content: flex-start; }
+}

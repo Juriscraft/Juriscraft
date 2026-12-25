@@ -485,6 +485,10 @@ function show(name) {
       face.setAttribute("aria-hidden", active ? "false" : "true");
       face.inert = !active;
     });
+    if (name === "complete-profile") {
+      const cpFaceEl = auth.querySelector('[data-auth-face="complete-profile"]');
+      if (cpFaceEl) { cpFaceEl.removeAttribute("inert"); cpFaceEl.setAttribute("aria-hidden", "false"); }
+    }
     // "Complete your profile" is a step inside the same login/signup card, not a
     // separate full-page view — it sits on the same (unflipped) plane as the login
     // face, so the login face must be explicitly hidden while it's active.
