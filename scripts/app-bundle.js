@@ -45029,11 +45029,71 @@ $("#side-signout").addEventListener("click", (e) => {
   e.preventDefault();
   signOut();
 });
+// ---- Shared empty-field check: top-centre warning, highlight and focus ----
+// fields: [elementId, label] pairs. Returns false while any of them is empty.
+function jcRequireFields(fields) {
+  const empty = fields.map(([id, label]) => ({ el: document.getElementById(id), label })).filter(({ el }) => {
+    if (!el) return false;
+    if (el.type === "checkbox") return !el.checked;
+    if (el.type === "file") return !el.files?.length;
+    return !el.value.trim();
+  });
+  if (!empty.length) { jcHideFieldBanner(); return true; }
+  for (const { el } of empty) {
+    el.setAttribute("aria-invalid", "true");
+    el.style.setProperty("outline", "2px solid #b42318", "important");
+    const clear = () => {
+      el.removeAttribute("aria-invalid"); el.style.outline = "";
+      el.removeEventListener("input", clear); el.removeEventListener("change", clear);
+      if (el.id === jcFieldBannerFor) jcHideFieldBanner();
+    };
+    el.addEventListener("input", clear); el.addEventListener("change", clear);
+  }
+  const first = empty[0];
+  jcShowFieldBanner(`Please fill in: ${first.label}` + (empty.length > 1 ? ` (and ${empty.length - 1} more)` : ""), first.el.id);
+  first.el.scrollIntoView({ block: "center" });
+  first.el.focus({ preventScroll: true });
+  return false;
+}
+var jcFieldBannerTimer = null, jcFieldBannerFor = "";
+function jcShowFieldBanner(text, fieldId) {
+  let bar = document.getElementById("jc-field-banner");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "jc-field-banner";
+    bar.setAttribute("role", "alert");
+    bar.style.cssText = "position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));z-index:100000;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:12px 18px;border-radius:10px;border:1px solid #f0b429;background:#fff7e0;color:#5c3b00;font:600 13px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18);pointer-events:none;transition:transform .25s ease,opacity .25s ease;opacity:0;transform:translate(-50%,-140%)";
+    document.body.appendChild(bar);
+    bar.getBoundingClientRect();
+  }
+  jcFieldBannerFor = fieldId;
+  bar.textContent = "⚠ " + text;
+  bar.style.opacity = "1"; bar.style.transform = "translate(-50%,0)";
+  clearTimeout(jcFieldBannerTimer);
+  jcFieldBannerTimer = setTimeout(jcHideFieldBanner, 5000);
+}
+function jcHideFieldBanner() {
+  const bar = document.getElementById("jc-field-banner");
+  if (bar) { bar.style.opacity = "0"; bar.style.transform = "translate(-50%,-140%)"; }
+}
+// Required fields for each form handled by wire().
+function jcRequiredFor(formId) {
+  if (formId === "#login-form") return [["email", "Email address"], ["password", "Password"]];
+  if (formId === "#password-recovery-form") return [["jc-recovery-password", "New password"], ["jc-recovery-password-confirm", "Confirm new password"]];
+  if (formId !== "#signup-form" && formId !== "#cp-form") return [];
+  const p = formId === "#signup-form" ? "su" : "cp";
+  const list = [[`${p}-name`, "Full name"]];
+  if (p === "su") list.push(["su-email", "Email address"], ["su-password", "Password"], ["su-password-confirm", "Confirm password"]);
+  if (document.getElementById(`${p}-role`)?.value === "lawyer") list.push([`${p}-lawyer-bar-council`, "Bar Council name"], [`${p}-lawyer-enrollment-id`, "Bar enrollment number"], [`${p}-lawyer-credential-file`, "Bar Council credential photo"]);
+  if (p === "su") list.push(["su-terms", "Terms & Conditions agreement"]);
+  return list;
+}
 function wire(formId, msgId, btnId, run3) {
   document.addEventListener("submit", async (e) => {
     if (!e.target.matches(formId)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (!jcRequireFields(jcRequiredFor(formId))) return;
     const msg = $(msgId), btn = $(btnId);
     msg.textContent = "";
     msg.style.color = "";
@@ -45207,6 +45267,7 @@ $("#jc-reset-password-request")?.addEventListener("click", async (event) => {
   const button = event.currentTarget, msg = $("#form-msg"), email = $("#email").value.trim();
   msg.textContent = "";
   msg.style.color = "";
+  if (!jcRequireFields([["email", "Email address"]])) return;
   if (!email || !$("#email").checkValidity()) {
     msg.style.color = "var(--danger)";
     msg.textContent = "Enter a valid email address first.";
@@ -45313,8 +45374,7 @@ async function saveMyProfile() {
     msg.textContent = "";
   }
   const name = val("pe-name");
-  if (!name) {
-    if (msg) msg.textContent = "Name is required.";
+  if (!jcRequireFields([["pe-name", "Full name"]])) {
     return;
   }
   const cnic = val("pe-cnic");
@@ -45838,14 +45898,8 @@ document.querySelectorAll("[data-pw-toggle]").forEach((button) => button.addEven
   });
 })();
 
-(function() {
-  const terms = document.getElementById("su-terms");
-  const btn = document.getElementById("su-btn");
-  if (!terms || !btn) return;
-  terms.addEventListener("change", () => {
-    btn.disabled = !terms.checked;
-  });
-})();
+// Terms are checked on submit (jcRequiredFor), so "Create account" stays clickable.
+if (document.getElementById("su-btn")) document.getElementById("su-btn").disabled = false;
 var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 window.esc = esc;
 var val = (id) => {
