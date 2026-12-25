@@ -21033,13 +21033,16 @@ function getAnonymousLibraryId() {
     return null;
   }
 }
+var _jcClient = null;
 function createJurisCraftClient(anonymousId = null) {
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  if (_jcClient) return _jcClient;
+  _jcClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true },
     global: {
       headers: anonymousId ? { "x-anon-id": anonymousId } : {}
     }
   });
+  return _jcClient;
 }
 
 // scripts/core/auth-turnstile.js
