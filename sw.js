@@ -3,7 +3,7 @@
 // with an offline fallback page. Bump CACHE_VERSION on every static-asset change
 // to invalidate old caches.
 
-const CACHE_VERSION = "jc-v15-admin-modal-fix";
+const CACHE_VERSION = "jc-v16-sidebar-collapse";
 const STATIC_CACHE = `juriscraft-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -79,11 +79,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Admin-panel JS/CSS and the public theme file change often and must never be
-  // served stale after a deploy: network-first, falling back to cache only when
-  // offline. (Fixes the "Add course" modal shipping stale JS behind a cached
-  // jc-public-theme.css / courses-admin-panel.js.)
-  if (/-admin(-panel)?\.js$/.test(url.pathname) || url.pathname === "/scripts/app-part2.js" || url.pathname.endsWith("/jc-public-theme.css")) {
+  // Admin-panel JS/CSS, the public theme file, and the sidebar collapse/auth
+  // assets change often and must never be served stale after a deploy:
+  // network-first, falling back to cache only when offline. (Fixes the
+  // "Add course" modal shipping stale JS behind a cached jc-public-theme.css /
+  // courses-admin-panel.js; also covers scripts/sidebar-toggle.js and
+  // styles/sidebar-collapse.css so a rail-width or tooltip fix is never
+  // stuck behind the cache-first static-asset path below.)
+  if (
+    /-admin(-panel)?\.js$/.test(url.pathname) ||
+    url.pathname === "/scripts/app-part2.js" ||
+    url.pathname === "/scripts/sidebar-toggle.js" ||
+    url.pathname === "/styles/sidebar-collapse.css" ||
+    url.pathname.endsWith("/jc-public-theme.css")
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
