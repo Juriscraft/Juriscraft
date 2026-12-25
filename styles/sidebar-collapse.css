@@ -1,0 +1,137 @@
+/* ======================================================================
+   Sidebar collapse/expand (desktop icon-only rail)
+   ----------------------------------------------------------------------
+   Scope: #app-nav only — the authenticated workspace sidebar shared by the
+   Admin Panel and every portal role (student/lawyer/teacher/client/etc,
+   all rendered from the same #app-nav markup in index.html). Visual/UX
+   reference: the attached "124-Sidebar UI" template (collapse/expand
+   toggle, icon-only rail width, hover tooltips, smooth transition) — its
+   demo logo.jpg and placeholder nav items were NOT used; JurisCraft's own
+   dark-sidebar tokens (--sidebar-bg/--sidebar-ink/--sidebar-border/
+   --sidebar-active/--sidebar-muted, defined once in 01-base-tokens.css and
+   identical in both the light and dark theme blocks there — the sidebar is
+   intentionally dark in both themes) are used as-is, unchanged.
+
+   This wires up --sidebar-w-collapsed, a token that already existed in
+   01-base-tokens.css (--sidebar-w:240px; --sidebar-w-collapsed:68px) but
+   was never consumed anywhere — confirmed via repo-wide grep before writing
+   this file. Nothing here redefines --sidebar-w/--sidebar-w-collapsed or
+   any --sidebar-* color token.
+
+   Desktop only: the existing mobile drawer behavior (#app-nav.open,
+   #app-overlay.show, openAppNav()/closeAppNav() in scripts/app-part2.js,
+   its own Escape handler) is completely separate and untouched — the
+   collapse toggle button is hidden below the same 980px breakpoint the
+   drawer already uses (see styles/jc-global.css's existing
+   `@media (max-width: 980px)` block for #app-nav).
+   ====================================================================== */
+
+/* Toggle button lives in .app-logo, next to the existing logo/wordmark. */
+.sidebar-collapse-toggle {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: var(--sidebar-muted);
+  background: transparent;
+}
+.sidebar-collapse-toggle:hover {
+  background: var(--sidebar-active);
+  color: var(--sidebar-ink);
+}
+.sidebar-collapse-toggle .ic-chev {
+  transform: rotate(90deg);
+  transition: transform .2s ease;
+}
+
+@media (min-width: 981px) {
+  #app-nav.sidebar-collapsed {
+    width: var(--sidebar-w-collapsed);
+    flex-basis: var(--sidebar-w-collapsed);
+  }
+  /* #main's margin-left mirrors the sidebar's current width so content never
+     sits under (or leaves a gap beside) the rail — no layout/overflow change
+     to #content itself, so this cannot affect Site Settings' own scrolling. */
+  #app-nav.sidebar-collapsed ~ #main,
+  body:has(#app-nav.sidebar-collapsed) #main {
+    margin-left: var(--sidebar-w-collapsed);
+  }
+  #app-nav { transition: width .2s ease, flex-basis .2s ease; }
+
+  #app-nav.sidebar-collapsed .app-logo {
+    padding: 10px 0 0;
+    gap: 6px;
+    flex-direction: column;
+    height: auto;
+    min-height: var(--header-h);
+  }
+  #app-nav.sidebar-collapsed .juriscraft-wordmark,
+  #app-nav.sidebar-collapsed .nav-group-label span,
+  #app-nav.sidebar-collapsed .nav-group-chevron,
+  #app-nav.sidebar-collapsed .side-link span:not(.ic),
+  #app-nav.sidebar-collapsed .side-link .ur-label,
+  #app-nav.sidebar-collapsed .side-link .lock-badge,
+  #app-nav.sidebar-collapsed .plan-tag span:not(.status-dot) {
+    display: none;
+  }
+  /* Keep whichever brand mark is actually showing visible when collapsed —
+     the generic "JC" mark (#app-logo-mark) OR an admin-uploaded logo
+     (#app-logo-img): scripts/app-main.js's applyPublicSiteSettings() toggles
+     which of the two is display:none/"" via inline style, so this file must
+     not force-hide #app-logo-img or a site with a custom uploaded logo would
+     show no logo at all once collapsed. Only resize/center whichever is
+     visible; never touch display on either. */
+  #app-nav.sidebar-collapsed .logo-mark,
+  #app-nav.sidebar-collapsed #app-logo-img {
+    margin: 0 auto;
+  }
+  #app-nav.sidebar-collapsed .sidebar-collapse-toggle { margin-left: 0; }
+  #app-nav.sidebar-collapsed .sidebar-collapse-toggle .ic-chev { transform: rotate(-90deg); }
+
+  #app-nav.sidebar-collapsed .app-navigation { padding: 14px 10px; }
+  #app-nav.sidebar-collapsed .nav-group-label { justify-content: center; padding: 10px 0; }
+  #app-nav.sidebar-collapsed .side-link {
+    justify-content: center;
+    gap: 0;
+    padding: 9px 0;
+    position: relative;
+  }
+  #app-nav.sidebar-collapsed .app-user { justify-content: center; gap: 10px; padding: 12px 8px; }
+  #app-nav.sidebar-collapsed .app-user .plan-tag { display: none; }
+
+  /* Hover tooltip — same mechanism as the reference template's
+     .nav_tooltip (shown only once collapsed, positioned to the rail's
+     right). Text comes from data-tooltip, filled in once at runtime by
+     scripts/sidebar-toggle.js from each link's own visible label/title —
+     not duplicated by hand across 44 nav links. */
+  #app-nav.sidebar-collapsed .side-link[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-2);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease;
+    z-index: 45;
+  }
+  #app-nav.sidebar-collapsed .side-link:hover[data-tooltip]::after,
+  #app-nav.sidebar-collapsed .side-link:focus-visible[data-tooltip]::after {
+    opacity: 1;
+  }
+  /* A locked (Soon) link still shows its tooltip on hover even though
+     clicking it does nothing — matches its existing non-interactive style. */
+  #app-nav.sidebar-collapsed .side-link[data-locked] { cursor: default; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-collapse-toggle .ic-chev,
+  #app-nav { transition: none !important; }
+}
