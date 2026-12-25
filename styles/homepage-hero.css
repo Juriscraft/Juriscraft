@@ -1,0 +1,216 @@
+/* ======================================================================
+   Homepage Hero — animated full-bleed redesign
+   ----------------------------------------------------------------------
+   Scope: #site-hero only (the <header class="jc-hero" id="site-hero">
+   block in index.html). Nothing here touches .jc-hero rules used on other
+   marketing pages (about.html, services.html, etc.) — every selector below
+   is prefixed with #site-hero so those pages are unaffected.
+
+   This file is additive on top of styles/main/02-marketing-auth.css and
+   styles/main/01-base-tokens.css: it does not redefine --accent/--ink/etc,
+   it only adds the full-bleed layout, gradient wash, entrance animation and
+   the CSS-only rotating highlight word. All existing hooks are preserved:
+     - #site-hero-eyebrow / #site-hero-heading / #site-hero-subtext /
+       #site-hero-cta / #site-hero-cta2 (read + written by
+       scripts/homepage-manager.js and scripts/app-main.js / app-bundle.js)
+     - .has-bg-image (toggled by the admin "Site Settings" background image
+       upload flow) keeps working — when present it simply overrides the
+       background-image/gradient below, same as before.
+   ====================================================================== */
+
+#site-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 86vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 0 96px;
+  border-bottom: none;
+  isolation: isolate;
+  background:
+    linear-gradient(165deg, rgba(47,111,98,.94) 0%, rgba(19,46,40,.96) 55%, rgba(10,24,21,.98) 100%);
+  color: #fff;
+}
+
+/* Soft decorative glow using the brand accent — CSS-only, no image request,
+   so it never conflicts with "no heavy blocking scripts". Sits behind the
+   copy via z-index on .container below. */
+#site-hero::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 140%;
+  background:
+    radial-gradient(60% 55% at 20% 15%, rgba(123,183,168,.35), transparent 60%),
+    radial-gradient(45% 50% at 85% 75%, rgba(159,230,194,.18), transparent 65%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Faint, slow-drifting watermark of the existing JurisCraft logo — reuses
+   the one brand asset already in /assets, never a demo/stock image. */
+#site-hero::after {
+  content: "";
+  position: absolute;
+  right: -6%;
+  bottom: -12%;
+  width: 46%;
+  max-width: 560px;
+  aspect-ratio: 1;
+  background-image: url('/assets/juriscraft-logo-transparent.png');
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  opacity: .07;
+  z-index: 0;
+  pointer-events: none;
+  animation: jc-hero-drift 16s ease-in-out infinite;
+}
+
+#site-hero .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* When the admin uploads a custom background photo, .has-bg-image already
+   gets added (see scripts/app-main.js applyPublicSiteSettings) and the base
+   .jc-hero.has-bg-image::before gradient from 02-marketing-auth.css applies
+   on top of the photo — switch off our own gradient/watermark so the two
+   don't layer awkwardly, and let the photo + existing overlay show through. */
+#site-hero.has-bg-image {
+  background: #0a0e0c;
+}
+#site-hero.has-bg-image::before,
+#site-hero.has-bg-image::after {
+  display: none;
+}
+
+#site-hero .jc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #BFEBD9;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-size: 12.5px;
+  margin-bottom: 18px;
+  opacity: 0;
+  animation: jc-hero-rise .7s ease-out .05s forwards;
+}
+#site-hero .jc-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9FE6C2;
+  box-shadow: 0 0 0 4px rgba(159,230,194,.22);
+  flex: none;
+}
+
+#site-hero #site-hero-heading {
+  font-family: var(--font-head);
+  color: #fff;
+  font-size: clamp(32px, 5vw, 54px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  max-width: 18ch;
+  margin: 0 0 18px;
+  text-shadow: 0 2px 18px rgba(0,0,0,.25);
+  opacity: 0;
+  animation: jc-hero-rise .7s ease-out .15s forwards;
+}
+
+/* Rotating highlight line — CSS-only content-swap, same technique as the
+   reference "Animated Tour & Travel" hero's .change_content, adapted to
+   JurisCraft's own four highlight terms instead of city names. Reduced
+   motion is respected globally by the site's existing
+   @media (prefers-reduced-motion: reduce) rule in index.html, which already
+   forces all animation-duration to ~0 — this inherits that for free. */
+#site-hero .hp-hero-rotator {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  font-size: clamp(16px, 2.1vw, 20px);
+  font-weight: 600;
+  color: #fff;
+  opacity: 0;
+  animation: jc-hero-rise .7s ease-out .25s forwards;
+}
+#site-hero .hp-hero-rotator .hp-rotator-label {
+  color: #BFEBD9;
+  font-weight: 500;
+}
+#site-hero .hp-hero-rotator .hp-rotator-word::after {
+  content: "AI Legal Tools";
+  color: #9FE6C2;
+  font-weight: 700;
+  animation: jc-hero-rotate 8s infinite linear;
+}
+
+@keyframes jc-hero-rotate {
+  0%, 21% { content: "AI Legal Tools"; }
+  25%, 46% { content: "Case Law & Research"; }
+  50%, 71% { content: "Free LAT & Law GAT Prep"; }
+  75%, 96% { content: "Law Students Councils"; }
+  100% { content: "AI Legal Tools"; }
+}
+
+#site-hero #site-hero-subtext {
+  color: rgba(255,255,255,.88);
+  max-width: 58ch;
+  font-size: 16.5px;
+  line-height: 1.65;
+  margin: 0 0 32px;
+  text-shadow: 0 1px 6px rgba(0,0,0,.2);
+  opacity: 0;
+  animation: jc-hero-rise .7s ease-out .35s forwards;
+}
+
+#site-hero .jc-hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: jc-hero-rise .7s ease-out .45s forwards;
+}
+
+#site-hero .jc-hero-actions .btn-primary {
+  background: #fff;
+  color: var(--accent, #2F6F62);
+}
+#site-hero .jc-hero-actions .btn-primary:hover {
+  background: #9FE6C2;
+  color: #0a0e0c;
+}
+#site-hero .jc-hero-actions .btn-ghost {
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  border-color: rgba(255,255,255,.4);
+}
+#site-hero .jc-hero-actions .btn-ghost:hover {
+  background: rgba(255,255,255,.18);
+}
+
+@keyframes jc-hero-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes jc-hero-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-2%, -2%) scale(1.04); }
+}
+
+@media (max-width: 640px) {
+  #site-hero {
+    min-height: auto;
+    padding: 72px 0 56px;
+  }
+  #site-hero::after {
+    width: 70%;
+    opacity: .05;
+  }
+}
