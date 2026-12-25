@@ -45404,60 +45404,76 @@ function jcCnicValid(v) {
 $("#pe-cnic")?.addEventListener("input", (e) => {
   e.target.value = jcCnicFormat(e.target.value);
 });
-var jcPeInstSearchTimer = null;
-$("#pe-institution-search")?.addEventListener("input", (e) => {
-  $("#pe-institution-id").value = "";
-  const q = e.target.value.trim();
-  clearTimeout(jcPeInstSearchTimer);
-  const box = $("#pe-institution-results");
-  if (!q) {
-    if (box) box.style.display = "none";
-    return;
+// ---- Institution dropdown: signup (su), complete-profile (cp) and My Profile (pe) ----
+// Delegated on document because the My Profile form is rendered after load.
+const jcInstSeq = {};
+let jcInstCache = null;
+async function jcInstShow(prefix, fresh) {
+  const input = $(`#${prefix}-institution-search`), box = $(`#${prefix}-institution-results`);
+  if (!input || !box) return;
+  const seq = jcInstSeq[prefix] = (jcInstSeq[prefix] || 0) + 1;
+  if (prefix === "pe") box.style.position = "relative";
+  // Above the next field; the auth card is light, so override the dark fallback colours.
+  else Object.assign(box.style, { zIndex: "40", background: "#fff", color: "#17211d" });
+  const note = (text) => { box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">${text}</div>`; box.style.display = ""; };
+  if (fresh || !jcInstCache) {
+    if (!jcInstCache) note("Loading institutions…");
+    const { data, error } = await sb.from("institutions").select("id,name,short_name,city").order("name").limit(1000);
+    if (seq !== jcInstSeq[prefix]) return;
+    if (error) return note("Could not load the list. Tap the field to try again.");
+    jcInstCache = data || [];
   }
-  jcPeInstSearchTimer = setTimeout(async () => {
-    const { data, error } = await sb.from("institutions").select("id,name,short_name,city").or(`name.ilike.%${q}%,short_name.ilike.%${q}%,city.ilike.%${q}%`).limit(12);
-    if (!box) return;
-    if (error || !data || !data.length) {
-      box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">No match \u2014 try \u201C+ My institution isn\u2019t listed\u201D below.</div>`;
-      box.style.display = "";
-      return;
-    }
-    box.innerHTML = data.map((i) => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
-    box.style.display = "";
-  }, 300);
+  // A selected value shows the whole list again; typed text filters it.
+  const q = $(`#${prefix}-institution-id`)?.value ? "" : input.value.trim().toLowerCase();
+  const rows = jcInstCache.filter(i => !q || [i.name, i.short_name, i.city].some(v => String(v || "").toLowerCase().includes(q)));
+  if (!rows.length) return note("No match — try “+ My institution isn’t listed” below.");
+  box.innerHTML = rows.map(i => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
+  box.style.display = "";
+}
+function jcInstHide(prefix) {
+  jcInstSeq[prefix] = (jcInstSeq[prefix] || 0) + 1;
+  const box = $(`#${prefix}-institution-results`); if (box) box.style.display = "none";
+}
+const jcInstPrefix = (el, part) => el?.id?.match(new RegExp(`^(su|cp|pe)-institution-${part}$`))?.[1];
+document.addEventListener("focusin", (e) => {
+  const p = jcInstPrefix(e.target, "search"); if (p) jcInstShow(p, true);
 });
-$("#pe-institution-results")?.addEventListener("click", (e) => {
-  const item = e.target.closest(".su-inst-result-item[data-id]");
-  if (!item) return;
-  $("#pe-institution-id").value = item.dataset.id;
-  $("#pe-institution-search").value = item.dataset.name;
-  const sel = $("#pe-institution-selected");
-  if (sel) {
-    sel.textContent = "Selected: " + item.dataset.name;
-    sel.style.display = "";
-  }
-  $("#pe-institution-results").style.display = "none";
-  const grp = $("#pe-institution-new-group");
-  if (grp) grp.style.display = "none";
-  const newInput = $("#pe-institution-new");
-  if (newInput) newInput.value = "";
+document.addEventListener("input", (e) => {
+  const p = jcInstPrefix(e.target, "search"); if (!p) return;
+  const id = $(`#${p}-institution-id`); if (id) id.value = "";
+  jcInstShow(p, false);
+});
+document.addEventListener("keydown", (e) => {
+  const p = jcInstPrefix(e.target, "search"); if (p && (e.key === "Escape" || e.key === "Tab")) jcInstHide(p);
 });
 document.addEventListener("click", (e) => {
-  if (!e.target.closest("#pe-institution-search") && !e.target.closest("#pe-institution-results")) {
-    const box = $("#pe-institution-results");
-    if (box) box.style.display = "none";
+  const item = e.target.closest(".su-inst-result-item[data-id]");
+  const picked = item && jcInstPrefix(item.parentElement, "results");
+  if (picked) {
+    $(`#${picked}-institution-id`).value = item.dataset.id;
+    $(`#${picked}-institution-search`).value = item.dataset.name;
+    const sel = $(`#${picked}-institution-selected`);
+    if (sel) { sel.textContent = "Selected: " + item.dataset.name; sel.style.display = ""; }
+    jcInstHide(picked);
+    const grp = $(`#${picked}-institution-new-group`); if (grp) grp.style.display = "none";
+    const newInput = $(`#${picked}-institution-new`); if (newInput) newInput.value = "";
+    return;
   }
-});
-$("#pe-institution-add-toggle")?.addEventListener("click", () => {
-  const grp = $("#pe-institution-new-group");
-  if (!grp) return;
-  const show2 = grp.style.display === "none";
-  grp.style.display = show2 ? "" : "none";
-  if (show2) {
-    $("#pe-institution-id").value = "";
-    $("#pe-institution-search").value = "";
-    const sel = $("#pe-institution-selected");
-    if (sel) sel.style.display = "none";
+  // Re-open when the field is already focused.
+  const p = jcInstPrefix(e.target, "search");
+  if (p) { const box = $(`#${p}-institution-results`); if (box?.style.display === "none") jcInstShow(p, false); }
+  ["su", "cp", "pe"].forEach(k => {
+    if (k !== p && !e.target.closest(`#${k}-institution-results`)) jcInstHide(k);
+  });
+  const t = jcInstPrefix(e.target.closest("[id$='-institution-add-toggle']"), "add-toggle");
+  if (!t) return;
+  const grp = $(`#${t}-institution-new-group`); if (!grp) return;
+  const show = grp.style.display === "none";
+  grp.style.display = show ? "" : "none";
+  if (show) {
+    $(`#${t}-institution-id`).value = "";
+    $(`#${t}-institution-search`).value = "";
+    const sel = $(`#${t}-institution-selected`); if (sel) sel.style.display = "none";
   }
 });
 $("#su-cnic")?.addEventListener("input", (e) => {
@@ -45467,62 +45483,6 @@ $("#su-cnic")?.addEventListener("blur", (e) => {
   const note = $("#su-cnic-note");
   const v = e.target.value.trim();
   if (note) note.style.display = v && !jcCnicValid(v) ? "" : "none";
-});
-var jcInstSearchTimer = null;
-$("#su-institution-search")?.addEventListener("input", (e) => {
-  $("#su-institution-id").value = "";
-  const q = e.target.value.trim();
-  clearTimeout(jcInstSearchTimer);
-  const box = $("#su-institution-results");
-  if (!q) {
-    if (box) box.style.display = "none";
-    return;
-  }
-  jcInstSearchTimer = setTimeout(async () => {
-    const { data, error } = await sb.from("institutions").select("id,name,short_name,city").or(`name.ilike.%${q}%,short_name.ilike.%${q}%,city.ilike.%${q}%`).limit(12);
-    if (!box) return;
-    if (error || !data || !data.length) {
-      box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">No match \u2014 try \u201C+ My institution isn\u2019t listed\u201D below.</div>`;
-      box.style.display = "";
-      return;
-    }
-    box.innerHTML = data.map((i) => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
-    box.style.display = "";
-  }, 300);
-});
-$("#su-institution-results")?.addEventListener("click", (e) => {
-  const item = e.target.closest(".su-inst-result-item[data-id]");
-  if (!item) return;
-  $("#su-institution-id").value = item.dataset.id;
-  $("#su-institution-search").value = item.dataset.name;
-  const sel = $("#su-institution-selected");
-  if (sel) {
-    sel.textContent = "Selected: " + item.dataset.name;
-    sel.style.display = "";
-  }
-  $("#su-institution-results").style.display = "none";
-  const grp = $("#su-institution-new-group");
-  if (grp) grp.style.display = "none";
-  const newInput = $("#su-institution-new");
-  if (newInput) newInput.value = "";
-});
-document.addEventListener("click", (e) => {
-  if (!e.target.closest("#su-institution-search") && !e.target.closest("#su-institution-results")) {
-    const box = $("#su-institution-results");
-    if (box) box.style.display = "none";
-  }
-});
-$("#su-institution-add-toggle")?.addEventListener("click", () => {
-  const grp = $("#su-institution-new-group");
-  if (!grp) return;
-  const show2 = grp.style.display === "none";
-  grp.style.display = show2 ? "" : "none";
-  if (show2) {
-    $("#su-institution-id").value = "";
-    $("#su-institution-search").value = "";
-    const sel = $("#su-institution-selected");
-    if (sel) sel.style.display = "none";
-  }
 });
 var JC_FACE_MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js-models@master";
 var jcLivenessModelsLoaded = false;
@@ -45776,62 +45736,6 @@ $("#cp-photo-file")?.addEventListener("change", (e) => {
   if (img) {
     img.src = URL.createObjectURL(file);
     img.style.display = "";
-  }
-});
-var jcCpInstSearchTimer = null;
-$("#cp-institution-search")?.addEventListener("input", (e) => {
-  $("#cp-institution-id").value = "";
-  const q = e.target.value.trim();
-  clearTimeout(jcCpInstSearchTimer);
-  const box = $("#cp-institution-results");
-  if (!q) {
-    if (box) box.style.display = "none";
-    return;
-  }
-  jcCpInstSearchTimer = setTimeout(async () => {
-    const { data, error } = await sb.from("institutions").select("id,name,short_name,city").or(`name.ilike.%${q}%,short_name.ilike.%${q}%,city.ilike.%${q}%`).limit(12);
-    if (!box) return;
-    if (error || !data || !data.length) {
-      box.innerHTML = `<div class="su-inst-result-item" style="color:var(--muted)">No match \u2014 try \u201C+ My institution isn\u2019t listed\u201D below.</div>`;
-      box.style.display = "";
-      return;
-    }
-    box.innerHTML = data.map((i) => `<div class="su-inst-result-item" data-id="${esc(i.id)}" data-name="${esc(i.name)}">${esc(i.name)}${i.short_name ? ` (${esc(i.short_name)})` : ""}${i.city ? `<div class="su-inst-result-sub">${esc(i.city)}</div>` : ""}</div>`).join("");
-    box.style.display = "";
-  }, 300);
-});
-$("#cp-institution-results")?.addEventListener("click", (e) => {
-  const item = e.target.closest(".su-inst-result-item[data-id]");
-  if (!item) return;
-  $("#cp-institution-id").value = item.dataset.id;
-  $("#cp-institution-search").value = item.dataset.name;
-  const sel = $("#cp-institution-selected");
-  if (sel) {
-    sel.textContent = "Selected: " + item.dataset.name;
-    sel.style.display = "";
-  }
-  $("#cp-institution-results").style.display = "none";
-  const grp = $("#cp-institution-new-group");
-  if (grp) grp.style.display = "none";
-  const newInput = $("#cp-institution-new");
-  if (newInput) newInput.value = "";
-});
-document.addEventListener("click", (e) => {
-  if (!e.target.closest("#cp-institution-search") && !e.target.closest("#cp-institution-results")) {
-    const box = $("#cp-institution-results");
-    if (box) box.style.display = "none";
-  }
-});
-$("#cp-institution-add-toggle")?.addEventListener("click", () => {
-  const grp = $("#cp-institution-new-group");
-  if (!grp) return;
-  const show2 = grp.style.display === "none";
-  grp.style.display = show2 ? "" : "none";
-  if (show2) {
-    $("#cp-institution-id").value = "";
-    $("#cp-institution-search").value = "";
-    const sel = $("#cp-institution-selected");
-    if (sel) sel.style.display = "none";
   }
 });
 wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
