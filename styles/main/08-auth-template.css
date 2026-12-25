@@ -252,3 +252,35 @@
 .jc-otp-actions .text-link { padding: 0; }
 .jc-otp-actions .text-link:disabled { opacity: 0.5; cursor: not-allowed; }
 #jc-otp-code { letter-spacing: 0.35em; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Split-screen login and sign-up */
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-wrapper { width: min(1120px,100%); perspective: none; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-card { display: grid; grid-template-columns: 54% 46%; transform: none; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 50px rgba(15,60,40,.18); }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-face { position: static; transform: none; min-height: 0; overflow-y: auto; background: #fff; border-radius: 0; box-shadow: none; padding: 28px 44px; }
+#v-auth[data-auth-route="login"] .signup-panel, #v-auth[data-auth-route="signup"] .login-panel, #v-auth[data-auth-route="signup"] .jc-on-login, #v-auth[data-auth-route="login"] .jc-on-signup, #v-auth[data-auth-route="complete-profile"] .jc-auth-showcase { display: none; }
+#v-auth .jc-auth-showcase { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 44px 90px 36px 44px; color: #fff; background: linear-gradient(160deg,#128a52,#0d5f39); clip-path: polygon(0 0,100% 0,84% 100%,0 100%); }
+#v-auth .jc-show-brand { margin: 0; font: 700 26px Georgia,serif; }
+#v-auth .jc-auth-showcase h2 { font-size: clamp(28px,3.2vw,40px); line-height: 1.15; margin: 0 0 12px; color: #fff; }
+#v-auth .jc-show-cta { display: inline-block; margin-top: 14px; padding: 12px 22px; border: 1px solid #fff; border-radius: 8px; color: #fff; font-weight: 700; text-decoration: none; }
+#v-auth .jc-auth-showcase ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+#v-auth .jc-auth-showcase li { padding: 6px 9px; border: 1px solid rgba(255,255,255,.3); border-radius: 6px; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .electric-border, #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .electric-glow { display: none; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) :is(.input-group input,.auth-select) { border: 1px solid #cfd6d3; border-radius: 8px; box-shadow: none; background-color: #fff; color: #17211d; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) :is(input,select,button,a):focus-visible { outline: 2px solid #0f6b3f; outline-offset: 2px; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .jc-password-group input { padding-right: 46px; }
+#v-auth [data-pw-toggle] { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #0f6b3f; cursor: pointer; }
+#v-auth [data-pw-toggle][aria-pressed="true"] { background: #dcefe4; border-radius: 6px; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .main-btn { background: #0f6b3f; border-radius: 8px; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) :is(.text-link,.auth-switch a) { color: #0f6b3f; }
+#v-auth .jc-back { text-align: center; }
+@media (max-width: 980px) {
+  #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-card { display: block; height: auto; min-height: 0; }
+  #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-wrapper { width: 520px; }
+  #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-face { overflow: visible; padding: 24px 20px; }
+  #v-auth .jc-auth-showcase { padding: 24px 20px 40px; clip-path: polygon(0 0,100% 0,100% calc(100% - 24px),0 100%); }
+}
+#v-auth [data-pw-toggle][aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 2px; background: currentColor; transform: translate(-50%,-50%) rotate(-45deg); }
+#v-auth [data-pw-toggle][aria-pressed="true"] .ic-eye { opacity: .7; }
+#v-auth #su-match[data-state] { font-weight: 600; }
+#v-auth #su-match[data-state="match"] { color: #0f6b3f; }
+#v-auth #su-match[data-state="mismatch"] { color: #b42318; }

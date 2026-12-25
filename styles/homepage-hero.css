@@ -214,3 +214,7 @@
     opacity: .05;
   }
 }
+
+/* Hero actions: right-aligned with the copy on desktop, stacked-safe on small screens */
+#site-hero .jc-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (min-width: 981px) { #site-hero .jc-hero-actions { justify-content: flex-end; } }

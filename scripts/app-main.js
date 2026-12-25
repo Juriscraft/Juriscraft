@@ -1170,6 +1170,7 @@ function jcMountVisibleAuthCaptcha() {
 wire("#login-form", "#form-msg", "#submit-btn", async () => {
   const captchaToken = await getAuthCaptchaToken("jc-login-turnstile");
   try {
+    jcApplyRememberChoice();
     const { data, error } = await sb.auth.signInWithPassword({
       email: $("#email").value.trim(),
       password: $("#password").value,
@@ -1453,6 +1454,7 @@ function jcLawyerFieldsValid(prefix) {
 }
 
 wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
+  if ($("#su-password").value !== $("#su-password-confirm").value) { msg.style.color = "var(--danger)"; msg.textContent = "The passwords do not match."; $("#su-password-confirm").focus(); return; }
   const role = val("su-role") || "student";
   const cnic = $("#su-cnic")?.value.trim() || "";
   if (cnic && !jcCnicValid(cnic)) { msg.style.color = "var(--danger)"; msg.textContent = "Please enter CNIC as XXXXX-XXXXXXX-X."; return; }
@@ -1528,6 +1530,7 @@ async function signInWithProvider(provider) {
   const registrationReturn = sessionStorage.getItem("jc_registration_return");
   if (registrationReturn) sessionStorage.removeItem("jc_registration_return");
   const pending = jcTakePendingPanel();
+  jcApplyRememberChoice();
   const { error } = await sb.auth.signInWithOAuth({
     provider,
     options: { redirectTo: JC_PUBLIC_ORIGIN + (registrationReturn || "/" + (pending || "dashboard")) }
@@ -1665,6 +1668,41 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
   const pending = jcTakePendingPanel();
   jcNavigate(pending ? "/" + pending : "/dashboard", { replace: true });
 });
+
+// Records the Remember Me choice; when off, drops any session left in localStorage.
+function jcApplyRememberChoice() {
+  const box = document.getElementById("jc-remember");
+  if (!box) return;
+  const value = box.checked ? "1" : "0";
+  localStorage.setItem("jc-remember", value);
+  sessionStorage.setItem("jc-remember", value);
+  if (!box.checked) Object.keys(localStorage).filter((k) => /^sb-.+-auth-token/.test(k)).forEach((k) => localStorage.removeItem(k));
+}
+// Sign-up eye toggles, live password match, Remember Me and Back to Login.
+document.querySelectorAll("[data-pw-toggle]").forEach((button) => button.addEventListener("click", () => {
+  const input = document.getElementById(button.dataset.pwToggle);
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  button.setAttribute("aria-pressed", String(show));
+  button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+}));
+["su-password", "su-password-confirm"].forEach((id) => document.getElementById(id)?.addEventListener("input", () => {
+  const a = $("#su-password").value, b = $("#su-password-confirm").value, note = $("#su-match");
+  note.dataset.state = !b ? "" : a === b ? "match" : "mismatch";
+  note.textContent = !b ? "" : a === b ? "✓ Passwords match." : "✗ Passwords do not match yet.";
+}));
+(function () {
+  const box = document.getElementById("jc-remember");
+  if (box) {
+    box.checked = localStorage.getItem("jc-remember") !== "0";
+    box.addEventListener("change", jcApplyRememberChoice);
+  }
+  document.getElementById("jc-auth-reset-view")?.addEventListener("click", () => {
+    document.getElementById("login-form")?.reset();
+    const msg = document.getElementById("form-msg"); if (msg) msg.textContent = "";
+    if (box) box.checked = localStorage.getItem("jc-remember") !== "0";
+  });
+})();
 
 // Step 4: Terms & Conditions — "Create account" stays disabled until the box is checked.
 (function () {
