@@ -137,6 +137,7 @@
 <link rel="stylesheet" href="/styles/main/09-complete-profile.css">
 <link rel="stylesheet" href="/styles/syllabus.css">
 <link rel="stylesheet" href="/styles/jlsc-cabinet-elections.css">
+<link rel="stylesheet" href="/styles/jc-infinite-marquee.css">
 <link rel="stylesheet" href="/styles/jc-global.css">
 <link rel="stylesheet" href="/styles/jc-surface-polish.css">
 <link rel="stylesheet" href="/styles/jlsc-registration.css">
@@ -522,6 +523,55 @@
     </div>
   </div>
 </header>
+
+<!-- Track 1: homepage services infinite strip. Seamless-loop pattern — the
+     track's items are duplicated once in markup and the track animates from
+     translateX(0) to translateX(-50%), so the duplicate set lines up exactly
+     where the original started and the loop never visibly resets. -->
+<section class="jc-marquee-section jc-marquee-services" data-hp-section="services_marquee" aria-label="Juris Craft Pakistan services">
+  <div class="jc-marquee" tabindex="0" aria-label="Services, scrolling">
+    <div class="jc-marquee-track">
+      <a class="jc-marquee-pill" href="/legal-research#judgments"><span class="ic ic-case" aria-hidden="true"></span>Case Law &amp; Research</a>
+      <a class="jc-marquee-pill" href="/legal-calculators"><span class="ic ic-brain" aria-hidden="true"></span>Limitation Calculator</a>
+      <a class="jc-marquee-pill" href="/drafting-overview.html"><span class="ic ic-edit" aria-hidden="true"></span>AI Legal Drafting</a>
+      <a class="jc-marquee-pill" href="/syllabus-lat.html"><span class="ic ic-grad" aria-hidden="true"></span>Free LAT &amp; Law GAT Prep</a>
+      <a class="jc-marquee-pill" href="/syllabus-civil-judge.html"><span class="ic ic-book" aria-hidden="true"></span>Judiciary Preparation</a>
+      <a class="jc-marquee-pill" href="/training.html"><span class="ic ic-news" aria-hidden="true"></span>Webinars &amp; Workshops</a>
+      <a class="jc-marquee-pill" href="/desk.html"><span class="ic ic-user" aria-hidden="true"></span>Matter Desk</a>
+      <!-- duplicate set for the seamless loop -->
+      <a class="jc-marquee-pill" href="/legal-research#judgments" aria-hidden="true" tabindex="-1"><span class="ic ic-case" aria-hidden="true"></span>Case Law &amp; Research</a>
+      <a class="jc-marquee-pill" href="/legal-calculators" aria-hidden="true" tabindex="-1"><span class="ic ic-brain" aria-hidden="true"></span>Limitation Calculator</a>
+      <a class="jc-marquee-pill" href="/drafting-overview.html" aria-hidden="true" tabindex="-1"><span class="ic ic-edit" aria-hidden="true"></span>AI Legal Drafting</a>
+      <a class="jc-marquee-pill" href="/syllabus-lat.html" aria-hidden="true" tabindex="-1"><span class="ic ic-grad" aria-hidden="true"></span>Free LAT &amp; Law GAT Prep</a>
+      <a class="jc-marquee-pill" href="/syllabus-civil-judge.html" aria-hidden="true" tabindex="-1"><span class="ic ic-book" aria-hidden="true"></span>Judiciary Preparation</a>
+      <a class="jc-marquee-pill" href="/training.html" aria-hidden="true" tabindex="-1"><span class="ic ic-news" aria-hidden="true"></span>Webinars &amp; Workshops</a>
+      <a class="jc-marquee-pill" href="/desk.html" aria-hidden="true" tabindex="-1"><span class="ic ic-user" aria-hidden="true"></span>Matter Desk</a>
+    </div>
+  </div>
+</section>
+
+<!-- Track 2: JLSC teams, operations &amp; registration infinite strip — larger
+     visual scale than Track 1. Cabinets only, under the "Teams" hierarchy;
+     always "Law Students Council", never "Associations". -->
+<section class="jc-marquee-section jc-marquee-jlsc" data-hp-section="jlsc_marquee" aria-label="Juris Craft Law Students Council teams and operations">
+  <div class="jc-marquee jc-marquee-lg" tabindex="0" aria-label="Law Students Council cabinets, scrolling">
+    <div class="jc-marquee-track">
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/central-cabinet.html">Founder Cabinet</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/central-cabinet.html">National-Wide Cabinet</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/law-students-councils">Province-Wise Cabinets</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/law-students-councils">Province Chapters</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/law-students-councils">Tehsil Level Cabinets</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/jlsc-registration">JLSC Registration &amp; Verification</a>
+      <!-- duplicate set for the seamless loop -->
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/central-cabinet.html" aria-hidden="true" tabindex="-1">Founder Cabinet</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/central-cabinet.html" aria-hidden="true" tabindex="-1">National-Wide Cabinet</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/law-students-councils" aria-hidden="true" tabindex="-1">Province-Wise Cabinets</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/law-students-councils" aria-hidden="true" tabindex="-1">Province Chapters</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/law-students-councils" aria-hidden="true" tabindex="-1">Tehsil Level Cabinets</a>
+      <a class="jc-marquee-pill jc-marquee-pill-lg" href="/jlsc-registration" aria-hidden="true" tabindex="-1">JLSC Registration &amp; Verification</a>
+    </div>
+  </div>
+</section>
 
 <section class="jc-section" id="audiences" data-hp-section="audiences" aria-label="Who Juris Craft Pakistan is for">
   <div class="container">
