@@ -2436,10 +2436,13 @@
               <input type="email" id="email" name="email" placeholder=" " autocomplete="email" required aria-label="Email address">
               <label for="email">Email address</label>
             </div>
-            <div class="input-group">
+            <div class="input-group jc-password-group">
               <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
               <input type="password" id="password" name="password" placeholder=" " autocomplete="current-password" required minlength="8" aria-label="Password">
               <label for="password">Password</label>
+              <button type="button" class="jc-pw-toggle" id="jc-password-toggle" aria-pressed="false" aria-label="Show password" title="Show password">
+                <span class="ic ic-eye" aria-hidden="true"></span>
+              </button>
             </div>
             <div class="auth-options">
               <span>Secure sign in</span>
@@ -2449,6 +2452,24 @@
             <div id="form-msg" class="auth-message" role="status" aria-live="polite"></div>
             <button class="main-btn" type="submit" id="submit-btn">Sign in</button>
           </form>
+
+          <!-- Inline OTP verification: shown under the login form once an OTP has been sent.
+               See styles/sidebar-collapse.css note above this file for the unrelated sidebar
+               toggle; this section is independent and only toggles via .jc-otp-visible. -->
+          <section class="auth-form jc-otp-section" id="jc-otp-section" aria-live="polite">
+            <p class="form-subtitle">Enter the 6-digit code we sent to your email.</p>
+            <div class="input-group">
+              <span class="electric-border" aria-hidden="true"></span><span class="electric-glow" aria-hidden="true"></span>
+              <input type="text" id="jc-otp-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder=" " aria-label="6-digit verification code">
+              <label for="jc-otp-code">Verification code</label>
+            </div>
+            <div id="jc-otp-msg" class="auth-message" role="status" aria-live="polite"></div>
+            <button type="button" class="main-btn" id="jc-otp-verify-btn">Verify OTP</button>
+            <div class="jc-otp-actions">
+              <button type="button" class="text-link" id="jc-otp-resend-btn">Resend OTP</button>
+              <button type="button" class="text-link" id="jc-back-to-login">Back to login</button>
+            </div>
+          </section>
 
           <form class="auth-form auth-recovery-form" id="password-recovery-form" style="display:none" novalidate>
             <p class="form-subtitle">Choose a new password for your account.</p>
@@ -2464,6 +2485,9 @@
             </div>
             <div id="jc-recovery-msg" class="auth-message" role="status" aria-live="polite"></div>
             <button class="main-btn" type="submit" id="jc-recovery-btn">Update password</button>
+            <div class="jc-otp-actions">
+              <button type="button" class="text-link" id="jc-back-to-login-recovery">Back to login</button>
+            </div>
           </form>
 
           <div class="social-divider"><span></span><b>OR CONTINUE WITH</b><span></span></div>
