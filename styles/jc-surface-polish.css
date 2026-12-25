@@ -49,7 +49,12 @@
 .jc-assignment-status { border: 1px solid var(--jc-border); }
 .jc-assignment-status.is-open { background: var(--jc-brand-soft); color: var(--jc-brand-strong); }
 
-.ss-shell { overflow: hidden; }
+/* overflow:hidden removed here — it duplicated main/04-admin-settings-notes.css's
+   .ss-shell rule and, with no defined height/scroll box of its own, it broke
+   position:sticky on .ss-sidenav (top:0) and .ss-status-bar (bottom:0): the Save &
+   publish bar would stop tracking the viewport and freeze at the bottom of
+   .ss-shell's own (content-height) box instead of the window. See
+   main/04-admin-settings-notes.css for the corner-radius replacement. */
 .ss-sidenav { background: var(--jc-surface-raised); border-right-color: var(--jc-border); }
 .ss-tab-btn.active { background: var(--jc-brand); }
 .ss-content { background: var(--jc-surface); }
@@ -65,7 +70,13 @@
   .toolbar-row { align-items: stretch; }
   .toolbar-row .search-wrap { max-width: none; flex: 1 1 100%; }
   .ds-preview { position: static; }
-  .ss-shell { display: block; }
+  /* display:block removed: it fought main/04-admin-settings-notes.css's own
+     .ss-shell{flex-direction:column} (set at its 860px breakpoint, vs. this file's
+     760px) — at widths between 760–860px only 04's rule applied, below 760px this
+     one silently won instead, and overflow-x:auto two lines down here, paired with
+     04's (since-removed) position:static, re-created a second place for the same
+     "sticky breaks inside an overflow ancestor" issue fixed above. Left to inherit
+     04's flex-direction:column so both files agree at every width. */
   .ss-sidenav { position: static; flex-direction: row; max-height: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--jc-border); }
   .ss-tab-btn { flex: 0 0 auto; white-space: nowrap; }
   .ss-content { padding: 1rem; }
