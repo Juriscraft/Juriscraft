@@ -1810,8 +1810,8 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
     institution_id: role === "student" ? (institutionId || null) : null,
     institution_pending_name: role === "student" ? (institutionNew || null) : null,
     student_id_number: role === "student" ? ($("#cp-student-id")?.value.trim() || null) : null,
-    lawyer_bar_council: role === "lawyer" ? ($("#cp-lawyer-bar-council")?.value.trim() || null) : null,
-    lawyer_enrollment_no: role === "lawyer" ? ($("#cp-lawyer-enrollment-id")?.value.trim() || null) : null,
+    lawyer_bar_council: role === "lawyer" ? ($("#cp-lawyer-bar-council")?.value.trim() || "") : "",
+    lawyer_enrollment_no: role === "lawyer" ? ($("#cp-lawyer-enrollment-id")?.value.trim() || "") : "",
     profile_completed: true,
   };
   const avatarFile = $("#cp-photo-file")?.files?.[0];
