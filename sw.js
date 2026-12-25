@@ -3,7 +3,7 @@
 // with an offline fallback page. Bump CACHE_VERSION on every static-asset change
 // to invalidate old caches.
 
-const CACHE_VERSION = "jc-v17-login-otp-fixes";
+const CACHE_VERSION = "jc-v18-infinite-marquee";
 const STATIC_CACHE = `juriscraft-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
@@ -90,7 +90,8 @@ self.addEventListener("fetch", (event) => {
   // scripts/app-bundle.js plus styles/main/08-auth-template.css so a login/
   // OTP/password-visibility fix reaches a signed-out visitor immediately —
   // a stale cached login screen is exactly the kind of auth-flow bug this
-  // phase was meant to fix.)
+  // phase was meant to fix; and styles/jc-infinite-marquee.css, the new
+  // homepage services/JLSC infinite-strip stylesheet, for the same reason.)
   if (
     /-admin(-panel)?\.js$/.test(url.pathname) ||
     url.pathname === "/scripts/app-part2.js" ||
@@ -98,6 +99,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname === "/scripts/sidebar-toggle.js" ||
     url.pathname === "/styles/sidebar-collapse.css" ||
     url.pathname === "/styles/main/08-auth-template.css" ||
+    url.pathname === "/styles/jc-infinite-marquee.css" ||
     url.pathname.endsWith("/jc-public-theme.css")
   ) {
     event.respondWith(
