@@ -255,7 +255,7 @@
 
 /* Split-screen login and sign-up */
 #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-wrapper { width: min(1120px,100%); perspective: none; }
-#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-card { display: grid; grid-template-columns: 54% 46%; transform: none; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 50px rgba(15,60,40,.18); }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-card { max-width: none; display: grid; grid-template-columns: 54% 46%; transform: none; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 50px rgba(15,60,40,.18); }
 #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-face { position: static; transform: none; min-height: 0; overflow-y: auto; background: #fff; border-radius: 0; box-shadow: none; padding: 28px 44px; }
 #v-auth[data-auth-route="login"] .signup-panel, #v-auth[data-auth-route="signup"] .login-panel, #v-auth[data-auth-route="signup"] .jc-on-login, #v-auth[data-auth-route="login"] .jc-on-signup, #v-auth[data-auth-route="complete-profile"] .jc-auth-showcase { display: none; }
 #v-auth .jc-auth-showcase { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 44px 90px 36px 44px; color: #fff; background: linear-gradient(160deg,#128a52,#0d5f39); clip-path: polygon(0 0,100% 0,84% 100%,0 100%); }
@@ -284,3 +284,7 @@
 #v-auth #su-match[data-state] { font-weight: 600; }
 #v-auth #su-match[data-state="match"] { color: #0f6b3f; }
 #v-auth #su-match[data-state="mismatch"] { color: #b42318; }
+/* Size to content so the page scrolls (not the form), and keep the hidden third face out of the grid. */
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-card { height: auto; min-height: 0; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-face { height: auto; overflow: visible; }
+#v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .completeprofile-panel { display: none; }
