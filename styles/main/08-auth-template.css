@@ -194,3 +194,61 @@
 @media (max-width: 760px) {
   #v-auth .auth-wrapper.auth-wrapper-wide { width: 100%; }
 }
+
+/* Password visibility toggle (login + recovery password fields).
+   Sits inside .input-group, absolutely positioned over the right edge of the
+   field, clear of the floating label and the electric-border/glow pseudo-els. */
+.jc-password-group { position: relative; }
+.jc-pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #6b7785);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.jc-pw-toggle:hover,
+.jc-pw-toggle:focus-visible { background: var(--surface-hover, rgba(0,0,0,0.06)); color: var(--text, #1a1a1a); }
+.jc-pw-toggle:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+.jc-password-group input#password,
+.jc-password-group input#jc-recovery-password,
+.jc-password-group input#jc-recovery-password-confirm { padding-right: 44px; }
+.jc-pw-toggle .ic-eye {
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: radial-gradient(circle 3px, transparent 98%, #000 100%) center/8px 8px no-repeat,
+                radial-gradient(ellipse 9px 6px, #000 60%, transparent 62%) center/18px 12px no-repeat;
+  mask: radial-gradient(circle 3px, transparent 98%, #000 100%) center/8px 8px no-repeat,
+        radial-gradient(ellipse 9px 6px, #000 60%, transparent 62%) center/18px 12px no-repeat;
+}
+.jc-pw-toggle[aria-pressed="true"] .ic-eye { opacity: 0.55; }
+@media (max-width: 520px) {
+  .jc-pw-toggle { right: 10px; width: 30px; height: 30px; }
+}
+
+/* Inline OTP verification panel: lives directly under #login-form, hidden
+   until a login or recovery flow sends a code. */
+.jc-otp-section { display: none; margin-top: 14px; }
+.jc-otp-section.jc-otp-visible { display: block; }
+.jc-otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.jc-otp-actions .text-link { padding: 0; }
+.jc-otp-actions .text-link:disabled { opacity: 0.5; cursor: not-allowed; }
+#jc-otp-code { letter-spacing: 0.35em; text-align: center; font-variant-numeric: tabular-nums; }
