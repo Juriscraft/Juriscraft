@@ -288,3 +288,14 @@
 #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-card { height: auto; min-height: 0; }
 #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .auth-face { height: auto; overflow: visible; }
 #v-auth:is([data-auth-route="login"],[data-auth-route="signup"]) .completeprofile-panel { display: none; }
+
+/* Complete-profile: 02-marketing-auth.css caps .auth-card at 378px and the card
+   keeps a fixed height, so on this route it rendered as a small, off-centre box.
+   Use the full wrapper width and let the page scroll instead of the card. */
+#v-auth[data-auth-route="complete-profile"] .auth-wrapper { perspective: none; }
+#v-auth[data-auth-route="complete-profile"] .auth-card { max-width: none; height: auto; min-height: 0; margin: 0 auto; transform: none; }
+#v-auth[data-auth-route="complete-profile"] .completeprofile-panel { position: static; height: auto; overflow: visible; }
+/* The z-index:20 on auth inputs above otherwise covers the profile field labels. */
+#v-auth #v-complete-profile .input-group label { z-index: 30; }
+/* One column here, so each dropdown sits directly under its own label. */
+#v-auth #v-complete-profile .jc-profile-account-fields { grid-template-columns: 1fr; }
