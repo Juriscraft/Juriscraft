@@ -1,0 +1,104 @@
+/* Juris Craft Pakistan — infinite marquee strips (homepage only).
+   Seamless-loop pattern adapted from the "Infinite Logo Slider" layout:
+   the track's content is duplicated once in markup and the track is
+   animated from translateX(0) to translateX(-50%) on an infinite linear
+   timer, so the duplicate set lines up exactly where the original began
+   and the loop never visibly resets. No third-party brand logos are used
+   here — only Juris Craft Pakistan's own services and JLSC cabinets. */
+
+.jc-marquee-section {
+  padding: 20px 0;
+  overflow: hidden;
+}
+.jc-marquee-services { background: var(--surface-alt, #f6f8fa); }
+.jc-marquee-jlsc { background: var(--surface, #fff); }
+
+.jc-marquee {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+}
+.jc-marquee:focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: 2px;
+}
+
+.jc-marquee-track {
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  animation: jc-marquee-slide 26s linear infinite;
+  will-change: transform;
+}
+
+/* Track 2 (JLSC) runs at a slightly larger visual scale and a touch slower,
+   per spec: "slightly larger, more prominent". */
+.jc-marquee-lg .jc-marquee-track {
+  gap: 18px;
+  animation-duration: 32s;
+}
+
+@keyframes jc-marquee-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Pause smoothly on hover/focus, anywhere in the strip. */
+.jc-marquee:hover .jc-marquee-track,
+.jc-marquee:focus-within .jc-marquee-track {
+  animation-play-state: paused;
+}
+
+.jc-marquee-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #d9e3e8);
+  background: var(--surface, #fff);
+  color: var(--text, #1a1a1a);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.jc-marquee-pill:hover,
+.jc-marquee-pill:focus-visible {
+  border-color: var(--accent, #2563eb);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+.jc-marquee-pill .ic { width: 16px; height: 16px; }
+
+/* Track 2 pills: slightly larger visual scale than Track 1, still pills
+   (no logos), under the "Teams" / Law Students Council hierarchy. */
+.jc-marquee-pill-lg {
+  padding: 14px 26px;
+  font-size: 16px;
+  border-radius: 14px;
+  background: var(--surface-alt, #f6f8fa);
+}
+
+@media (max-width: 980px) {
+  .jc-marquee-pill { padding: 9px 15px; font-size: 13px; }
+  .jc-marquee-pill-lg { padding: 12px 20px; font-size: 14.5px; }
+}
+
+/* Respect reduced-motion: stop the loop entirely and let the track scroll
+   by touch/trackpad instead of auto-animating. */
+@media (prefers-reduced-motion: reduce) {
+  .jc-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .jc-marquee-track {
+    animation: none;
+  }
+}
