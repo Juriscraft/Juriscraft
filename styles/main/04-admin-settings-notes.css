@@ -1,6 +1,13 @@
 /* ======== Site Settings — institutional admin layout ======== */
-.ss-shell{display:flex;align-items:flex-start;gap:0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);margin-bottom:16px}
-.ss-sidenav{flex:0 0 232px;display:flex;flex-direction:column;padding:10px;border-right:1px solid var(--border);background:var(--surface-2);gap:2px;max-height:min(680px,calc(100vh - 220px));overflow-y:auto;position:sticky;top:0}
+/* overflow:hidden intentionally removed from .ss-shell: it was only there to clip
+   .ss-sidenav/.ss-content into the shell's rounded corners, but an overflow:hidden
+   ancestor with no scroll box of its own breaks position:sticky on any descendant
+   (here, .ss-sidenav's top:0 and .ss-status-bar's bottom:0 below) — that's what
+   caused the Save & publish bar to freeze/stick partway down the page instead of
+   tracking the viewport. The corner clipping is reproduced below with matching
+   border-radius on .ss-sidenav/.ss-content instead. */
+.ss-shell{display:flex;align-items:flex-start;gap:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:16px}
+.ss-sidenav{flex:0 0 232px;display:flex;flex-direction:column;padding:10px;border-right:1px solid var(--border);background:var(--surface-2);gap:2px;max-height:min(680px,calc(100vh - 220px));overflow-y:auto;position:sticky;top:0;border-radius:14px 0 0 14px}
 .ss-tab-btn{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:none;background:none;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;line-height:1.3}
 .ss-tab-btn .ss-tab-ic{flex:0 0 18px;font-size:14px;opacity:.85}
 .ss-tab-btn .ss-tab-num{flex:0 0 18px;height:18px;border-radius:5px;background:var(--surface);color:var(--faint);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -9,7 +16,7 @@
 .ss-tab-btn.active .ss-tab-num{background:rgba(255,255,255,.25);color:#fff}
 .ss-tab-btn .ss-tab-dirty{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--danger);display:none;flex:0 0 7px}
 .ss-tab-btn.is-dirty .ss-tab-dirty{display:block}
-.ss-content{flex:1;min-width:0;padding:22px 24px}
+.ss-content{flex:1;min-width:0;padding:22px 24px;border-radius:0 14px 14px 0}
 .ss-section{display:none}
 .ss-section.active{display:block}
 .ss-section-head{margin-bottom:16px}
@@ -37,7 +44,8 @@
 .ss-note{font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.5}
 @media (max-width: 860px){
   .ss-shell{flex-direction:column}
-  .ss-sidenav{flex-direction:row;flex-wrap:wrap;width:100%;border-right:none;border-bottom:1px solid var(--border);position:static;max-height:none}
+  .ss-sidenav{flex-direction:row;flex-wrap:wrap;width:100%;border-right:none;border-bottom:1px solid var(--border);position:static;max-height:none;border-radius:14px 14px 0 0}
+  .ss-content{border-radius:0 0 14px 14px}
   .ss-tab-btn{flex:1 1 auto;justify-content:center}
   .ss-tab-btn .ss-tab-num{display:none}
 }
