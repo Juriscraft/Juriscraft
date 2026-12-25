@@ -45336,6 +45336,8 @@ async function saveMyProfile() {
     return;
   }
   const patch = { full_name: name, whatsapp_number: val("pe-whatsapp") || null, cnic: cnic || null, fathers_name: val("pe-fathers-name") || null, student_id_number: val("pe-student-id") || null, default_event_category: val("pe-event-category") || null };
+  patch.lawyer_bar_council = $("#pe-lawyer-bar-council")?.value.trim() || "";
+  patch.lawyer_enrollment_no = $("#pe-lawyer-enrollment-id")?.value.trim() || "";
   const isStudent = $("#pe-student-block") && $("#pe-student-block").style.display !== "none";
   if (isStudent) {
     const institutionId = $("#pe-institution-id")?.value || "";
@@ -45879,6 +45881,8 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
     institution_id: role === "student" ? institutionId || null : null,
     institution_pending_name: role === "student" ? institutionNew || null : null,
     student_id_number: role === "student" ? $("#cp-student-id")?.value.trim() || null : null,
+    lawyer_bar_council: role === "lawyer" ? ($("#cp-lawyer-bar-council")?.value.trim() || "") : "",
+    lawyer_enrollment_no: role === "lawyer" ? ($("#cp-lawyer-enrollment-id")?.value.trim() || "") : "",
     profile_completed: true
   };
   const avatarFile = $("#cp-photo-file")?.files?.[0];

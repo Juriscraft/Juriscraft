@@ -64,5 +64,5 @@ test('sitemap lists each track page and the courses index, canonical set per tra
 
 test('softened Direct answer line and service worker cache bump', () => {
   assert.match(css, /body\.cs-page \.jc-aeo-answer/);
-  assert.match(readFileSync('sw.js', 'utf8'), /jc-v21-auth-profile-cachefix/);
+  assert.match(readFileSync('sw.js', 'utf8'), /jc-v22-lawyer-fields-notnull/);
 });
