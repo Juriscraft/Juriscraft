@@ -436,6 +436,11 @@
       "source": "/community.html",
       "destination": "/community",
       "permanent": true
+    },
+    {
+      "source": "/my-teams.html",
+      "destination": "/my-teams",
+      "permanent": true
     }
   ],
   "headers": [
