@@ -13089,12 +13089,14 @@ document.addEventListener("keydown", e => { if (e.key !== "Enter") return; if (e
 // ======== JLSC account/portal workflow ========
 let jlscAdminPortalReady = false;
 let jlscAdminApprovedUnits = [];
+// Constitution Table 2 order. A null code has no database code yet, so it cannot be assigned.
 const jlscCentralDesignations = [
   ["JLSC-01", "National President"], ["JLSC-02", "Senior National Vice President"],
-  ["JLSC-03", "National General Secretary"], ["JLSC-04", "National Joint Secretary"],
-  ["JLSC-05", "National Finance Secretary"], ["JLSC-06", "Membership & Registration Secretary"],
-  ["JLSC-07", "Societies & Training Secretary"], ["JLSC-08", "Student Support & Rights Secretary"],
-  ["JLSC-09", "Media & Communications Secretary"], ["JLSC-10", "IT, Audit & Compliance Secretary"],
+  [null, "National Scoped Vice President"], ["JLSC-03", "National General Secretary"],
+  ["JLSC-04", "National Joint Secretary"], ["JLSC-05", "National Finance Secretary"],
+  ["JLSC-06", "Membership & Registration Secretary"], ["JLSC-08", "Student Support & Rights Secretary"],
+  ["JLSC-09", "Media & Communications Secretary"], ["JLSC-10", "National IT Secretary"],
+  [null, "National Audit and Compliance Secretary"],
 ];
 const jlscScopedDesignations = [["SCOPED-PRESIDENT", "Scoped President"], ["SCOPED-SECRETARY", "Scoped Secretary"], ["SCOPED-MEMBER", "Student / Society Member"],
   ["SCOPED-FOUNDER_CHIEF_OFFICER", "Founder and Founding Chief Officer (Seat 1)"],
@@ -13116,7 +13118,7 @@ function updateJlscAppointmentChoices() {
   const units = jlscAdminApprovedUnits.filter(u => central ? u.unit_level === "national" && u.slug === "pakistan" : u.unit_level !== "national");
   const roles = central ? jlscCentralDesignations : jlscScopedDesignations;
   if (unitSelect) unitSelect.innerHTML = `<option value="">${units.length ? "Select approved unit" : central ? "National Council unavailable" : "No approved regional or local units"}</option>${units.map(u => `<option value="${esc(u.id)}">${esc(u.name)} · ${esc(u.unit_level)}</option>`).join("")}`;
-  if (codeSelect) codeSelect.innerHTML = `<option value="">Select designation</option>${roles.map(([code, title]) => `<option value="${esc(code)}">${esc(title)}</option>`).join("")}`;
+  if (codeSelect) codeSelect.innerHTML = `<option value="">Select designation</option>${roles.map(([code, title]) => code ? `<option value="${esc(code)}">${esc(title)}</option>` : `<option value="" disabled>${esc(title)} (not yet assignable)</option>`).join("")}`;
   if (titleInput) { titleInput.disabled = central; titleInput.required = !central; titleInput.placeholder = central ? "Central title is set by the backend" : "Scoped office title, e.g. Society President"; titleInput.value = ""; }
 }
 const jlscAdminSearchUsers = async () => {
