@@ -1,0 +1,11 @@
+/* JLSC action strips. Same green as the homepage showcase, follows --hp-accent. */
+:root{--jc-emerald:color-mix(in srgb,var(--hp-accent,#2F6F62) 45%,#06231c)}
+.jc-jlsc-cta-bar{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:min(1100px,calc(100% - 32px));margin:20px auto;padding:14px 16px;border-radius:12px;background:var(--jc-emerald);border:1px solid rgba(207,232,221,.28)}
+.jc-jlsc-cta-bar strong{flex:1 1 200px;color:#fff;font-size:1.05rem}
+.jc-jlsc-cta-bar .jc-btn-primary,.jc-jlsc-cta-bar .jc-btn-emerald{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:8px;font-weight:700;text-decoration:none;border:2px solid #cfe8dd}
+.jc-jlsc-cta-bar .jc-btn-primary{background:#fff;color:#0b3328}
+.jc-jlsc-cta-bar .jc-btn-emerald{background:transparent;color:#fff}
+.jc-jlsc-cta-bar a:hover{filter:brightness(1.15);text-decoration:underline}
+.jc-jlsc-cta-bar a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.jc-showcase main .card{border-top:3px solid var(--hp-accent,#2F6F62)}
+@media (max-width:520px){.jc-jlsc-cta-bar a{flex:1 1 140px}}

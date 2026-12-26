@@ -1,0 +1,12 @@
+/* Sitewide public-page polish. Same green as the homepage. #v-auth is excluded. */
+:root{--jc-emerald:color-mix(in srgb,var(--hp-accent,#2F6F62) 45%,#06231c)}
+main:not(.auth-stage) .card:not(#verify-card){border-radius:14px;border-top:3px solid var(--hp-accent,#2F6F62)}
+main:not(.auth-stage) a.card{transition:transform .15s,box-shadow .15s}
+main:not(.auth-stage) a.card:hover,main:not(.auth-stage) a.card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(6,35,28,.18)}
+main:not(.auth-stage) .btn{min-height:44px;border-radius:8px}
+main:not(.auth-stage) a.btn{display:inline-flex;align-items:center;justify-content:center}
+main:not(.auth-stage) .btn-primary{background:var(--jc-emerald);border-color:var(--jc-emerald);color:#fff}
+main:not(.auth-stage) .btn-primary:hover{filter:brightness(1.2);color:#fff}
+main:not(.auth-stage) .jc-eyebrow{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid var(--hp-accent,#2F6F62)}
+main:not(.auth-stage) :is(a,button):focus-visible{outline:3px solid var(--hp-accent,#2F6F62);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){main a.card{transition:none}}
