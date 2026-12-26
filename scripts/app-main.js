@@ -34,6 +34,60 @@ window.jcSupabaseClient = supabase;
 // of the app continues to use its existing shared `supabase` binding.
 const sb = supabase;
 
+// ---- student-photos: private bucket helpers (signed URLs) ----
+// New uploads store the storage PATH only (e.g. "uid/file.jpg") in
+// avatar_url / student_card_url / selfie_url / photo_url. Legacy rows
+// may still hold full public URLs — extractStoragePath() pulls the
+// object path out of those so they keep loading via signed URLs once
+// the bucket is flipped private. Non-student-photos URLs (e.g. Google
+// avatars) pass through unchanged. Never throws: on any failure the
+// caller gets "" / the original value, so no broken-image errors.
+const JC_STUDENT_PHOTOS_BUCKET = "student-photos";
+const JC_STUDENT_PHOTO_TTL = 3600; // 1 hour
+function extractStoragePath(urlOrPath, bucket = JC_STUDENT_PHOTOS_BUCKET) {
+  if (!urlOrPath || typeof urlOrPath !== "string") return null;
+  const v = urlOrPath.trim();
+  if (!v) return null;
+  const marker = `/object/public/${bucket}/`;
+  const i = v.indexOf(marker);
+  if (i >= 0) {
+    try { return decodeURIComponent(v.slice(i + marker.length).split("?")[0]); } catch (_) { return v.slice(i + marker.length).split("?")[0]; }
+  }
+  const signMarker = `/object/sign/${bucket}/`;
+  const j = v.indexOf(signMarker);
+  if (j >= 0) {
+    try { return decodeURIComponent(v.slice(j + signMarker.length).split("?")[0]); } catch (_) { return v.slice(j + signMarker.length).split("?")[0]; }
+  }
+  if (/^https?:\/\//i.test(v)) return null; // external URL, not ours
+  return v.replace(/^\/+/, "").split("?")[0]; // already a bare path
+}
+async function jcStudentPhotoUrl(urlOrPath, expiresIn = JC_STUDENT_PHOTO_TTL) {
+  try {
+    const path = extractStoragePath(urlOrPath);
+    if (!path) return urlOrPath && !/^https?:\/\//i.test(String(urlOrPath)) ? "" : (urlOrPath || "");
+    const { data, error } = await supabase.storage.from(JC_STUDENT_PHOTOS_BUCKET).createSignedUrl(path, expiresIn);
+    if (error || !data?.signedUrl) return "";
+    return data.signedUrl;
+  } catch (_) { return ""; }
+}
+async function jcStudentPhotoUrls(items, pick) {
+  const map = new Map();
+  try {
+    const paths = [...new Set((items || []).map((it) => extractStoragePath(pick(it))).filter(Boolean))];
+    if (!paths.length) return map;
+    const { data, error } = await supabase.storage.from(JC_STUDENT_PHOTOS_BUCKET).createSignedUrls(paths, JC_STUDENT_PHOTO_TTL);
+    if (error || !data) return map;
+    data.forEach((d, idx) => { if (d?.signedUrl) map.set(paths[idx], d.signedUrl); });
+  } catch (_) { /* empty map = graceful fallback */ }
+  return map;
+}
+function jcStudentPhotoSrc(urlOrPath, signedMap) {
+  const path = extractStoragePath(urlOrPath);
+  if (path && signedMap && signedMap.has(path)) return signedMap.get(path);
+  if (!path) return urlOrPath || "";
+  return ""; // ours but unresolved -> empty src handled by onerror/alt UI, no broken icon spam
+}
+
 // ---- /api/* compatibility shim ----
 // This app used to be served by Vercel with a Node api/ folder (api/generate-draft.js,
 // api/correct-grammar.js, etc). That Vercel deployment was never actually purchased/live, so
@@ -1463,7 +1517,7 @@ async function jcUploadAvatar(userId) {
   const path = `${userId}/${Date.now()}-${file.name}`;
   const up = await sb.storage.from("student-photos").upload(path, file, { upsert: true });
   if (up.error) return null;
-  return sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+  return path; // store storage path only; readers resolve via jcStudentPhotoUrl()
 }
 // ---- Shared file-size/type limits for assignment uploads and profile photos ----
 // Documents (PDF / Word / plain text): 10MB. Images: 5MB.
@@ -1506,7 +1560,7 @@ async function saveMyProfile() {
     const path = `${user.id}/${Date.now()}-${file.name}`;
     const up = await supabase.storage.from("student-photos").upload(path, file, { upsert: true });
     if (up.error) { if (msg) { msg.style.color = "var(--danger)"; msg.textContent = jcErrMsg(up.error); } return; }
-    patch.avatar_url = supabase.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+    patch.avatar_url = path; // path-only; resolved to signed URL at render
   }
   if (isStudent) {
     const cardFile = $("#pe-student-card-file")?.files?.[0];
@@ -1516,7 +1570,7 @@ async function saveMyProfile() {
       const path = `${user.id}/student-card-${Date.now()}-${cardFile.name}`;
       const up = await supabase.storage.from("student-photos").upload(path, cardFile, { upsert: true });
       if (up.error) { if (msg) { msg.style.color = "var(--danger)"; msg.textContent = jcErrMsg(up.error); } return; }
-      patch.student_card_url = supabase.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+      patch.student_card_url = path; // path-only; resolved to signed URL at render
     }
   }
   const r = await supabase.from("profiles").update(patch).eq("id", user.id);
@@ -1643,7 +1697,7 @@ async function jcSaveLawyerCredential(prefix, userId) {
   if (!file) return;
   const path = `${userId}/lawyer-credential-${Date.now()}-${file.name}`;
   const up = await sb.storage.from("student-photos").upload(path, file, { upsert: true });
-  const credentialUrl = up.error ? null : sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+  const credentialUrl = up.error ? null : path; // path-only; resolved to signed URL at render
   await sb.from("identity_verifications").insert({
     user_id: userId, role: "lawyer", method: "document_upload",
     liveness_passed: null, blink_count: null, selfie_url: credentialUrl, status: "pending",
@@ -1705,7 +1759,7 @@ wire("#signup-form", "#su-msg", "#su-btn", async (msg) => {
       if (role === "student" && studentCardFile) {
         const path = `${data.user.id}/student-card-${Date.now()}-${studentCardFile.name}`;
         const up = await sb.storage.from("student-photos").upload(path, studentCardFile, { upsert: true });
-        if (!up.error) patch.student_card_url = sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+        if (!up.error) patch.student_card_url = path; // path-only
       }
       if (role === "lawyer") await jcSaveLawyerCredential("su", data.user.id);
       if (Object.keys(patch).length) await sb.from("profiles").update(patch).eq("id", data.user.id);
@@ -1762,7 +1816,7 @@ async function jcOpenCompleteProfile() {
   if ($("#cp-name")) $("#cp-name").value = prof?.full_name || session.user.user_metadata?.full_name || "";
   if (prof?.avatar_url) {
     const img = $("#cp-avatar-preview");
-    if (img) { img.src = prof.avatar_url; img.style.display = ""; }
+    if (img) { const signed = await jcStudentPhotoUrl(prof.avatar_url); if (signed) { img.src = signed; img.style.display = ""; } }
   }
   const role = prof?.role || "student";
   if ($("#cp-role")) $("#cp-role").value = role;
@@ -1820,12 +1874,12 @@ wire("#cp-form", "#cp-msg", "#cp-btn", async (msg) => {
     if (err || !avatarFile.type.startsWith("image/")) { msg.style.color = "var(--danger)"; msg.textContent = err || "Profile photo must be an image."; return; }
     const path = `${userId}/${Date.now()}-${avatarFile.name}`;
     const up = await sb.storage.from("student-photos").upload(path, avatarFile, { upsert: true });
-    if (!up.error) patch.avatar_url = sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+    if (!up.error) patch.avatar_url = path; // path-only
   }
   if (role === "student" && studentCardFile) {
     const path = `${userId}/student-card-${Date.now()}-${studentCardFile.name}`;
     const up = await sb.storage.from("student-photos").upload(path, studentCardFile, { upsert: true });
-    if (!up.error) patch.student_card_url = sb.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+    if (!up.error) patch.student_card_url = path; // path-only
   }
   if (role === "lawyer") await jcSaveLawyerCredential("cp", userId);
   const r = await sb.from("profiles").update(patch).eq("id", userId);
@@ -4169,11 +4223,13 @@ async function loadProfileMgmtList() {
   if (error) { box.innerHTML = dim("Cannot load users: " + jcErrMsg(error)); return; }
   const rows = data || [];
   if (!rows.length) { box.innerHTML = `<div class="empty-box">No users match.</div>`; return; }
-  box.innerHTML = rows.map(u => `
+  const pmAvatarUrls = await jcStudentPhotoUrls(rows, (u) => u.avatar_url);
+  const pmCardUrls = await jcStudentPhotoUrls(rows, (u) => u.student_card_url);
+  box.innerHTML = rows.map(u => { const avatarSrc = jcStudentPhotoSrc(u.avatar_url, pmAvatarUrls); const cardHref = jcStudentPhotoSrc(u.student_card_url, pmCardUrls); return `
     <div class="card detail-card" style="padding:14px;margin-bottom:10px" data-uid="${esc(u.id)}">
       <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
         <div style="width:48px;height:48px;border-radius:999px;overflow:hidden;background:var(--surface-2);flex-shrink:0">
-          ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700">${esc((u.full_name||"?")[0].toUpperCase())}</div>`}
+          ${avatarSrc ? `<img src="${esc(avatarSrc)}" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700">${esc((u.full_name||"?")[0].toUpperCase())}</div>`}
         </div>
         <div style="flex:1;min-width:260px">
           <div class="field-row" style="grid-template-columns:1fr 1fr 1fr">
@@ -4184,7 +4240,7 @@ async function loadProfileMgmtList() {
           <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             ${pmVerifBadge(u.verification_status)}
             <span class="plan-tag">${u.profile_completed ? "Profile complete" : "Profile incomplete"}</span>
-            ${u.student_card_url ? `<a class="btn btn-ghost btn-sm" href="${esc(u.student_card_url)}" target="_blank" rel="noopener">View ID / card document</a>` : `<span class="plan-tag" style="color:var(--muted)">No document uploaded</span>`}
+            ${cardHref ? `<a class="btn btn-ghost btn-sm" href="${esc(cardHref)}" target="_blank" rel="noopener">View ID / card document</a>` : `<span class="plan-tag" style="color:var(--muted)">No document uploaded</span>`}
             ${u.role === "lawyer" ? `<span class="plan-tag" style="color:var(--muted)">Bar: ${esc(u.lawyer_bar_council || "—")}${u.lawyer_enrollment_no ? " · " + esc(u.lawyer_enrollment_no) : ""}</span>` : ""}
           </div>
           <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -4196,7 +4252,7 @@ async function loadProfileMgmtList() {
           </div>
         </div>
       </div>
-    </div>`).join("");
+    </div>`; }).join("");
 }
 async function pmSave(uid) {
   const msg = $("#pm-msg-" + uid);
@@ -7055,8 +7111,9 @@ async function initMyId() {
       }
       const cardCur = $("#pe-student-card-current");
       if (cardCur) {
-        cardCur.innerHTML = profile?.student_card_url
-          ? `<a href="${esc(profile.student_card_url)}" target="_blank" rel="noopener">Current student card <span style="text-decoration:underline">(view)</span></a> — upload a new image below to replace it.`
+        const curCardHref = profile?.student_card_url ? await jcStudentPhotoUrl(profile.student_card_url) : "";
+        cardCur.innerHTML = curCardHref
+          ? `<a href="${esc(curCardHref)}" target="_blank" rel="noopener">Current student card <span style="text-decoration:underline">(view)</span></a> — upload a new image below to replace it.`
           : "No student card on file yet.";
         cardCur.style.display = "";
       }
@@ -7086,7 +7143,8 @@ async function initMyId() {
     else if (!card) { cardWrap.innerHTML = `<div class="state-msg">No active ID card yet — ask your administrator to issue one.</div>`; }
     else {
       const rec = { ...card, name: profile?.full_name, lawyer_bar_council: profile?.lawyer_bar_council, lawyer_enrollment_no: profile?.lawyer_enrollment_no };
-      cardWrap.innerHTML = cardHtml(rec, branding, card.photo_url || profile?.avatar_url) + `<div style="margin-top:10px"><button class="btn btn-sm" onclick="jcPrintCard(this)">Print / Save as PDF</button></div>`;
+      const idPhoto = await jcStudentPhotoUrl(card.photo_url || profile?.avatar_url);
+      cardWrap.innerHTML = cardHtml(rec, branding, idPhoto) + `<div style="margin-top:10px"><button class="btn btn-sm" onclick="jcPrintCard(this)">Print / Save as PDF</button></div>`;
       renderQrInto($("#qr-" + card.id), verifyUrl(card.verify_token));
     }
   }
@@ -9160,7 +9218,7 @@ async function issueStudentId() {
     const path = `${userId}/${Date.now()}-${file.name}`;
     const up = await supabase.storage.from("student-photos").upload(path, file, { upsert: true });
     if (up.error) { msg.textContent = jcErrMsg(up.error); return; }
-    photoUrl = supabase.storage.from("student-photos").getPublicUrl(path).data.publicUrl;
+    photoUrl = path; // path-only; resolved to signed URL at render
   }
   const r = await insertWithUniqueRetry(() => ({ user_id: userId, card_type: type, id_number: genIdNumber(type), valid_until: validUntil, photo_url: photoUrl }));
   if (r.error) { msg.textContent = isUniqueViolation(r.error) ? "Could not generate a unique ID number after several tries — please try again." : jcErrMsg(r.error); return; }
@@ -9191,8 +9249,12 @@ async function loadIdvList() {
     return (p.full_name || "").toLowerCase().includes(q) || (p.email || "").toLowerCase().includes(q);
   });
   if (!rows.length) { box.innerHTML = `<div class="state-msg">No matching identity verifications.</div>`; return; }
+  const idvSelfieUrls = await jcStudentPhotoUrls(rows, (r) => r.selfie_url);
+  const idvCardUrls = await jcStudentPhotoUrls(rows, (r) => pmap[r.user_id]?.student_card_url);
   box.innerHTML = `<div class="idv-grid">${rows.map(r => {
     const p = pmap[r.user_id] || {};
+    const selfieHref = jcStudentPhotoSrc(r.selfie_url, idvSelfieUrls);
+    const idvCardHref = jcStudentPhotoSrc(p.student_card_url, idvCardUrls);
     return `
     <div class="card idv-card" data-idv-id="${esc(r.id)}">
       <div class="idv-card-head">
@@ -9200,8 +9262,8 @@ async function loadIdvList() {
         ${statusBadge(r.status)}
       </div>
       <div class="idv-card-media">
-        ${r.selfie_url ? `<a href="${esc(r.selfie_url)}" target="_blank" rel="noopener"><img src="${esc(r.selfie_url)}" alt="${r.method === 'document_upload' ? 'Lawyer credential photo' : 'Liveness selfie'}" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">${r.method === 'document_upload' ? 'Credential photo' : 'Liveness selfie'}</span>` : `<div class="idv-thumb idv-thumb-empty">No photo</div>`}
-        ${p.student_card_url ? `<a href="${esc(p.student_card_url)}" target="_blank" rel="noopener"><img src="${esc(p.student_card_url)}" alt="Student card" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Student card</span>` : `<div class="idv-thumb idv-thumb-empty">No document</div>`}
+        ${selfieHref ? `<a href="${esc(selfieHref)}" target="_blank" rel="noopener"><img src="${esc(selfieHref)}" alt="${r.method === 'document_upload' ? 'Lawyer credential photo' : 'Liveness selfie'}" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">${r.method === 'document_upload' ? 'Credential photo' : 'Liveness selfie'}</span>` : `<div class="idv-thumb idv-thumb-empty">No photo</div>`}
+        ${idvCardHref ? `<a href="${esc(idvCardHref)}" target="_blank" rel="noopener"><img src="${esc(idvCardHref)}" alt="Student card" class="idv-thumb" loading="lazy"></a><span class="idv-thumb-label">Student card</span>` : `<div class="idv-thumb idv-thumb-empty">No document</div>`}
       </div>
       <div class="panel-sub" style="margin:8px 0">Method: ${esc(r.method)}${r.method === "face_liveness" ? ` · Blinks detected: <strong>${esc(r.blink_count)}</strong> · Liveness passed: ${r.liveness_passed ? "Yes" : "No"}` : ""} · Submitted ${new Date(r.created_at).toLocaleString()}</div>
       ${r.notes ? `<div class="panel-sub">Note: ${esc(r.notes)}</div>` : ""}
