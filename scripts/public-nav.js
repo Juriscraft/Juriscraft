@@ -12,6 +12,7 @@
     </a>
     <button class="jc-public-mobile-toggle" type="button" aria-expanded="false" aria-controls="${NAV_ID}-links" aria-label="Open navigation"><span></span><span></span><span></span></button>
     <div class="jc-public-links" id="${NAV_ID}-links">
+      <a href="/">Home</a>
       <a href="/about">About</a>
       <a href="/services.html">Services</a>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teaching &amp; Training <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
@@ -180,7 +181,7 @@
       let linkPath;
       try { linkPath = new URL(a.getAttribute("href"), location.origin).pathname.replace(/\/+$/, "") || "/"; }
       catch { return; }
-      if (linkPath !== herePath || linkPath === "/") return;
+      if (linkPath !== herePath) return;
       a.setAttribute("aria-current", "page");
       const parentMenu = a.closest(".jc-public-menu");
       if (parentMenu) parentMenu.querySelector(":scope > button")?.setAttribute("aria-current", "true");
