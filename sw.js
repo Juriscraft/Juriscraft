@@ -98,7 +98,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname === "/scripts/app-bundle.js" ||
     url.pathname === "/scripts/jc-supabase.js" ||
     url.pathname === "/styles/homepage-hero.css" ||
-    url.pathname === "/scripts/sidebar-toggle.js" ||
+    url.pathname === "/styles/sidebar-toggle.js" ||
     url.pathname === "/styles/sidebar-collapse.css" ||
     url.pathname === "/styles/main/08-auth-template.css" ||
     url.pathname === "/styles/jc-infinite-marquee.css" ||

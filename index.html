@@ -145,6 +145,7 @@
 <!-- Homepage hero only — animated full-bleed redesign, scoped to #site-hero.
      See styles/homepage-hero.css for why this is a separate file. -->
 <link rel="stylesheet" href="/styles/homepage-hero.css">
+<link rel="stylesheet" href="/styles/homepage-showcase.css">
 <!-- Sidebar collapse/expand (desktop icon-only rail) — scoped to #app-nav.
      See styles/sidebar-collapse.css for why this is a separate file. -->
 <link rel="stylesheet" href="/styles/sidebar-collapse.css">
@@ -530,6 +531,24 @@
      translateX(0) to translateX(-50%), so the duplicate set lines up exactly
      where the original started and the loop never visibly resets. -->
 <section class="jc-marquee-section jc-marquee-services" data-hp-section="services_marquee" aria-label="Juris Craft Pakistan services">
+  <div class="hp-strip" tabindex="0" role="group" aria-label="JurisCraft Pakistan in pictures">
+    <div class="hp-strip-track">
+      <img src="/assets/home/slide-1.svg" alt="Case law research" width="300" height="170">
+      <img src="/assets/home/slide-2.svg" alt="Legal drafting" width="300" height="170">
+      <img src="/assets/home/slide-3.svg" alt="LAT and Law GAT prep" width="300" height="170">
+      <img src="/assets/home/slide-4.svg" alt="Judiciary preparation" width="300" height="170">
+      <img src="/assets/home/slide-5.svg" alt="Webinars and workshops" width="300" height="170">
+      <img src="/assets/home/slide-6.svg" alt="Law Students Council (JLSC)" width="300" height="170">
+      <img src="/assets/home/slide-7.svg" alt="Legal calculators" width="300" height="170">
+      <img src="/assets/home/slide-1.svg" alt="" width="300" height="170" aria-hidden="true">
+      <img src="/assets/home/slide-2.svg" alt="" width="300" height="170" aria-hidden="true">
+      <img src="/assets/home/slide-3.svg" alt="" width="300" height="170" aria-hidden="true">
+      <img src="/assets/home/slide-4.svg" alt="" width="300" height="170" aria-hidden="true">
+      <img src="/assets/home/slide-5.svg" alt="" width="300" height="170" aria-hidden="true">
+      <img src="/assets/home/slide-6.svg" alt="" width="300" height="170" aria-hidden="true">
+      <img src="/assets/home/slide-7.svg" alt="" width="300" height="170" aria-hidden="true">
+    </div>
+  </div>
   <div class="jc-marquee" tabindex="0" aria-label="Services, scrolling">
     <div class="jc-marquee-track">
       <a class="jc-marquee-pill" href="/legal-research#judgments"><span class="ic ic-case" aria-hidden="true"></span>Case Law &amp; Research</a>
@@ -576,6 +595,25 @@
 
 <section class="jc-section" id="audiences" data-hp-section="audiences" aria-label="Who Juris Craft Pakistan is for">
   <div class="container">
+    <div class="hp-showcase">
+      <div class="hp-founder" data-hp-founder hidden>
+        <img data-hp-founder-img alt="" width="240" height="300" loading="lazy">
+        <div>
+          <h2>Founder’s Vision</h2>
+          <blockquote data-hp-founder-text></blockquote>
+          <p data-hp-founder-name></p>
+          <a class="hp-link" href="/my-teams#founding-team">Meet the Founding Team</a>
+        </div>
+      </div>
+      <nav class="hp-rail" aria-label="Quick links">
+        <a href="/legal-research#judgments"><span class="ic ic-case" aria-hidden="true"></span>Case law</a>
+        <a href="/legal-calculators"><span class="ic ic-brain" aria-hidden="true"></span>Calculators</a>
+        <a href="/syllabus-lat.html"><span class="ic ic-grad" aria-hidden="true"></span>LAT prep</a>
+        <a href="/training.html"><span class="ic ic-news" aria-hidden="true"></span>Trainings</a>
+        <a href="/jlsc-registration"><span class="ic ic-user" aria-hidden="true"></span>JLSC registration</a>
+        <a href="/my-teams"><span class="ic ic-book" aria-hidden="true"></span>Teams</a>
+      </nav>
+    </div>
     <div class="hp-aud-grid">
       <article class="card hp-aud">
         <span class="ic ic-case" aria-hidden="true"></span>
@@ -3267,7 +3305,7 @@
      module, because it defines toggleSidebarCollapsed() as a global for the
      inline onclick= on #sidebar-collapse-toggle, the same pattern app-part1/2
      already use for openAppNav()/closeAppNav() etc. -->
-<script src="/scripts/sidebar-toggle.js"></script>
+<script src="/styles/sidebar-toggle.js"></script>
 <script type="module" src="/scripts/app-bundle.js" onerror="jcShow('Could not load the app bundle')"></script>
 <script type="module" src="/scripts/homepage-manager.js?v=1"></script>
 <script>

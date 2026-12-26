@@ -180,6 +180,25 @@ async function fetchSectionsPublic() {
   } catch (_) { return null; }
 }
 
+// Founder's Vision: read-only, uses the published Founder profile (portrait + own words).
+async function applyFounder() {
+  const box = document.querySelector("[data-hp-founder]"); if (!box) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_team_members?select=name,image_url,description,site_teams!inner(slug)&site_teams.slug=eq.founding-team&role=eq.Founder&is_published=eq.true&limit=1`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    });
+    if (!res.ok) return;
+    const [founder] = await res.json();
+    const vision = founder?.description?.match(/My vision is[^\n]*/)?.[0];
+    if (!founder?.image_url || !vision) return;
+    const img = box.querySelector("[data-hp-founder-img]");
+    img.src = founder.image_url; img.alt = founder.name;
+    box.querySelector("[data-hp-founder-text]").textContent = vision;
+    box.querySelector("[data-hp-founder-name]").textContent = `${founder.name}, Founder`;
+    box.hidden = false;
+  } catch (_) { /* block stays hidden */ }
+}
+
 export function applyOrderAndVisibility() {
   const main = $("#home-main"); if (!main) return;
   const hub = hubState(HUB_COUNTS);
@@ -662,6 +681,7 @@ function bindAdminEvents() {
 export async function initHomepageManager() {
   bindHubTabs();
   bindLibrarySearch();
+  applyFounder();
   applyAll(); // defaults first: correct order / hidden gallery immediately, even before the fetch
   window.addEventListener("jc:publications-loaded", syncHub);
   // Called by the app after it applies Site Settings, so Homepage Manager copy/SEO wins over the legacy fields.

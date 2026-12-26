@@ -1,0 +1,22 @@
+/* Homepage showcase. Reads the --hp-* admin tokens with safe fallbacks. */
+#home-main{--hp-green:color-mix(in srgb,var(--hp-accent,#2F6F62) 45%,#06231c)}
+.hp-strip{overflow:hidden;margin-bottom:20px}
+.hp-strip-track{display:flex;width:max-content;animation:hp-strip 45s linear infinite}
+.hp-strip img{width:300px;height:170px;margin-right:14px;object-fit:cover;object-position:top;border-radius:10px}
+.hp-strip:hover .hp-strip-track,.hp-strip:focus-within .hp-strip-track,.hp-strip:focus .hp-strip-track{animation-play-state:paused}
+@keyframes hp-strip{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.hp-strip{overflow-x:auto}.hp-strip-track{animation:none}.hp-strip img[aria-hidden]{display:none}}
+.hp-showcase{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;margin-bottom:32px}
+.hp-founder{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.hp-founder[hidden]{display:none}
+.hp-founder img{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:top;border-radius:12px;border-bottom:5px solid var(--hp-green)}
+.hp-founder blockquote{margin:0 0 12px;line-height:1.7;color:var(--hp-ink-body,var(--ink-soft))}
+.hp-rail{grid-column:2;display:grid;gap:8px;align-content:start}
+.hp-rail a{display:flex;gap:10px;align-items:center;padding:12px;border-radius:8px;background:var(--hp-green);color:#fff;text-decoration:none}
+.hp-rail a:hover{filter:brightness(1.2)}
+.hp-rail a:focus-visible,.hp-strip:focus-visible{outline:3px solid var(--hp-accent,#2F6F62);outline-offset:2px}
+#home-main .jc-section .hp-aud.card,#home-main .jc-section .jc-cap-card{background:var(--hp-green);border-color:transparent;color:#fff}
+#home-main .jc-section :is(.hp-aud,.jc-cap-card) :is(h3,p,li,a:not(.btn),div,span.ic){color:#fff}
+@media (max-width:820px){.hp-showcase{grid-template-columns:minmax(0,1fr)}.hp-rail{grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.hp-founder{grid-template-columns:minmax(0,1fr)}.hp-founder img{max-width:240px}.hp-strip img{width:220px;height:125px}}
+.hp-founder[hidden]+.hp-rail{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
