@@ -12,3 +12,8 @@
 .my-teams-site .jc-hero{margin-top:0}
 @media (max-width:1100px){.my-teams-site .jc-navlinks>a,.my-teams-site .jc-navlinks .dd-wrap>a{padding-left:7px;padding-right:7px;font-size:12px}.my-teams-site .jc-nav-inner{padding-left:16px;padding-right:16px}.my-teams-site .jc-nav-inner>.btn{display:none}}
 @media (max-width:900px){.my-teams-page{padding-top:40px}.my-teams-site .jc-nav-inner{position:relative}.my-teams-site .jc-navlinks{align-items:stretch;white-space:normal}.my-teams-site .jc-wordmark img{height:36px!important;max-width:150px!important}}
+.team-docs{margin-top:16px;padding-top:14px;border-top:1px dashed var(--mt-line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.team-docs-label{font-weight:800;color:var(--mt-accent)!important;text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;margin:0}
+.team-doc-link{border:1px solid var(--mt-line);background:var(--mt-soft);color:var(--mt-ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.82rem;text-decoration:none}
+.team-doc-link:hover{background:var(--mt-accent);border-color:var(--mt-accent);color:#fff}
+@media (max-width:760px){.team-docs{gap:7px}.team-doc-link{padding:6px 11px;font-size:.78rem}}
