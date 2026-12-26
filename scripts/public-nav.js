@@ -14,7 +14,7 @@
     <div class="jc-public-links" id="${NAV_ID}-links">
       <a href="/">Home</a>
       <a href="/about">About</a>
-      <a href="/services.html">Services</a>
+      <a href="/services">Services</a>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teaching &amp; Training <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/courses">Courses</a><a href="/courses/training">Trainings</a><a href="/courses/webinar">Webinars</a><a href="/courses/workshop">Workshops</a><a href="/courses/seminar">Sessions &amp; Seminars</a><a href="/syllabus-overview">Syllabus</a>
       </div></div>

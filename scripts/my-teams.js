@@ -122,6 +122,10 @@ function renderBioParagraph(lines) {
 }
 
 const VERIFIED_BADGE = `<span class="team-verified-badge" title="Verified Profile" aria-label="Verified Profile" tabindex="0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#1877f2" d="M12 2 14.6 4 18 3.4 18.6 6.8 21.5 8.8 20 12l1.5 3.2-2.9 2-0.6 3.4L14.6 20 12 22 9.4 20 6 20.6 5.4 17.2 2.5 15.2 4 12 2.5 8.8 5.4 6.8 6 3.4 9.4 4Z"/><path fill="#fff" d="M9.9 12.4 11.4 14l3.3-3.9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>`;
+// Red tick is for the Founder only; Co-Founders and other verified members stay blue.
+const verifiedBadge = (member) => /^founder$/i.test((member.role || '').trim())
+  ? VERIFIED_BADGE.replace('#1877f2', '#d92d20').replaceAll('Verified Profile', 'Verified Founder')
+  : VERIFIED_BADGE;
 const isVerified = (member) => member.review_status === 'approved' && member.is_published !== false;
 
 function renderTabs() {
@@ -220,7 +224,7 @@ function renderTeam() {
       <button class="jtc-arrow right${multiMember ? '' : ' is-disabled'}" type="button" data-direction="1" aria-label="Next team member"${multiMember ? '' : ' disabled aria-hidden="true"'}>&#8250;</button>
     </div>
     <div class="jtc-member-info">
-      <h2 class="jtc-member-name">${escapeHtml(member.name)}${isVerified(member) ? VERIFIED_BADGE : ''}</h2>
+      <h2 class="jtc-member-name">${escapeHtml(member.name)}${isVerified(member) ? verifiedBadge(member) : ''}</h2>
     </div>
     <div class="team-sections">${sections.join('')}</div>
     <div id="team-docs-${escapeHtml(member.id)}"></div>

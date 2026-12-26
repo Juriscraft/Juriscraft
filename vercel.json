@@ -2,6 +2,22 @@
   "outputDirectory": ".",
   "rewrites": [
     {
+      "source": "/teaching-overview",
+      "destination": "/teaching-overview.html"
+    },
+    {
+      "source": "/library-overview",
+      "destination": "/library-overview.html"
+    },
+    {
+      "source": "/case-law-archive",
+      "destination": "/case-law-archive.html"
+    },
+    {
+      "source": "/publications-overview",
+      "destination": "/publications-overview.html"
+    },
+    {
       "source": "/login",
       "destination": "/index.html"
     },

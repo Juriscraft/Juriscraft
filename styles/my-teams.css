@@ -105,3 +105,9 @@
 .my-teams-site .jc-hero{margin-top:0}
 @media (max-width:1100px){.my-teams-site .jc-navlinks>a,.my-teams-site .jc-navlinks .dd-wrap>a{padding-left:7px;padding-right:7px;font-size:12px}.my-teams-site .jc-nav-inner{padding-left:16px;padding-right:16px}.my-teams-site .jc-nav-inner>.btn{display:none}}
 @media (max-width:900px){.my-teams-page{padding-top:40px}.my-teams-site .jc-nav-inner{position:relative}.my-teams-site .jc-navlinks{align-items:stretch;white-space:normal}.my-teams-site .jc-wordmark img{height:36px!important;max-width:150px!important}}
+
+/* Larger portraits; object-position stays top. */
+.jtc-stage{height:350px;overflow:hidden}
+.jtc-card{width:216px;height:290px}
+@media (max-width:760px){.jtc-stage{height:260px}.jtc-card{width:152px;height:206px}}
+#team-content .team-dot{min-height:0;height:10px;width:10px;padding:0;border-radius:50%}
