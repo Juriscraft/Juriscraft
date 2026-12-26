@@ -3102,7 +3102,35 @@ function initPanels() {
     <div class="field-group"><label class="field-label" for="jlsc-doc-url">Published file URL (saved to the backend after upload)</label><input class="input" id="jlsc-doc-url" type="url" readonly placeholder="The public URL will appear here after upload"></div>
     <div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-doc-upload">Upload and publish</button><span id="jlsc-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div>
    </div>
-   <div class="card detail-card"><h3 style="margin:0 0 10px">Uploaded public documents</h3><div class="table-scroll"><div id="jlsc-doc-list"><div class="state-msg">Loading…</div></div></div></div>`);
+   <div class="card detail-card"><h3 style="margin:0 0 10px">Uploaded public documents</h3><div class="table-scroll"><div id="jlsc-doc-list"><div class="state-msg">Loading…</div></div></div></div>
+
+   <div class="panel-head" style="margin-top:24px"><div><h2>Team Members (/my-teams)</h2><p class="panel-sub">Law Students Council (JLSC) team directory — Founder, National-Wide, Province-Wise, Province Chapters and Tehsil Level Cabinets. Full profile, photo and display controls. Never referred to as "Associations".</p></div></div>
+   <div class="card detail-card" style="margin-bottom:14px">
+    <div class="field-row" style="grid-template-columns:1fr 1fr 1fr 1fr">
+     <div class="field-group"><label class="field-label">Full name *</label><input class="input" id="jtm-name" placeholder="e.g. Muhammad Junaid"></div>
+     <div class="field-group"><label class="field-label">Role / short title *</label><input class="input" id="jtm-role" placeholder="e.g. Founder"></div>
+     <div class="field-group"><label class="field-label">Title / designation</label><input class="input" id="jtm-title" placeholder="e.g. Founder — JurisCraft Pakistan (JLSC)"></div>
+     <div class="field-group"><label class="field-label">Tier / Cabinet *</label><select class="input" id="jtm-team"><option value="">Loading cabinets…</option></select></div>
+    </div>
+    <div class="field-row" style="grid-template-columns:1fr 1fr">
+     <div class="field-group"><label class="field-label">Institution / location</label><input class="input" id="jtm-location" placeholder="e.g. Department of Law, University of Okara · Dera Ghazi Khan, Pakistan"></div>
+     <div class="field-group"><label class="field-label">Email (shown in bio if provided)</label><input class="input" id="jtm-email" type="email" placeholder="e.g. founder@juriscraftpakistan.com"></div>
+    </div>
+    <div class="field-group"><label class="field-label">Bio / highlights &amp; certifications</label><textarea class="input" id="jtm-bio" rows="5" placeholder="Short bio, then Highlights &amp; Leadership Roles and Certifications, one per line"></textarea></div>
+    <div class="field-row" style="grid-template-columns:1fr 1fr 2fr">
+     <div class="field-group"><label class="field-label">Display order</label><input class="input" id="jtm-order" type="number" value="1" min="0"></div>
+     <div class="field-group"><label class="field-label">Verified</label><select class="input" id="jtm-verified"><option value="true">Verified</option><option value="false">Not yet verified</option></select></div>
+     <div class="field-group"><label class="field-label">Photo (optional on create; max 5 MB)</label><input class="input" id="jtm-photo" type="file" accept="image/*"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jtm-save">Save team member</button><button class="btn btn-ghost btn-sm" data-act="jtm-new">Clear / new entry</button><span id="jtm-msg" class="field-msg" role="status" aria-live="polite"></span></div>
+   </div>
+   <div class="card detail-card">
+    <div class="field-row" style="grid-template-columns:1fr 1fr">
+     <div class="field-group"><label class="field-label">Filter by tier / cabinet</label><select class="input" id="jtm-filter-team"><option value="">All cabinets</option></select></div>
+     <div class="field-group"><label class="field-label">Search by name or role</label><input class="input" id="jtm-search" placeholder="Search…"></div>
+    </div>
+    <div id="jlsc-team-photo-list"><div class="state-msg">Loading…</div></div>
+   </div>`);
 
   mk("pn-jlscaccounts", `
    <div class="panel-head"><div><h2>JLSC Accounts, Central Cabinet &amp; Documents</h2><p class="panel-sub">Only an active JurisCraft Admin can create or approve appointments. Central Cabinet offices are assigned to the approved National Council. JLSC titles never change JurisCraft platform roles.</p></div></div>
@@ -3754,6 +3782,19 @@ function initPanels() {
     else if (d.act === "pm-search") loadProfileMgmtList();
     else if (d.act === "pm-save") await pmSave(d.id);
     else if (d.act === "pm-clear-avatar") await pmClearAvatar(d.id);
+    else if (d.act === "pm-verify") await pmSetVerification(d.id, "verified");
+    else if (d.act === "pm-reject") await pmSetVerification(d.id, "rejected");
+    else if (d.act === "jtm-save") await jtmSave();
+    else if (d.act === "jtm-new") jtmClearForm();
+    else if (d.act === "jtm-edit") await jtmEdit(d.id);
+    else if (d.act === "jtm-archive") await jtmSetPublished(d.id, false);
+    else if (d.act === "jtm-restore") await jtmSetPublished(d.id, true);
+    else if (d.act === "jtm-delete") await jtmDelete(d.id);
+    else if (d.act === "jtm-docs-toggle") await jtmToggleDocs(d.id);
+    else if (d.act === "jtm-doc-upload") await jtmUploadDoc(d.id, d.kind);
+    else if (d.act === "jtm-doc-toggle-verified") await jtmDocSetVerified(d.id, d.member, b.textContent.trim().startsWith("Mark verified"));
+    else if (d.act === "jtm-doc-toggle-public") await jtmDocSetPublic(d.id, d.member, b.textContent.trim().startsWith("Make public"));
+    else if (d.act === "jtm-doc-delete") await jtmDocDelete(d.id, d.member);
     else if (b.closest(".tab-btn")) {} // handled below
   });
 
@@ -4108,11 +4149,17 @@ async function repLoadStudent(reset) {
   $("#rep-student-more").style.display = rows.length === REP_PAGE ? "" : "none";
 }
 async function initProfileMgmt() { await loadProfileMgmtList(); }
+const PM_ROLES = ["student","lawyer","teacher","admin","coordinator","moderator","attendee","client","staff"];
+function pmVerifBadge(v) {
+  const m = { verified: ["var(--success, #16a34a)","Verified"], rejected: ["var(--danger)","Rejected"], pending: ["var(--muted)","Pending"] };
+  const [c, l] = m[v] || m.pending;
+  return `<span class="plan-tag" style="border-color:${c};color:${c}">${l}</span>`;
+}
 async function loadProfileMgmtList() {
   const box = $("#pm-list"); if (!box) return;
   box.innerHTML = `<div class="state-msg">Loading…</div>`;
   const q = ($("#pm-search")?.value || "").trim();
-  let query = supabase.from("profiles").select("id,full_name,role,avatar_url,whatsapp_number").order("full_name", { ascending: true }).limit(50);
+  let query = supabase.from("profiles").select("id,full_name,role,avatar_url,whatsapp_number,verification_status,student_card_url,cnic,roll_no,lawyer_bar_council,lawyer_enrollment_no,profile_completed").order("full_name", { ascending: true }).limit(50);
   if (q) query = query.ilike("full_name", `%${q}%`);
   const { data, error } = await query;
   if (error) { box.innerHTML = dim("Cannot load users: " + jcErrMsg(error)); return; }
@@ -4124,14 +4171,22 @@ async function loadProfileMgmtList() {
         <div style="width:48px;height:48px;border-radius:999px;overflow:hidden;background:var(--surface-2);flex-shrink:0">
           ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700">${esc((u.full_name||"?")[0].toUpperCase())}</div>`}
         </div>
-        <div style="flex:1;min-width:220px">
-          <div class="field-row" style="grid-template-columns:1fr 1fr">
+        <div style="flex:1;min-width:260px">
+          <div class="field-row" style="grid-template-columns:1fr 1fr 1fr">
             <div class="field-group"><label class="field-label">Full name</label><input class="input pm-name" id="pm-name-${esc(u.id)}" value="${esc(u.full_name || "")}"></div>
             <div class="field-group"><label class="field-label">WhatsApp number</label><input class="input pm-wa" id="pm-wa-${esc(u.id)}" value="${esc(u.whatsapp_number || "")}" placeholder="e.g. 923001234567"></div>
+            <div class="field-group"><label class="field-label">Role</label><select class="input pm-role" id="pm-role-${esc(u.id)}">${PM_ROLES.map(r => `<option value="${r}" ${r===u.role?"selected":""}>${r}</option>`).join("")}</select></div>
           </div>
-          <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
-            <span class="plan-tag">${esc(u.role)}</span>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            ${pmVerifBadge(u.verification_status)}
+            <span class="plan-tag">${u.profile_completed ? "Profile complete" : "Profile incomplete"}</span>
+            ${u.student_card_url ? `<a class="btn btn-ghost btn-sm" href="${esc(u.student_card_url)}" target="_blank" rel="noopener">View ID / card document</a>` : `<span class="plan-tag" style="color:var(--muted)">No document uploaded</span>`}
+            ${u.role === "lawyer" ? `<span class="plan-tag" style="color:var(--muted)">Bar: ${esc(u.lawyer_bar_council || "—")}${u.lawyer_enrollment_no ? " · " + esc(u.lawyer_enrollment_no) : ""}</span>` : ""}
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <button class="btn btn-primary btn-sm" data-act="pm-save" data-id="${esc(u.id)}">Save</button>
+            ${u.verification_status !== "verified" ? `<button class="btn btn-ghost btn-sm" data-act="pm-verify" data-id="${esc(u.id)}">Mark verified</button>` : ""}
+            ${u.verification_status !== "rejected" ? `<button class="btn btn-ghost btn-sm" data-act="pm-reject" data-id="${esc(u.id)}">Reject</button>` : ""}
             ${u.avatar_url ? `<button class="btn btn-ghost btn-sm" data-act="pm-clear-avatar" data-id="${esc(u.id)}">Remove avatar</button>` : ""}
             <span class="field-msg" id="pm-msg-${esc(u.id)}"></span>
           </div>
@@ -4143,10 +4198,19 @@ async function pmSave(uid) {
   const msg = $("#pm-msg-" + uid);
   const full_name = ($("#pm-name-" + uid)?.value || "").trim();
   const whatsapp_number = ($("#pm-wa-" + uid)?.value || "").trim() || null;
+  const role = $("#pm-role-" + uid)?.value;
   if (!full_name) { if (msg) msg.textContent = "Name cannot be empty."; return; }
-  const { error } = await supabase.from("profiles").update({ full_name, whatsapp_number }).eq("id", uid);
+  const patch = { full_name, whatsapp_number };
+  if (role) patch.role = role;
+  const { error } = await supabase.from("profiles").update(patch).eq("id", uid);
   if (msg) msg.textContent = error ? ("Failed: " + jcErrMsg(error)) : "Saved.";
-  if (!error) toast("Profile updated.");
+  if (!error) { toast("Profile updated."); loadProfileMgmtList(); }
+}
+async function pmSetVerification(uid, status) {
+  const msg = $("#pm-msg-" + uid);
+  const { error } = await supabase.from("profiles").update({ verification_status: status }).eq("id", uid);
+  if (msg) msg.textContent = error ? ("Failed: " + jcErrMsg(error)) : "Saved.";
+  if (!error) { toast(status === "verified" ? "Marked verified." : "Marked rejected."); loadProfileMgmtList(); }
 }
 async function pmClearAvatar(uid) {
   if (!await confirmModal("Remove this user's avatar?", "They can upload a new one themselves anytime.")) return;
@@ -4630,7 +4694,13 @@ async function uploadJlscPublicDocument() {
     if (msg) msg.textContent = error.message || "Document upload failed.";
   } finally { if (button) button.disabled = false; }
 }
-function initJlscGovernanceControl() { if (jlscGovernanceInited) { loadJlscGovernanceContent(); loadJlscPublicDocuments(); initJlscCabinetElectionAdmin(); return; } jlscGovernanceInited = true; clearJlscGovernanceForm(); loadJlscGovernanceContent(); loadJlscPublicDocuments(); initJlscCabinetElectionAdmin(); }
+function initJlscGovernanceControl() {
+  if (jlscGovernanceInited) { loadJlscGovernanceContent(); loadJlscPublicDocuments(); initJlscCabinetElectionAdmin(); jtmLoadTeamOptions().then(loadJlscTeamPhotos); return; }
+  jlscGovernanceInited = true; clearJlscGovernanceForm(); loadJlscGovernanceContent(); loadJlscPublicDocuments(); initJlscCabinetElectionAdmin();
+  jtmLoadTeamOptions().then(loadJlscTeamPhotos);
+  $("#jtm-filter-team")?.addEventListener("change", loadJlscTeamPhotos);
+  $("#jtm-search")?.addEventListener("input", () => { clearTimeout(window.__jtmSearchT); window.__jtmSearchT = setTimeout(loadJlscTeamPhotos, 300); });
+}
 document.addEventListener("click", async (event) => {
   if (event.target.closest("[data-act='jlsc-gc-save']")) { await saveJlscGovernanceContent(); return; }
   if (event.target.closest("[data-act='jlsc-gc-new']")) { clearJlscGovernanceForm(); return; }
@@ -13026,7 +13096,17 @@ const jlscCentralDesignations = [
   ["JLSC-07", "Societies & Training Secretary"], ["JLSC-08", "Student Support & Rights Secretary"],
   ["JLSC-09", "Media & Communications Secretary"], ["JLSC-10", "IT, Audit & Compliance Secretary"],
 ];
-const jlscScopedDesignations = [["SCOPED-PRESIDENT", "Scoped President"], ["SCOPED-SECRETARY", "Scoped Secretary"], ["SCOPED-MEMBER", "Student / Society Member"]];
+const jlscScopedDesignations = [["SCOPED-PRESIDENT", "Scoped President"], ["SCOPED-SECRETARY", "Scoped Secretary"], ["SCOPED-MEMBER", "Student / Society Member"],
+  ["SCOPED-FOUNDER_CHIEF_OFFICER", "Founder and Founding Chief Officer (Seat 1)"],
+  ["SCOPED-FOUNDER_OPERATIONS", "Co-Founder — Operations and Governance (Seat 2)"],
+  ["SCOPED-FOUNDER_TECHNOLOGY", "Co-Founder — Technology and AI Tools (Seat 3)"],
+  ["SCOPED-FOUNDER_LEGAL_EDUCATION", "Co-Founder — Legal Education and Teaching Hub (Seat 4)"],
+  ["SCOPED-FOUNDER_FINANCE", "Co-Founder — Finance and Sustainability (Seat 5)"],
+  ["SCOPED-FOUNDER_MOOT_EVENTS", "Co-Founder — Moot, Advocacy and Events (Seat 6)"],
+  ["SCOPED-FOUNDER_MEDIA_BRAND", "Co-Founder — Media, Brand and Community (Seat 7)"],
+  ["SCOPED-FOUNDER_PARTNERSHIPS", "Co-Founder — Partnerships and Institutional Relations (Seat 8)"],
+  ["SCOPED-FOUNDER_STUDENT_AFFAIRS", "Co-Founder — Student Affairs, Rights and Welfare (Seat 9)"],
+  ["SCOPED-FOUNDER_RESEARCH_COMPLIANCE", "Co-Founder — Research, Publications and Compliance (Seat 10)"]];
 function updateJlscAppointmentChoices() {
   const scope = $("#jlsc-admin-scope")?.value || "central";
   const central = scope === "central";
@@ -13132,6 +13212,252 @@ async function initJlscAdminAccounts(){
   if(error){jlscAdminApprovedUnits=[];const us=$("#jlsc-admin-unit");if(us)us.innerHTML=`<option>Unable to load approved units</option>`;}else jlscAdminApprovedUnits=units||[];
   updateJlscAppointmentChoices();
   await loadJlscAdminAssignments(); jlscAdminPortalReady=true; await initJlscRegistrationAdmin();
+}
+// ======== Team Members (JLSC Documents / /my-teams) — full CRUD ========
+let jtmTeamsCache = [];
+let jtmEditingId = null;
+async function jtmLoadTeamOptions() {
+  const {data,error} = await supabase.from("site_teams").select("id,name,slug").order("sort_order",{ascending:true}).order("name").limit(100);
+  jtmTeamsCache = error ? [] : (data||[]);
+  const mainSel=$("#jtm-team"), filterSel=$("#jtm-filter-team");
+  const opts = jtmTeamsCache.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+  if (mainSel) mainSel.innerHTML = `<option value="">${jtmTeamsCache.length?"Select cabinet":"No cabinets found"}</option>` + opts;
+  if (filterSel) filterSel.innerHTML = `<option value="">All cabinets</option>` + opts;
+}
+function jtmClearForm() {
+  jtmEditingId = null;
+  ["jtm-name","jtm-role","jtm-title","jtm-location","jtm-email","jtm-bio"].forEach(id=>{const el=$("#"+id); if(el) el.value="";});
+  if ($("#jtm-team")) $("#jtm-team").value = "";
+  if ($("#jtm-order")) $("#jtm-order").value = "1";
+  if ($("#jtm-verified")) $("#jtm-verified").value = "true";
+  if ($("#jtm-photo")) $("#jtm-photo").value = "";
+  const msg=$("#jtm-msg"); if (msg) msg.textContent = "";
+}
+async function loadJlscTeamPhotos() {
+  const box = $("#jlsc-team-photo-list"); if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading…</div>`;
+  const teamFilter = $("#jtm-filter-team")?.value || "";
+  const q = ($("#jtm-search")?.value || "").trim();
+  let query = supabase.from("site_team_members").select("id,team_id,name,slug,role,title,description,image_url,alt_text,sort_order,is_published,review_status,site_teams(name)").order("sort_order",{ascending:true}).limit(200);
+  if (teamFilter) query = query.eq("team_id", teamFilter);
+  if (q) query = query.or(`name.ilike.%${q}%,role.ilike.%${q}%,title.ilike.%${q}%`);
+  const {data,error} = await query;
+  if (error) { box.innerHTML = dim("Cannot load team members: " + jcErrMsg(error)); return; }
+  const rows = data || [];
+  if (!rows.length) { box.innerHTML = `<div class="empty-box">No team members match.</div>`; return; }
+  box.innerHTML = rows.map(m => `
+    <div class="card detail-card" style="padding:12px;margin-bottom:8px" data-mid="${esc(m.id)}">
+      <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div style="width:48px;height:48px;border-radius:999px;overflow:hidden;background:var(--surface-2);flex-shrink:0">
+          ${m.image_url ? `<img src="${esc(m.image_url)}" alt="Photo of ${esc(m.name)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700">${esc((m.name||"?")[0].toUpperCase())}</div>`}
+        </div>
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:600">${esc(m.name)} <span class="plan-tag">${esc(m.site_teams?.name || "No cabinet")}</span> ${m.review_status === "approved" ? `<span class="plan-tag" style="color:var(--success,#16a34a)">Verified</span>` : `<span class="plan-tag" style="color:var(--muted)">Not yet verified</span>`} ${m.is_published ? "" : `<span class="plan-tag" style="color:var(--danger)">Archived</span>`}</div>
+          <div style="font-size:13px;color:var(--muted)">${esc(m.role || "")}${m.title ? " · " + esc(m.title) : ""} · order ${esc(String(m.sort_order ?? ""))}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" data-act="jtm-edit" data-id="${esc(m.id)}">Edit</button>
+          <button class="btn btn-ghost btn-sm" data-act="jtm-docs-toggle" data-id="${esc(m.id)}">CV / Documents</button>
+          ${m.is_published ? `<button class="btn btn-ghost btn-sm" data-act="jtm-archive" data-id="${esc(m.id)}">Archive</button>` : `<button class="btn btn-ghost btn-sm" data-act="jtm-restore" data-id="${esc(m.id)}">Restore</button>`}
+          <button class="btn btn-ghost btn-sm" data-act="jtm-delete" data-id="${esc(m.id)}" style="color:var(--danger)">Delete</button>
+        </div>
+      </div>
+      <div id="jtm-docs-panel-${esc(m.id)}" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border,#2a2a2a)"></div>
+    </div>`).join("");
+}
+function jtmFindRowData(id) {
+  // Pull the row's current full record freshly rather than relying on cached list markup.
+  return supabase.from("site_team_members").select("*").eq("id", id).maybeSingle();
+}
+async function jtmEdit(id) {
+  const {data,error} = await jtmFindRowData(id);
+  if (error || !data) { toast("Could not load that member: " + (error ? jcErrMsg(error) : "not found"), true); return; }
+  jtmEditingId = id;
+  if ($("#jtm-name")) $("#jtm-name").value = data.name || "";
+  if ($("#jtm-role")) $("#jtm-role").value = data.role || "";
+  if ($("#jtm-title")) $("#jtm-title").value = data.title || "";
+  if ($("#jtm-team")) $("#jtm-team").value = data.team_id || "";
+  if ($("#jtm-order")) $("#jtm-order").value = data.sort_order ?? 1;
+  if ($("#jtm-verified")) $("#jtm-verified").value = data.review_status === "approved" ? "true" : "false";
+  // description holds "institution/location · email" on the first line, then bio/highlights after a blank line (see jtmBuildDescription)
+  const desc = data.description || "";
+  const parts = desc.split("\n\n");
+  const metaLine = parts[0] || "";
+  const bioRest = parts.slice(1).join("\n\n");
+  const metaBits = metaLine.split(" · ");
+  const email = metaBits.find(b => b.includes("@")) || "";
+  const location = metaBits.filter(b => b && b !== email).join(" · ");
+  if ($("#jtm-location")) $("#jtm-location").value = location;
+  if ($("#jtm-email")) $("#jtm-email").value = email;
+  if ($("#jtm-bio")) $("#jtm-bio").value = bioRest;
+  if ($("#jtm-photo")) $("#jtm-photo").value = "";
+  const msg = $("#jtm-msg"); if (msg) msg.textContent = `Editing "${data.name}". Save to update, or "Clear / new entry" to cancel.`;
+  $("#jtm-name")?.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function jtmBuildDescription() {
+  const location = ($("#jtm-location")?.value || "").trim();
+  const email = ($("#jtm-email")?.value || "").trim();
+  const bio = ($("#jtm-bio")?.value || "").trim();
+  const metaLine = [location, email].filter(Boolean).join(" · ");
+  return [metaLine, bio].filter(Boolean).join("\n\n");
+}
+function jtmSlugify(name) {
+  return (name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `member-${Date.now()}`;
+}
+async function jtmSave() {
+  const msg = $("#jtm-msg");
+  const name = ($("#jtm-name")?.value || "").trim();
+  const role = ($("#jtm-role")?.value || "").trim();
+  const title = ($("#jtm-title")?.value || "").trim() || null;
+  const teamId = $("#jtm-team")?.value || "";
+  const sortOrder = Number($("#jtm-order")?.value || 1);
+  const verified = $("#jtm-verified")?.value === "true";
+  const photoFile = $("#jtm-photo")?.files?.[0];
+  if (!name || !role || !teamId) { if (msg) msg.textContent = "Full name, role and cabinet are required."; return; }
+  if (msg) msg.textContent = "Saving…";
+  const patch = {
+    name, role, title, team_id: teamId,
+    sort_order: Number.isFinite(sortOrder) ? sortOrder : 1,
+    description: jtmBuildDescription(),
+    review_status: verified ? "approved" : "pending_review",
+    is_published: true,
+  };
+  if (photoFile) {
+    if (!photoFile.type.startsWith("image/")) { if (msg) msg.textContent = "Choose an image file for the photo."; return; }
+    if (photoFile.size > 5 * 1024 * 1024) { if (msg) msg.textContent = "Maximum photo size is 5 MB."; return; }
+    const ext = (photoFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = `team/${jtmEditingId || jtmSlugify(name)}-${Date.now()}.${ext}`;
+    const up = await supabase.storage.from("site-assets").upload(path, photoFile, { upsert: true, cacheControl: "3600" });
+    if (up.error) { if (msg) msg.textContent = "Photo upload failed: " + jcErrMsg(up.error); return; }
+    patch.image_url = supabase.storage.from("site-assets").getPublicUrl(path).data?.publicUrl;
+    patch.alt_text = `Photo of ${name}, ${role}`;
+  }
+  let error;
+  if (jtmEditingId) {
+    ({ error } = await supabase.from("site_team_members").update(patch).eq("id", jtmEditingId));
+  } else {
+    patch.slug = jtmSlugify(name);
+    ({ error } = await supabase.from("site_team_members").insert(patch));
+  }
+  if (error) { if (msg) msg.textContent = "Failed: " + jcErrMsg(error); return; }
+  if (msg) msg.textContent = jtmEditingId ? "Member updated." : "Member added.";
+  toast(jtmEditingId ? "Team member updated." : "Team member added.");
+  jtmClearForm();
+  loadJlscTeamPhotos();
+}
+async function jtmSetPublished(id, published) {
+  const { error } = await supabase.from("site_team_members").update({ is_published: published }).eq("id", id);
+  if (error) { toast("Failed: " + jcErrMsg(error), true); return; }
+  toast(published ? "Member restored to the public directory." : "Member archived (hidden from /my-teams).");
+  loadJlscTeamPhotos();
+}
+// ---- Founder/President CV & verification documents (reuses jlsc_controlled_documents; no schema change) ----
+let jtmNationalUnitId = null;
+async function jtmGetNationalUnitId() {
+  if (jtmNationalUnitId) return jtmNationalUnitId;
+  const { data } = await supabase.from("jlsc_directory_units").select("id").eq("unit_level", "national").limit(1).maybeSingle();
+  jtmNationalUnitId = data?.id || null;
+  return jtmNationalUnitId;
+}
+function jtmDocKindLabel(kind) { return kind === "cv" ? "CV" : "Verification document"; }
+async function jtmToggleDocs(id) {
+  const panel = $("#jtm-docs-panel-" + id); if (!panel) return;
+  if (panel.style.display !== "none") { panel.style.display = "none"; return; }
+  panel.style.display = "block";
+  await jtmLoadDocs(id);
+}
+async function jtmLoadDocs(id) {
+  const panel = $("#jtm-docs-panel-" + id); if (!panel) return;
+  panel.innerHTML = `<div class="state-msg">Loading documents…</div>`;
+  const { data, error } = await supabase.from("jlsc_controlled_documents").select("id,title,public_url,lifecycle_status,is_public,metadata,created_at").contains("metadata", { site_team_member_id: id }).order("created_at", { ascending: false });
+  if (error) { panel.innerHTML = dim("Cannot load documents: " + jcErrMsg(error)); return; }
+  const rows = data || [];
+  const list = rows.length ? rows.map(d => `
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--border,#2a2a2a)">
+      <span class="plan-tag">${esc(jtmDocKindLabel(d.metadata?.doc_kind))}</span>
+      ${d.public_url ? `<a href="${esc(d.public_url)}" target="_blank" rel="noopener">${esc(d.title)}</a>` : esc(d.title)}
+      <span class="plan-tag" style="color:${d.lifecycle_status === "issued" ? "var(--success,#16a34a)" : "var(--muted)"}">${d.lifecycle_status === "issued" ? "Verified" : "Pending"}</span>
+      <span class="plan-tag">${d.is_public ? "Public on profile" : "Admin only"}</span>
+      <button class="btn btn-ghost btn-sm" data-act="jtm-doc-toggle-verified" data-id="${esc(d.id)}" data-member="${esc(id)}">${d.lifecycle_status === "issued" ? "Mark pending" : "Mark verified"}</button>
+      <button class="btn btn-ghost btn-sm" data-act="jtm-doc-toggle-public" data-id="${esc(d.id)}" data-member="${esc(id)}">${d.is_public ? "Make admin-only" : "Make public"}</button>
+      <button class="btn btn-ghost btn-sm" data-act="jtm-doc-delete" data-id="${esc(d.id)}" data-member="${esc(id)}" style="color:var(--danger)">Delete</button>
+    </div>`).join("") : `<div class="empty-box">No documents uploaded yet.</div>`;
+  panel.innerHTML = `${list}
+    <div class="field-row" style="grid-template-columns:1fr 1fr;margin-top:10px">
+      <div class="field-group"><label class="field-label">Upload CV (PDF/DOC/DOCX/TXT, max 25 MB)</label><input class="input" type="file" accept=".pdf,.doc,.docx,.txt" id="jtm-doc-file-cv-${esc(id)}"><button class="btn btn-primary btn-sm" style="margin-top:6px" data-act="jtm-doc-upload" data-id="${esc(id)}" data-kind="cv">Upload CV</button></div>
+      <div class="field-group"><label class="field-label">Upload verification/credential document</label><input class="input" type="file" accept=".pdf,.doc,.docx,.txt" id="jtm-doc-file-credential-${esc(id)}"><button class="btn btn-primary btn-sm" style="margin-top:6px" data-act="jtm-doc-upload" data-id="${esc(id)}" data-kind="credential">Upload document</button></div>
+    </div>
+    <span class="field-msg" id="jtm-doc-msg-${esc(id)}"></span>`;
+}
+async function jtmUploadDoc(memberId, kind) {
+  const msg = $("#jtm-doc-msg-" + memberId);
+  const file = $(`#jtm-doc-file-${kind}-${memberId}`)?.files?.[0];
+  if (!file) { if (msg) msg.textContent = "Choose a file first."; return; }
+  if (file.size > 25 * 1024 * 1024) { if (msg) msg.textContent = "Maximum file size is 25 MB."; return; }
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  const mime = jlscPublicDocumentMimes[ext];
+  if (!mime) { if (msg) msg.textContent = "Use PDF, DOC, DOCX or TXT."; return; }
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData.user) { if (msg) msg.textContent = "Sign in with an authorised JurisCraft Admin account."; return; }
+  const unitId = await jtmGetNationalUnitId();
+  if (!unitId) { if (msg) msg.textContent = "Could not resolve the National unit; cannot file this document."; return; }
+  if (msg) msg.textContent = "Uploading…";
+  const safeName = String(file.name || "").normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(-120) || `document.${ext}`;
+  // The public_url DB constraint requires the jlsc/governance/ storage prefix; the "team-docs" scoping
+  // is expressed in the file name itself (team-cv-/team-credential-) rather than a sub-folder.
+  const path = `jlsc/governance/team-${kind}-${memberId}-${crypto.randomUUID()}-${safeName}`;
+  const up = await supabase.storage.from("site-assets").upload(path, file, { upsert: false, contentType: mime, cacheControl: "3600" });
+  if (up.error) { if (msg) msg.textContent = "Upload failed: " + jcErrMsg(up.error); return; }
+  const publicUrl = supabase.storage.from("site-assets").getPublicUrl(path).data?.publicUrl;
+  const memberRow = (await jtmFindRowData(memberId)).data;
+  const { error } = await supabase.from("jlsc_controlled_documents").insert({
+    unit_id: unitId,
+    document_type: "certificate",
+    title: `${memberRow?.name || "Team member"} — ${jtmDocKindLabel(kind)}`,
+    storage_path: path, public_url: publicUrl, file_name: safeName, mime_type: mime, file_size_bytes: file.size,
+    lifecycle_status: "review", is_public: false,
+    created_by: authData.user.id,
+    metadata: { site_team_member_id: memberId, doc_kind: kind },
+  });
+  if (error) { await supabase.storage.from("site-assets").remove([path]); if (msg) msg.textContent = "Failed: " + jcErrMsg(error); return; }
+  if (msg) msg.textContent = "Uploaded. Mark it verified and public when ready.";
+  toast("Document uploaded.");
+  jtmLoadDocs(memberId);
+}
+async function jtmDocSetVerified(docId, memberId, verified) {
+  const { error } = await supabase.from("jlsc_controlled_documents").update({ lifecycle_status: verified ? "issued" : "review", issued_at: verified ? new Date().toISOString() : null }).eq("id", docId);
+  if (error) { toast("Failed: " + jcErrMsg(error), true); return; }
+  toast(verified ? "Document marked verified." : "Document marked pending.");
+  jtmLoadDocs(memberId);
+}
+async function jtmDocSetPublic(docId, memberId, isPublic) {
+  const { error } = await supabase.from("jlsc_controlled_documents").update({ is_public: isPublic }).eq("id", docId);
+  if (error) { toast("Failed: " + jcErrMsg(error), true); return; }
+  toast(isPublic ? "Document will show on the public profile." : "Document hidden from the public profile.");
+  jtmLoadDocs(memberId);
+}
+async function jtmDocDelete(docId, memberId) {
+  if (!await confirmModal("Delete this document permanently?", "This removes the file and its record; it cannot be undone.")) return;
+  const { data: row } = await supabase.from("jlsc_controlled_documents").select("storage_path").eq("id", docId).maybeSingle();
+  const { error } = await supabase.from("jlsc_controlled_documents").delete().eq("id", docId);
+  if (error) { toast("Failed: " + jcErrMsg(error), true); return; }
+  if (row?.storage_path) await supabase.storage.from("site-assets").remove([row.storage_path]);
+  toast("Document deleted.");
+  jtmLoadDocs(memberId);
+}
+async function jtmDelete(id) {
+  const {data} = await jtmFindRowData(id);
+  if (!await confirmModal(`Permanently delete ${data?.name || "this team member"}?`, "This removes the entry and cannot be undone. Their uploaded photo (if any) is also removed from storage.")) return;
+  if (data?.image_url) {
+    const marker = "/site-assets/";
+    const idx = data.image_url.indexOf(marker);
+    if (idx !== -1) { const path = data.image_url.slice(idx + marker.length).split("?")[0]; await supabase.storage.from("site-assets").remove([path]); }
+  }
+  const { error } = await supabase.from("site_team_members").delete().eq("id", id);
+  if (error) { toast("Failed: " + jcErrMsg(error), true); return; }
+  toast("Team member deleted.");
+  if (jtmEditingId === id) jtmClearForm();
+  loadJlscTeamPhotos();
 }
 async function createJlscAssignment(){
   const userId=$("#jlsc-admin-user")?.value, unitId=$("#jlsc-admin-unit")?.value, code=$("#jlsc-admin-code")?.value, central=$("#jlsc-admin-scope")?.value==="central";
