@@ -78,6 +78,16 @@ function renderTabs() {
   }));
 }
 
+const jtmDocLabel = (kind) => (kind === 'cv' ? 'CV' : 'Verification document');
+async function renderMemberDocuments(member) {
+  const mount = document.getElementById(`team-docs-${member.id}`);
+  if (!mount || !supabase) return;
+  // Only Founder and President entries carry public documents (Step 1 scope).
+  if (!/founder|president/i.test(member.role || '')) { mount.innerHTML = ''; return; }
+  const { data, error } = await supabase.from('jlsc_controlled_documents').select('id,title,public_url,metadata').contains('metadata', { site_team_member_id: member.id }).eq('is_public', true).eq('lifecycle_status', 'issued');
+  if (error || !data || !data.length) { mount.innerHTML = ''; return; }
+  mount.innerHTML = `<div class="team-docs"><p class="team-docs-label">Verified documents</p>${data.map((doc) => `<a class="team-doc-link" href="${escapeHtml(doc.public_url || '#')}" target="_blank" rel="noopener">${escapeHtml(jtmDocLabel(doc.metadata?.doc_kind))}</a>`).join('')}</div>`;
+}
 function renderTeam() {
   const team = teams[activeTeam];
   if (!team) {
@@ -91,9 +101,10 @@ function renderTeam() {
     return;
   }
   const cards = members.map((item, index) => `<button class="team-card${index === activeMember ? ' is-active' : ''}" type="button" data-member-index="${index}" aria-label="View ${escapeHtml(item.name)}"><span class="team-photo">${item.image_url ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.alt_text || item.name)}" loading="${index === activeMember ? 'eager' : 'lazy'}">` : `<span class="team-initials">${escapeHtml(initials(item.name))}</span>`}</span><span class="team-card-label">${escapeHtml(item.name)}</span></button>`).join('');
-  content.innerHTML = `<article class="team-carousel" id="team-panel-${escapeHtml(team.slug)}"><div class="team-intro"><p class="eyebrow">${escapeHtml(team.title || 'JurisCraft team')}</p><h3>${escapeHtml(team.name)}</h3><p>${escapeHtml(team.description || '')}</p></div><div class="team-stage"><button class="team-arrow" type="button" data-direction="-1" aria-label="Previous team member">‹</button><div class="team-cards">${cards}</div><button class="team-arrow" type="button" data-direction="1" aria-label="Next team member">›</button></div><div class="team-detail"><p class="team-role">${escapeHtml(member.role)}</p><h3>${escapeHtml(member.name)}</h3><p class="team-member-title">${escapeHtml(member.title)}</p><p>${escapeHtml(member.description)}</p></div><div class="team-dots" aria-label="Team member navigation">${members.map((item, index) => `<button type="button" class="team-dot${index === activeMember ? ' is-active' : ''}" data-member-index="${index}" aria-label="Show ${escapeHtml(item.name)}" aria-current="${index === activeMember ? 'true' : 'false'}"></button>`).join('')}</div></article>`;
+  content.innerHTML = `<article class="team-carousel" id="team-panel-${escapeHtml(team.slug)}"><div class="team-intro"><p class="eyebrow">${escapeHtml(team.title || 'JurisCraft team')}</p><h3>${escapeHtml(team.name)}</h3><p>${escapeHtml(team.description || '')}</p></div><div class="team-stage"><button class="team-arrow" type="button" data-direction="-1" aria-label="Previous team member">‹</button><div class="team-cards">${cards}</div><button class="team-arrow" type="button" data-direction="1" aria-label="Next team member">›</button></div><div class="team-detail"><p class="team-role">${escapeHtml(member.role)}</p><h3>${escapeHtml(member.name)}</h3><p class="team-member-title">${escapeHtml(member.title)}</p><p>${escapeHtml(member.description)}</p><div id="team-docs-${escapeHtml(member.id)}"></div></div><div class="team-dots" aria-label="Team member navigation">${members.map((item, index) => `<button type="button" class="team-dot${index === activeMember ? ' is-active' : ''}" data-member-index="${index}" aria-label="Show ${escapeHtml(item.name)}" aria-current="${index === activeMember ? 'true' : 'false'}"></button>`).join('')}</div></article>`;
   content.querySelectorAll('[data-member-index]').forEach((button) => button.addEventListener('click', () => { activeMember = Number(button.dataset.memberIndex); renderTeam(); }));
   content.querySelectorAll('[data-direction]').forEach((button) => button.addEventListener('click', () => { activeMember = (activeMember + Number(button.dataset.direction) + members.length) % members.length; renderTeam(); }));
+  renderMemberDocuments(member);
 }
 
 async function loadTeams() {
