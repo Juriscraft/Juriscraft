@@ -312,6 +312,31 @@
   ],
   "redirects": [
     {
+      "source": "/jlsc/national-societies-training-secretary",
+      "destination": "/central-cabinet",
+      "permanent": false
+    },
+    {
+      "source": "/jlsc/offices/national-societies-training-secretary.html",
+      "destination": "/central-cabinet",
+      "permanent": false
+    },
+    {
+      "source": "/national-societies-training-secretary.html",
+      "destination": "/central-cabinet",
+      "permanent": false
+    },
+    {
+      "source": "/jlsc/national-it-audit-compliance-secretary",
+      "destination": "/central-cabinet",
+      "permanent": false
+    },
+    {
+      "source": "/jlsc/offices/national-it-audit-compliance-secretary.html",
+      "destination": "/central-cabinet",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
