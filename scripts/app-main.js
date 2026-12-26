@@ -13248,7 +13248,7 @@ async function loadJlscTeamPhotos() {
   const rows = data || [];
   if (!rows.length) { box.innerHTML = `<div class="empty-box">No team members match.</div>`; return; }
   box.innerHTML = rows.map(m => `
-    <div class="card detail-card" style="padding:12px;margin-bottom:8px" data-mid="${esc(m.id)}">
+    <div class="card detail-card" style="padding:12px;margin-bottom:8px" data-mid="${esc(m.id)}" data-review-status="${esc(m.review_status || "")}">
       <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
         <div style="width:48px;height:48px;border-radius:999px;overflow:hidden;background:var(--surface-2);flex-shrink:0">
           ${m.image_url ? `<img src="${esc(m.image_url)}" alt="Photo of ${esc(m.name)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700">${esc((m.name||"?")[0].toUpperCase())}</div>`}
@@ -13306,6 +13306,21 @@ function jtmBuildDescription() {
 function jtmSlugify(name) {
   return (name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `member-${Date.now()}`;
 }
+// NOTE on jc_prepublish_gate (database trigger, not modified here):
+// any UPDATE that changes a "content" column (name, role, title, team_id,
+// description, image_url, alt_text, slug) is treated as a fresh edit and
+// silently resets review_status -> 'draft' and is_published -> false in
+// the SAME statement, even if that statement also tried to set
+// review_status: 'approved' / is_published: true. Approving an already-
+// approved record whose content didn't change is also rejected unless it
+// first passes through 'pending_review' (old.review_status must be
+// 'pending_review' before it can become 'approved').
+// The previous jtmSave() sent content fields and review_status/is_published
+// in one combined UPDATE, so a "Verified" save always lost to the content
+// reset in the same statement -- it saved with no error, then immediately
+// showed "Not yet verified" / "Archived" again.
+// Fix (no schema/trigger changes): split the save into separate statements
+// that follow the gate's own required sequence, content first, status after.
 async function jtmSave() {
   const msg = $("#jtm-msg");
   const name = ($("#jtm-name")?.value || "").trim();
@@ -13316,13 +13331,23 @@ async function jtmSave() {
   const verified = $("#jtm-verified")?.value === "true";
   const photoFile = $("#jtm-photo")?.files?.[0];
   if (!name || !role || !teamId) { if (msg) msg.textContent = "Full name, role and cabinet are required."; return; }
+
+  // Step 1: content only. If any of these columns differ from what's
+  // stored, the gate will reset review_status to 'draft' and is_published
+  // to false on its own -- that's expected, so warn before saving rather
+  // than let it happen silently.
+  if (jtmEditingId && msg) {
+    const wasVerified = $(`[data-mid="${jtmEditingId}"]`)?.dataset.reviewStatus === "approved";
+    if (wasVerified && !await confirmModal(
+      "This member is currently Verified.",
+      "Saving will resubmit them for review, and they will show as \"Not yet verified\" until you verify them again in this same Save."
+    )) { msg.textContent = "Cancelled."; return; }
+  }
   if (msg) msg.textContent = "Saving…";
-  const patch = {
+  const contentPatch = {
     name, role, title, team_id: teamId,
     sort_order: Number.isFinite(sortOrder) ? sortOrder : 1,
     description: jtmBuildDescription(),
-    review_status: verified ? "approved" : "pending_review",
-    is_published: true,
   };
   if (photoFile) {
     if (!photoFile.type.startsWith("image/")) { if (msg) msg.textContent = "Choose an image file for the photo."; return; }
@@ -13331,17 +13356,40 @@ async function jtmSave() {
     const path = `team/${jtmEditingId || jtmSlugify(name)}-${Date.now()}.${ext}`;
     const up = await supabase.storage.from("site-assets").upload(path, photoFile, { upsert: true, cacheControl: "3600" });
     if (up.error) { if (msg) msg.textContent = "Photo upload failed: " + jcErrMsg(up.error); return; }
-    patch.image_url = supabase.storage.from("site-assets").getPublicUrl(path).data?.publicUrl;
-    patch.alt_text = `Photo of ${name}, ${role}`;
+    contentPatch.image_url = supabase.storage.from("site-assets").getPublicUrl(path).data?.publicUrl;
+    contentPatch.alt_text = `Photo of ${name}, ${role}`;
   }
-  let error;
+
+  let error, memberId = jtmEditingId;
   if (jtmEditingId) {
-    ({ error } = await supabase.from("site_team_members").update(patch).eq("id", jtmEditingId));
+    ({ error } = await supabase.from("site_team_members").update(contentPatch).eq("id", jtmEditingId));
   } else {
-    patch.slug = jtmSlugify(name);
-    ({ error } = await supabase.from("site_team_members").insert(patch));
+    contentPatch.slug = jtmSlugify(name);
+    contentPatch.review_status = "pending_review"; // gate forces INSERT to 'draft' unless already pending_review
+    const ins = await supabase.from("site_team_members").insert(contentPatch).select("id").maybeSingle();
+    error = ins.error; memberId = ins.data?.id;
   }
   if (error) { if (msg) msg.textContent = "Failed: " + jcErrMsg(error); return; }
+
+  // Step 2: move to pending_review (required before 'approved' can be set,
+  // and a no-op the gate accepts whether the member was 'draft' or already
+  // 'pending_review'). Only needed on update; the insert above already did it.
+  if (jtmEditingId) {
+    ({ error } = await supabase.from("site_team_members").update({ review_status: "pending_review" }).eq("id", memberId));
+    if (error) { if (msg) msg.textContent = "Saved content, but could not submit for review: " + jcErrMsg(error); toast("Content saved; review step failed.", true); jtmClearForm(); loadJlscTeamPhotos(); return; }
+  }
+
+  // Step 3: approve + publish, only if the admin asked for Verified.
+  // This is the one step the gate requires private.is_admin() for.
+  if (verified) {
+    ({ error } = await supabase.from("site_team_members").update({ review_status: "approved", is_published: true }).eq("id", memberId));
+    if (error) { if (msg) msg.textContent = "Saved, but verification failed: " + jcErrMsg(error); toast("Content saved; verification step failed.", true); jtmClearForm(); loadJlscTeamPhotos(); return; }
+  } else {
+    // keep it unpublished/unverified explicitly, matching what the form showed
+    ({ error } = await supabase.from("site_team_members").update({ is_published: false }).eq("id", memberId));
+    if (error) { if (msg) msg.textContent = "Saved, but status update failed: " + jcErrMsg(error); toast("Content saved; status step failed.", true); jtmClearForm(); loadJlscTeamPhotos(); return; }
+  }
+
   if (msg) msg.textContent = jtmEditingId ? "Member updated." : "Member added.";
   toast(jtmEditingId ? "Team member updated." : "Team member added.");
   jtmClearForm();
