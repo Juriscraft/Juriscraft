@@ -51,6 +51,18 @@
 .team-about-body{color:var(--mt-muted);line-height:1.8}
 .team-email-link{color:var(--mt-accent);font-weight:700;text-decoration:none;word-break:break-all}
 .team-email-link:hover{text-decoration:underline}
+.team-contact-link{color:var(--mt-accent);font-weight:700;text-decoration:none}
+.team-contact-link:hover{text-decoration:underline}
+.team-about-body p{margin:0 0 .9em}
+.team-about-body p:last-child{margin-bottom:0}
+.team-about-list{margin:0 0 .9em;padding-left:1.15em}
+.team-about-list:last-child{margin-bottom:0}
+.team-about-list li{margin:0 0 .4em;line-height:1.6}
+.team-section-about.is-collapsible .team-section-body{position:relative;overflow:hidden;max-height:220px;transition:max-height .35s ease}
+.team-section-about.is-collapsible.is-collapsed .team-section-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(to bottom,transparent,var(--mt-soft))}
+.team-section-about.is-collapsible:not(.is-collapsed) .team-section-body{max-height:2400px}
+.team-section-toggle{display:inline-block;margin-top:10px;border:0;background:none;padding:0;color:var(--mt-accent);font-weight:700;font-size:.86rem;cursor:pointer}
+.team-section-toggle:hover{text-decoration:underline}
 
 .team-doc-row{display:flex;flex-wrap:wrap;gap:10px}
 .team-doc-link{border:1px solid var(--mt-line);background:#fff;color:var(--mt-ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.82rem;text-decoration:none}
@@ -79,7 +91,7 @@
   .my-teams-footer .container{display:block}
   .my-teams-footer .container span{display:block;margin:5px 0}
 }
-@media (prefers-reduced-motion:reduce){.jtc-card{transition:none}}
+@media (prefers-reduced-motion:reduce){.jtc-card{transition:none}.team-section-about.is-collapsible .team-section-body{transition:none}}
 
 /* My Teams uses the same navigation geometry as the homepage. */
 .my-teams-page{padding-top:64px}
