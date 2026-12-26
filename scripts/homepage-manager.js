@@ -42,6 +42,21 @@ export const THEME_FONT_BOUNDS = {
 export const THEME_COLOR_KEYS = ["accent", "surface", "ink_head", "ink_body"];
 export const THEME_FONT_KEYS = Object.keys(THEME_FONT_BOUNDS);
 
+// "Institutional Legal" preset — deep-navy authority + warm parchment/slate surface +
+// crisp, high-contrast legibility, paired with the existing Source Serif 4 / Manrope
+// typefaces (Fix #3; untouched here, this only sets sizes). One click fills the form;
+// nothing is written to homepage_sections until the admin presses the existing Save
+// button, so this is exactly as reversible as typing the values in by hand.
+export const INSTITUTIONAL_PRESET = {
+  accent: "#1E3A8A",
+  surface: "#F8FAFC",
+  ink_head: "#0F172A",
+  ink_body: "#334155",
+  fs_hero: "52",
+  fs_heading: "28",
+  fs_body: "16",
+};
+
 // Per-section heading/eyebrow/subtitle overrides. Only sections with a single,
 // stable heading in index.html carry a hook (data-hp-heading / data-hp-eyebrow /
 // data-hp-sub) — "audiences" (3 independent cards) and "hero" (its own full set of
