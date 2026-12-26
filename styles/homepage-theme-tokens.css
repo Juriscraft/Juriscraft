@@ -1,0 +1,71 @@
+/* ============================================================================
+   Fix #2 — Home page color tokens & typography sizes (admin-controlled)
+   ----------------------------------------------------------------------------
+   Scope: index.html homepage sections only (#site-hero and .jc-section, both
+   unique to the home page — /my-teams and every other page never load this
+   file, so homepage-manager.js's portrait framing, verified tick and
+   description parsing on /my-teams are untouched, per Fix #2's constraint).
+
+   scripts/homepage-manager.js's applyThemeTokens() sets --hp-accent/--hp-surface/
+   --hp-ink-head/--hp-ink-body/--hp-fs-hero/--hp-fs-heading/--hp-fs-body on :root
+   from the admin's saved (and validated) config, or removes the property entirely
+   when unset/invalid. Every rule below therefore reads var(--hp-x, <base-token
+   fallback>) so an empty admin value always resolves to the exact stock look
+   from styles/main/01-base-tokens.css — never an unstyled or invalid value.
+   ============================================================================ */
+
+:root {
+  /* Declaring these as empty-safe custom properties (not set here) lets
+     applyThemeTokens() add/remove just the four color + three size props
+     without this file needing a companion JS write for "no admin value yet". */
+}
+
+/* ---------- Hero: title size + accent wash ---------- */
+
+#site-hero #site-hero-heading {
+  font-size: var(--hp-fs-hero, clamp(32px, 5vw, 54px));
+}
+
+/* The existing hero gradient is itself derived from the stock --accent
+   (#2F6F62 == rgb(47,111,98)). color-mix lets an admin accent re-tint the
+   same three stops without hand-converting hex -> rgba, and falls back to
+   the identical hardcoded gradient when --hp-accent is unset. */
+#site-hero:not(.has-bg-image) {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--hp-accent, #2F6F62) 94%, black 0%) 0%,
+    color-mix(in srgb, var(--hp-accent, #2F6F62) 55%, black 70%) 55%,
+    color-mix(in srgb, var(--hp-accent, #2F6F62) 30%, black 92%) 100%
+  );
+}
+
+/* ---------- Homepage sections below the hero: heading/body + card tint ---------- */
+
+.jc-section h2,
+.jc-section .hp-spot-trust .hp-trust-title,
+.jc-section .hp-aud h3 {
+  font-size: var(--hp-fs-heading, inherit);
+  color: var(--hp-ink-head, var(--ink));
+}
+
+.jc-section p,
+.jc-section .hp-checks li,
+.jc-section .hp-aud p {
+  font-size: var(--hp-fs-body, inherit);
+  color: var(--hp-ink-body, var(--ink-soft));
+}
+
+.jc-section .card,
+.jc-section .jc-cap-card,
+.jc-section .hp-spot,
+.jc-section .hp-cta {
+  background: var(--hp-surface, var(--surface));
+}
+
+/* Accent-colored interactive bits on the homepage (links, outline buttons,
+   eyebrow labels) pick up the same admin accent as the hero wash. */
+.jc-section .hp-link,
+.jc-section .jc-eyebrow,
+.jc-section .btn-ghost {
+  color: var(--hp-accent, var(--accent));
+}
