@@ -8,7 +8,7 @@ const escapeHtml = (value) => String(value ?? "")
   .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const jsonLd = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
 
-if (offices.length !== 11) throw new Error(`Expected exactly 11 National Cabinet offices (Constitution Article III, Table 6); received ${offices.length}.`);
+if (offices.length !== 11) throw new Error(`Expected exactly 11 National Cabinet offices (Constitution Article III, Table 2); received ${offices.length}.`);
 const slugs = new Set();
 const titles = new Set();
 for (const office of offices) {
@@ -23,7 +23,8 @@ await fs.mkdir(OUT, { recursive: true });
 
 function officePage(office) {
   const canonical = `${ORIGIN}/jlsc/${office.slug}`;
-  const designationCode = `JLSC-${String(office.number).padStart(2, "0")}`;
+  // Database codes are independent of the constitutional order; offices without one stay read-only.
+  const designationCode = office.designationCode || "";
   const related = office.related.map((slug) => offices.find((item) => item.slug === slug)).filter(Boolean);
   const duties = office.duties.split(/;\s*/).filter(Boolean).map((d) => /[.!?]$/.test(d) ? d : `${d}.`);
   const crumbs = [
@@ -100,7 +101,7 @@ function officePage(office) {
           <a href="/central-cabinet">Central Cabinet</a><span aria-hidden="true">/</span>
           <span aria-current="page">${escapeHtml(office.title)}</span>
         </nav>
-        <p class="jlsc-kicker">National Central Cabinet · Office ${escapeHtml(office.number)} of 10</p>
+        <p class="jlsc-kicker">National Central Cabinet · Office ${escapeHtml(office.number)} of ${offices.length}</p>
         <h1>${escapeHtml(office.title)}</h1>
         <p class="jlsc-office-lead">${escapeHtml(office.lead)}</p>
         <a class="jlsc-secondary-btn" href="/central-cabinet">← Return to the Central Cabinet directory</a>
