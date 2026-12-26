@@ -2,6 +2,22 @@
   "outputDirectory": ".",
   "rewrites": [
     {
+      "source": "/teaching-overview",
+      "destination": "/teaching-overview.html"
+    },
+    {
+      "source": "/library-overview",
+      "destination": "/library-overview.html"
+    },
+    {
+      "source": "/case-law-archive",
+      "destination": "/case-law-archive.html"
+    },
+    {
+      "source": "/publications-overview",
+      "destination": "/publications-overview.html"
+    },
+    {
       "source": "/login",
       "destination": "/index.html"
     },
@@ -298,6 +314,22 @@
       "destination": "/my-teams.html"
     },
     {
+      "source": "/teams/:parentSlug/:chapterSlug",
+      "destination": "/my-teams.html"
+    },
+    {
+      "source": "/teams/:teamSlug",
+      "destination": "/my-teams.html"
+    },
+    {
+      "source": "/teams",
+      "destination": "/my-teams.html"
+    },
+    {
+      "source": "/admin-site-content",
+      "destination": "/admin-site-content.html"
+    },
+    {
       "source": "/gallery",
       "destination": "/gallery.html"
     },
@@ -403,6 +435,11 @@
     {
       "source": "/community.html",
       "destination": "/community",
+      "permanent": true
+    },
+    {
+      "source": "/my-teams.html",
+      "destination": "/my-teams",
       "permanent": true
     }
   ],

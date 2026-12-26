@@ -1061,7 +1061,7 @@ async function loadDash(requestedPanel) {
   $("#stat-docs").textContent = cErr ? "—" : count;
   // Admin nav visibility is a convenience only — actual write authorization is enforced
   // server-side by RLS via private.is_admin(), not by this client-side role string.
-  if (role === "admin") { $("#admin-nav-link").style.display = ""; $("#site-nav-link").style.display = ""; $("#studentids-nav-link").style.display = ""; $("#idverify-nav-link").style.display = ""; $("#instapprove-nav-link").style.display = ""; $("#administration-nav-label").style.display = ""; $("#useraccess-nav-link").style.display = ""; $("#apptemplates-nav-link").style.display = ""; $("#adminoverview-nav-link").style.display = ""; $("#reportslog-nav-link").style.display = ""; $("#profilemgmt-nav-link").style.display = ""; $("#coursebatchmgmt-nav-link").style.display = ""; }
+  if (role === "admin") { $("#admin-nav-link").style.display = ""; $("#site-nav-link").style.display = ""; $("#teams-page-control-nav-link").style.display = ""; $("#studentids-nav-link").style.display = ""; $("#idverify-nav-link").style.display = ""; $("#instapprove-nav-link").style.display = ""; $("#administration-nav-label").style.display = ""; $("#useraccess-nav-link").style.display = ""; $("#apptemplates-nav-link").style.display = ""; $("#adminoverview-nav-link").style.display = ""; $("#reportslog-nav-link").style.display = ""; $("#profilemgmt-nav-link").style.display = ""; $("#coursebatchmgmt-nav-link").style.display = ""; }
   // The 9 Role Control links (admincontrol…attendeecontrol) need no entry here — none of
   // them carry inline style="display:none" in index.html, so they're already visible by
   // default and jcApplyRoleSidebar()'s own admin bypass (`if (role === "admin") return;`)

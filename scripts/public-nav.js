@@ -14,15 +14,15 @@
     <div class="jc-public-links" id="${NAV_ID}-links">
       <a href="/">Home</a>
       <a href="/about">About</a>
-      <a href="/services.html">Services</a>
+      <a href="/services">Services</a>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teaching &amp; Training <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/courses">Courses</a><a href="/courses/training">Trainings</a><a href="/courses/webinar">Webinars</a><a href="/courses/workshop">Workshops</a><a href="/courses/seminar">Sessions &amp; Seminars</a><a href="/syllabus-overview">Syllabus</a>
       </div></div>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Law Students Councils <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
-        <a href="/law-students-councils">JLSC home</a><a href="/jlsc-registration">JLSC Registration</a><a href="/central-cabinet">Central Cabinet</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
+        <a href="/law-students-councils">JLSC home</a><a href="/jlsc-registration">JLSC Registration</a><a href="/central-cabinet-elections">Cabinet applications</a><a href="/central-cabinet-terms">Cabinet terms</a>
       </div></div>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Teams <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
-        <a href="/my-teams#founding-team">Founding Team</a><a href="/my-teams#national-council">National Council &amp; Central Cabinet</a><a href="/my-teams#provincial-councils">Provincial &amp; Territorial Councils</a><a href="/my-teams#divisional-councils">Divisional Councils</a><a href="/my-teams#local-units">Local Coordination Units</a><a href="/my-teams#campus-councils">Campus Councils</a><a href="/my-teams#core-teams">Core Teams</a>
+        <a href="/teams/founding-team">Founding Team</a><a href="/teams/national-council">National Council</a><a href="/teams/central-cabinet">Central Cabinet</a><a href="/my-teams#national-council">National-wide legacy view</a><a href="/my-teams#provincial-councils">Provincial &amp; Territorial Councils</a><a href="/my-teams#divisional-councils">Divisional Councils</a><a href="/my-teams#local-units">Local Coordination Units</a><a href="/my-teams#campus-councils">Campus Councils</a><a href="/my-teams#core-teams">Core Teams</a>
       </div></div>
       <div class="jc-public-menu"><button type="button" aria-expanded="false">Publications <span aria-hidden="true">▾</span></button><div class="jc-public-dropdown">
         <a href="/notices">Notices &amp; Announcements</a><a href="/my-teams">My Teams</a><a href="/blog">Blog</a><a href="/articles">Articles</a><a href="/events">Events</a><a href="/gallery">Gallery</a>
