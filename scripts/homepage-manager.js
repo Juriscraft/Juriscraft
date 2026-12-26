@@ -42,6 +42,14 @@ export const THEME_FONT_BOUNDS = {
 export const THEME_COLOR_KEYS = ["accent", "surface", "ink_head", "ink_body"];
 export const THEME_FONT_KEYS = Object.keys(THEME_FONT_BOUNDS);
 
+// Per-section heading/eyebrow/subtitle overrides. Only sections with a single,
+// stable heading in index.html carry a hook (data-hp-heading / data-hp-eyebrow /
+// data-hp-sub) — "audiences" (3 independent cards) and "hero" (its own full set of
+// fields above) are intentionally excluded. "cta" is the only section with a
+// subtitle hook today; the others simply ignore an unsupported "sub" value.
+export const SECTION_TEXT_KEYS = ["workspace", "ai_spotlight", "library_search", "updates", "cta", "gallery"];
+export const SECTION_TEXT_HAS_SUB = { cta: true };
+
 // ---------- pure helpers (unit-tested) ----------
 
 // Strict #rgb / #rrggbb only — anything else is rejected so it can never reach
@@ -68,6 +76,18 @@ export function sanitizeTheme(input) {
   for (const k of THEME_COLOR_KEYS) { const v = String(src[k] ?? "").trim(); out[k] = isHexColor(v) ? v : ""; }
   for (const k of THEME_FONT_KEYS) out[k] = clampFontSize(src[k], k);
   return out;
+}
+
+// Sanitizes one section's {eyebrow, heading, sub} override triple. Blank stays blank
+// (safe default = the shipped copy in index.html, never overwritten); cleanText's own
+// control-char stripping keeps this as safe as every other admin-entered field.
+export function sanitizeSectionText(input) {
+  const src = input && typeof input === "object" ? input : {};
+  return {
+    eyebrow: cleanText(src.eyebrow, 80),
+    heading: cleanText(src.heading, 160),
+    sub: cleanText(src.sub, 300),
+  };
 }
 
 // Only relative paths, anchors and http(s)/mailto/tel links are allowed for admin-entered
@@ -228,7 +248,25 @@ export function applyThemeTokens() {
   set("--hp-fs-body", theme.fs_body, "px");
 }
 
-function applyAll() { applyOrderAndVisibility(); applyHeroAndSeo(); applyAiBadge(); applyThemeTokens(); }
+// Applies each section's saved {eyebrow, heading, sub} override onto its
+// data-hp-eyebrow/data-hp-heading/data-hp-sub hook in index.html. A blank/missing
+// value is left completely alone, so the shipped copy in the HTML is always the
+// safe default — this never needs an "else set back to X" branch.
+export function applySectionText() {
+  SECTION_TEXT_KEYS.forEach(key => {
+    const t = sanitizeSectionText(section(key)?.config);
+    const eyebrowEl = document.querySelector(`[data-hp-eyebrow="${key}"]`);
+    if (eyebrowEl && t.eyebrow) eyebrowEl.textContent = t.eyebrow;
+    const headingEl = document.querySelector(`[data-hp-heading="${key}"]`);
+    if (headingEl && t.heading) headingEl.textContent = t.heading;
+    if (SECTION_TEXT_HAS_SUB[key]) {
+      const subEl = document.querySelector(`[data-hp-sub="${key}"]`);
+      if (subEl && t.sub) subEl.textContent = t.sub;
+    }
+  });
+}
+
+function applyAll() { applyOrderAndVisibility(); applyHeroAndSeo(); applyAiBadge(); applyThemeTokens(); applySectionText(); }
 
 // ---------- Unified Updates Hub ----------
 
@@ -372,18 +410,39 @@ function renderAdmin(root) {
           ? `Published now — Blog ${ADMIN_COUNTS.blog} · Articles ${ADMIN_COUNTS.articles} · Events ${ADMIN_COUNTS.events} · Notices ${ADMIN_COUNTS.notices}. Tabs with 0 items hide automatically; with all 4 at 0 the whole section is hidden.`
           : "Tabs with 0 published items hide automatically; with all 4 empty the whole section is hidden."}</div>`
       : "";
-    return `<div class="hm-row" data-hm-key="${s.key}" style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
-      <div style="display:flex;flex-direction:column;gap:2px">
-        <button type="button" class="btn btn-ghost btn-sm" data-hm-move="up" data-hm-key="${s.key}" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(s.label)} up">↑</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-hm-move="down" data-hm-key="${s.key}" ${i === ADMIN_DRAFT.length - 1 ? "disabled" : ""} aria-label="Move ${esc(s.label)} down">↓</button>
+    // Per-section copy override, inline under the row — only for sections that
+    // have a single stable heading hook in index.html (see SECTION_TEXT_KEYS).
+    const text = SECTION_TEXT_KEYS.includes(s.key) ? sanitizeSectionText(s.config) : null;
+    const secField = (sub, label, value, max, textarea) => `<div class="field-group">
+      <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px">${esc(label)}</label>
+      ${textarea
+        ? `<textarea class="input" rows="2" maxlength="${max}" placeholder="Keep built-in text" data-hm-sec-text="${s.key}:${sub}">${esc(value)}</textarea>`
+        : `<input class="input" maxlength="${max}" placeholder="Keep built-in text" value="${esc(value)}" data-hm-sec-text="${s.key}:${sub}">`}
+    </div>`;
+    const textControls = text ? `<div class="field-row" style="margin-top:8px">
+        ${secField("eyebrow", "Eyebrow / kicker", text.eyebrow, 80)}
+        ${secField("heading", "Heading", text.heading, 160)}
+        ${SECTION_TEXT_HAS_SUB[s.key] ? secField("sub", "Subtitle", text.sub, 300, true) : ""}
+      </div>` : "";
+    return `<div class="hm-row" data-hm-key="${s.key}" style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <button type="button" class="btn btn-ghost btn-sm" data-hm-move="up" data-hm-key="${s.key}" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(s.label)} up">↑</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-hm-move="down" data-hm-key="${s.key}" ${i === ADMIN_DRAFT.length - 1 ? "disabled" : ""} aria-label="Move ${esc(s.label)} down">↓</button>
+        </div>
+        <div><div style="font-weight:600;font-size:14px">${i + 1}. ${esc(s.label)}</div>${note}</div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" data-hm-visible="${s.key}" ${s.is_visible ? "checked" : ""}> Visible</label>
       </div>
-      <div><div style="font-weight:600;font-size:14px">${i + 1}. ${esc(s.label)}</div>${note}</div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" data-hm-visible="${s.key}" ${s.is_visible ? "checked" : ""}> Visible</label>
+      ${textControls}
     </div>`;
   }).join("");
 
   root.innerHTML = `<div data-ss-ignore>
-    <div class="ss-section-head"><h3>Homepage &amp; Visual Manager</h3><p>Control what the public homepage shows, in what order, and how the hero and AI Legal Research badge read. Changes go live when you press Save here.</p></div>
+    <div class="ss-section-head"><h3>Home Page</h3><p>One place for everything on the public homepage: hero and section copy, SEO, colors, typography, and which sections show, in what order. Changes go live when you press Save here.</p></div>
+
+    <div style="display:flex;justify-content:flex-end;margin-bottom:4px">
+      <button type="button" class="btn btn-ghost btn-sm" id="hm-reset-text">Reset text to default</button>
+    </div>
 
     <div class="ss-card">
       <h4>Hero section</h4>
@@ -432,8 +491,8 @@ function renderAdmin(root) {
     </div>
 
     <div class="ss-card">
-      <h4>Sections — visibility &amp; order</h4>
-      <p class="panel-sub" style="margin-top:-4px">Use the arrows to reorder. Unticking “Visible” hides a section from the public homepage. The footer is always shown.</p>
+      <h4>Sections — visibility, order &amp; copy</h4>
+      <p class="panel-sub" style="margin-top:-4px">Use the arrows to reorder. Unticking “Visible” hides a section from the public homepage. Where a section has its own eyebrow/heading (and the CTA banner's subtitle), leave the field blank to keep the built-in wording. The footer is always shown.</p>
       <div id="hm-rows">${rows}</div>
     </div>
 
@@ -477,6 +536,18 @@ function readAdminForm() {
   document.querySelectorAll("[data-hp-color-text]").forEach(el => { rawTheme[el.dataset.hpColorText] = el.value; });
   document.querySelectorAll("[data-hp-size]").forEach(el => { rawTheme[el.dataset.hpSize] = el.value; });
   Object.assign(hero.config, sanitizeTheme(rawTheme));
+
+  // Per-section copy overrides: each control's data-hm-sec-text is "key:field"
+  // (e.g. "cta:heading"); group by key, sanitize, and merge into that section's config.
+  const rawSectionText = {};
+  document.querySelectorAll("[data-hm-sec-text]").forEach(el => {
+    const [key, sub] = el.dataset.hmSecText.split(":");
+    (rawSectionText[key] ||= {})[sub] = el.value;
+  });
+  for (const key of SECTION_TEXT_KEYS) {
+    const s = next.find(x => x.key === key); if (!s) continue;
+    Object.assign(s.config, sanitizeSectionText(rawSectionText[key] || {}));
+  }
   return { next, errors };
 }
 
@@ -525,6 +596,17 @@ function bindAdminEvents() {
       return;
     }
     if (e.target.closest("#hm-save")) adminSave();
+
+    if (e.target.closest("#hm-reset-text")) {
+      // Clears every text field (hero copy/CTAs/SEO + per-section eyebrow/heading/sub)
+      // back to blank — i.e. back to the safe, shipped default — without touching the
+      // separately-reset colors, typography sizes, visibility or order.
+      document.querySelectorAll(
+        "#hm-hero-badge, #hm-hero-headline, #hm-hero-sub, #hm-cta1-label, #hm-cta1-href, " +
+        "#hm-cta2-label, #hm-cta2-href, #hm-seo-title, #hm-seo-desc, [data-hm-sec-text]"
+      ).forEach(el => { el.value = ""; });
+      return;
+    }
 
     const colorReset = e.target.closest("[data-hp-color-reset]");
     if (colorReset) {
