@@ -273,36 +273,39 @@ $("#team-form").addEventListener("submit", async (event) => {
   }
 
   setMessage(message, "Saving content…");
-  let savedId = id;
   let result;
   if (id) {
-    result = await supabase.from("site_teams").update(payload).eq("id", id);
+    result = await supabase.from("site_teams").update(payload).eq("id", id).select("id");
   } else {
-    result = await supabase.from("site_teams").insert({ ...payload, review_status: "pending_review", is_published: false }).select("id").single();
-    savedId = result.data?.id || "";
+    result = await supabase.from("site_teams").insert({ ...payload, review_status: "pending_review", is_published: false }).select("id");
   }
+  // .select("id") now runs on both branches so a write that RLS silently
+  // filters down to zero rows (no error, just no rows touched/returned) is
+  // caught here instead of being reported as a success.
+  const savedRow = Array.isArray(result.data) ? result.data[0] : null;
+  const savedId = savedRow?.id || "";
   if (result.error || !savedId) {
-    setMessage(message, `Content save failed: ${result.error?.message || "No record id returned."}`, true);
+    setMessage(message, `Content save failed: ${result.error?.message || "No record was saved — check your permissions."}`, true);
     return;
   }
 
   // Match the existing protected member-save flow: content first, then submit
   // to pending_review, then (only when explicitly checked) approve + publish.
   if (id) {
-    result = await supabase.from("site_teams").update({ review_status: "pending_review" }).eq("id", savedId);
-    if (result.error) {
-      setMessage(message, `Content saved, but review submission failed: ${result.error.message}`, true);
+    result = await supabase.from("site_teams").update({ review_status: "pending_review" }).eq("id", savedId).select("id");
+    if (result.error || !result.data?.length) {
+      setMessage(message, `Content saved, but review submission failed: ${result.error?.message || "No matching row was updated."}`, true);
       await loadTeams();
       return;
     }
   }
   if ($("#team-publish").checked) {
-    result = await supabase.from("site_teams").update({ review_status: "approved", is_published: true }).eq("id", savedId);
+    result = await supabase.from("site_teams").update({ review_status: "approved", is_published: true }).eq("id", savedId).select("id");
   } else {
-    result = await supabase.from("site_teams").update({ is_published: false }).eq("id", savedId);
+    result = await supabase.from("site_teams").update({ is_published: false }).eq("id", savedId).select("id");
   }
-  if (result.error) {
-    setMessage(message, `Content saved, but publication status was not changed: ${result.error.message}`, true);
+  if (result.error || !result.data?.length) {
+    setMessage(message, `Content saved, but publication status was not changed: ${result.error?.message || "No matching row was updated."}`, true);
     await loadTeams();
     return;
   }
@@ -341,10 +344,10 @@ $("#page-form").addEventListener("submit", async (event) => {
   };
   setMessage(message, "Saving section…");
   const result = prior
-    ? await supabase.from("site_page_sections").update(payload).eq("page_key", pageKey).eq("section_key", sectionKey)
-    : await supabase.from("site_page_sections").insert(payload);
-  if (result.error) {
-    setMessage(message, `Save failed: ${result.error.message}`, true);
+    ? await supabase.from("site_page_sections").update(payload).eq("page_key", pageKey).eq("section_key", sectionKey).select("page_key")
+    : await supabase.from("site_page_sections").insert(payload).select("page_key");
+  if (result.error || !result.data?.length) {
+    setMessage(message, `Save failed: ${result.error?.message || "No matching row was saved — check your permissions."}`, true);
     return;
   }
   await loadPageSections();
