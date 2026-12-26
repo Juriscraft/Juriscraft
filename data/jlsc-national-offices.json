@@ -1,6 +1,7 @@
 [
   {
     "number": "01",
+    "designationCode": "JLSC-01",
     "slug": "national-president",
     "title": "National President",
     "short": "National leadership and approved representation.",
@@ -17,16 +18,17 @@
     "duties": "Lead the national council; Chair approved meetings; Represent JLSC; Protect constitutional boundaries; Ensure approved resolutions are implemented.",
     "accountability": "National Council and approving authority; recorded public decisions only.",
     "reportsTo": "National Council and the applicable approving authority.",
+    "lead": "As JLSC's senior national office, the President leads the national council, chairs approved meetings and represents JLSC publicly.",
+    "summary": "The President safeguards the Constitution's boundaries and ensures approved resolutions are carried out, within the approved JLSC national scope.",
     "related": [
       "senior-national-vice-president",
       "national-general-secretary",
-      "national-it-audit-compliance-secretary"
-    ],
-    "lead": "As JLSC's senior national office, the President leads the national council, chairs approved meetings and represents JLSC publicly.",
-    "summary": "The President safeguards the Constitution's boundaries and ensures approved resolutions are carried out, within the approved JLSC national scope."
+      "national-it-secretary"
+    ]
   },
   {
     "number": "02",
+    "designationCode": "JLSC-02",
     "slug": "senior-national-vice-president",
     "title": "Senior National Vice President",
     "short": "Continuity and provincial coordination.",
@@ -43,16 +45,43 @@
     "duties": "Support the President; Coordinate provincial presidents; Maintain continuity; Act during absence only under recorded delegation.",
     "accountability": "National President and assigned provinces.",
     "reportsTo": "National President, within assigned provincial coordination responsibilities.",
+    "lead": "The Senior National Vice President supports the President and coordinates with provincial presidents across the council.",
+    "summary": "This office maintains continuity of leadership and may act only during an absence, under recorded delegation and within the approved JLSC national scope.",
     "related": [
       "national-president",
       "national-general-secretary",
       "national-joint-secretary"
-    ],
-    "lead": "The Senior National Vice President supports the President and coordinates with provincial presidents across the council.",
-    "summary": "This office maintains continuity of leadership and may act only during an absence, under recorded delegation and within the approved JLSC national scope."
+    ]
   },
   {
     "number": "03",
+    "designationCode": null,
+    "slug": "national-scoped-vice-president",
+    "title": "National Scoped Vice President",
+    "short": "Academic, moot or events portfolio.",
+    "seoTitle": "National Scoped Vice President Duties | JLSC",
+    "description": "Read the JLSC National Scoped Vice President’s duties for an assigned academic, moot and advocacy, or events and outreach portfolio.",
+    "keywords": [
+      "JLSC Scoped Vice President",
+      "academic portfolio",
+      "moot and advocacy",
+      "events and outreach",
+      "JLSC governance"
+    ],
+    "duties": "Lead one assigned portfolio (Academic and Legal Education, Moot and Advocacy, or Events and Outreach); Set the national calendar for that portfolio; Guide provincial portfolio holders; Submit portfolio expense receipts to the Finance Secretary.",
+    "accountability": "National President.",
+    "reportsTo": "National President.",
+    "lead": "This office leads one assigned national portfolio and reports to the President.",
+    "summary": "Each portfolio needs its own appointment, and its activities stay within the objectives of the JLSC Constitution.",
+    "related": [
+      "national-president",
+      "senior-national-vice-president",
+      "national-finance-secretary-treasurer"
+    ]
+  },
+  {
+    "number": "04",
+    "designationCode": "JLSC-03",
     "slug": "national-general-secretary",
     "title": "National General Secretary",
     "short": "Constitution records, meetings and notices.",
@@ -69,16 +98,17 @@
     "duties": "Maintain notices, agendas, minutes, resolutions, terms, correspondence and the official governance register.",
     "accountability": "National Cabinet and authorised records process.",
     "reportsTo": "National Cabinet and the authorised governance-records process.",
+    "lead": "This office is the custodian of JLSC's official records — notices, agendas, minutes and resolutions — and keeps the governance register current.",
+    "summary": "It maintains the institutional memory of the council, working within the approved JLSC national scope and its recorded assignment.",
     "related": [
       "national-president",
       "national-joint-secretary",
-      "national-it-audit-compliance-secretary"
-    ],
-    "lead": "This office is the custodian of JLSC's official records — notices, agendas, minutes and resolutions — and keeps the governance register current.",
-    "summary": "It maintains the institutional memory of the council, working within the approved JLSC national scope and its recorded assignment."
+      "national-audit-compliance-secretary"
+    ]
   },
   {
-    "number": "04",
+    "number": "05",
+    "designationCode": "JLSC-04",
     "slug": "national-joint-secretary",
     "title": "National Joint Secretary",
     "short": "Task follow-up and cabinet coordination.",
@@ -95,16 +125,17 @@
     "duties": "Track action items, deadlines, inter-cabinet correspondence and implementation follow-up; Support the General Secretary.",
     "accountability": "General Secretary and workstream leads.",
     "reportsTo": "National General Secretary and relevant workstream leads.",
+    "lead": "This office tracks action items and deadlines across the cabinet, keeping inter-office correspondence and follow-up on schedule.",
+    "summary": "It works closely with the General Secretary to make sure approved decisions are actually carried through, within the approved JLSC national scope.",
     "related": [
       "national-general-secretary",
       "senior-national-vice-president",
       "national-president"
-    ],
-    "lead": "This office tracks action items and deadlines across the cabinet, keeping inter-office correspondence and follow-up on schedule.",
-    "summary": "It works closely with the General Secretary to make sure approved decisions are actually carried through, within the approved JLSC national scope."
+    ]
   },
   {
-    "number": "05",
+    "number": "06",
+    "designationCode": "JLSC-05",
     "slug": "national-finance-secretary-treasurer",
     "title": "National Finance Secretary / Treasurer",
     "short": "Approved budgets, receipts and reports.",
@@ -121,16 +152,17 @@
     "duties": "Prepare approved budgets; Maintain receipts and expenses; Submit applicable payments for dual approval; Produce financial reports.",
     "accountability": "President plus independent audit/compliance review.",
     "reportsTo": "National President, with independent audit and compliance review.",
+    "lead": "This office prepares and manages the national budget, keeps financial records accurate, and reports spending openly to the cabinet.",
+    "summary": "It handles the council's finances under dual-approval controls, operating strictly within the scope the JLSC Constitution assigns to it.",
     "related": [
       "national-president",
-      "national-it-audit-compliance-secretary",
+      "national-audit-compliance-secretary",
       "national-general-secretary"
-    ],
-    "lead": "This office prepares and manages the national budget, keeps financial records accurate, and reports spending openly to the cabinet.",
-    "summary": "It handles the council's finances under dual-approval controls, operating strictly within the scope the JLSC Constitution assigns to it."
+    ]
   },
   {
-    "number": "06",
+    "number": "07",
+    "designationCode": "JLSC-06",
     "slug": "national-membership-registration-secretary",
     "title": "National Membership & Registration Secretary",
     "short": "Verification, renewals and member records.",
@@ -147,42 +179,17 @@
     "duties": "Coordinate registration, verification, renewals and membership categories; Keep member records safe without publishing private evidence.",
     "accountability": "Assigned reviewers and unit scope.",
     "reportsTo": "Authorised assigned reviewers and the relevant unit scope.",
+    "lead": "This office manages member registration, verification and renewals across JLSC's membership categories.",
+    "summary": "It keeps member records accurate and secure without publishing private evidence, within the approved JLSC national scope.",
     "related": [
       "national-president",
       "national-general-secretary",
-      "national-it-audit-compliance-secretary"
-    ],
-    "lead": "This office manages member registration, verification and renewals across JLSC's membership categories.",
-    "summary": "It keeps member records accurate and secure without publishing private evidence, within the approved JLSC national scope."
-  },
-  {
-    "number": "07",
-    "slug": "national-societies-training-secretary",
-    "title": "National Societies & Training Secretary",
-    "short": "Legal societies, webinars and training links.",
-    "seoTitle": "Societies & Training Secretary Duties | JLSC",
-    "description": "Discover the JLSC Societies and Training Secretary’s published duties for approved societies, workshops, webinars, learning links and partnerships.",
-    "keywords": [
-      "JLSC Societies Secretary",
-      "JLSC Training Secretary",
-      "law student societies",
-      "legal education training",
-      "student webinars",
-      "JLSC learning"
-    ],
-    "duties": "Coordinate approved societies, webinars, courses and workshops; Maintain training links, attendance records and partnerships.",
-    "accountability": "National Cabinet and linked programme owners.",
-    "reportsTo": "National Cabinet and owners of linked approved programmes.",
-    "related": [
-      "national-president",
-      "national-student-support-rights-secretary",
-      "national-media-communications-secretary"
-    ],
-    "lead": "This office coordinates JLSC's affiliated societies, training sessions, webinars and workshop partnerships.",
-    "summary": "It keeps attendance records and training links organised, operating within the approved JLSC national scope and its recorded assignment."
+      "national-it-secretary"
+    ]
   },
   {
     "number": "08",
+    "designationCode": "JLSC-08",
     "slug": "national-student-support-rights-secretary",
     "title": "National Student Support & Rights Secretary",
     "short": "Support referral and rights information.",
@@ -199,16 +206,17 @@
     "duties": "Publish rights information; Receive scoped support referrals; Route complaints through the authorised process; Protect private case details.",
     "accountability": "Scoped council and authorised referral channel.",
     "reportsTo": "The relevant scoped council and authorised referral channel.",
+    "lead": "This office publishes rights information for students and receives scoped referrals for support.",
+    "summary": "Complaints are routed through the authorised process, and private case details remain protected, within the approved JLSC national scope.",
     "related": [
       "national-president",
       "national-membership-registration-secretary",
       "national-media-communications-secretary"
-    ],
-    "lead": "This office publishes rights information for students and receives scoped referrals for support.",
-    "summary": "Complaints are routed through the authorised process, and private case details remain protected, within the approved JLSC national scope."
+    ]
   },
   {
     "number": "09",
+    "designationCode": "JLSC-09",
     "slug": "national-media-communications-secretary",
     "title": "National Media & Communications Secretary",
     "short": "Verified notices and public communication.",
@@ -225,39 +233,64 @@
     "duties": "Publish verified notices, event information and approved updates without exposing private records.",
     "accountability": "President, General Secretary and privacy boundary.",
     "reportsTo": "National President and General Secretary, subject to the privacy boundary.",
+    "lead": "This office publishes verified notices, event information and approved updates on behalf of JLSC.",
+    "summary": "It communicates publicly without exposing private records, operating within the approved JLSC national scope and its recorded assignment.",
     "related": [
       "national-president",
       "national-general-secretary",
-      "national-societies-training-secretary"
-    ],
-    "lead": "This office publishes verified notices, event information and approved updates on behalf of JLSC.",
-    "summary": "It communicates publicly without exposing private records, operating within the approved JLSC national scope and its recorded assignment."
+      "national-scoped-vice-president"
+    ]
   },
   {
     "number": "10",
-    "slug": "national-it-audit-compliance-secretary",
-    "title": "National IT, Audit & Compliance Secretary",
-    "short": "Access review, audit and data quality.",
-    "seoTitle": "IT, Audit & Compliance Secretary Duties | JLSC",
-    "description": "Learn the JLSC IT, Audit and Compliance Secretary’s published duties for access-scope review, audit trails, data quality and compliance.",
+    "designationCode": "JLSC-10",
+    "slug": "national-it-secretary",
+    "title": "National IT Secretary",
+    "short": "Portal data and digital workflows.",
+    "seoTitle": "National IT Secretary Duties | JLSC",
+    "description": "Learn the JLSC National IT Secretary’s duties for portal data accuracy, digital workflows and online submissions within JLSC’s scope.",
     "keywords": [
       "JLSC IT Secretary",
-      "JLSC Audit Secretary",
-      "compliance duties",
-      "access review",
-      "audit trail",
-      "data quality",
+      "portal data",
+      "digital workflows",
+      "online submissions",
       "JLSC governance"
     ],
-    "duties": "Review access scope, audit trails, data quality and policy compliance; Identify risks; Never grant platform roles or bypass RLS.",
+    "duties": "Coordinate technical matters within JLSC’s scope; Maintain the accuracy of portal data; Support digital workflows and online submissions; Report data incidents at once to the President and the Audit and Compliance Secretary; Claim no authority over JurisCraft Platform systems outside JLSC.",
     "accountability": "National Cabinet and platform administrators through approved channels.",
     "reportsTo": "National Cabinet; platform administrators only through approved channels.",
+    "lead": "This office coordinates JLSC’s technical matters and is its single contact with the JurisCraft Platform team for portal needs.",
+    "summary": "Its authority is limited to JLSC’s own scope and does not extend to other JurisCraft Platform systems.",
     "related": [
       "national-president",
-      "national-general-secretary",
-      "national-finance-secretary-treasurer"
+      "national-audit-compliance-secretary",
+      "national-membership-registration-secretary"
+    ]
+  },
+  {
+    "number": "11",
+    "designationCode": null,
+    "slug": "national-audit-compliance-secretary",
+    "title": "National Audit and Compliance Secretary",
+    "short": "Constitutional adherence and audits.",
+    "seoTitle": "National Audit and Compliance Secretary Duties | JLSC",
+    "description": "Learn the JLSC National Audit and Compliance Secretary’s duties for constitutional adherence, audits and conflict-of-interest screening.",
+    "keywords": [
+      "JLSC Audit Secretary",
+      "compliance duties",
+      "financial audit",
+      "conflict of interest",
+      "JLSC governance"
     ],
-    "lead": "This office reviews system access, audit trails and data quality to keep JLSC's platforms compliant and secure.",
-    "summary": "It flags risks and compliance gaps but holds no authority to grant platform roles or bypass access controls, operating within the approved JLSC national scope."
+    "duties": "Review adherence to the Constitution; Conduct financial and procedural audits under Article VII; Screen for conflicts of interest; Verify disciplinary matters referred under Article VIII without presiding over the final decision.",
+    "accountability": "National Council.",
+    "reportsTo": "National Council.",
+    "lead": "This office reviews constitutional adherence and audits JLSC units.",
+    "summary": "It may audit any unit in Pakistan and reports findings to the National Council. It is never combined with the Finance Secretary in the same unit.",
+    "related": [
+      "national-finance-secretary-treasurer",
+      "national-general-secretary",
+      "national-it-secretary"
+    ]
   }
 ]
