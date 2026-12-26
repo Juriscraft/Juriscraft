@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   DEFAULT_SECTIONS, mergeSections, safeHref, cleanText, hubState, isSectionShown, moveSection,
+  isHexColor, clampFontSize, sanitizeTheme,
 } from "../scripts/homepage-manager.js";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -93,4 +94,29 @@ test("migration is additive, RLS-protected and seeds the blueprint", () => {
   assert.equal((sql.match(/private\.is_admin\(\)/g) || []).length >= 4, true);
   assert.match(sql, /on conflict \(section_key\) do nothing/);
   assert.doesNotMatch(sql, /drop table|truncate|delete from/i);
+});
+
+test("Fix #2 — isHexColor accepts only #rgb / #rrggbb", () => {
+  assert.equal(isHexColor("#2F6F62"), true);
+  assert.equal(isHexColor("#fff"), true);
+  assert.equal(isHexColor("red"), false);
+  assert.equal(isHexColor("javascript:alert(1)"), false);
+  assert.equal(isHexColor(""), false);
+});
+
+test("Fix #2 — clampFontSize clamps to each field's bounds and blanks invalid input", () => {
+  assert.equal(clampFontSize("200", "fs_hero"), "72");
+  assert.equal(clampFontSize("1", "fs_hero"), "28");
+  assert.equal(clampFontSize("40", "fs_hero"), "40");
+  assert.equal(clampFontSize("not-a-number", "fs_body"), "");
+  assert.equal(clampFontSize("", "fs_body"), "");
+});
+
+test("Fix #2 — sanitizeTheme drops invalid colors/sizes rather than guessing a value", () => {
+  const out = sanitizeTheme({ accent: "#112233", surface: "nope", ink_head: "", fs_hero: "999", fs_body: "15" });
+  assert.equal(out.accent, "#112233");
+  assert.equal(out.surface, "");
+  assert.equal(out.ink_head, "");
+  assert.equal(out.fs_hero, "72");
+  assert.equal(out.fs_body, "15");
 });
