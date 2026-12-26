@@ -44591,6 +44591,48 @@ function route() {
   }
   if (name !== "home") scrollTo(0, 0);
 }
+// JLSC Member Identity Cards (e.g. JLSC-ID-2026-001) live in public.document_registry and are
+// checked ONLY as a third fallback, after the existing student-ID / certificate lookups.
+async function verifyJlscDocument(token) {
+  // Live RPC signature: verify_jlsc_document(p_document_number text). Returns [] / one row.
+  const { data, error } = await supabase.rpc("verify_jlsc_document", { p_document_number: token });
+  if (error) throw error;
+  return Array.isArray(data) ? (data[0] || null) : (data || null);
+}
+async function verifyAnyPublicToken(token) {
+  // Unified fallback (present only after the reviewable SQL in
+  // supabase/security/jlsc-member-id-registry.sql is applied). Until then PostgREST
+  // returns PGRST202 (function not found) — treat that as "no record", never as a
+  // verification outage, so existing student-ID / certificate checks stay unaffected.
+  const { data, error } = await supabase.rpc("verify_any_public_token", { p_token: token });
+  if (error) {
+    if (error.code === "PGRST202" || /verify_any_public_token|schema cache/i.test(error.message || "")) return null;
+    throw error;
+  }
+  return Array.isArray(data) ? (data[0] || null) : (data || null);
+}
+function renderJlscVerifyResult(result, rec, cleanToken) {
+  const status = String(rec.status || "").toLowerCase();
+  const revoked = status === "revoked";
+  const ok = status === "valid" || status === "active";
+  const displayStatus = revoked ? "Revoked" : ok ? "Valid" : (rec.status || "Unknown");
+  const fv = (rec.field_values && typeof rec.field_values === "object") ? rec.field_values : {};
+  const designation = rec.designation_title || fv.designation_title || fv.designation || fv.role || fv.title || "";
+  const issuedRaw = rec.issue_date || rec.issued_at || fv.issue_date || "";
+  const issued = issuedRaw ? new Date(issuedRaw).toLocaleDateString() : "—";
+  const validity = rec.validity || fv.validity || "";
+  const docNo = rec.document_number || rec.code || cleanToken;
+  result.innerHTML = `
+    <div style="font-size:40px;color:${ok ? "var(--accent)" : "var(--danger)"}">${ok ? "✓" : "✕"}</div>
+    <h2 style="margin:8px 0 2px">Law Students Council (JLSC) Member Identity Card</h2>
+    <div style="font-size:18px;font-weight:600;margin-bottom:4px">${esc(rec.holder_name || rec.name || "—")}</div>
+    ${designation ? `<div class="panel-sub" style="font-size:12px;margin-bottom:10px">${esc(designation)} · Law Students Council (JLSC)</div>` : ""}
+    <div style="display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:600;text-transform:capitalize;background:${ok ? "rgba(34,197,94,.15)" : "rgba(239,68,68,.15)"};color:${ok ? "#16a34a" : "var(--danger)"}">${esc(displayStatus)}</div>
+    <p class="panel-sub" style="margin-top:14px">${esc(docNo)}</p>
+    <p class="panel-sub">Issued: ${esc(issued)}${validity ? " · " + esc(validity) : ""}</p>
+    <p class="panel-sub" style="font-size:11px;margin-top:16px">Verified against JurisCraft AI's records.</p>`;
+  return revoked;
+}
 async function renderVerify(token) {
   const box = $("#verify-card");
   if (!box) return;
@@ -44627,8 +44669,16 @@ async function renderVerify(token) {
   const rec = idRes.data || certRes.data;
   const kind = idRes.data ? "Student ID Card" : certRes.data ? "Certificate" : null;
   if (!rec) {
-    result.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">\u2715</div><h3>Record not found</h3><p class="panel-sub">This verification ID does not match a public record. Check the ID and try again.</p>`;
-    return;
+    // Third fallback — JLSC Member Identity Card (document_registry). Existing
+    // verify_student_id / verify_certificate calls above stay first and unchanged.
+    // A revoked JLSC document renders "Revoked" immediately (no Valid badge).
+    try {
+      const jlscRec = (await verifyJlscDocument(cleanToken)) || (await verifyAnyPublicToken(cleanToken));
+      if (jlscRec) { renderJlscVerifyResult(result, jlscRec, cleanToken); return; }
+    } catch (err) {
+      console.error("JLSC verification fallback failed", err);
+    }
+    result.innerHTML = `<div class="ic" style="font-size:40px;color:var(--danger)">✕</div><h3>Record not found</h3><p class="panel-sub">This verification ID does not match a public record. Check the ID and try again.</p>`; return;
   }
   const pastValidUntil = !!rec.valid_until && /* @__PURE__ */ new Date(rec.valid_until + "T23:59:59") < /* @__PURE__ */ new Date();
   const displayStatus = rec.status === "active" && pastValidUntil ? "expired" : rec.status;
