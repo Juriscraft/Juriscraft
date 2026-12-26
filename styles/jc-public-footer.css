@@ -1,0 +1,59 @@
+/* Unified multi-band public site footer (Fix #5).
+ * Scoped to .jc-public-footer only — does not touch #v-auth, .my-teams-footer,
+ * .jlsc-footer, or any other footer-like component already in the codebase.
+ * Reuses the same --jc-navy / --jc-gold tokens as jc-public-nav.css so light/dark
+ * mode parity is automatic (those vars already flip under [data-theme]).
+ */
+.jc-public-footer{background:var(--jc-navy);color:#d9e8ee;font-size:14px}
+.jc-public-footer a{color:inherit;text-decoration:none}
+.jc-public-footer a:hover,.jc-public-footer a:focus-visible{color:var(--jc-gold);text-decoration:underline}
+.jc-public-footer .container{max-width:var(--content-max,1180px);margin:0 auto;padding:0 var(--page-pad,20px)}
+
+/* ---- Top band: brand + tagline (left) / 3 link columns (right) ---- */
+.jc-pf-top{padding:46px 0 34px;border-bottom:1px solid color-mix(in srgb,var(--jc-gold) 22%,transparent)}
+.jc-pf-top .container{display:flex;flex-wrap:wrap;gap:36px;justify-content:space-between}
+.jc-pf-brand{flex:1 1 240px;max-width:320px}
+.jc-pf-brand .jc-pf-mark{display:flex;align-items:center;gap:10px;font:700 17px var(--font-head,inherit);color:#fff;margin-bottom:10px}
+.jc-pf-brand .jc-pf-mark img{width:34px;height:34px;border-radius:7px}
+.jc-pf-brand p{margin:0;color:#aecbd2;font-size:13px;line-height:1.6}
+.jc-pf-columns{display:flex;flex:2 1 520px;gap:28px;flex-wrap:wrap}
+.jc-pf-col{flex:1 1 150px;min-width:140px}
+.jc-pf-col h4{margin:0 0 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--jc-gold);font-weight:700}
+.jc-pf-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.jc-pf-col a{font-size:13px;color:#cfe3e8}
+
+/* ---- Middle band: contact (left) / social (center) / newsletter (right) ---- */
+.jc-pf-mid{background:color-mix(in srgb,var(--jc-navy) 82%,#000);padding:26px 0}
+.jc-pf-mid .container{display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
+.jc-pf-contact{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#b9d2d8;flex:1 1 220px}
+.jc-pf-contact a{color:#b9d2d8}
+.jc-pf-social{list-style:none;margin:0;padding:0;display:flex;gap:14px;flex:0 0 auto}
+.jc-pf-social li{position:relative}
+.jc-pf-social a{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid color-mix(in srgb,var(--jc-gold) 35%,transparent)}
+.jc-pf-social svg{width:15px;height:15px}
+.jc-pf-signup{display:flex;gap:8px;flex:1 1 260px;max-width:340px}
+.jc-pf-signup label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.jc-pf-signup input{flex:1 1 auto;min-width:0;padding:10px 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--jc-gold) 45%,transparent);background:rgba(255,255,255,.06);color:#fff;font:inherit}
+.jc-pf-signup input::placeholder{color:#90aab0}
+.jc-pf-signup input:focus-visible{outline:2px solid var(--jc-gold);outline-offset:1px}
+.jc-pf-signup button{flex:0 0 auto;border:0;border-radius:8px;padding:10px 16px;background:var(--jc-gold);color:var(--jc-navy);font-weight:700;cursor:pointer}
+.jc-pf-signup button:hover{filter:brightness(1.06)}
+.jc-pf-signup-msg{flex-basis:100%;font-size:12px;color:var(--jc-gold);min-height:16px}
+
+/* ---- Bottom band: copyright strip ---- */
+.jc-pf-bottom{border-top:1px solid color-mix(in srgb,var(--jc-gold) 18%,transparent);padding:14px 0}
+.jc-pf-bottom .container{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;font-size:12px;color:#9fb9c0}
+.jc-pf-bottom nav{display:flex;flex-wrap:wrap;gap:4px 14px}
+
+@media(max-width:860px){
+  .jc-pf-top .container{flex-direction:column;gap:26px}
+  .jc-pf-columns{gap:22px}
+  .jc-pf-mid .container{flex-direction:column;align-items:stretch}
+  .jc-pf-signup{max-width:none}
+  .jc-pf-bottom .container{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:480px){
+  .jc-pf-columns{flex-direction:column;gap:20px}
+  .jc-pf-signup{flex-direction:column}
+  .jc-pf-signup button{width:100%}
+}

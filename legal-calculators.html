@@ -53,6 +53,7 @@
   <script src="/scripts/nav-dropdown.js" defer></script>
   <link rel="stylesheet" href="/styles/jc-public-nav.css?v=4">
   <link rel="stylesheet" href="/styles/jc-public-theme.css?v=3">
+  <link rel="stylesheet" href="/styles/jc-public-footer.css?v=1">
   <meta name="author" content="Juris Craft Pakistan">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Juris Craft Pakistan">
@@ -263,5 +264,6 @@
   $("document-form").addEventListener("submit", (event) => { event.preventDefault(); const result = analyzeDocumentText($("document-text").value); showResult("document-result", `<span class="tag">Local analysis</span><ul class="breakdown"><li>Words: ${result.words.toLocaleString()}</li><li>Characters: ${result.characters.toLocaleString()} (${result.charactersWithoutSpaces.toLocaleString()} without spaces)</li><li>Paragraphs: ${result.paragraphs.toLocaleString()}</li><li>Lines: ${result.lines.toLocaleString()}</li><li>Estimated pages at 500 words/page: ${result.estimatedPages.toLocaleString()}</li></ul><p class="small">Text is analyzed in this browser and is not saved or uploaded by this utility.</p>`); });
 </script>
   <script src="/scripts/public-nav.js?v=5" defer></script>
+  <script src="/scripts/public-footer.js?v=1" defer></script>
 </body>
 </html>
