@@ -1,6 +1,6 @@
 # Task 2 implementation notes
 
-**Status:** Local, uncommitted work on `task2/teams-chapters-page-control`, based on `origin/main` at `326f3c9`. The Task 2 migration has not been applied. No production database write, commit, or push was made.
+**Status:** Code is committed and pushed as `1efdf7f` on `task2/teams-chapters-page-control`, based on `origin/main` at `326f3c9`. The Task 2 migration was applied to Supabase project `uvldpkeomlzzhivfvkef` on 2026-12-26 after the user requested it. No unrelated database writes were made.
 
 ## Schema and payload
 
@@ -27,7 +27,7 @@ The migration seeds a separate Central Cabinet row as draft and unpublished. It 
 
 ## Supabase audit record
 
-Read-only audit run on 2026-12-26 through the Supabase MCP server. Project: `uvldpkeomlzzhivfvkef` (`Juriscraft's Project`, `ACTIVE_HEALTHY`, `ap-southeast-1`). [Supabase project dashboard](https://supabase.com/dashboard/project/uvldpkeomlzzhivfvkef). No row contents for Team members were queried.
+Read-only audit run on 2026-12-26 through the Supabase MCP server, before migration. Project: `uvldpkeomlzzhivfvkef` (`Juriscraft's Project`, `ACTIVE_HEALTHY`, `ap-southeast-1`). [Supabase project dashboard](https://supabase.com/dashboard/project/uvldpkeomlzzhivfvkef). No row contents for Team members were queried.
 
 The `site_teams` query returned nine rows, all published and `approved`:
 
@@ -93,17 +93,22 @@ The `.my-teams-footer` and all ten tracked `jlsc/offices/` files are preserved. 
 - [x] `jtmSave()` matches `origin/main`; Task 2 tests check the protected function and office-file boundary.
 - [x] Full suite: 124/130 passed on Task 2; the isolated `origin/main` baseline at `326f3c9` passed 116/122. Both runs have the same six failures: service-worker cache-version expectation, homepage heading hooks, two JLSC office/Central Cabinet detail-page expectations, statute pagination, and the missing `.vercelignore`.
 
-### Manual checks after an authorized migration and preview deployment
+### Database checks after migration
 
-- [ ] Apply the additive migration to an authorized non-production database first; confirm existing published Team/member rows remain public and approved.
+- [x] Applied migration `task2_team_hierarchy_page_control` to project `uvldpkeomlzzhivfvkef` on 2026-12-26.
+- [x] Verified `site_teams.parent_team_id` exists as nullable UUID; the three allowlisted page sections are present and visible.
+- [x] Verified the separate Central Cabinet row is `draft` and unpublished; the nine existing published/approved Team rows and nine published/approved member rows remain unchanged.
+- [x] Verified all five Task 2 RLS policies exist and `student-photos` remains `public = false`.
+
+### Browser and workflow checks still pending
+
 - [ ] Create a separate Central Cabinet, populate National and Province Team details, publish through the review flow, then reload the Admin page and public directory to confirm persistence.
 - [ ] Create a top-level `core-*` Team, add a chapter beneath it, reload, and verify the parent/child route and breadcrumb. Confirm duplicate slugs and non-Core parents are rejected.
 - [ ] Open `/teams/:teamSlug` and `/teams/:parentSlug/:chapterSlug` directly in a fresh browser session; check published and unpublished routes.
 - [ ] Confirm Founder badge is red and Co-Founder/member badges are blue on the public page.
 - [ ] Edit visible copy, hide and restore each allowed section, and verify persistence after reload. Enter markup-like text and confirm it displays literally.
-- [ ] Confirm anonymous users cannot read drafts or hidden page sections and non-admins cannot write page-section rows.
-- [ ] Confirm `student-photos` remains private and its existing signed-URL access still works.
+- [ ] Test anonymous reads and non-admin writes against the applied RLS policies. Confirm existing signed-URL photo access still works.
 - [ ] Check the Admin and public Teams pages at 320px and 375px widths, with keyboard navigation and visible focus.
 - [ ] Check browser console and network requests for zero errors on the Admin page, `/my-teams`, `/teams/:teamSlug`, `/teams/:parentSlug/:chapterSlug`, and `/law-students-councils`.
 
-The migration is unapplied, so persistence, publication behavior, live RLS checks, browser/mobile layout and zero-console-error checks remain unverified. A build was not run because the project build can regenerate bundles and office-page outputs.
+The migration applied successfully and passed the structural checks above. Browser-driven creation, reload persistence, runtime authorization, mobile layout and zero-console-error checks remain unverified. A build was not run because the project build can regenerate bundles and office-page outputs.
