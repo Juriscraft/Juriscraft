@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   DEFAULT_SECTIONS, mergeSections, safeHref, cleanText, hubState, isSectionShown, moveSection,
   isHexColor, clampFontSize, sanitizeTheme,
+  SECTION_TEXT_KEYS, SECTION_TEXT_HAS_SUB, sanitizeSectionText,
 } from "../scripts/homepage-manager.js";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -119,4 +120,36 @@ test("Fix #2 — sanitizeTheme drops invalid colors/sizes rather than guessing a
   assert.equal(out.ink_head, "");
   assert.equal(out.fs_hero, "72");
   assert.equal(out.fs_body, "15");
+});
+
+test("Home Page — sanitizeSectionText cleans and length-limits, blank stays blank (safe default)", () => {
+  const out = sanitizeSectionText({ eyebrow: "  Updates  ", heading: "A".repeat(500), sub: "" });
+  assert.equal(out.eyebrow, "Updates");
+  assert.equal(out.heading.length, 160);
+  assert.equal(out.sub, "");
+  assert.deepEqual(sanitizeSectionText(undefined), { eyebrow: "", heading: "", sub: "" });
+});
+
+test("Home Page — every SECTION_TEXT_KEYS entry has a matching data-hp-heading hook in index.html, and only cta has a data-hp-sub hook", () => {
+  const html = read("index.html");
+  for (const key of SECTION_TEXT_KEYS) {
+    assert.ok(html.includes(`data-hp-heading="${key}"`), `missing data-hp-heading for ${key}`);
+  }
+  assert.ok(html.includes('data-hp-sub="cta"'));
+  assert.equal(Object.keys(SECTION_TEXT_HAS_SUB).join(","), "cta");
+  // "hero" and "audiences" are deliberately excluded (own full field set / no single heading).
+  assert.ok(!SECTION_TEXT_KEYS.includes("hero"));
+  assert.ok(!SECTION_TEXT_KEYS.includes("audiences"));
+});
+
+test("Home Page — the Site Settings nav exposes a dedicated, renamed 'Home Page' tab ahead of the other content tabs", () => {
+  const html = read("scripts/app-main.js");
+  const navMatch = html.match(/<nav class="ss-sidenav"[\s\S]*?<\/nav>/);
+  assert.ok(navMatch, "ss-sidenav block not found");
+  const nav = navMatch[0];
+  assert.ok(nav.includes('data-sstab="homeman"'));
+  assert.ok(nav.includes(">Home Page<"));
+  // Must appear before "Homepage Content" (data-sstab="homepage") and well before
+  // the tail-end tabs, satisfying "a clear Home Page entry ... show before" the rest.
+  assert.ok(nav.indexOf('data-sstab="homeman"') < nav.indexOf('data-sstab="homepage"'));
 });
