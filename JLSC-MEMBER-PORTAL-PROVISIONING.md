@@ -37,7 +37,7 @@ does not depend on it, and `/verify` does not either.
 3. Confirm Founder Muhammad Junaid's `profiles` row exists (Block A resolves
    `holder_id` from it and aborts loudly if missing/ambiguous — by design).
 
-## Seat 01 — Founder Muhammad Junaid (do first, verify before continuing)
+## Seat 01 — Founder Muhammad Junaid (APPLIED 2026-12-26, holder_id NULL pending founder@ invite; preserved admins jeek2443@gmail.com + junaidlateefbaloch@yahoo.com intact — do NOT auto-bind legacy emails)
 
 1. Run **Block A only** of `jlsc-member-id-registry.sql`
    (document `JLSC-ID-2026-001`, `status='valid'`, `issue_date='2026-12-26'`,
@@ -114,3 +114,45 @@ Per member, in order — repeat the same loop; Seat 08 is skipped (Vacant):
 - Do not rename terminology: always **Law Students Council (JLSC)** and
   **Teams**. Never "Associations".
 - Do not edit `jlsc/offices/` pages or `.my-teams-footer` for card work.
+
+## Founder Desk (pn-jlscaccounts) — live wiring
+
+Distinct Founder layout inside Dashboard → JLSC Accounts & Documents
+(`pn-jlscaccounts`), clearly labeled **ADMIN ONLY**: the server gate for
+every control is `private.is_admin()` (profiles.role = 'admin'), so the two
+preserved admin accounts — jeek2443@gmail.com
+(`5bb3145e-1a36-4a25-ab1a-904e9151556a`) and junaidlateefbaloch@yahoo.com
+(`3afd0624-630a-4b1e-8b68-a7be2afee3e3`) — keep full access on the existing
+`jlsc_role_assignments` / MFA flows. `projectmy828@gmail.com` is **not**
+linked to Seat 01; no legacy email is auto-bound.
+
+Controls (all Admin-only server-side, all audited):
+
+- **Issue / restore card — make Valid**, **Suspend card** (status
+  `expired` + reason), **Revoke card** (permanent, shows Revoked on
+  `/verify`) — via `jlsc_card_restore/suspend/revoke` RPCs, each writing an
+  immutable `jlsc_card_audit_log` row. Suspend/revoke require a reason and
+  a confirmation dialog.
+- **Inspect immutable audit log** — `jlsc_card_list_audit` (Admin-only;
+  the audit table has RLS on and no UPDATE/DELETE policies, so rows cannot
+  be edited or deleted through the API).
+- **Export register CSV** — reloads the full live register through
+  `jlsc_card_list_register()` (Admin-only, anon EXECUTE revoked) and
+  exports every card row, not just Seat 01.
+- **Approve edit — publish / Reject edit** — Team (`site_team_members`)
+  edits queue: only `pending_review` rows appear; approve follows the
+  `jc_prepublish_gate` sequence (pending_review → approved → publish in a
+  separate statement, exactly like `jtmSave()`), reject requires a reason.
+  The gate trigger and `jtmSave()` are untouched.
+
+Seat 01 (`JLSC-ID-2026-001`, Muhammad Junaid) stays `holder_id = NULL`
+with `field_values.bound_email = founder@juriscraftpakistan.com` and
+`binding_status = pending_invite` until that mailbox is provisioned via
+the Supabase Auth invite flow (Dashboard → Authentication → Users →
+Invite; no hardcoded password, no service-role key in the repo). After
+the founder accepts the invite and completes profile + MFA enrolment,
+link with: `update public.document_registry set holder_id = (select id
+from auth.users where email = 'founder@juriscraftpakistan.com') where
+document_number = 'JLSC-ID-2026-001' and holder_id is null;` and flip
+`binding_status` to `bound` in `field_values`. Public `/verify` works
+before and after linking.

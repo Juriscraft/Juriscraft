@@ -54,3 +54,41 @@ test("guardrails: no forbidden systems touched by this wiring", () => {
   assert.doesNotMatch(main, /getPublicUrl\(["']student-photos["']\)/);
   assert.doesNotMatch(sql, /create table public\.document_registry/i);
 });
+
+test("Founder Desk wiring present with labeled controls", () => {
+  assert.match(main, /jc-founder-desk/);
+  assert.match(main, /Issue \/ restore card/);
+  assert.match(main, /Suspend card/);
+  assert.match(main, /Revoke card/);
+  assert.match(main, /Inspect immutable audit log/);
+  assert.match(main, /Export register CSV/);
+  assert.match(main, /founder@juriscraftpakistan\.com/);
+  assert.match(main, /jlsc_card_revoke/);
+});
+
+test("Founder Desk badge is honest about admin-only authorization", () => {
+  assert.doesNotMatch(main, /FOUNDER ONLY/);
+  assert.match(main, /ADMIN ONLY/);
+  assert.match(main, /private\.is_admin\(\)/);
+});
+
+test("register loads via admin RPC with public fallback only on PGRST202", () => {
+  assert.match(main, /supabase\.rpc\("jlsc_card_list_register"\)/);
+  assert.match(main, /error\.code === "PGRST202"/);
+  assert.match(sql, /public\.jlsc_card_list_register\(\)/);
+  assert.match(sql, /revoke all on function public\.jlsc_card_list_register\(\) from public, anon/);
+});
+
+test("approve/reject edits queue follows jc_prepublish_gate sequence", () => {
+  assert.match(main, /jc-founder-review-list/);
+  assert.match(main, /Approve edit — publish/);
+  assert.match(main, /Reject edit/);
+  assert.match(main, /review_status: "approved"/);
+  assert.match(main, /review_status: "rejected"/);
+  assert.match(main, /pending_review/);
+});
+
+test("CSV export reloads the full live register first", () => {
+  assert.match(main, /async function jcFounderExportCsv/);
+  assert.match(main, /await jcFounderLoadCardRegister\(\);\s*const rows = jcFounderCardRows/);
+});

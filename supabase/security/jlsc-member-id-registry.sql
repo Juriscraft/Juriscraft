@@ -1,5 +1,9 @@
 -- =====================================================================
 -- JLSC Member Identity Card — document_registry wiring
+-- APPLIED 2026-12-26 via Supabase MCP migration jlsc_member_id_cards_seat01_and_portal
+-- (Seat 01 seeded holder_id NULL bound to founder@juriscraftpakistan.com pending
+-- Auth invite; verify_any_public_token + auto-ID trigger + jlsc_card_audit_log live.
+-- Historical review draft below kept for audit trail. DO NOT re-run Blocks A-D.)
 -- REVIEWABLE ONLY — DO NOT AUTO-RUN. DO NOT APPLY until each block is
 -- reviewed and run manually in the Supabase SQL editor, in order:
 --   Block A (Seat 01 seed)  -> verify on /verify?id=JLSC-ID-2026-001
@@ -272,3 +276,26 @@ on conflict do nothing;
 --      and d.holder_id is null;
 -- Never link by name similarity. One member = one auth.users row.
 -- =====================================================================
+
+-- =====================================================================
+-- APPLIED 2026-12-26 (migrations jlsc_card_list_register_admin_rpc +
+-- jlsc_card_list_register_revoke_anon): admin-only register listing for
+-- the Founder Desk CSV export / register view. Returns rows ONLY when
+-- private.is_admin() is true; EXECUTE is granted to authenticated only
+-- (anon explicitly revoked). document_registry direct anon reads stay
+-- closed by RLS — this RPC is the only full-register read path.
+-- =====================================================================
+create or replace function public.jlsc_card_list_register()
+returns table(document_number text, holder_name text, holder_id uuid, doc_type text, code text, office_course_or_event text, issue_date date, status text, revoked_at timestamptz, revoked_reason text, field_values jsonb, template_file text, created_at timestamptz, updated_at timestamptz)
+language sql stable security definer set search_path to 'pg_catalog','public','private'
+as $function$
+  select d.document_number, d.holder_name, d.holder_id, d.doc_type, d.code,
+         d.office_course_or_event, d.issue_date, d.status, d.revoked_at,
+         d.revoked_reason, d.field_values, d.template_file, d.created_at, d.updated_at
+  from public.document_registry d
+  where private.is_admin()
+  order by d.document_number
+  limit 500
+$function$;
+revoke all on function public.jlsc_card_list_register() from public, anon;
+grant execute on function public.jlsc_card_list_register() to authenticated;

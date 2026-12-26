@@ -47230,6 +47230,7 @@ function initPanels() {
    <div class="card detail-card"><h3>Appointments</h3><div id="jlsc-admin-assignments"><div class="state-msg">Loading\u2026</div></div></div>
    <div class="card detail-card" style="margin-top:14px"><h3>Public role profile &amp; duties</h3><p class="panel-sub">Update approved public fields for the selected active office-holder. Only Admins can publish this profile.</p><div class="field-group"><label class="field-label">Active assignment</label><select class="input" id="jlsc-profile-assignment"><option value="">Select active assignment</option></select></div><div class="field-row" style="grid-template-columns:1fr 2fr"><div class="field-group"><label class="field-label">Profile picture URL</label><input class="input" id="jlsc-profile-picture" type="url" placeholder="https://\u2026"></div><div class="field-group"><label class="field-label">About</label><textarea class="input" id="jlsc-profile-about" rows="2"></textarea></div></div><div class="field-row" style="grid-template-columns:1fr 1fr"><div class="field-group"><label class="field-label">Responsibilities (one per line)</label><textarea class="input" id="jlsc-profile-responsibilities" rows="4"></textarea></div><div class="field-group"><label class="field-label">Duties (one per line)</label><textarea class="input" id="jlsc-profile-duties" rows="4"></textarea></div></div><div class="field-row" style="grid-template-columns:1fr 1fr"><div class="field-group"><label class="field-label">Accountability</label><textarea class="input" id="jlsc-profile-accountability" rows="3"></textarea></div><div class="field-group"><label class="field-label">Safeguard notice</label><textarea class="input" id="jlsc-profile-safeguard" rows="3"></textarea></div></div><div class="form-actions"><label><input type="checkbox" id="jlsc-profile-public"> Publish approved profile</label><button class="btn btn-primary btn-sm" data-act="jlsc-profile-save">Save role profile</button><span id="jlsc-profile-msg" class="field-msg" role="status" aria-live="polite"></span></div></div>
    <div class="card detail-card" style="margin-top:14px"><h3>Pending JLSC officer documents</h3><p class="panel-sub">President submissions remain private until an Admin reviews and issues them.</p><div id="jlsc-document-review-list"><div class="state-msg">Loading\u2026</div></div></div>
+   <div class="card detail-card jc-founder-desk" style="margin-top:14px;border:2px solid var(--accent,#166534);background:linear-gradient(180deg,rgba(22,101,52,.08),transparent)"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="plan-tag" style="background:#166534;color:#fff;border-color:#166534">ADMIN ONLY</span><h3 style="margin:0">Founder Desk \u2014 JLSC Member Identity Cards</h3></div><p class="panel-sub">Distinct Founder layout for the Law Students Council (JLSC) Member Identity Card register (document_registry). Standard co-admin views above stay unchanged. Every action below is Admin-only server-side (private.is_admin()) and writes an immutable audit row. Suspended cards use status \u201Cexpired\u201D with a reason (live status check allows valid/revoked/expired only); Revoked is permanent until Founder restore.</p><div id="jc-founder-card-summary"><div class="state-msg">Loading Founder card register\u2026</div></div><div id="jc-founder-review-list" style="margin-top:10px"></div><div class="field-row" style="grid-template-columns:1.4fr 1fr"><div class="field-group"><label class="field-label" for="jc-founder-card-number">Card / document number</label><input class="input" id="jc-founder-card-number" placeholder="e.g. JLSC-ID-2026-001" autocomplete="off"></div><div class="field-group"><label class="field-label" for="jc-founder-card-reason">Reason (required for suspend / revoke)</label><input class="input" id="jc-founder-card-reason" placeholder="Recorded in immutable audit log"></div></div><div class="form-actions" style="flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-act="jc-founder-card-issue">Issue / restore card \u2014 make Valid</button><button class="btn btn-ghost btn-sm" data-act="jc-founder-card-suspend">Suspend card</button><button class="btn btn-ghost btn-sm" data-act="jc-founder-card-revoke" style="color:var(--danger)">Revoke card</button><button class="btn btn-ghost btn-sm" data-act="jc-founder-card-audit">Inspect immutable audit log</button><button class="btn btn-ghost btn-sm" data-act="jc-founder-card-export">Export register CSV</button><span id="jc-founder-card-msg" class="field-msg" role="status" aria-live="polite"></span></div><div id="jc-founder-audit-list" style="margin-top:10px"></div><p class="panel-sub">Seat 01 (JLSC-ID-2026-001, Muhammad Junaid) is bound to <b>founder@juriscraftpakistan.com</b> pending Supabase Auth invite \u2014 holder_id stays NULL until that account is provisioned; no legacy email is auto-bound. Preserved admin accounts jeek2443@gmail.com and junaidlateefbaloch@yahoo.com keep full access above.</p></div>
    <div class="card detail-card" style="margin-top:14px"><h3>Admin document desk \u2014 appointment, oath, membership or certificate</h3><p class="panel-sub">Uploads stay in private storage; select an active assignment. Issuing a private file notifies the account owner.</p><div class="field-row" style="grid-template-columns:1fr 1fr 1fr"><div class="field-group"><label class="field-label">Portal assignment</label><select class="input" id="jlsc-admin-doc-assignment"><option value="">Select assignment</option></select></div><div class="field-group"><label class="field-label">Document type</label><select class="input" id="jlsc-admin-doc-type"><option value="appointment">Appointment letter</option><option value="oath">Oath</option><option value="membership">Membership record</option><option value="certificate">Certificate</option></select></div><div class="field-group"><label class="field-label">Document title</label><input class="input" id="jlsc-admin-doc-title" placeholder="Approved appointment letter"></div></div><div class="field-group"><label class="field-label">PDF, DOC, DOCX or TXT (max 25 MB)</label><input class="input" id="jlsc-admin-doc-file" type="file" accept=".pdf,.doc,.docx,.txt"></div><div class="form-actions"><button class="btn btn-primary btn-sm" data-act="jlsc-admin-doc-issue">Upload, issue &amp; notify</button><span id="jlsc-admin-doc-msg" class="field-msg" role="status" aria-live="polite"></span></div><div id="jlsc-admin-doc-list"></div></div>`);
   mk("pn-jlscportal", `<div class="panel-head"><div><h2>My JLSC Portal</h2><p class="panel-sub">Your authenticated account is linked to JLSC applications, active unit designations, private issued documents and account notifications. Access is limited to your own records and approved assignments.</p></div></div><div id="jlsc-portal-assignments"></div>`);
   mk("pn-admin", `
@@ -59927,7 +59928,146 @@ async function initJlscAdminAccounts() {
   await loadJlscAdminAssignments();
   jlscAdminPortalReady = true;
   await initJlscRegistrationAdmin();
+  await jcFounderLoadCardRegister();
 }
+var jcFounderCardRows = [];
+async function jcFounderLoadCardRegister() {
+  const box = $("#jc-founder-card-summary");
+  if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading Founder card register\u2026</div>`;
+  try {
+    const { data, error } = await supabase.rpc("jlsc_card_list_register");
+    if (error && error.code === "PGRST202") {
+      const seat01 = await verifyAnyPublicToken("JLSC-ID-2026-001");
+      jcFounderCardRows = seat01 ? [seat01] : [];
+    } else if (error) {
+      throw error;
+    } else {
+      jcFounderCardRows = data || [];
+    }
+    if (!jcFounderCardRows.length) {
+      box.innerHTML = `<div class="empty-box">No JLSC Member Identity Cards issued yet. Seat 01 (JLSC-ID-2026-001) appears here once seeded.</div>`;
+    } else {
+      box.innerHTML = jcFounderCardRows.map((r) => `<div class="list-row"><div class="main"><div class="t">${esc(r.document_number || "")} \u2014 ${esc(r.holder_name || "")}</div><div class="d">${esc(r.field_values?.designation_title || r.office_course_or_event || r.field_values?.organisation || "Law Students Council (JLSC)")} \xB7 Issued ${esc(r.issue_date || "\u2014")} \xB7 ${esc(r.field_values?.validity || "")}${r.field_values?.bound_email ? " \xB7 Bound: " + esc(r.field_values.bound_email) + " (" + esc(r.field_values.binding_status || "pending") + ")" : ""}${r.holder_id ? " \xB7 Portal linked" : ""}</div></div>${statusBadge(r.status === "expired" ? "suspended" : r.status)}</div>`).join("");
+    }
+  } catch (e) {
+    box.innerHTML = `<div class="state-msg">${esc(e?.message || "Could not load card register.")}</div>`;
+  }
+  await jcFounderLoadReviewQueue();
+}
+async function jcFounderLoadReviewQueue() {
+  const box = $("#jc-founder-review-list");
+  if (!box) return;
+  const { data, error } = await supabase.from("site_team_members").select("id,name,role,title,review_status,is_published,review_notes,site_teams(name)").eq("review_status", "pending_review").order("updated_at", { ascending: false }).limit(100);
+  if (error) {
+    box.innerHTML = `<div class="state-msg">${esc(error.message)}</div>`;
+    return;
+  }
+  const rows = data || [];
+  box.innerHTML = `<h3>Team edits awaiting Founder/Admin review (${rows.length})</h3>` + (rows.length ? rows.map((m) => `<div class="list-row"><div class="main"><div class="t">${esc(m.name)} \u2014 ${esc(m.role || "")}${m.title ? " \xB7 " + esc(m.title) : ""}</div><div class="d">${esc(m.site_teams?.name || "Teams")} \xB7 ${esc(m.review_status)} \xB7 ${m.is_published ? "Published" : "Not published"}${m.review_notes ? " \xB7 Note: " + esc(m.review_notes) : ""}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-act="jc-founder-review-approve" data-id="${esc(m.id)}">Approve edit \u2014 publish</button><button class="btn btn-ghost btn-sm" data-act="jc-founder-review-reject" data-id="${esc(m.id)}" style="color:var(--danger)">Reject edit</button></div></div>`).join("") : `<div class="empty-box">No Team edits are pending review.</div>`);
+}
+async function jcFounderReviewEdit(id, approve) {
+  const msg = $("#jc-founder-card-msg");
+  const note = window.prompt(approve ? "Approval note (optional):" : "Rejection reason (required, shown to the editor):", "");
+  if (note === null) return;
+  if (!approve && !note.trim()) {
+    if (msg) msg.textContent = "A rejection reason is required.";
+    return;
+  }
+  if (msg) msg.textContent = "Working\u2026";
+  let error;
+  if (approve) {
+    ({ error } = await supabase.from("site_team_members").update({ review_status: "approved", review_notes: note.trim() || "" }).eq("id", id));
+  } else {
+    ({ error } = await supabase.from("site_team_members").update({ review_status: "rejected", review_notes: note.trim() }).eq("id", id));
+  }
+  if (error) {
+    if (msg) msg.textContent = error.message;
+    return;
+  }
+  if (approve) {
+    ({ error } = await supabase.from("site_team_members").update({ is_published: true }).eq("id", id));
+    if (error) {
+      if (msg) msg.textContent = "Approved but publish failed: " + error.message;
+      await jcFounderLoadReviewQueue();
+      return;
+    }
+  }
+  if (msg) msg.textContent = approve ? "Edit approved and published." : "Edit rejected.";
+  toast(msg.textContent);
+  await jcFounderLoadReviewQueue();
+}
+async function jcFounderCardAction(action) {
+  const msg = $("#jc-founder-card-msg");
+  const num = ($("#jc-founder-card-number")?.value || "").trim().toUpperCase();
+  const reason = ($("#jc-founder-card-reason")?.value || "").trim();
+  if (!num) {
+    if (msg) msg.textContent = "Enter a card / document number first (e.g. JLSC-ID-2026-001).";
+    return;
+  }
+  if ((action === "suspend" || action === "revoke") && !reason) {
+    if (msg) msg.textContent = "A reason is required for suspend / revoke \u2014 it is stored in the immutable audit log.";
+    return;
+  }
+  if (action === "revoke" && !await confirmModal("Revoke this card?", `Card ${num} will immediately show Revoked on /verify. This is recorded in the immutable audit log.`)) {
+    if (msg) msg.textContent = "Cancelled.";
+    return;
+  }
+  if (action === "suspend" && !await confirmModal("Suspend this card?", `Card ${num} will be suspended until restored. The reason is recorded in the immutable audit log.`)) {
+    if (msg) msg.textContent = "Cancelled.";
+    return;
+  }
+  if (msg) msg.textContent = "Working\u2026";
+  const rpc = action === "revoke" ? "jlsc_card_revoke" : action === "suspend" ? "jlsc_card_suspend" : "jlsc_card_restore";
+  const { error } = await supabase.rpc(rpc, { p_document_number: num, p_reason: reason || null });
+  if (error) {
+    if (msg) msg.textContent = error.message;
+    return;
+  }
+  if (msg) msg.textContent = action === "revoke" ? `Card ${num} revoked. /verify now shows Revoked.` : action === "suspend" ? `Card ${num} suspended.` : `Card ${num} is Valid again.`;
+  toast(msg.textContent);
+  await jcFounderLoadCardRegister();
+}
+async function jcFounderShowAudit() {
+  const box = $("#jc-founder-audit-list"), msg = $("#jc-founder-card-msg");
+  const num = ($("#jc-founder-card-number")?.value || "").trim().toUpperCase() || null;
+  if (!box) return;
+  box.innerHTML = `<div class="state-msg">Loading immutable audit log\u2026</div>`;
+  const { data, error } = await supabase.rpc("jlsc_card_list_audit", { p_document_number: num });
+  if (error) {
+    box.innerHTML = `<div class="state-msg">${esc(error.message)}</div>`;
+    if (msg) msg.textContent = error.message;
+    return;
+  }
+  const rows = data || [];
+  box.innerHTML = rows.length ? `<h3>Immutable audit log${num ? " \u2014 " + esc(num) : " (all cards)"}</h3>` + rows.map((a) => `<div class="list-row"><div class="main"><div class="t">${esc(a.document_number)} \xB7 ${esc(a.action)}</div><div class="d">${esc(a.actor_name || a.actor_id || "Admin")} \xB7 ${esc(a.reason || "\u2014")} \xB7 ${esc(a.created_at ? new Date(a.created_at).toLocaleString() : "")}</div></div></div>`).join("") : `<div class="empty-box">No audit entries yet. Issue, suspend, revoke and restore actions appear here permanently.</div>`;
+}
+async function jcFounderExportCsv() {
+  const msg = $("#jc-founder-card-msg");
+  await jcFounderLoadCardRegister();
+  const rows = jcFounderCardRows.length ? jcFounderCardRows : [];
+  const head2 = ["document_number", "holder_name", "status", "issue_date", "validity", "site_team_members_id", "bound_email", "binding_status", "designation_title", "qr_url"];
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [head2.join(",")].concat(rows.map((r) => [r.document_number, r.holder_name, r.status, r.issue_date, r.field_values?.validity, r.field_values?.site_team_members_id, r.field_values?.bound_email, r.field_values?.binding_status, r.field_values?.designation_title, r.field_values?.qr_url].map(cell).join(",")));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "jlsc-member-id-register.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+  if (msg) msg.textContent = `Exported ${rows.length} card row(s) to jlsc-member-id-register.csv.`;
+}
+document.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-act]");
+  if (!btn) return;
+  if (btn.dataset.act === "jc-founder-card-issue") jcFounderCardAction("restore");
+  else if (btn.dataset.act === "jc-founder-card-suspend") jcFounderCardAction("suspend");
+  else if (btn.dataset.act === "jc-founder-card-revoke") jcFounderCardAction("revoke");
+  else if (btn.dataset.act === "jc-founder-card-audit") jcFounderShowAudit();
+  else if (btn.dataset.act === "jc-founder-card-export") jcFounderExportCsv();
+  else if (btn.dataset.act === "jc-founder-review-approve") jcFounderReviewEdit(btn.dataset.id, true);
+  else if (btn.dataset.act === "jc-founder-review-reject") jcFounderReviewEdit(btn.dataset.id, false);
+});
 async function createJlscAssignment() {
   const userId = $("#jlsc-admin-user")?.value, unitId = $("#jlsc-admin-unit")?.value, code = $("#jlsc-admin-code")?.value, central = $("#jlsc-admin-scope")?.value === "central";
   const title = central ? jlscCentralDesignations.find(([role]) => role === code)?.[1] : $("#jlsc-admin-title")?.value.trim();
