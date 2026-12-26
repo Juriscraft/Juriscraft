@@ -2618,16 +2618,16 @@ function initPanels() {
    <div class="ss-shell">
     <nav class="ss-sidenav" id="ss-sidenav">
       <button type="button" class="ss-tab-btn active" data-sstab="general"><span class="ss-tab-num">1</span><span>General &amp; Branding</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="homepage"><span class="ss-tab-num">2</span><span>Homepage Content</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="idcard"><span class="ss-tab-num">3</span><span>Student ID Card Design</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="certificate"><span class="ss-tab-num">4</span><span>Certificate Design</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="contact"><span class="ss-tab-num">5</span><span>Contact Information</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="social"><span class="ss-tab-num">6</span><span>Social Media Links</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="seo"><span class="ss-tab-num">7</span><span>SEO &amp; Analytics</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="legal"><span class="ss-tab-num">8</span><span>Legal Pages</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="maintenance"><span class="ss-tab-num">9</span><span>Maintenance Mode</span><span class="ss-tab-dirty" id="ss-maint-tab-badge"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="tools"><span class="ss-tab-num">10</span><span>Library &amp; Tools Visibility</span><span class="ss-tab-dirty"></span></button>
-      <button type="button" class="ss-tab-btn" data-sstab="homeman"><span class="ss-tab-num">11</span><span>Homepage &amp; Visual Manager</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="homeman"><span class="ss-tab-num">2</span><span>Home Page</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="homepage"><span class="ss-tab-num">3</span><span>Homepage Content</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="idcard"><span class="ss-tab-num">4</span><span>Student ID Card Design</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="certificate"><span class="ss-tab-num">5</span><span>Certificate Design</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="contact"><span class="ss-tab-num">6</span><span>Contact Information</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="social"><span class="ss-tab-num">7</span><span>Social Media Links</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="seo"><span class="ss-tab-num">8</span><span>SEO &amp; Analytics</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="legal"><span class="ss-tab-num">9</span><span>Legal Pages</span><span class="ss-tab-dirty"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="maintenance"><span class="ss-tab-num">10</span><span>Maintenance Mode</span><span class="ss-tab-dirty" id="ss-maint-tab-badge"></span></button>
+      <button type="button" class="ss-tab-btn" data-sstab="tools"><span class="ss-tab-num">11</span><span>Library &amp; Tools Visibility</span><span class="ss-tab-dirty"></span></button>
     </nav>
 
     <div class="ss-content" id="ss-content">
@@ -2915,7 +2915,11 @@ function initPanels() {
       </div>
      </section>
 
-     <!-- 11. Homepage & Visual Manager (rendered by scripts/homepage-manager.js; saves to homepage_sections) -->
+     <!-- Home Page (rendered by scripts/homepage-manager.js; saves to homepage_sections).
+          Shown 2nd in the ss-sidenav tab order above (data-sstab="homeman"); this <section>
+          itself stays last in DOM order on purpose — ssShowTab() switches panels by
+          data-sspanel class toggle, not by DOM position, so its physical place here has
+          no effect on where it appears in the admin's tab list. -->
      <section class="ss-section" data-sspanel="homeman">
       <div id="hm-root" data-ss-ignore></div>
      </section>
