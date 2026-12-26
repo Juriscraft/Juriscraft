@@ -111,3 +111,13 @@
 .jtc-card{width:216px;height:290px}
 @media (max-width:760px){.jtc-stage{height:260px}.jtc-card{width:152px;height:206px}}
 #team-content .team-dot{min-height:0;height:10px;width:10px;padding:0;border-radius:50%}
+
+/* Hierarchical Team routes and child chapters. The protected .my-teams-footer rules above remain unchanged. */
+.team-chapter-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:0 0 18px;color:var(--mt-muted);font-size:.9rem}
+.team-chapter-nav[hidden]{display:none}
+.team-breadcrumb{color:var(--mt-muted);font-weight:650}
+.team-breadcrumb a,.team-chapter-links a{color:var(--mt-accent);font-weight:750;text-decoration:none}
+.team-breadcrumb a:hover,.team-chapter-links a:hover{text-decoration:underline}
+.team-chapter-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px;color:var(--mt-muted)}
+.team-chapter-links a[aria-current="page"]{color:var(--mt-ink);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.team-chapter-nav{display:block;padding-bottom:14px}.team-chapter-links{margin-top:8px;line-height:1.9}}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Teams &amp; Page Control | JurisCraft Pakistan</title>
+  <link rel="stylesheet" href="/styles/admin-site-content.css">
+  <script type="module" src="/scripts/jc-supabase.js"></script>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div>
+        <p class="admin-eyebrow">JURISCRAFT PAKISTAN · PLATFORM ADMIN</p>
+        <h1>Teams &amp; Page Control</h1>
+        <p class="admin-lead">Manage public team structure, chapters and approved page copy. Writes are restricted by Supabase row-level security.</p>
+      </div>
+      <nav class="admin-links" aria-label="Admin page links">
+        <a href="/my-teams">View public Teams</a>
+        <a href="/dashboard">Dashboard</a>
+      </nav>
+    </header>
+
+    <section id="admin-gate" class="notice" role="status" aria-live="polite">
+      <h2>Admin sign-in required</h2>
+      <p id="admin-gate-message">Checking your signed-in account…</p>
+      <a id="admin-signin-link" class="button-link" href="/login" hidden>Sign in</a>
+    </section>
+
+    <div id="admin-workspace" hidden>
+      <nav class="admin-tabs" aria-label="Content management sections">
+        <button type="button" class="admin-tab is-active" data-admin-tab="teams" aria-selected="true">Teams &amp; chapters</button>
+        <button type="button" class="admin-tab" data-admin-tab="pages" aria-selected="false">Public page copy</button>
+      </nav>
+      <p id="admin-feedback" class="admin-feedback" role="status" aria-live="polite"></p>
+
+      <section class="admin-panel is-active" data-admin-panel="teams" aria-labelledby="teams-panel-title">
+        <div class="panel-heading">
+          <div><h2 id="teams-panel-title">Teams &amp; chapters</h2><p>National Council, Central Cabinet and province councils use the same team/profile directory as the Founding Team. Chapters may be added only beneath a top-level Core Team.</p></div>
+          <button id="team-new" type="button" class="button-secondary">New team / chapter</button>
+        </div>
+        <p class="panel-note">Member profiles and photos remain in the existing Team Members dashboard flow. Team edits use the existing pending-review → approved/published guard; no destructive delete action is provided here.</p>
+        <form id="team-form" class="editor-card" hidden>
+          <input id="team-id" type="hidden">
+          <div class="form-grid">
+            <label>Team or chapter name<input id="team-name" name="name" maxlength="120" required autocomplete="off"></label>
+            <label>URL slug<input id="team-slug" name="slug" maxlength="80" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" autocomplete="off" aria-describedby="slug-help"><small id="slug-help">Lowercase letters, numbers and single hyphens.</small></label>
+            <label>Title / tier<input id="team-title" name="title" maxlength="160" autocomplete="off"></label>
+            <label>Display order<input id="team-order" name="sort_order" type="number" min="0" max="9999" step="1" value="50"></label>
+            <label class="wide">Parent Core Team<select id="team-parent" name="parent_team_id"><option value="">Top-level team</option></select><small>Choose a top-level Core Team to add a chapter. Other parents are not offered.</small></label>
+            <label class="wide">Public description<textarea id="team-description" name="description" maxlength="2000" rows="4"></textarea></label>
+            <label class="check-row wide"><input id="team-publish" type="checkbox"> Approve and publish after saving</label>
+          </div>
+          <div class="form-actions"><button type="submit" class="button-primary">Save team</button><button id="team-cancel" type="button" class="button-secondary">Cancel</button><span id="team-message" class="form-message" role="status" aria-live="polite"></span></div>
+        </form>
+        <div id="teams-list" class="records-list" aria-live="polite"><p class="muted">Loading teams…</p></div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="pages" aria-labelledby="pages-panel-title" hidden>
+        <div class="panel-heading"><div><h2 id="pages-panel-title">Public page copy &amp; visibility</h2><p>Edit only the fixed text fields wired to public pages. Markup, scripts, styles and protected workflows cannot be changed here.</p></div></div>
+        <form id="page-form" class="editor-card">
+          <div class="form-grid">
+            <label>Public page<select id="page-key" required><option value="my-teams">My Teams</option><option value="law-students-councils">Law Students Council (JLSC)</option></select></label>
+            <label>Section<select id="page-section" required><option value="">Loading sections…</option></select></label>
+            <label class="wide">Eyebrow<input id="page-eyebrow" maxlength="120" autocomplete="off"></label>
+            <label class="wide">Heading<input id="page-heading" maxlength="180" autocomplete="off"></label>
+            <label class="wide">Body copy<textarea id="page-body" maxlength="2000" rows="5"></textarea><small>Plain text only. HTML is displayed as text, not interpreted.</small></label>
+            <label class="check-row wide"><input id="page-visible" type="checkbox"> Section visible to visitors</label>
+          </div>
+          <div class="form-actions"><button type="submit" class="button-primary">Save page section</button><span id="page-message" class="form-message" role="status" aria-live="polite"></span></div>
+        </form>
+        <div id="pages-list" class="records-list"><p class="muted">Loading page sections…</p></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/scripts/admin-site-content.js"></script>
+</body>
+</html>

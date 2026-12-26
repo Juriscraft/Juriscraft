@@ -98,6 +98,7 @@
 <link rel="stylesheet" href="/styles/jlsc-cabinet-elections.css">
 <link rel="stylesheet" href="/styles/jc-global.css">
 <link rel="stylesheet" href="/styles/jc-surface-polish.css">
+<script type="module" src="/scripts/jc-supabase.js"></script>
 
 <style>
   :root {
@@ -234,7 +235,7 @@
 <link rel="stylesheet" href="/styles/jc-jlsc-cta.css">
 <link rel="stylesheet" href="/styles/jc-modern.css">
 </head>
-<body class="jc-showcase">
+<body class="jc-showcase" data-site-page="law-students-councils">
   <aside id="jc-aeo-answer" class="jc-aeo-answer" aria-label="Direct answer"><strong>Direct answer:</strong> Juris Craft Pakistan provides this law students councils (jlsc) — juris craft pakistan resource for Pakistan-based legal work, learning, and council information; use the page links and published records for the current details.</aside>
 <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
@@ -253,11 +254,11 @@
     <a class="jc-btn-emerald" href="/my-teams">View Teams</a>
     <a class="jc-btn-emerald" href="/contact">Contact us</a>
   </nav>
-  <header class="jc-jlsc-hero">
-    <div class="jc-eyebrow">Law Students Councils · Pakistan</div>
-    <h1 style="font-family:'Source Serif 4',serif;margin:8px 0 10px">Law Students Councils (JLSC)</h1>
-    <p style="margin:0;color:var(--ink-soft);max-width:68ch">
-      Law Students Councils (JLSC) under Juris Craft Pakistan unite law students across Pakistan around structured legal research, moot advocacy, civic legal awareness, and transparent council governance.
+  <header class="jc-jlsc-hero" data-site-section="hero">
+    <div class="jc-eyebrow" data-site-field="eyebrow">Law Students Council (JLSC) · Pakistan</div>
+    <h1 data-site-field="heading" style="font-family:'Source Serif 4',serif;margin:8px 0 10px">Law Students Council (JLSC)</h1>
+    <p data-site-field="body" style="margin:0;color:var(--ink-soft);max-width:68ch">
+      Law Students Council (JLSC) under Juris Craft Pakistan connects law students across Pakistan through structured legal research, moot advocacy, civic legal awareness, and transparent council governance.
     </p>
     <p dir="rtl" lang="ur" style="margin:10px 0 0;color:var(--ink-soft)">
       جورس کرافٹ پاکستان کے تحت لا اسٹوڈنٹس کونسلز (JLSC) طلبہ کو قانونی تحقیق، موٹ کورٹس، شعورِ قانون اور منظم کونسل گورننس کے ذریعے جوڑتی ہیں۔
@@ -278,7 +279,7 @@
     <div class="jc-eyebrow">Direct Overview</div>
     <h2 id="jlsc-overview-heading">How Law Students Councils (JLSC) operate</h2>
     <p style="max-width:72ch">
-      Each council body follows clear governance rules, defined cabinet offices, and structured student participation—without mixing student council bodies with unrelated associations or bypassing verification workflows.
+      Each council body follows clear governance rules, defined cabinet offices, and structured student participation, with distinct council bodies and transparent verification workflows.
     </p>
 
     <div class="jc-jlsc-grid">
@@ -379,6 +380,7 @@
 <div class="jc-footer-note"><strong>Juris Craft Pakistan · Pakistan</strong><span>Published navigation, council notices, and verification links are kept together for clear public reference. <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/law-students-councils">Councils</a></span></div>
 </footer>
 
+<script type="module" src="/scripts/site-page-content.js"></script>
 <script type="module" src="/scripts/jls-councils.bundle.js"></script>
 <script type="module" src="/scripts/jlsc-constitution-viewer.bundle.js"></script>
 <script>
