@@ -57,7 +57,18 @@
   }
 
   function observe() {
-    const ready = () => { addTab(); const panel = document.querySelector('[data-sspanel="services"]'); if (panel?.classList.contains('active')) loadServices(); };
+    // See courses-admin-panel.js for the full explanation: loadServices() used to be
+    // called from this same body-wide mutation callback whenever the panel was active,
+    // but loadServices() rewrites #legal-services-admin-list, which re-triggered this
+    // observer and re-entered loadServices() before the previous call finished —
+    // freezing this tab (and, since the observer watched the whole document, any other
+    // tab switch that mutated the DOM while this panel was active). Rows now only load
+    // on tab click (below) and after save/add, and the observer disconnects once the
+    // tab has been injected.
+    const ready = () => {
+      addTab();
+      if (document.querySelector('[data-sstab="services"]')) observer.disconnect();
+    };
     const observer = new MutationObserver(ready);
     observer.observe(document.body, { childList: true, subtree: true });
     ready();
