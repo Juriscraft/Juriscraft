@@ -373,7 +373,13 @@
   }
 
   function observe() {
-    const ready = () => { addTab(); const panel = document.querySelector('[data-sspanel="courses-catalog"]'); if (panel?.classList.contains('active')) loadRows(); };
+    // Only inject the tab from the observer. Calling loadRows() here looped forever:
+    // it rewrites #cc-admin-list, which re-triggers this body-wide observer and froze
+    // the page. Rows load on tab click (below) and after save/actions.
+    const ready = () => {
+      addTab();
+      if (document.querySelector('[data-sstab="courses-catalog"]')) observer.disconnect();
+    };
     const observer = new MutationObserver(ready);
     observer.observe(document.body, { childList: true, subtree: true });
     ready();
