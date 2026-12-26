@@ -30,7 +30,45 @@ export const DEFAULT_SECTIONS = [
 export const HUB_TABS = ["blog", "articles", "events", "notices"];
 export const BADGE_PRESETS = ["Coming Soon", "Beta", "Live"];
 
+// Fix #2 — Home page color tokens & typography sizes. Stored inside the existing
+// hero.config JSONB (no new columns). Each bound is [min, max] in px; a blank value
+// means "fall back to the 01-base-tokens.css default", so admins can always get back
+// to the stock look with one click (Reset).
+export const THEME_FONT_BOUNDS = {
+  fs_hero:    [28, 72],
+  fs_heading: [16, 32],
+  fs_body:    [13, 20],
+};
+export const THEME_COLOR_KEYS = ["accent", "surface", "ink_head", "ink_body"];
+export const THEME_FONT_KEYS = Object.keys(THEME_FONT_BOUNDS);
+
 // ---------- pure helpers (unit-tested) ----------
+
+// Strict #rgb / #rrggbb only — anything else is rejected so it can never reach
+// a CSS custom property as unsanitized text (no url(), no javascript:, no calc()).
+export function isHexColor(value) {
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(String(value ?? "").trim());
+}
+
+// Clamp a typography size to its field's safe bounds; blank/invalid -> "" (use default).
+export function clampFontSize(value, key) {
+  const bounds = THEME_FONT_BOUNDS[key];
+  const raw = String(value ?? "").trim();
+  if (!raw || !bounds) return "";
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return "";
+  return String(Math.min(bounds[1], Math.max(bounds[0], Math.round(n))));
+}
+
+// Builds the hero.config theme sub-object, dropping anything invalid rather than
+// guessing a value — callers apply CSS fallbacks for whatever comes back empty.
+export function sanitizeTheme(input) {
+  const src = input && typeof input === "object" ? input : {};
+  const out = {};
+  for (const k of THEME_COLOR_KEYS) { const v = String(src[k] ?? "").trim(); out[k] = isHexColor(v) ? v : ""; }
+  for (const k of THEME_FONT_KEYS) out[k] = clampFontSize(src[k], k);
+  return out;
+}
 
 // Only relative paths, anchors and http(s)/mailto/tel links are allowed for admin-entered
 // CTA links, so a pasted `javascript:` URL can never reach an <a href>.
@@ -170,7 +208,27 @@ export function applyAiBadge() {
   });
 }
 
-function applyAll() { applyOrderAndVisibility(); applyHeroAndSeo(); applyAiBadge(); }
+// Applies the admin's saved theme (hero.config, sanitized) as CSS custom properties
+// on :root. Anything missing/invalid is removed rather than set, so
+// styles/homepage-theme-tokens.css's own var(--hp-x, var(--base-token)) fallback
+// takes over cleanly — this never writes raw admin text into a style/attribute
+// beyond a validated hex string or a clamped integer.
+export function applyThemeTokens() {
+  const root = document.documentElement; if (!root?.style) return;
+  const theme = sanitizeTheme(section("hero")?.config || {});
+  const set = (prop, value, suffix = "") => {
+    if (value) root.style.setProperty(prop, value + suffix); else root.style.removeProperty(prop);
+  };
+  set("--hp-accent", theme.accent);
+  set("--hp-surface", theme.surface);
+  set("--hp-ink-head", theme.ink_head);
+  set("--hp-ink-body", theme.ink_body);
+  set("--hp-fs-hero", theme.fs_hero, "px");
+  set("--hp-fs-heading", theme.fs_heading, "px");
+  set("--hp-fs-body", theme.fs_body, "px");
+}
+
+function applyAll() { applyOrderAndVisibility(); applyHeroAndSeo(); applyAiBadge(); applyThemeTokens(); }
 
 // ---------- Unified Updates Hub ----------
 
@@ -276,8 +334,37 @@ function field(id, label, value, { max = 200, textarea = false, placeholder = ""
   return `<div class="field-group"><label for="${id}" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px">${esc(label)}</label>${control}</div>`;
 }
 
+// One color control: a native <input type=color> picker synced with a text field
+// (so an admin can paste a hex too), plus a "Reset to default" button that clears
+// both — clearing falls back to the base token via styles/homepage-theme-tokens.css.
+function colorField(key, label, value) {
+  const v = isHexColor(value) ? value : "";
+  return `<div class="field-group" data-hp-theme-color="${key}">
+    <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px">${esc(label)}</label>
+    <div style="display:flex;align-items:center;gap:8px">
+      <input type="color" class="hp-theme-swatch" data-hp-color-pick="${key}" value="${v || "#000000"}" aria-label="${esc(label)} picker">
+      <input type="text" class="input" data-hp-color-text="${key}" maxlength="7" placeholder="Default" value="${esc(v)}" style="flex:1;font-family:monospace">
+      <button type="button" class="btn btn-ghost btn-sm" data-hp-color-reset="${key}">Reset to default</button>
+    </div>
+  </div>`;
+}
+
+// One typography control: a bounded number input (px) + Reset, same "blank = default" rule.
+function sizeField(key, label, value) {
+  const [min, max] = THEME_FONT_BOUNDS[key];
+  const v = clampFontSize(value, key);
+  return `<div class="field-group" data-hp-theme-size="${key}">
+    <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px">${esc(label)} (${min}–${max}px)</label>
+    <div style="display:flex;align-items:center;gap:8px">
+      <input type="number" class="input" min="${min}" max="${max}" step="1" data-hp-size="${key}" value="${v}" placeholder="Default" style="max-width:120px">
+      <button type="button" class="btn btn-ghost btn-sm" data-hp-size-reset="${key}">Reset to default</button>
+    </div>
+  </div>`;
+}
+
 function renderAdmin(root) {
   const hero = ADMIN_DRAFT.find(s => s.key === "hero").config;
+  const theme = sanitizeTheme(hero);
   const ai = ADMIN_DRAFT.find(s => s.key === "ai_spotlight").config;
   const rows = ADMIN_DRAFT.map((s, i) => {
     const note = s.key === "updates"
@@ -327,6 +414,24 @@ function renderAdmin(root) {
     </div>
 
     <div class="ss-card">
+      <h4>Home page colors &amp; typography</h4>
+      <p class="panel-sub" style="margin-top:-4px">Leave any field blank (or press Reset) to keep JurisCraft's built-in look. Colors apply in both Light and Dark mode as an accent layer; typography sizes affect the hero title, section headings and body text on the homepage only.</p>
+      <div class="field-row">
+        ${colorField("accent", "Accent / primary color", theme.accent)}
+        ${colorField("surface", "Surface / card tint", theme.surface)}
+      </div>
+      <div class="field-row">
+        ${colorField("ink_head", "Heading text color", theme.ink_head)}
+        ${colorField("ink_body", "Body text color", theme.ink_body)}
+      </div>
+      <div class="field-row">
+        ${sizeField("fs_hero", "Hero title size", theme.fs_hero)}
+        ${sizeField("fs_heading", "Section heading size", theme.fs_heading)}
+        ${sizeField("fs_body", "Body text size", theme.fs_body)}
+      </div>
+    </div>
+
+    <div class="ss-card">
       <h4>Sections — visibility &amp; order</h4>
       <p class="panel-sub" style="margin-top:-4px">Use the arrows to reorder. Unticking “Visible” hides a section from the public homepage. The footer is always shown.</p>
       <div id="hm-rows">${rows}</div>
@@ -363,6 +468,15 @@ function readAdminForm() {
     seo_description: cleanText(v("hm-seo-desc"), 170),
   };
   next.find(s => s.key === "ai_spotlight").config.status_badge = cleanText(v("hm-ai-badge"), 24);
+
+  // Theme tokens: read straight from the live form controls (not by id, since color/size
+  // fields are repeated per key) and run every value through sanitizeTheme — a bad hex or
+  // out-of-range size is silently dropped to "default" rather than rejected as an error,
+  // since these are cosmetic and a typo shouldn't block saving the rest of the page.
+  const rawTheme = {};
+  document.querySelectorAll("[data-hp-color-text]").forEach(el => { rawTheme[el.dataset.hpColorText] = el.value; });
+  document.querySelectorAll("[data-hp-size]").forEach(el => { rawTheme[el.dataset.hpSize] = el.value; });
+  Object.assign(hero.config, sanitizeTheme(rawTheme));
   return { next, errors };
 }
 
@@ -411,6 +525,35 @@ function bindAdminEvents() {
       return;
     }
     if (e.target.closest("#hm-save")) adminSave();
+
+    const colorReset = e.target.closest("[data-hp-color-reset]");
+    if (colorReset) {
+      const key = colorReset.dataset.hpColorReset;
+      const wrap = colorReset.closest("[data-hp-theme-color]");
+      const text = wrap?.querySelector("[data-hp-color-text]"); if (text) text.value = "";
+      const pick = wrap?.querySelector("[data-hp-color-pick]"); if (pick) pick.value = "#000000";
+      return;
+    }
+    const sizeReset = e.target.closest("[data-hp-size-reset]");
+    if (sizeReset) {
+      const wrap = sizeReset.closest("[data-hp-theme-size]");
+      const num = wrap?.querySelector("[data-hp-size]"); if (num) num.value = "";
+      return;
+    }
+  });
+  // Keep each color's swatch and its text field in sync in both directions.
+  document.addEventListener("input", (e) => {
+    const pick = e.target.closest("[data-hp-color-pick]");
+    if (pick) {
+      const wrap = pick.closest("[data-hp-theme-color]");
+      const text = wrap?.querySelector("[data-hp-color-text]"); if (text) text.value = pick.value;
+      return;
+    }
+    const text = e.target.closest("[data-hp-color-text]");
+    if (text && isHexColor(text.value)) {
+      const wrap = text.closest("[data-hp-theme-color]");
+      const pick = wrap?.querySelector("[data-hp-color-pick]"); if (pick) pick.value = text.value;
+    }
   });
   // The Site Settings panel is rendered by the main app; mount whenever our slot appears.
   new MutationObserver(() => { const root = $("#hm-root"); if (root && root.dataset.ready !== "1" && root.dataset.loading !== "1") mountAdmin(root); })
